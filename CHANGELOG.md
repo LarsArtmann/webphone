@@ -27,6 +27,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   server restart voids pending handoffs and the shell lands on the
   login card's own "attempt expired" sentence. Error codes
   `sso.handoff.{request,ticket,proof,entropy}`.
+  The wire names (the probe, begin and finish paths, the query
+  parameters, both headers and the literal return link) are rendered
+  into `docs/contracts/wire/sso-handoff.json`, which the Android shell
+  vendors and decodes, so a renamed name fails a local test on whichever
+  side moved second.
 
 ### Changed
 

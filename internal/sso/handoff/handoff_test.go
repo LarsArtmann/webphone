@@ -273,3 +273,19 @@ func TestWireNames(t *testing.T) {
 		t.Errorf("ticketTTL = %v, want 5m (the shell's attempt outlives it)", ticketTTL)
 	}
 }
+
+func TestFixtureValuesSitInsideTheWiresShape(t *testing.T) {
+	// The shell drops a return link whose secrets fall outside the shape,
+	// so the fixture's example values must be exactly the shape the shell
+	// mints: decoding the fixture must exercise the shell's real parser,
+	// not its refusal.
+	for name, value := range map[string]string{
+		"nonce":  FixtureNonce,
+		"proof":  FixtureProof,
+		"ticket": FixtureTicket,
+	} {
+		if !secretShape.MatchString(value) {
+			t.Errorf("fixture %s %q is outside the wire's shape", name, value)
+		}
+	}
+}

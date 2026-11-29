@@ -19,6 +19,7 @@ import (
 	"github.com/larsartmann/webphone/internal/server/auth"
 	"github.com/larsartmann/webphone/internal/session"
 	"github.com/larsartmann/webphone/internal/sso"
+	"github.com/larsartmann/webphone/internal/sso/handoff"
 )
 
 var (
@@ -498,4 +499,52 @@ func mustRequest(t *testing.T, method, target string, cookie *http.Cookie) *http
 	}
 	request.AddCookie(cookie)
 	return request
+}
+
+// TestHandoffFixtureNamesTheRoutedPaths pins the wire fixture's route
+// literals to the route table: a path the fixture names must answer on the
+// real mux, never with the 404 of a route that is not there. The shell
+// hard-codes these three from the vendored fixture, so a route that moves
+// without the fixture reds here first.
+func TestHandoffFixtureNamesTheRoutedPaths(t *testing.T) {
+	fixture := handoff.Fixture()
+	section := func(name string) map[string]any {
+		t.Helper()
+		named, ok := fixture[name].(map[string]any)
+		if !ok {
+			t.Fatalf("the fixture carries no %q section: %v", name, fixture[name])
+		}
+		return named
+	}
+	stringOf := func(value any) string {
+		t.Helper()
+		text, _ := value.(string)
+		if text == "" {
+			t.Fatalf("the fixture names no path here: %v", value)
+		}
+		return text
+	}
+	server := newSSOServer(t, happySSOStub())
+	statusOf := func(target string) int {
+		t.Helper()
+		resp, err := server.Client().Get(server.URL + target)
+		if err != nil {
+			t.Fatalf("GET %s: %v", target, err)
+		}
+		_ = resp.Body.Close()
+		return resp.StatusCode
+	}
+
+	probe := stringOf(fixture["probe_path"])
+	if got := statusOf(probe); got != http.StatusNoContent {
+		t.Errorf("GET %s answered %d, want 204: the fixture and the route table disagree", probe, got)
+	}
+	begin := stringOf(section("begin")["path"])
+	if got := statusOf(begin + "?shell=" + handoff.Android + "x"); got != http.StatusBadRequest {
+		t.Errorf("GET %s answered %d, want the 400 of an unknown shell: the fixture and the route table disagree", begin, got)
+	}
+	finish := stringOf(section("finish")["path"])
+	if got := statusOf(finish + "?" + handoff.TicketParam + "=" + handoff.FixtureTicket); got != http.StatusBadRequest {
+		t.Errorf("GET %s answered %d, want the 400 of a redemption without its shell header: the fixture and the route table disagree", finish, got)
+	}
 }

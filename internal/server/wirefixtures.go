@@ -1,11 +1,10 @@
 package server
 
-// The consumer-side wire fixtures for the session-adjacent seams the
-// native shells ride: the sessionIdentity answer (both credential
-// arms of its exactly-one-credential rule) and the push-device
-// registration request the shell ENCODES. The push transports' payload
-// fixtures live beside these (internal/push.RenderWireFixtures) —
-// rendered through the same pure payload builders the senders marshal.
+// Consumer-side wire fixtures for the session-adjacent seams the native
+// shells ride: the sessionIdentity answer (both credential arms of its
+// exactly-one-credential rule), the push-device registration request the
+// shell ENCODES, and the native-shell sign-in handoff (sso/handoff). All
+// arrive through the same pure builders the senders marshal (push too).
 //
 // Everything is byte-pinned by the same freshness gate as the asyncapi
 // document (see docs/contracts/wire/); the android shell vendors these
@@ -19,6 +18,7 @@ import (
 	"github.com/larsartmann/webphone/internal/push"
 	"github.com/larsartmann/webphone/internal/server/api"
 	"github.com/larsartmann/webphone/internal/server/auth"
+	"github.com/larsartmann/webphone/internal/sso/handoff"
 )
 
 // Fixture example values — the session/push-device seam's share of the
@@ -63,6 +63,7 @@ func RenderWireFixtureFiles() map[string][]byte {
 	payloads["session-identity-password.json"] = legacy
 	payloads["session-identity-brokered.json"] = brokered
 	payloads["push-device-register-request.json"] = register
+	payloads["sso-handoff.json"] = handoff.Fixture()
 
 	rendered := make(map[string][]byte, len(payloads))
 	for name, payload := range payloads {
