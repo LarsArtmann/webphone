@@ -36,6 +36,7 @@ import tempfile
 import time
 import urllib.error
 import urllib.request
+from collections.abc import Callable
 
 TIMEOUT = 10
 
@@ -82,7 +83,7 @@ def boot(
     config: dict | None = None,
     env_extra: dict | None = None,
     port: int | None = None,
-) -> tuple[subprocess.Popen, str, str, Callable[[], None]]:  # type: ignore[name-defined]
+) -> tuple[subprocess.Popen, str, str, Callable[[], None]]:
     """Boot the binary on a fresh port + datadir; returns (proc, base,
     datadir, stop). config (maps the env cannot carry: auth.users,
     identities) is written to a JSON file pointed at via WEBPHONE_CONFIG;
@@ -330,11 +331,11 @@ def _open_first_thread(driver, base: str) -> str:
         driver,
         lambda d: d.find_elements("css selector", 'a[href^="/messages/"]'),
     )
-    link = [
+    link = next(
         el
         for el in driver.find_elements("css selector", 'a[href^="/messages/"]')
         if "/messages/" in el.get_attribute("href")
-    ][0]
+    )
     href = link.get_attribute("href")
     link.click()
     wait(driver, lambda d: d.find_elements("css selector", "#thread-transcript"))
@@ -800,15 +801,14 @@ def journey_passkey(driver, domain_base: str, c: Check, token: str, email: str) 
     driver.add_virtual_authenticator(opts)
 
     driver.get(domain_base + "/enroll?token=" + token)
+
     # The module prefills the token input at load — its presence with the
     # value is the proof the submit handler is bound (never click before).
-    wait(
-        driver,
-        lambda d: (lambda els: bool(els) and els[0].get_attribute("value") == token)(
-            d.find_elements("css selector", "#enroll-token")
-        ),
-        timeout=15,
-    )
+    def token_prefilled(d: object) -> bool:
+        els = d.find_elements("css selector", "#enroll-token")  # type: ignore[attr-defined]
+        return bool(els) and els[0].get_attribute("value") == token
+
+    wait(driver, token_prefilled, timeout=15)
     try:
         driver.find_element("css selector", "#enroll-credential-name").send_keys("e2e")
         driver.find_element("css selector", "#enroll-form button[type=submit]").click()
@@ -1102,9 +1102,24 @@ def self_test() -> int:
     check("free port binds", isinstance(free_port(), int))
     scoped = {
         "surface": "rgb(20, 23, 29)",
-        "islandCard": {"bg": "rgb(20, 23, 29)", "color": "x", "radius": "16px", "borderWidth": "1px"},
-        "tabCard": {"bg": "rgba(0, 0, 0, 0)", "color": "x", "radius": "0px", "borderWidth": "0px"},
-        "islandBadge": {"bg": "y", "color": "x", "radius": "999px", "borderWidth": "1px"},
+        "islandCard": {
+            "bg": "rgb(20, 23, 29)",
+            "color": "x",
+            "radius": "16px",
+            "borderWidth": "1px",
+        },
+        "tabCard": {
+            "bg": "rgba(0, 0, 0, 0)",
+            "color": "x",
+            "radius": "0px",
+            "borderWidth": "0px",
+        },
+        "islandBadge": {
+            "bg": "y",
+            "color": "x",
+            "radius": "999px",
+            "borderWidth": "1px",
+        },
         "tabBadge": {"bg": "y", "color": "x", "radius": "0px", "borderWidth": "0px"},
     }
     check("scope verdict accepts a scoped cascade", scope_verdict(scoped)[0])
@@ -1113,8 +1128,12 @@ def self_test() -> int:
     check("scope verdict rejects a leaked card", not scope_verdict(leaked)[0])
     unstyled = dict(scoped)
     unstyled["islandBadge"] = dict(scoped["islandBadge"], radius="0px")
-    check("scope verdict rejects an unstyled island badge", not scope_verdict(unstyled)[0])
-    check("scope verdict reports a missing shell", not scope_verdict({"error": "no"})[0])
+    check(
+        "scope verdict rejects an unstyled island badge", not scope_verdict(unstyled)[0]
+    )
+    check(
+        "scope verdict reports a missing shell", not scope_verdict({"error": "no"})[0]
+    )
     print(f"self-test: {7 - failures} passed, {failures} failed")
     return 1 if failures else 0
 
@@ -1132,7 +1151,7 @@ def main() -> int:
 
     binary = args.bin
     workdir = tempfile.mkdtemp(prefix="webphone-workflow-e2e-")
-    stop_server: Callable[[], None] | None = None  # type: ignore[name-defined]
+    stop_server: Callable[[], None] | None = None
     phone_api: FakePhoneAPI | None = None
     base = args.base
     domain_base = ""

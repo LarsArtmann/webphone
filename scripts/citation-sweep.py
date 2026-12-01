@@ -54,13 +54,12 @@ DEFAULT_REPORT_GLOB = "docs/review/libs/*.md"
 # whitespace, a backtick, a colon or parentheses (markdown prose fences).
 PATH_RE = re.compile(
     r"(/[^\s`:()]+|[A-Za-z0-9_.-]+(?:/[A-Za-z0-9_.-]+)+)"
-    r"\.(?:%s):([0-9]+)(?:[-–]([0-9]+))?" % EXTS
+    rf"\.(?:{EXTS}):([0-9]+)(?:[-–]([0-9]+))?"
 )
 # A bare-name cite: not preceded by a word char, dot, slash or hyphen, so the
 # tail of a path cite can never double-count as a basename cite.
 BARE_RE = re.compile(
-    r"(?<![\w/.-])([A-Za-z0-9_][A-Za-z0-9_.-]*\.(?:%s)):([0-9]+)(?:[-–]([0-9]+))?"
-    % EXTS
+    rf"(?<![\w/.-])([A-Za-z0-9_][A-Za-z0-9_.-]*\.(?:{EXTS})):([0-9]+)(?:[-–]([0-9]+))?"
 )
 
 CLASSES = ("OK", "OUT-OF-RANGE", "MISSING", "AMBIGUOUS", "UNKNOWN")

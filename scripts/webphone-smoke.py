@@ -2318,7 +2318,7 @@ def msglifecycle_scenario(binary: str, workdir: str) -> int:
     """
     c = Check()
     provider, stop_provider = _start_fake_provider()
-    srv, base, stop = _scenario_boot(
+    _srv, base, stop = _scenario_boot(
         binary,
         workdir,
         "data-msglifecycle",
@@ -2496,7 +2496,7 @@ def ratelimit_scenario(binary: str, workdir: str) -> int:
     scenario's traffic): login lockout with Retry-After, the compose
     bucket's .wp-error fragment, the hooks lane, and the csrf lane."""
     c = Check()
-    srv, base, stop = _scenario_boot(
+    _srv, base, stop = _scenario_boot(
         binary, workdir, "data-ratelimit", {}, "ratelimit scenario"
     )
     try:
@@ -2692,7 +2692,7 @@ def drafts_scenario(binary: str, workdir: str) -> int:
     agent_secret = f"{workdir}/agent-secret"
     with open(agent_secret, "w", encoding="utf-8") as fh:
         fh.write("agent-secret")  # nosec B105 - fixture secret for the fake review API
-    srv, base, stop = _scenario_boot(
+    _srv, base, stop = _scenario_boot(
         binary,
         workdir,
         "data-drafts",
@@ -2867,7 +2867,7 @@ def push_scenario(binary: str, workdir: str) -> int:
         return client
 
     # Off boot: no push config = the surface does not exist.
-    srv_off, base_off, stop_off = _scenario_boot(
+    _srv_off, base_off, stop_off = _scenario_boot(
         binary, workdir, "data-push-off", {}, "push scenario"
     )
     try:
@@ -2888,7 +2888,7 @@ def push_scenario(binary: str, workdir: str) -> int:
         stop_off()
 
     ntfy, stop_ntfy = _start_fake_ntfy()
-    srv, base, stop = _scenario_boot(
+    _srv, base, stop = _scenario_boot(
         binary,
         workdir,
         "data-push-on",
