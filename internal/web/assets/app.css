@@ -3847,10 +3847,10 @@ dialog.wp-lightbox img {
  * primary/ghost/small keys), so every one of them is scoped under
  * .island — a library component shipping its own .badge or .card must
  * never inherit the phone's look, and the phone must never restyle the
- * tabs. Only the wp- namespaced island classes and the id-keyed fixed
- * chrome (#toasts, #wp-sse-live, #keypad, #dial-form, #log) sit
- * unscoped: the ids are unique by contract and the namespace is the
- * scope. TestIslandGenericSelectorsAreScoped pins this.
+ * tabs. EVERY class-bearing rule in this section sits under .island,
+ * the wp- namespaced ones included; only id-keyed selectors are exempt
+ * because the ids are unique by contract. TestIslandGenericSelectorsAreScoped
+ * pins this over exactly this section.
  * ================================================================== */
 
 @media (prefers-reduced-motion: reduce) {
@@ -4644,7 +4644,6 @@ dialog.wp-lightbox img {
 .island .wp-chip-av.h330 {
   --av-h: 330deg;
 }
-
 
 /* Per-call volume on the expanded card (the shared remote-audio element
    plays exactly the focused call). */

@@ -7,16 +7,6 @@ import (
 	"testing"
 )
 
-// shellOwnedClasses lists the shell's deliberately un-namespaced class
-// names: library-owned utilities app.css provides CSS for (sr-only for
-// layout.Base, tc-auto-grow for forms.Textarea) and htmx's indicator.
-var shellOwnedClasses = map[string]bool{
-	"sr-only":        true,
-	"tc-auto-grow":   true,
-	"htmx-indicator": true,
-	"htmx-request":   true,
-}
-
 var (
 	commentRe  = regexp.MustCompile(`(?s)/\*.*?\*/`)
 	selectorRe = regexp.MustCompile(`([^{};]+)\{`)
@@ -52,48 +42,39 @@ func TestAppStylesUseLogicalProperties(t *testing.T) {
 	}
 }
 
+// islandSectionMarker opens the PHONE ISLAND section of app.css (the
+// rules that moved in from the island's own stylesheet).
+const islandSectionMarker = " * PHONE ISLAND ("
+
 // TestIslandGenericSelectorsAreScoped pins the PHONE ISLAND section's
-// contract (app.css): every island-owned selector that carries a class
-// must either sit under .island or use the wp- namespace. An
-// unscoped generic class (.card, .badge, .hint, .status ...) leaks into
-// the tab region, where unlayered rules beat every layered Tailwind
-// utility and a library component shipping the same class name would
-// silently inherit the island's look.
+// contract (app.css): every class-bearing selector in that section sits
+// under .island. An unscoped class (.card, .badge, .hint, .status, and
+// the wp- namespaced island classes alike) leaks into the tab region,
+// where unlayered rules beat every layered Tailwind utility and a
+// library component shipping the same class name would silently
+// inherit the island's look. Only id-keyed selectors are exempt.
 func TestIslandGenericSelectorsAreScoped(t *testing.T) {
 	raw, err := os.ReadFile("app.css")
 	if err != nil {
 		t.Fatalf("read app.css: %v", err)
 	}
-	css := commentRe.ReplaceAllString(string(raw), "")
+	i := strings.Index(string(raw), islandSectionMarker)
+	if i < 0 {
+		t.Fatal("app.css lost its PHONE ISLAND section marker")
+	}
+	section := commentRe.ReplaceAllString(string(raw)[i:], "")
 	classRe := regexp.MustCompile(`\.([a-zA-Z_][\w-]*)`)
-	for _, m := range selectorRe.FindAllStringSubmatch(css, -1) {
+	for _, m := range selectorRe.FindAllStringSubmatch(section, -1) {
 		prelude := strings.TrimSpace(m[1])
 		if strings.HasPrefix(prelude, "@") || strings.HasPrefix(prelude, ":root") {
 			continue
 		}
 		for part := range strings.SplitSeq(prelude, ",") {
-			classes := classRe.FindAllStringSubmatch(part, -1)
-			if len(classes) == 0 || strings.Contains(part, ".island") {
+			part = strings.TrimSpace(part)
+			if len(classRe.FindAllString(part, -1)) == 0 || strings.Contains(part, ".island") {
 				continue
 			}
-			namespaced := false
-			for _, c := range classes {
-				if strings.HasPrefix(c[1], "wp-") {
-					namespaced = true
-				}
-			}
-			shellOnly := true
-			for _, c := range classes {
-				if !shellOwnedClasses[c[1]] {
-					shellOnly = false
-				}
-			}
-			if shellOnly {
-				continue
-			}
-			if !namespaced {
-				t.Errorf("app.css selector %q is a generic class outside .island — scope it or give it the wp- namespace", strings.TrimSpace(part))
-			}
+			t.Errorf("PHONE ISLAND selector %q carries a class outside .island — every class-bearing island rule sits under .island", part)
 		}
 	}
 }

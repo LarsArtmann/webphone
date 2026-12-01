@@ -1966,17 +1966,30 @@
   --muted: #97a1b2;
   --accent: #17a467;
   --accent-strong: #3fd694;
-  --accent-soft: rgb(63 214 148 / 13%);
+  --accent-soft: var(--accent);
+  @supports (color: color-mix(in lab, red, red)) {
+    --accent-soft: color-mix(in srgb, var(--accent) 13%, transparent);
+  }
   --on-accent: #0b0d11;
   --scrim: rgb(4 6 10 / 62%);
   --danger: #ef6a5f;
-  --danger-soft: rgb(239 106 95 / 14%);
+  --danger-soft: var(--danger);
+  @supports (color: color-mix(in lab, red, red)) {
+    --danger-soft: color-mix(in srgb, var(--danger) 14%, transparent);
+  }
   --warn: #e0a63e;
   --ok: #3fd694;
   --danger-strong: #f6837b;
   --led: #4a5361;
   --key: #202632;
   --key-down: #2a3242;
+  --key-face: var(--key);
+  @supports (color: color-mix(in lab, red, red)) {
+    --key-face: color-mix(in srgb, var(--key) 92%, #ffffff 8%);
+  }
+  --key-hi: rgb(255 255 255 / 7%);
+  --key-shadow: rgb(2 8 10 / 25%);
+  --key-shadow-press: rgb(2 8 10 / 35%);
   --shadow-1: 0 1px 2px rgb(0 0 0 / 40%), 0 10px 28px -12px rgb(0 0 0 / 46%);
   --shadow-2: 0 2px 6px rgb(0 0 0 / 42%), 0 20px 48px -16px rgb(0 0 0 / 55%);
   --shadow-3: 0 4px 10px rgb(0 0 0 / 45%), 0 28px 64px -18px rgb(0 0 0 / 62%);
@@ -1996,6 +2009,8 @@
   --text-xs: 0.8em;
   --text-sm: 0.875em;
   --text-md: 0.95em;
+  --text-2xs: 0.72rem;
+  --text-3xs: 0.66rem;
   --text-lg: 1.0625rem;
   --text-xl: clamp(1.2rem, 1rem + 0.9vw, 1.5rem);
   --text-2xl: clamp(1.35rem, 2.2vw, 1.7rem);
@@ -2031,9 +2046,16 @@
     --muted: #5a6674;
     --accent: #0e8752;
     --accent-strong: #0a6e42;
-    --accent-soft: rgb(14 135 82 / 10%);
+    --accent-soft: var(--accent);
+    @supports (color: color-mix(in lab, red, red)) {
+      --accent-soft: color-mix(in srgb, var(--accent) 10%, transparent);
+    }
     --danger: #d3382c;
-    --danger-soft: rgb(211 56 44 / 10%);
+    --danger-soft: var(--danger);
+    @supports (color: color-mix(in lab, red, red)) {
+      --danger-soft: color-mix(in srgb, var(--danger) 10%, transparent);
+    }
+    --scrim: rgb(16 24 32 / 40%);
     --warn: #9a5b0a;
     --ok: #0e8752;
     --danger-strong: #b52f24;
@@ -2062,9 +2084,16 @@
   --muted: #5a6674;
   --accent: #0e8752;
   --accent-strong: #0a6e42;
-  --accent-soft: rgb(14 135 82 / 10%);
+  --accent-soft: var(--accent);
+  @supports (color: color-mix(in lab, red, red)) {
+    --accent-soft: color-mix(in srgb, var(--accent) 10%, transparent);
+  }
   --danger: #d3382c;
-  --danger-soft: rgb(211 56 44 / 10%);
+  --danger-soft: var(--danger);
+  @supports (color: color-mix(in lab, red, red)) {
+    --danger-soft: color-mix(in srgb, var(--danger) 10%, transparent);
+  }
+  --scrim: rgb(16 24 32 / 40%);
   --warn: #9a5b0a;
   --ok: #0e8752;
   --danger-strong: #b52f24;
@@ -2270,6 +2299,9 @@ h3 {
     color: var(--text);
     border-color: var(--accent);
   }
+}
+a.sr-only[href="#main-content"] {
+  display: none;
 }
 .wp-skip {
   position: absolute;
@@ -2526,7 +2558,7 @@ html.wp-rail-collapsed .wp-rail-toggle {
 .wp-nav-group-label {
   margin: 0 0 4px;
   padding-inline-start: 12px;
-  font-size: 0.66rem;
+  font-size: var(--text-3xs);
   font-weight: 700;
   letter-spacing: 0.09em;
   text-transform: uppercase;
@@ -3557,7 +3589,7 @@ a:focus-visible {
   padding: 8px 12px;
   border-bottom: var(--hairline);
   text-align: start;
-  font-size: 0.72rem;
+  font-size: var(--text-2xs);
   font-weight: 600;
   letter-spacing: 0.04em;
   text-transform: uppercase;
@@ -3892,7 +3924,7 @@ a:focus-visible {
   justify-content: center;
   gap: 8px;
   margin: 10px 0 6px;
-  font-size: 0.72rem;
+  font-size: var(--text-2xs);
   font-weight: 600;
   color: var(--muted);
   font-variant-numeric: tabular-nums;
@@ -3908,7 +3940,7 @@ a:focus-visible {
   gap: var(--row-gap);
   margin: 8px 0;
   color: var(--accent-strong);
-  font-size: 0.72rem;
+  font-size: var(--text-2xs);
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
@@ -4060,7 +4092,7 @@ a:focus-visible {
 }
 .wp-failed-detail {
   margin: 4px 0 0;
-  font-size: 0.78rem;
+  font-size: var(--text-xs);
   color: var(--danger);
 }
 .wp-retry {
@@ -4195,7 +4227,7 @@ a:focus-visible {
     min-height: 52px;
     padding: 6px 2px;
     border-radius: var(--radius);
-    font-size: 0.66rem;
+    font-size: var(--text-3xs);
     font-weight: 600;
     line-height: 1.15;
   }
@@ -4224,10 +4256,6 @@ a:focus-visible {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-  }
-  .wp-mini {
-    min-width: 44px;
-    min-height: 44px;
   }
   .wp-panel {
     padding: 18px 16px 20px;
@@ -4337,7 +4365,7 @@ a:focus-visible {
 }
 .wp-settings-head {
   margin: 20px 0 6px;
-  font-size: 0.72rem;
+  font-size: var(--text-2xs);
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.06em;
@@ -4563,7 +4591,7 @@ dialog.wp-lightbox img {
 .wp-vm-transcript,
 .wp-attachment-transcript {
   margin: 0.4rem 0;
-  font-size: 0.875rem;
+  font-size: var(--text-sm);
   white-space: pre-wrap;
 }
 .wp-vm-transcript[hidden],
@@ -4575,7 +4603,7 @@ dialog.wp-lightbox img {
 }
 .wp-transcripts h3 {
   margin: 0 0 0.5rem;
-  font-size: 0.72rem;
+  font-size: var(--text-2xs);
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.06em;
@@ -4594,7 +4622,7 @@ dialog.wp-lightbox img {
 }
 .wp-transcript-text {
   margin: 0.4rem 0 0.2rem;
-  font-size: 0.875rem;
+  font-size: var(--text-sm);
   white-space: pre-wrap;
   text-wrap: pretty;
 }
@@ -4618,7 +4646,7 @@ dialog.wp-lightbox img {
 }
 .wp-call-note textarea {
   width: 100%;
-  font-size: 0.875rem;
+  font-size: var(--text-sm);
   resize: vertical;
   min-height: 3.6em;
   padding: 0.45rem 0.6rem;
@@ -4665,7 +4693,7 @@ dialog.wp-lightbox img {
 }
 .wp-reports-head {
   margin: 0 0 8px;
-  font-size: 0.78rem;
+  font-size: var(--text-xs);
   font-weight: 650;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -5073,7 +5101,7 @@ dialog.wp-lightbox img {
 }
 .island button.small {
   padding: 4px 10px;
-  font-size: 0.78rem;
+  font-size: var(--text-xs);
   margin-inline-start: 8px;
   border-radius: var(--radius);
 }
@@ -5090,7 +5118,7 @@ dialog.wp-lightbox img {
   color: var(--text);
   font-variant-numeric: tabular-nums;
 }
-.whoami .wp-ext-switch {
+.island .whoami .wp-ext-switch {
   margin-inline-start: 8px;
   font-size: 0.8rem;
   color: var(--text);
@@ -5130,7 +5158,7 @@ dialog.wp-lightbox img {
   width: auto;
   white-space: nowrap;
 }
-.wp-typeahead {
+.island .wp-typeahead {
   position: absolute;
   top: calc(100% + 4px);
   left: 0;
@@ -5144,10 +5172,10 @@ dialog.wp-lightbox img {
   border-radius: var(--radius);
   box-shadow: var(--shadow-2);
 }
-.wp-typeahead[hidden] {
+.island .wp-typeahead[hidden] {
   display: none;
 }
-.wp-typeahead li {
+.island .wp-typeahead li {
   display: flex;
   justify-content: space-between;
   gap: 10px;
@@ -5156,24 +5184,24 @@ dialog.wp-lightbox img {
   cursor: pointer;
   color: var(--text);
 }
-.wp-typeahead li.active {
+.island .wp-typeahead li.active {
   background: var(--accent-soft);
   color: var(--accent-strong);
 }
-.wp-typeahead .typeahead-name {
+.island .wp-typeahead .typeahead-name {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.wp-typeahead .typeahead-number {
+.island .wp-typeahead .typeahead-number {
   color: var(--muted);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
-.wp-typeahead li.active .typeahead-number {
+.island .wp-typeahead li.active .typeahead-number {
   color: var(--accent-strong);
 }
-.wp-typeahead .typeahead-cooldown {
+.island .wp-typeahead .typeahead-cooldown {
   color: var(--muted);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
@@ -5182,13 +5210,13 @@ dialog.wp-lightbox img {
   color: var(--danger);
   margin: 8px 0 0;
 }
-.wp-dial-hint {
+.island .wp-dial-hint {
   margin: 6px 0 0;
   font-family: inherit;
   letter-spacing: 0.02em;
   overflow-wrap: anywhere;
 }
-.wp-dial-cooldown {
+.island .wp-dial-cooldown {
   margin: 6px 0 0;
   color: var(--warn);
   display: flex;
@@ -5226,7 +5254,7 @@ dialog.wp-lightbox img {
     background: color-mix(in srgb, var(--accent) 8%, var(--surface-2));
   }
 }
-.call-card.wp-ended-card {
+.island .call-card.wp-ended-card {
   opacity: 0.85;
 }
 .island .disposition-row {
@@ -5257,7 +5285,7 @@ dialog.wp-lightbox img {
 .island .call-note-status:empty {
   display: none;
 }
-.call-card.wp-ended-card[data-state] .call-state-text::before {
+.island .call-card.wp-ended-card[data-state] .call-state-text::before {
   background: var(--border);
   animation: none;
 }
@@ -5315,21 +5343,14 @@ dialog.wp-lightbox img {
   align-items: center;
   gap: 1px;
   border-radius: var(--radius-sm);
-  background: linear-gradient(180deg, var(--key) 0%, var(--key) 100%);
-  @supports (color: color-mix(in lab, red, red)) {
-    background: linear-gradient(
-      180deg,
-      color-mix(in srgb, var(--key) 92%, #ffffff 8%) 0%,
-      var(--key) 100%
-    );
-  }
+  background: linear-gradient(180deg, var(--key-face) 0%, var(--key) 100%);
   box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 7%),
-    0 1px 2px rgb(2 8 10 / 25%);
+    inset 0 1px 0 var(--key-hi),
+    0 1px 2px var(--key-shadow);
 }
 #keypad button:active {
   background: var(--key-down);
-  box-shadow: inset 0 1px 3px rgb(2 8 10 / 35%);
+  box-shadow: inset 0 1px 3px var(--key-shadow-press);
 }
 #keypad button span {
   font-size: 0.55rem;
@@ -5345,15 +5366,15 @@ dialog.wp-lightbox img {
     box-shadow: 0 0 0 8px transparent;
   }
 }
-#keypad button.wp-key-sent {
+.island #keypad button.wp-key-sent {
   animation: wp-key-sent 240ms ease-out;
 }
 @media (prefers-reduced-motion: reduce) {
-  #keypad button.wp-key-sent {
+  .island #keypad button.wp-key-sent {
     animation: none;
   }
 }
-.wp-tones {
+.island .wp-tones {
   grid-column: 1 / -1;
   margin: 0;
   text-align: center;
@@ -5362,18 +5383,18 @@ dialog.wp-lightbox img {
   letter-spacing: 0.35em;
   overflow-wrap: anywhere;
 }
-.wp-advanced-bar {
+.island .wp-advanced-bar {
   display: flex;
   justify-content: flex-end;
   margin-top: 14px;
 }
-.wp-call-dock {
+.island .wp-call-dock {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
   margin-bottom: 10px;
 }
-.wp-dock-chip {
+.island .wp-dock-chip {
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -5385,22 +5406,22 @@ dialog.wp-lightbox img {
   max-width: 100%;
   font-size: 0.85rem;
 }
-.wp-dock-chip:hover {
+.island .wp-dock-chip:hover {
   border-color: var(--border-strong);
 }
-.wp-dock-chip:focus-visible {
+.island .wp-dock-chip:focus-visible {
   outline: var(--focus-ring);
   outline-offset: var(--focus-ring-offset);
 }
-.wp-dock-chip.focused {
+.island .wp-dock-chip.focused {
   border-color: var(--accent);
   background: var(--accent-soft);
 }
-.wp-dock-chip[data-state="held"] {
+.island .wp-dock-chip[data-state="held"] {
   border-color: var(--warn);
   animation: held-blip 0.9s ease-out 1;
 }
-.wp-dock-chip[data-state="held"] .wp-chip-pill {
+.island .wp-dock-chip[data-state="held"] .wp-chip-pill {
   color: var(--warn);
 }
 @keyframes held-blip {
@@ -5411,20 +5432,22 @@ dialog.wp-lightbox img {
     box-shadow: 0 0 0 6px transparent;
   }
 }
-.wp-chip-name {
+.island .wp-chip-name {
   font-weight: 600;
   overflow-wrap: anywhere;
 }
-.wp-chip-pill {
-  font-size: 0.78rem;
+.island .wp-chip-pill {
+  font-size: var(--text-xs);
   color: var(--muted);
   white-space: nowrap;
 }
-.wp-chip-av {
+.island .wp-chip-av {
   width: 22px;
   height: 22px;
   border-radius: 50%;
-  color: #fff;
+  --av-h: 160;
+  background: oklch(0.55 0.11 var(--av-h));
+  color: oklch(0.98 0.005 var(--av-h));
   font-size: 0.64rem;
   font-weight: 650;
   display: inline-flex;
@@ -5433,58 +5456,58 @@ dialog.wp-lightbox img {
   flex: none;
   letter-spacing: 0.02em;
 }
-.wp-chip-av.h0 {
-  background: hsl(0 42% 38%);
+.island .wp-chip-av.h0 {
+  --av-h: 0deg;
 }
-.wp-chip-av.h30 {
-  background: hsl(30 42% 36%);
+.island .wp-chip-av.h30 {
+  --av-h: 30deg;
 }
-.wp-chip-av.h60 {
-  background: hsl(60 38% 33%);
+.island .wp-chip-av.h60 {
+  --av-h: 60deg;
 }
-.wp-chip-av.h90 {
-  background: hsl(90 34% 31%);
+.island .wp-chip-av.h90 {
+  --av-h: 90deg;
 }
-.wp-chip-av.h120 {
-  background: hsl(120 32% 30%);
+.island .wp-chip-av.h120 {
+  --av-h: 120deg;
 }
-.wp-chip-av.h150 {
-  background: hsl(150 34% 30%);
+.island .wp-chip-av.h150 {
+  --av-h: 150deg;
 }
-.wp-chip-av.h180 {
-  background: hsl(180 36% 31%);
+.island .wp-chip-av.h180 {
+  --av-h: 180deg;
 }
-.wp-chip-av.h210 {
-  background: hsl(210 40% 35%);
+.island .wp-chip-av.h210 {
+  --av-h: 210deg;
 }
-.wp-chip-av.h240 {
-  background: hsl(240 38% 40%);
+.island .wp-chip-av.h240 {
+  --av-h: 240deg;
 }
-.wp-chip-av.h270 {
-  background: hsl(270 36% 40%);
+.island .wp-chip-av.h270 {
+  --av-h: 270deg;
 }
-.wp-chip-av.h300 {
-  background: hsl(300 38% 39%);
+.island .wp-chip-av.h300 {
+  --av-h: 300deg;
 }
-.wp-chip-av.h330 {
-  background: hsl(330 40% 38%);
+.island .wp-chip-av.h330 {
+  --av-h: 330deg;
 }
 .island .volume-slider {
   accent-color: var(--accent);
   min-width: 90px;
 }
 @media (max-width: 700px) {
-  .wp-call-dock {
+  .island .wp-call-dock {
     flex-wrap: nowrap;
     overflow-x: auto;
     padding-bottom: 4px;
   }
-  .wp-dock-chip {
+  .island .wp-dock-chip {
     flex: none;
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .wp-dock-chip[data-state="held"] {
+  .island .wp-dock-chip[data-state="held"] {
     animation: none;
   }
 }
@@ -5555,7 +5578,7 @@ dialog.wp-lightbox img {
   font-family:
     ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono",
     monospace;
-  font-size: 0.72rem;
+  font-size: var(--text-2xs);
 }
 #log li[data-level="warn"] {
   color: var(--warn);
@@ -5590,14 +5613,14 @@ dialog.wp-lightbox img {
 }
 .island .history .when {
   color: var(--muted);
-  font-size: 0.72rem;
+  font-size: var(--text-2xs);
   margin-inline-start: auto;
   font-variant-numeric: tabular-nums;
 }
 .island .history .redial,
 .island .history .save {
   padding: 0 6px;
-  font-size: 0.72rem;
+  font-size: var(--text-2xs);
 }
 .island .contacts,
 .island .vm {
@@ -5618,7 +5641,7 @@ dialog.wp-lightbox img {
 .island .contacts .number,
 .island .contacts .origin {
   color: var(--muted);
-  font-size: 0.72rem;
+  font-size: var(--text-2xs);
 }
 .island .contacts .call {
   margin-inline-start: auto;
@@ -5650,7 +5673,7 @@ dialog.wp-lightbox img {
 .island .vm .len,
 .island .vm .when {
   color: var(--muted);
-  font-size: 0.72rem;
+  font-size: var(--text-2xs);
 }
 .island .vm .when {
   margin-inline-start: auto;
@@ -5706,7 +5729,7 @@ dialog.wp-lightbox img {
     translate: 0 -8px;
   }
 }
-#wp-sse-live {
+.island #wp-sse-live {
   position: fixed;
   right: 0.75rem;
   bottom: 0.75rem;
@@ -5741,7 +5764,7 @@ dialog.wp-lightbox img {
   max-height: 8rem;
   overflow-y: auto;
 }
-.wp-captions-head {
+.island .wp-captions-head {
   display: flex;
   justify-content: space-between;
   align-items: baseline;
@@ -5749,21 +5772,21 @@ dialog.wp-lightbox img {
   margin-top: 0.6rem;
   flex-wrap: wrap;
 }
-.wp-captions-title {
-  font-size: 0.78rem;
+.island .wp-captions-title {
+  font-size: var(--text-xs);
   font-weight: 600;
   color: var(--muted);
   letter-spacing: 0.02em;
 }
-.wp-captions-locality {
-  font-size: 0.72rem;
+.island .wp-captions-locality {
+  font-size: var(--text-2xs);
   color: var(--muted);
 }
-.wp-caption-line {
+.island .wp-caption-line {
   padding: 1px 0;
   overflow-wrap: anywhere;
 }
-.wp-caption-line + .wp-caption-line {
+.island .wp-caption-line + .wp-caption-line {
   border-top: 1px solid var(--border);
   @supports (color: color-mix(in lab, red, red)) {
     border-top: 1px solid color-mix(in srgb, var(--border) 55%, transparent);
