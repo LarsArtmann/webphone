@@ -628,7 +628,11 @@ def journey_island_scope(driver, base: str, c: Check) -> None:
     try:
         wait(driver, lambda d: d.find_elements("css selector", ".island .card"))
         wait(driver, lambda d: d.find_elements("css selector", "#tab-content"))
-        wait(driver, lambda d: d.find_elements("css selector", "#wp-sse-live"), timeout=15)
+        wait(
+            driver,
+            lambda d: d.find_elements("css selector", "#wp-sse-live"),
+            timeout=15,
+        )
         probe = driver.execute_script(ISLAND_SCOPE_PROBE)
         ok, detail = scope_verdict(probe)
         c.ok("J11 island generic classes stay scoped to .island", ok, detail)
@@ -636,7 +640,11 @@ def journey_island_scope(driver, base: str, c: Check) -> None:
         c.ok("J12 live dot is styled though it sits outside .island", ok, detail)
     except Exception as err:  # noqa: BLE001 - journey assertion failure, not control flow
         c.ok("J11 island generic classes stay scoped to .island", False, str(err)[:120])
-        c.ok("J12 live dot is styled though it sits outside .island", False, str(err)[:120])
+        c.ok(
+            "J12 live dot is styled though it sits outside .island",
+            False,
+            str(err)[:120],
+        )
 
 
 def wav_silence(seconds: float = 0.6, rate: int = 8000) -> bytes:
@@ -1179,11 +1187,11 @@ def self_test() -> int:
         }
     }
     check("dot verdict accepts the body-level fixed dot", dot_verdict(styled_dot)[0])
-    check(
-        "dot verdict reports a missing dot", not dot_verdict({"sseDot": None})[0]
-    )
+    check("dot verdict reports a missing dot", not dot_verdict({"sseDot": None})[0])
     unstyled_dot = {
-        "sseDot": dict(styled_dot["sseDot"], position="static", width="auto", radius="0px")
+        "sseDot": dict(
+            styled_dot["sseDot"], position="static", width="auto", radius="0px"
+        )
     }
     check(
         "dot verdict rejects an unstyled (mis-scoped) dot",
