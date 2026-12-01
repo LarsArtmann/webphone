@@ -150,6 +150,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   a `nix flake check --no-build` precondition now fails an eval-red
   main immediately — previously such a tree passed every step-1 check
   and cost a full buildflow cycle before step 4 caught it.
+- **CSS review sweep (shell + island stylesheets)**: every generic
+  island selector (`.card`, `.badge`, `.hint`, `.status`, `.toast`, the
+  `primary`/`ghost`/`small` keys, ~96 selectors) is now scoped under
+  `.island`, so the phone's look can no longer leak into the tabs or be
+  inherited by a library component shipping the same class name (pinned
+  by `TestIslandGenericSelectorsAreScoped`); the SSE live dot sits above
+  the mobile bottom tab bar instead of hidden beneath it; one `.wp-chip`
+  rule replaces two competing definitions; the three metadata chips and
+  the note-saved/status lines share one rule; focus rings and the dock's
+  sticky offset ride the design tokens instead of literals; dead rules
+  (`.wp-link`, `.wp-fax-dir`, `.passkey-breakglass`, an unused grid
+  token) are gone. No markup changed.
 
 ## [2.15.0] - 2026-11-21
 
