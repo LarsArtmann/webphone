@@ -533,6 +533,76 @@ def journey_palette(driver, base: str, c: Check) -> None:
         c.ok("J10 Ctrl+K opens the palette", False, str(err)[:120])
 
 
+# The island's generic class names (card, badge, button.primary ...) are
+# scoped to .island: inside the island they resolve to the token surfaces,
+# and the SAME class names inside the tab region carry none of that look.
+# The scoping is pinned textually by TestIslandGenericSelectorsAreScoped;
+# this probe pins it in a real browser's cascade.
+ISLAND_SCOPE_PROBE = r"""
+const root = document.querySelector("#tab-content");
+const island = document.querySelector(".island");
+if (!root || !island) { return {error: "no #tab-content or .island"}; }
+const probe = (parent, cls) => {
+  const el = document.createElement("div");
+  el.className = cls;
+  el.textContent = "probe";
+  parent.appendChild(el);
+  const cs = getComputedStyle(el);
+  const out = {
+    bg: cs.backgroundColor,
+    color: cs.color,
+    radius: cs.borderTopLeftRadius,
+    borderWidth: cs.borderTopWidth,
+  };
+  el.remove();
+  return out;
+};
+const reference = document.createElement("div");
+reference.style.background = "var(--surface)";
+document.body.appendChild(reference);
+const surface = getComputedStyle(reference).backgroundColor;
+reference.remove();
+return {
+  surface,
+  islandCard: probe(island, "card"),
+  tabCard: probe(root, "card"),
+  islandBadge: probe(island, "badge"),
+  tabBadge: probe(root, "badge"),
+};
+"""
+
+
+def scope_verdict(probe: dict) -> tuple[bool, str]:
+    """Pure decision over one ISLAND_SCOPE_PROBE result (self-tested)."""
+    if "error" in probe:
+        return False, probe["error"]
+    card = probe["islandCard"]
+    tab_card = probe["tabCard"]
+    badge = probe["islandBadge"]
+    tab_badge = probe["tabBadge"]
+    transparent = "rgba(0, 0, 0, 0)"
+    ok_card = card["bg"] == probe["surface"] and card["borderWidth"] != "0px"
+    ok_tab_card = tab_card["bg"] == transparent and tab_card["borderWidth"] == "0px"
+    ok_badge = badge["radius"] == "999px" and tab_badge["radius"] == "0px"
+    detail = (
+        f"surface={probe['surface']} islandCard={card} tabCard={tab_card} "
+        f"islandBadge={badge} tabBadge={tab_badge}"
+    )
+    return ok_card and ok_tab_card and ok_badge, detail
+
+
+def journey_island_scope(driver, base: str, c: Check) -> None:
+    driver.get(base + "/")
+    try:
+        wait(driver, lambda d: d.find_elements("css selector", ".island .card"))
+        wait(driver, lambda d: d.find_elements("css selector", "#tab-content"))
+        probe = driver.execute_script(ISLAND_SCOPE_PROBE)
+        ok, detail = scope_verdict(probe)
+        c.ok("J11 island generic classes stay scoped to .island", ok, detail)
+    except Exception as err:  # noqa: BLE001 - journey assertion failure, not control flow
+        c.ok("J11 island generic classes stay scoped to .island", False, str(err)[:120])
+
+
 def wav_silence(seconds: float = 0.6, rate: int = 8000) -> bytes:
     """A minimal valid WAV (PCM16 mono) of silence — enough for
     Chromium to keep an <audio> element playing."""
@@ -1030,7 +1100,22 @@ def self_test() -> int:
         and b'name="to"\r\n\r\n+123' in body,
     )
     check("free port binds", isinstance(free_port(), int))
-    print(f"self-test: {2 - failures} passed, {failures} failed")
+    scoped = {
+        "surface": "rgb(20, 23, 29)",
+        "islandCard": {"bg": "rgb(20, 23, 29)", "color": "x", "radius": "16px", "borderWidth": "1px"},
+        "tabCard": {"bg": "rgba(0, 0, 0, 0)", "color": "x", "radius": "0px", "borderWidth": "0px"},
+        "islandBadge": {"bg": "y", "color": "x", "radius": "999px", "borderWidth": "1px"},
+        "tabBadge": {"bg": "y", "color": "x", "radius": "0px", "borderWidth": "0px"},
+    }
+    check("scope verdict accepts a scoped cascade", scope_verdict(scoped)[0])
+    leaked = dict(scoped)
+    leaked["tabCard"] = dict(scoped["tabCard"], bg="rgb(20, 23, 29)")
+    check("scope verdict rejects a leaked card", not scope_verdict(leaked)[0])
+    unstyled = dict(scoped)
+    unstyled["islandBadge"] = dict(scoped["islandBadge"], radius="0px")
+    check("scope verdict rejects an unstyled island badge", not scope_verdict(unstyled)[0])
+    check("scope verdict reports a missing shell", not scope_verdict({"error": "no"})[0])
+    print(f"self-test: {7 - failures} passed, {failures} failed")
     return 1 if failures else 0
 
 
@@ -1159,6 +1244,7 @@ def main() -> int:
             journey_snippet_fill(driver, base, c, "workflow snippet body")
             journey_contacts(driver, base, c, "Browser Contact", "+441632960805")
             journey_palette(driver, base, c)
+            journey_island_scope(driver, base, c)
             journey_styled_404(driver, base, c)
             journey_language_cookie(driver, base, c)
             # The ownership-model journeys (config-file boot: the admin

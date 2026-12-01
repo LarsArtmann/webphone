@@ -150,9 +150,9 @@ func EnrollPage(props EnrollProps) templ.Component {
 }
 
 // enrollHead is the enroll page's minimal head payload: theme applied
-// pre-paint (same-origin, CSP-clean), the island stylesheet (the page
-// reuses its .island/.card/.hint element styles — it IS an island-shaped
-// page, just without the island runtime), and the CSRF meta the module
+// pre-paint (same-origin, CSP-clean), the one product stylesheet (the
+// page reuses the island rules in its PHONE ISLAND section — it IS an
+// island-shaped page, just without the island runtime), and the CSRF meta the module
 // reads. No modulepreload list here: the page fetches exactly two small
 // modules, discovered at the single script tag at the end of body.
 func enrollHead(props EnrollProps) templ.Component {
@@ -172,7 +172,7 @@ func enrollHead(props EnrollProps) templ.Component {
 		}
 		ctx = templ.InitializeContext(ctx)
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 7, "<script src=\"/assets/theme-preload.js\"></script><link rel=\"stylesheet\" href=\"/assets/island/style.css\"><meta name=\"csrf-token\" content=\"")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 7, "<script src=\"/assets/theme-preload.js\"></script><link rel=\"stylesheet\" href=\"/assets/app.css\"><meta name=\"csrf-token\" content=\"")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}

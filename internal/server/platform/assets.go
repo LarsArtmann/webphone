@@ -30,7 +30,7 @@ func (p *Hub) Assets() http.Handler {
 	vendorServer := http.FileServerFS(assets.FS())
 
 	mux := http.NewServeMux()
-	// /assets/island/... → the island tree (app/*.js, style.css)
+	// /assets/island/... → the island tree (app/*.js, icons, manifest)
 	mux.Handle("/assets/island/", http.StripPrefix("/assets/island/", fileServer))
 	// /assets/vendor/... → vendored sip.min.js + license notice
 	mux.Handle("/assets/vendor/", http.StripPrefix("/assets/", vendorServer))

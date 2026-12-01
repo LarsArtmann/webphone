@@ -2,32 +2,41 @@ package assets
 
 import (
 	"os"
-	"path/filepath"
 	"regexp"
 	"strings"
 	"testing"
 )
+
+// shellOwnedClasses lists the shell's deliberately un-namespaced class
+// names: library-owned utilities app.css provides CSS for (sr-only for
+// layout.Base, tc-auto-grow for forms.Textarea) and htmx's indicator.
+var shellOwnedClasses = map[string]bool{
+	"sr-only":        true,
+	"tc-auto-grow":   true,
+	"htmx-indicator": true,
+	"htmx-request":   true,
+}
 
 var (
 	commentRe  = regexp.MustCompile(`(?s)/\*.*?\*/`)
 	selectorRe = regexp.MustCompile(`([^{};]+)\{`)
 )
 
-// TestStylesUseLogicalProperties keeps the two owned stylesheets
+// TestAppStylesUseLogicalProperties keeps the one owned stylesheet
 // RTL-ready (M24.5, idea L4): reading-flow spacing, borders and
 // alignment use LOGICAL properties (margin-inline-*, padding-inline-*,
 // border-inline-*, text-align: start) so a future RTL locale mirrors
 // correctly. Position offsets for fixed chrome (left:/right: anchors)
 // are exempt — they are deliberately physical placements, and the two
 // snippet/lightbox offsets already use inset-inline-*.
-func TestStylesUseLogicalProperties(t *testing.T) {
+func TestAppStylesUseLogicalProperties(t *testing.T) {
 	banned := []string{
 		"margin-left", "margin-right",
 		"padding-left", "padding-right",
 		"border-left", "border-right",
 		"text-align: left", "text-align: right",
 	}
-	for _, name := range []string{"app.css", filepath.Join("island", "style.css")} {
+	for _, name := range []string{"app.css"} {
 		raw, err := os.ReadFile(name)
 		if err != nil {
 			t.Fatalf("read %s: %v", name, err)
@@ -43,17 +52,17 @@ func TestStylesUseLogicalProperties(t *testing.T) {
 	}
 }
 
-// TestIslandGenericSelectorsAreScoped pins the cascade-layer contract
-// (island/style.css header): every island-owned selector that carries a
-// class must either sit under .island or use the wp- namespace. An
+// TestIslandGenericSelectorsAreScoped pins the PHONE ISLAND section's
+// contract (app.css): every island-owned selector that carries a class
+// must either sit under .island or use the wp- namespace. An
 // unscoped generic class (.card, .badge, .hint, .status ...) leaks into
 // the tab region, where unlayered rules beat every layered Tailwind
 // utility and a library component shipping the same class name would
 // silently inherit the island's look.
 func TestIslandGenericSelectorsAreScoped(t *testing.T) {
-	raw, err := os.ReadFile(filepath.Join("island", "style.css"))
+	raw, err := os.ReadFile("app.css")
 	if err != nil {
-		t.Fatalf("read island/style.css: %v", err)
+		t.Fatalf("read app.css: %v", err)
 	}
 	css := commentRe.ReplaceAllString(string(raw), "")
 	classRe := regexp.MustCompile(`\.([a-zA-Z_][\w-]*)`)
@@ -73,8 +82,17 @@ func TestIslandGenericSelectorsAreScoped(t *testing.T) {
 					namespaced = true
 				}
 			}
+			shellOnly := true
+			for _, c := range classes {
+				if !shellOwnedClasses[c[1]] {
+					shellOnly = false
+				}
+			}
+			if shellOnly {
+				continue
+			}
 			if !namespaced {
-				t.Errorf("island/style.css selector %q is a generic class outside .island — scope it or give it the wp- namespace", strings.TrimSpace(part))
+				t.Errorf("app.css selector %q is a generic class outside .island — scope it or give it the wp- namespace", strings.TrimSpace(part))
 			}
 		}
 	}

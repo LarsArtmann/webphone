@@ -630,7 +630,6 @@ func TestStaticAssetsServe(t *testing.T) {
 		// a one-sided regex drift at build time.
 		"/assets/island/app/calls.js":      "replace(/[^\\d+*#a-zA-Z]/g, \"\")",
 		"/assets/island/app/panels.js":     "replace(/[^\\d+*#a-zA-Z]/g, \"\")",
-		"/assets/island/style.css":         "#wp-sse-live",
 		"/assets/vendor/sip.min.js":        "UserAgent",
 		"/assets/login-page.js":            "api/session",
 		"/config.js":                       "window.PBX_CONFIG",
@@ -646,6 +645,39 @@ func TestStaticAssetsServe(t *testing.T) {
 		}
 		if !strings.Contains(string(body), wantContains) {
 			t.Errorf("%s: body does not contain %q", path, wantContains)
+		}
+	}
+}
+
+// TestAppStylesheetCarriesTheIslandRules pins the ONE-stylesheet merge
+// (2026-12-01): the phone island's rules ride app.css — the served
+// bytes must carry the island's fixed chrome (the SSE live dot) and its
+// scoped generic classes, and no island stylesheet may come back.
+func TestAppStylesheetCarriesTheIslandRules(t *testing.T) {
+	c := newClient(t)
+	for path, want := range map[string]string{
+		"/assets/app.css":               "#wp-sse-live",
+		"/assets/app.css:island":        ".island .card",
+		"/assets/app.css:keypad":        "#keypad button",
+		"/assets/island/style.css:gone": "",
+	} {
+		fetchPath := path
+		if i := strings.Index(path, ":"); i >= 0 {
+			fetchPath = path[:i]
+		}
+		resp, body := c.do(http.MethodGet, fetchPath, nil, "")
+		if strings.HasSuffix(path, ":gone") {
+			if resp.StatusCode != http.StatusNotFound {
+				t.Errorf("%s: status %d, want 404 (the island stylesheet was merged into app.css)", fetchPath, resp.StatusCode)
+			}
+			continue
+		}
+		if resp.StatusCode != http.StatusOK {
+			t.Errorf("%s: status %d", fetchPath, resp.StatusCode)
+			continue
+		}
+		if !strings.Contains(string(body), want) {
+			t.Errorf("%s: body does not contain %q", fetchPath, want)
 		}
 	}
 }

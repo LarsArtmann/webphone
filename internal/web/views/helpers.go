@@ -11,7 +11,7 @@ import (
 // AccentColor is the brand GREEN's Go-side one source: the favicon
 // brand-initial square (loginpage AccentColor) and the shell manifest's
 // dark theme-color render this exact value. The CSS design home is the
-// `--accent` token in app.css + island/style.css (the mirrored pair);
+// `--accent` token in app.css (one stylesheet since 2026-12-01);
 // those bytes and this constant are kept in sync by hand — a comment
 // beside each token names this constant. Owner ruling 2026-11-11: the
 // app is green, never a default-SaaS indigo.

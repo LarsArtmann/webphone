@@ -35,6 +35,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **One stylesheet for the whole product**: the phone island's own
+  stylesheet (`/assets/island/style.css`) is merged into `app.css` as
+  its `PHONE ISLAND` section. The duplicated token block (previously
+  mirrored and held in sync by a test), the duplicated reduced-motion
+  guard and the island-only tokens (`--led`, `--key`, `--key-down`,
+  `--danger-strong`) now have one home; the `/enroll` page links
+  `app.css`. Every island generic class is scoped under `.island`
+  (`TestIslandGenericSelectorsAreScoped`) and the theme blocks carry
+  the full set including the island's (`TestCSSThemeBlocksCarryTheFullSet`).
+  The island's DOM, modules and served bytes are unchanged — only where
+  its CSS lives.
 - **The watch lane replays the fleet-audit verify blocks (pareto
   T05)**: a new `audit-red-watch.sh` observer runs `audit-verify.sh` on
   the */15 schedule, so a rotted verify claim in `docs/review/libs/`

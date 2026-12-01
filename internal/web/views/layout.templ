@@ -394,8 +394,8 @@ templ sendIndicator() {
 // AFTER the htmx-config meta, so htmx sees it at startup and skips its
 // CSP-hostile inline indicator styles — then the SSE + idiomorph
 // extension bundle in ONE request (cqrshtmx.HTMXExtensionsHandler behind
-// /htmx-ext.js), the island stylesheet (after app.css so its element
-// rules win), and the tiny shell script that tracks the active nav item
+// /htmx-ext.js), the adopted-component stylesheet (tw.css, after app.css),
+// and the tiny shell script that tracks the active nav item
 // across partial swaps.
 templ headExtras(csrfToken string) {
 	// M19: layout.Base hardcodes `width=device-width, initial-scale=1.0`
@@ -424,7 +424,6 @@ templ headExtras(csrfToken string) {
 	/>
 	<script src="/htmx.min.js" defer></script>
 	<script src="/htmx-ext.js" defer></script>
-	<link rel="stylesheet" href="/assets/island/style.css"/>
 	<link rel="stylesheet" href="/assets/tw.css"/>
 	<script src="/assets/shell.js" defer></script>
 }
