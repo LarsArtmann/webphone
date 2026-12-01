@@ -14,6 +14,7 @@ import (
 	"os"
 	"path/filepath"
 	"sort"
+	"strings"
 	"time"
 
 	"encoding/json/jsontext"
@@ -386,16 +387,19 @@ func printCheckReport(w io.Writer, c checkClassification, confirmationsPath stri
 	if confirmationsPath != "" {
 		source = confirmationsPath
 	}
-	fmt.Fprintf(w, "legacy contacts check\n")
-	fmt.Fprintf(w, "  legacy total        %d\n", c.LegacyTotal)
-	fmt.Fprintf(w, "  in both worlds      %d\n", c.InBoth)
-	fmt.Fprintf(w, "  legacy-only         %d\n", c.LegacyOnly)
-	fmt.Fprintf(w, "  unparseable         %d\n", c.Unparseable)
-	fmt.Fprintf(w, "  new-world total     %d\n", c.NewWorldTotal)
-	fmt.Fprintf(w, "  confirmed losses    %d  %s\n", c.ConfirmedCount, source)
-	fmt.Fprintf(w, "  unconfirmed         %d\n", len(c.Unconfirmed))
-	for _, r := range c.Unconfirmed {
-		fmt.Fprintf(w, "    owner=%s phone=%q name=%q created=%s\n", r.Owner, r.Phone, r.Name, r.CreatedAtISO)
+	lines := []string{
+		"legacy contacts check",
+		fmt.Sprintf("  legacy total        %d", c.LegacyTotal),
+		fmt.Sprintf("  in both worlds      %d", c.InBoth),
+		fmt.Sprintf("  legacy-only         %d", c.LegacyOnly),
+		fmt.Sprintf("  unparseable         %d", c.Unparseable),
+		fmt.Sprintf("  new-world total     %d", c.NewWorldTotal),
+		fmt.Sprintf("  confirmed losses    %d  %s", c.ConfirmedCount, source),
+		fmt.Sprintf("  unconfirmed         %d", len(c.Unconfirmed)),
 	}
-	return nil
+	for _, r := range c.Unconfirmed {
+		lines = append(lines, fmt.Sprintf("    owner=%s phone=%q name=%q created=%s", r.Owner, r.Phone, r.Name, r.CreatedAtISO))
+	}
+	_, err := fmt.Fprintln(w, strings.Join(lines, "\n"))
+	return err
 }
