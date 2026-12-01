@@ -124,7 +124,7 @@
   font-size: 1rem;
 }
 
-.app {
+.island .app{
   max-width: none;
   margin: 0;
   padding: 0;
@@ -132,7 +132,7 @@
 
 /* --- top bar: brand, language, line light ------------------------------ */
 
-.topbar {
+.island .topbar{
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -141,7 +141,7 @@
   padding: 0 2px;
 }
 
-.brand {
+.island .brand{
   display: inline-flex;
   align-items: center;
   gap: 9px;
@@ -150,17 +150,17 @@
   letter-spacing: -0.01em;
 }
 
-.brand-mark {
+.island .brand-mark{
   width: 26px;
   height: 26px;
   flex: none;
 }
 
-.brand-mark .mark-bg {
+.island .brand-mark .mark-bg{
   fill: var(--accent);
 }
 
-.brand-mark .mark-fg {
+.island .brand-mark .mark-fg{
   fill: var(--on-accent);
 }
 
@@ -175,7 +175,7 @@
 }
 
 /* The line light: one glanceable indicator for the whole connection. */
-.status {
+.island .status{
   display: inline-flex;
   align-items: center;
   gap: 7px;
@@ -188,7 +188,7 @@
   white-space: nowrap;
 }
 
-.status::before {
+.island .status::before{
   content: "";
   width: 8px;
   height: 8px;
@@ -197,18 +197,18 @@
   flex: none;
 }
 
-.status-registered {
+.island .status-registered{
   color: var(--ok);
   border-color: color-mix(in srgb, var(--ok) 45%, transparent);
   background: color-mix(in srgb, var(--ok) 10%, var(--surface-2));
 }
 
-.status-registered::before {
+.island .status-registered::before{
   background: var(--ok);
   box-shadow: 0 0 6px color-mix(in srgb, var(--ok) 70%, transparent);
 }
 
-.status-offline {
+.island .status-offline{
   color: var(--muted);
 }
 
@@ -218,7 +218,7 @@
  * faint so the card's other content keeps its voice. The [hidden]
  * guard matters: the UA's hidden rule must always win over the display
  * below. */
-.offline-banner {
+.island .offline-banner{
   display: flex;
   align-items: center;
   gap: 8px;
@@ -232,7 +232,7 @@
   font-weight: 500;
 }
 
-.offline-banner::before {
+.island .offline-banner::before{
   content: "";
   width: 8px;
   height: 8px;
@@ -242,13 +242,13 @@
   animation: wp-state-pulse 1.2s ease-in-out infinite;
 }
 
-.offline-banner[hidden] {
+.island .offline-banner[hidden]{
   display: none;
 }
 
 /* --- cards and sections ------------------------------------------------- */
 
-.card {
+.island .card{
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
@@ -322,7 +322,7 @@
   outline-offset: var(--focus-ring-offset);
 }
 
-button.primary {
+.island button.primary{
   background: var(--accent);
   border-color: var(--accent);
   color: var(--on-accent);
@@ -330,12 +330,12 @@ button.primary {
   width: 100%;
 }
 
-button.primary:hover {
+.island button.primary:hover{
   background: var(--accent-strong);
   border-color: var(--accent-strong);
 }
 
-button.danger {
+.island button.danger{
   background: var(--danger);
   border-color: var(--danger);
   color: var(--on-accent);
@@ -398,38 +398,38 @@ button.danger {
   margin-bottom: 14px;
 }
 
-button.danger:hover {
+.island button.danger:hover{
   background: var(--danger-strong);
   border-color: var(--danger-strong);
 }
 
-button.ghost {
+.island button.ghost{
   background: transparent;
 }
 
-button.ghost:hover {
+.island button.ghost:hover{
   background: var(--surface-2);
 }
 
-button.small {
+.island button.small{
   padding: 4px 10px;
   font-size: 0.78rem;
   margin-inline-start: 8px;
   border-radius: var(--radius);
 }
 
-.hint {
+.island .hint{
   color: var(--muted);
   font-size: 0.8rem;
 }
 
-.whoami {
+.island .whoami{
   font-size: 0.85rem;
   color: var(--muted);
   margin-bottom: 16px;
 }
 
-.whoami strong {
+.island .whoami strong{
   color: var(--text);
   font-variant-numeric: tabular-nums;
 }
@@ -448,7 +448,7 @@ button.small {
 
 /* Audio output picker: hidden by default, unhidden by audioout.js only
    when setSinkId exists and more than one physical output was found. */
-.audio-out {
+.island .audio-out{
   display: flex;
   align-items: center;
   gap: 8px;
@@ -457,7 +457,7 @@ button.small {
   margin-bottom: 12px;
 }
 
-.audio-out select {
+.island .audio-out select{
   font-size: 0.8rem;
   padding: 4px 8px;
   border: 1px solid var(--border);
@@ -481,7 +481,7 @@ button.small {
   font-variant-numeric: tabular-nums;
 }
 
-#dial-form .primary {
+.island #dial-form .primary{
   width: auto;
   white-space: nowrap;
 }
@@ -549,7 +549,7 @@ button.small {
   white-space: nowrap;
 }
 
-.dial-error {
+.island .dial-error{
   color: var(--danger);
   margin: 8px 0 0;
 }
@@ -575,26 +575,26 @@ button.small {
 
 /* --- call cards ----------------------------------------------------------- */
 
-.call-state {
+.island .call-state{
   margin: 20px 0 8px;
   font-size: 0.95rem;
 }
 
-.call-state .target {
+.island .call-state .target{
   display: block;
   color: var(--muted);
   font-size: 0.85rem;
   margin-top: 2px;
 }
 
-.controls {
+.island .controls{
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
   margin-bottom: 8px;
 }
 
-.call-card {
+.island .call-card{
   margin-top: 16px;
   padding: 14px;
   border: 1px solid var(--border);
@@ -602,7 +602,7 @@ button.small {
   background: var(--surface-2);
 }
 
-.call-card.focused {
+.island .call-card.focused{
   border-color: var(--accent);
   background: color-mix(in srgb, var(--accent) 8%, var(--surface-2));
 }
@@ -615,33 +615,33 @@ button.small {
 
 /* Operator disposition confirm (issue #6): the ask line plus the three
    verdict chips ride the .controls flex row; the ask is muted copy. */
-.disposition-row {
+.island .disposition-row{
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 6px;
 }
 
-.disposition-ask {
+.island .disposition-ask{
   color: var(--muted);
   font-size: 0.92em;
 }
 
 /* Post-call note editor (issue #11): the hangup moment writes the same
    slot History renders; the editor takes the controls row's own line. */
-.call-note-row {
+.island .call-note-row{
   display: flex;
   flex: 1 1 100%;
   flex-direction: column;
   gap: 6px;
 }
 
-.call-note-input {
+.island .call-note-input{
   width: 100%;
   resize: vertical;
 }
 
-.call-note-saved {
+.island .call-note-saved{
   color: var(--muted);
   font-size: 0.92em;
 }
@@ -649,12 +649,12 @@ button.small {
 /* The autosave status line (2026-11-18): quiet feedback while the
    owner types — "Saving…"/"Saved"/"Not saved". Same voice as the
    saved line, one step removed. */
-.call-note-status {
+.island .call-note-status{
   color: var(--muted);
   font-size: 0.92em;
 }
 
-.call-note-status:empty {
+.island .call-note-status:empty{
   display: none;
 }
 
@@ -663,18 +663,18 @@ button.small {
   animation: none;
 }
 
-.call-card .call-state {
+.island .call-card .call-state{
   margin: 0 0 10px;
 }
 
-.call-card .call-state-text {
+.island .call-card .call-state-text{
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
 
 /* State chip: the dot's color + motion carries the call state at a
    glance (data-state set by renderCalls). */
-.call-card .call-state-text::before {
+.island .call-card .call-state-text::before{
   content: "";
   display: inline-block;
   width: 8px;
@@ -684,29 +684,28 @@ button.small {
   background: var(--muted);
 }
 
-.call-card[data-state="ringing"] .call-state-text::before {
+.island .call-card[data-state="ringing"] .call-state-text::before{
   background: var(--accent-strong);
   animation: wp-state-pulse 1.2s ease-in-out infinite;
 }
 
-.call-card[data-state="established"] .call-state-text::before {
+.island .call-card[data-state="established"] .call-state-text::before{
   background: var(--ok);
 }
 
-.call-card[data-state="held"] .call-state-text::before {
+.island .call-card[data-state="held"] .call-state-text::before{
   background: var(--warn);
 }
 
 /* Pending hold transitions pulse: the UI says WORK, not the hoped-for
  * end state (calls.js sets data-state to holding/resuming only while
  * the re-INVITE is in flight). */
-.call-card[data-state="holding"] .call-state-text::before,
-.call-card[data-state="resuming"] .call-state-text::before {
+.island .call-card[data-state="holding"] .call-state-text::before,.island .call-card[data-state="resuming"] .call-state-text::before{
   background: var(--accent-strong);
   animation: wp-state-pulse 1.2s ease-in-out infinite;
 }
 
-.call-card[data-state="ending"] .call-state-text::before {
+.island .call-card[data-state="ending"] .call-state-text::before{
   background: var(--muted);
 }
 
@@ -717,10 +716,7 @@ button.small {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .call-card[data-state="ringing"] .call-state-text::before,
-  .call-card[data-state="holding"] .call-state-text::before,
-  .call-card[data-state="resuming"] .call-state-text::before,
-  .offline-banner::before {
+  .island .call-card[data-state="ringing"] .call-state-text::before,.island .call-card[data-state="holding"] .call-state-text::before,.island .call-card[data-state="resuming"] .call-state-text::before,.island .offline-banner::before{
     animation: none;
   }
 }
@@ -928,7 +924,7 @@ button.small {
 
 /* Per-call volume on the expanded card (the shared remote-audio element
    plays exactly the focused call). */
-.volume-slider {
+.island .volume-slider{
   accent-color: var(--accent);
   min-width: 90px;
 }
@@ -955,7 +951,7 @@ button.small {
 
 /* --- incoming call ------------------------------------------------------------ */
 
-.incoming {
+.island .incoming{
   margin-top: 20px;
   padding: 14px;
   border: 1px solid var(--accent);
@@ -978,7 +974,7 @@ button.small {
    row is one queued caller with its own answer/reject pair. Quieter
    than slot 1 — the pulse stays on the banner that owns the pinned
    ids — but every row answers the same phone vernacular. */
-.incoming-slot {
+.island .incoming-slot{
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -989,13 +985,13 @@ button.small {
   flex-wrap: wrap;
 }
 
-.incoming-slot-from {
+.island .incoming-slot-from{
   overflow-wrap: anywhere;
 }
 
 /* --- panels (contacts, history, voicemail, ICE, log) --------------------------- */
 
-.log-wrap {
+.island .log-wrap{
   margin-top: 14px;
   font-size: 0.8rem;
   color: var(--muted);
@@ -1003,18 +999,18 @@ button.small {
   padding-top: 10px;
 }
 
-.log-wrap summary {
+.island .log-wrap summary{
   cursor: pointer;
   font-weight: 550;
   color: var(--text);
   user-select: none;
 }
 
-.log-wrap summary .badge {
+.island .log-wrap summary .badge{
   margin-inline-start: 8px;
 }
 
-.badge {
+.island .badge{
   display: inline-block;
   padding: 1px 8px;
   border-radius: 999px;
@@ -1044,87 +1040,84 @@ button.small {
   color: var(--danger);
 }
 
-.remember {
+.island .remember{
   display: flex;
   align-items: center;
   gap: 8px;
 }
 
-.remember input {
+.island .remember input{
   width: auto;
   margin-top: 0;
 }
 
-.history {
+.island .history{
   list-style: none;
   padding: 8px 0 0;
   margin: 0;
   font-size: 0.8rem;
 }
 
-.history li {
+.island .history li{
   display: flex;
   gap: 10px;
   align-items: baseline;
   padding: 4px 0;
 }
 
-.history .dir {
+.island .history .dir{
   color: var(--accent);
   width: 1em;
 }
 
-.history .when {
+.island .history .when{
   color: var(--muted);
   font-size: 0.72rem;
   margin-inline-start: auto;
   font-variant-numeric: tabular-nums;
 }
 
-.history .redial,
-.history .save {
+.island .history .redial,.island .history .save{
   padding: 0 6px;
   font-size: 0.72rem;
 }
 
-.contacts,
-.vm {
+.island .contacts,.island .vm{
   list-style: none;
   padding: 8px 0 0;
   margin: 0;
   font-size: 0.8rem;
 }
 
-.contacts li {
+.island .contacts li{
   display: flex;
   gap: 10px;
   align-items: baseline;
   padding: 4px 0;
 }
 
-.contacts .name {
+.island .contacts .name{
   font-weight: 600;
 }
 
-.contacts .number,
-.contacts .origin {
+.island .contacts .number,.island .contacts .origin{
   color: var(--muted);
   font-size: 0.72rem;
 }
 
-.contacts .call {
+.island .contacts .call{
   margin-inline-start: auto;
   padding: 0 8px;
 }
 
-.vm-toolbar {
+.island .vm-toolbar{
   display: flex;
   gap: 8px;
   align-items: center;
   padding-top: 8px;
 }
 
-.vm li {
+.island .vm li{
   display: flex;
   gap: 8px;
   align-items: baseline;
@@ -1132,31 +1125,30 @@ button.small {
   border-bottom: 1px solid var(--border);
 }
 
-.vm li:last-child {
+.island .vm li:last-child{
   border-bottom: none;
 }
 
-.vm li.unread .caller {
+.island .vm li.unread .caller{
   font-weight: 650;
   color: var(--text);
 }
 
-.vm .caller {
+.island .vm .caller{
   font-weight: 550;
 }
 
-.vm .len,
-.vm .when {
+.island .vm .len,.island .vm .when{
   color: var(--muted);
   font-size: 0.72rem;
 }
 
-.vm .when {
+.island .vm .when{
   margin-inline-start: auto;
   font-variant-numeric: tabular-nums;
 }
 
-.ice {
+.island .ice{
   padding: 8px 0 0;
   font-family:
     ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono",
@@ -1165,7 +1157,7 @@ button.small {
   white-space: pre-wrap;
 }
 
-.ice .hintline {
+.island .ice .hintline{
   color: var(--muted);
   margin-top: 3px;
 }
@@ -1184,7 +1176,7 @@ button.small {
   z-index: 100;
 }
 
-.toast {
+.island .toast{
   padding: 10px 14px;
   border: 1px solid var(--border);
   border-inline-start-width: 3px;
@@ -1196,15 +1188,15 @@ button.small {
   cursor: pointer;
 }
 
-.toast-ok {
+.island .toast-ok{
   border-inline-start-color: var(--ok);
 }
 
-.toast-warn {
+.island .toast-warn{
   border-inline-start-color: var(--warn);
 }
 
-.toast-error {
+.island .toast-error{
   border-inline-start-color: var(--danger);
 }
 
@@ -1217,7 +1209,7 @@ button.small {
   }
 }
 
-.toast {
+.island .toast{
   animation: toast-in var(--dur) var(--ease) both;
 }
 
@@ -1231,7 +1223,7 @@ button.small {
     scroll-behavior: auto !important;
   }
 
-  .incoming {
+  .island .incoming{
     animation: none;
   }
 
@@ -1276,7 +1268,7 @@ button.small {
 
 /* Live-call transcript (calls.js): the streamed text under a call card.
    Class-scoped, never a bare element rule (the cascade-layer contract). */
-.call-transcript {
+.island .call-transcript{
   margin-top: 0.5rem;
   font-size: 0.9rem;
   white-space: pre-wrap;
@@ -1322,13 +1314,13 @@ button.small {
 /* Confirmed-persistence marker (calls.js): the muted "saved to History"
    count under the live transcript. Hidden until the first save the
    server accepted — the island shows only confirmed state. */
-.call-transcript-saved {
+.island .call-transcript-saved{
   margin-top: 0.25rem;
   font-size: 0.8rem;
   opacity: 0.75;
 }
 
-.vm-transcript {
+.island .vm-transcript{
   margin-inline-start: 0.5rem;
   font-size: 0.85rem;
   white-space: pre-wrap;
