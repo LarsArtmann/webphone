@@ -62,7 +62,7 @@ func TestIslandGenericSelectorsAreScoped(t *testing.T) {
 		if strings.HasPrefix(prelude, "@") || strings.HasPrefix(prelude, ":root") {
 			continue
 		}
-		for _, part := range strings.Split(prelude, ",") {
+		for part := range strings.SplitSeq(prelude, ",") {
 			classes := classRe.FindAllStringSubmatch(part, -1)
 			if len(classes) == 0 || strings.Contains(part, ".island") {
 				continue
