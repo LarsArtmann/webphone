@@ -35,6 +35,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **Commands carry their request's tracing metadata**: every command the
+  journal world dispatches (threads, faxes, dial windows and the other
+  owner-keyed aggregates) is stamped with the request id and correlation id
+  of the HTTP request that caused it, so journal and audit surfaces can tie
+  a command back to its request. `cqrs-lint` config: the feature profile is
+  pinned, twelve structurally inapplicable scorecard modules are recorded as
+  auditable waivers, and the owner-policy locked rules F003/F004/F005/F007
+  are enabled and kept visible instead of disabled.
 - **One stylesheet for the whole product**: the phone island's own
   stylesheet (`/assets/island/style.css`) is merged into `app.css` as
   its `PHONE ISLAND` section. The duplicated token block (previously
