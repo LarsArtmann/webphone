@@ -20,7 +20,7 @@
 # first red (fail fast — a red gate names its own fix).
 set -uo pipefail
 
-cd "$(git rev-parse --show-toplevel)"
+cd "$(git rev-parse --show-toplevel)" || exit 1
 
 ONLY=""
 SKIP=""

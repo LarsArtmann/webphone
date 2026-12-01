@@ -88,6 +88,7 @@ run_check() {
 	trap 'git worktree remove --force "${tmp:-}/wt" >/dev/null 2>&1 || true; rm -rf "${tmp:-}"' EXIT
 
 	git worktree add --detach "$tmp/wt" "$MERGE_BASE" >/dev/null 2>&1
+	# shellcheck disable=SC2086  # $tests is a whitespace-separated path list; the split is the point
 	if ! git diff "$MERGE_BASE" "$HEAD" -- $tests | git -C "$tmp/wt" apply --whitespace=nowarn -; then
 		say "APPLY-FAIL the test diff does not apply onto the merge base — rebase the fix train"
 		[ "${ARGV_EXPECT:-}" = "APPLY-FAIL" ] || [ -z "${ARGV_EXPECT:-}" ] || exit 4
@@ -103,6 +104,7 @@ run_check() {
 
 	say "running: go test -count=1 -timeout 300s $uniq_pkgs (base + test diff only)"
 	local rc=0
+	# shellcheck disable=SC2086  # space-separated package list; the split is the point
 	(cd "$tmp/wt" && GOTOOLCHAIN=local timeout 330 go test -count=1 -timeout 300s $uniq_pkgs) || rc=$?
 
 	case "$rc" in

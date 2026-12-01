@@ -112,7 +112,7 @@ sweep() {
 	local files=() f cls age oldest_age=-1 ready=0 blocked=0
 	while IFS= read -r f; do
 		files+=("$f")
-	done < <(ls "$dir"/*.md 2>/dev/null | grep -v '/INDEX\.md$' | sort)
+	done < <(find "$dir" -maxdepth 1 -name '*.md' ! -name 'INDEX.md' | sort)
 	local total=${#files[@]}
 	echo "pre-drain sweep over $total unarchived report(s) (pin: $MAX_UNARCHIVED; oldest-age pin: ${OLDEST_DAYS}d)"
 	echo

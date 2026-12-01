@@ -95,6 +95,7 @@ if [ -n "$REF" ]; then
 		exit 0
 	fi
 
+	# shellcheck disable=SC2086  # $owned is a newline-separated path list; the split is the point
 	full=$(git diff "$REF~1" "$REF" -- $owned | wc -l)
 	ws=$(git diff -w "$REF~1" "$REF" -- $owned | wc -l)
 

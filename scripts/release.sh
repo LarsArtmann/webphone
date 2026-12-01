@@ -30,7 +30,7 @@ set -euo pipefail
 VERSION="${1:-}"
 DRY_RUN=0
 RESUME_TAIL=0
-for arg in ${*:2}; do
+for arg in "${@:2}"; do
 	case "$arg" in
 	--dry-run) DRY_RUN=1 ;;
 	--resume-tail) RESUME_TAIL=1 ;;

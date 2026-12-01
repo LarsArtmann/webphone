@@ -228,7 +228,9 @@ jobs:
         run: go install github.com/LarsArtmann/art-dupl/cmd/art-dupl@v0.7.2
 
       - name: Fail on clone groups new since the baseline
-        run: "$(go env GOPATH)/bin/art-dupl check . -t 1 --baseline-path .art-dupl-baseline.json"
+        run: |
+          bin="$(go env GOPATH)/bin/art-dupl"
+          "$bin" check . -t 1 --baseline-path .art-dupl-baseline.json
 
   # False-green gate (SUPERB error-agents M5, advisory): a fix train's
   # new tests must FAIL on the merge base. continue-on-error keeps this
