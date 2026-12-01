@@ -4,7 +4,34 @@
 // disabled rule. One-off per-site rulings live as inline
 // //cqrs-lint:ignore(RULE) directives at the finding's line instead.
 // Re-enabling any entry below requires revisiting the named ruling.
+//
+// OWNER POLICY (ADR-0170, 2026-11-28): F003/F004/F005/F007/F032/S002/S003/
+// S006/D013/E021 are LOCKED. They may be disabled only under a
+// policy.owner-waivers entry that records the OWNER's accepted fallback, and
+// no reason anywhere in this file may cite a refused class (locality,
+// single-user, full-disk encryption, "schema v1", synchronous dispatch).
+// Webphone records NO owner waivers: F005 is simply enabled (zero findings
+// since the WithSchemaVersion(1) train) and F003/F004/F007 are enabled and
+// kept visible (info, low confidence) with their rulings in .buildflow.yml's
+// cqrs-lint policy block. Waive or adopt them by owner decision, never by
+// editing this file alone.
 {
+  // Pinned so auto-detection cannot drift (a new import silently flipping
+  // the profile changes which rules fire). `tracing` is deliberately NOT
+  // pinned: pinning "off" silences F003, which is a disable by another name.
+  "features": {
+    "store": "sqlite",
+    "command-flow": "commands",
+    "server": true,
+    "soft-delete": false,
+    "snapshot": "on",
+    "domain": "internal",
+    "monetary": "off",
+    "transport": true,
+    "server-local": false,
+    "async-bus": false,
+    "metaengine": true
+  },
   "rules": {
     "disable": [
       "C044",
@@ -13,10 +40,6 @@
       "B007",
       "D005",
       "E014",
-      "F003",
-      "F004",
-      "F005",
-      "F007",
       "F028"
     ],
     "disable-reasons": {
@@ -26,11 +49,78 @@
       "B007": "Explicit handler registrations ARE the route table here: each line carries its own limiter bucket (composeLimiter/contactsTemplLimiter/stateTemplLimiter classes) and middleware. AGENTS.md buckets the lanes explicitly; a loop or variadic indirection would hide the per-lane cost the buckets doctrine depends on.",
       "D005": "Detector misattribution: the rule takes the FIRST version-like token on any line mentioning go-cqrs-lite as the doc's version claim, so AGENTS.md lines naming sibling modules (metaengine v4.21.0 was the WithCapPerGroup release note; go.mod carries v4.23.0) false-positive. Evidence + repro drafted upstream (BuildFlow docs/drafts/cqrs-lint-d005-first-token-misattribution.md). Re-enable when the token-attachment fix ships.",
       "E014": "Read-your-writes is owned by the D7 awaitOwnWrite worker checkpoint (250ms budget) — AGENTS.md owns that ruling; this detector cannot see the projectionhost seam it wraps. Revisit only if awaitOwnWrite is ever retired.",
-      "F003": "OpenTelemetry declined by the go-appkit deep-dive ruling (docs/research/2026-10-23_go-appkit-deep-dive.html): this single-binary deployment does not operate distributed tracing.",
-      "F004": "Prometheus metrics exist via httputil.Metrics (/metrics latency histograms + status_class counters, AGENTS.md § Latency metrics). The rule looks for the cqrsprometheus.Setup module specifically and cannot see them.",
-      "F005": "Every event is stamped schema v1 (the WithSchemaVersion train, 2026-11-10); an upcaster registry is born with the FIRST v2 event, not before — registering one now would be an empty ritual. Re-enable at the first real schema change.",
-      "F007": "Command idempotency lives at the store level: sys.Dedup is the ONE CAS home (callsIdem/hooksIdem/fax replay guard, 1h TTLs, successes only). Dispatcher-level idempotency middleware would duplicate that capability.",
       "F028": "Logging is injected: slog loggers are threaded through handlers and Deps; slog.SetDefault is deliberately never used."
     }
+  },
+  // Scorecard refusals are AUDITABLE, not silencers: each row stays rendered
+  // under WAIVED with its revisit trigger. Only structurally inapplicable
+  // modules are waived here; every owner-policy default (encryption, signing,
+  // command lifecycle, middleware, OTel, Prometheus, schema declarations,
+  // scenario testing, derived catalogs, queue) stays MISSING on purpose until
+  // the owner adopts or waives it. `scheduling` is NOT waived: its F009
+  // advisory is keep-visible (the in-process D7 poll is not a durable timer).
+  "scorecard": {
+    "waivers": [
+      {
+        "key": "stack/bbolt",
+        "reason": "The deployment picks one engine in system.DeploymentConfig; the NixOS module provisions SQLite under dataDir and no bolt engine is composed.",
+        "trigger": "a deployment config selects the bolt engine"
+      },
+      {
+        "key": "stack/duckdb",
+        "reason": "No columnar or OLAP workload: Reports folds one bounded CDR page per request, never an analytics scan.",
+        "trigger": "an analytics query over more than the CDR fetch window appears"
+      },
+      {
+        "key": "stack/mysql",
+        "reason": "The deployment picks one engine in system.DeploymentConfig; the NixOS module provisions SQLite under dataDir and no MySQL engine is composed.",
+        "trigger": "a deployment config selects the MySQL engine"
+      },
+      {
+        "key": "stack/pebble",
+        "reason": "The deployment picks one engine in system.DeploymentConfig; the NixOS module provisions SQLite under dataDir and no pebble engine is composed.",
+        "trigger": "a deployment config selects the pebble engine"
+      },
+      {
+        "key": "stack/postgres",
+        "reason": "The deployment picks one engine in system.DeploymentConfig; the NixOS module provisions SQLite under dataDir and no postgres engine is composed.",
+        "trigger": "a deployment config selects the postgres engine"
+      },
+      {
+        "key": "stack/turso",
+        "reason": "The deployment picks one engine in system.DeploymentConfig; the NixOS module provisions SQLite under dataDir and no turso engine is composed.",
+        "trigger": "a deployment config selects the turso engine"
+      },
+      {
+        "key": "stack/metaengine",
+        "reason": "There is no plain stack composition to bridge: every journal world boots through system.New, which wires the engine itself.",
+        "trigger": "a stack/* preset import appears"
+      },
+      {
+        "key": "graph",
+        "reason": "No variable-depth traversal read model: every relation is owner-scoped and read by key or by bounded list.",
+        "trigger": "an N-hop or reachability query appears"
+      },
+      {
+        "key": "kv",
+        "reason": "Read models are metaengine Store collections folded from events; nothing is a plain typed key/value projection.",
+        "trigger": "a projection that is not an event fold needs storage"
+      },
+      {
+        "key": "listing",
+        "reason": "Streams are addressed by key and trimmed by TrimStream; no surface lists streams or classifies tombstone status.",
+        "trigger": "a stream-status or stream-inventory surface is needed"
+      },
+      {
+        "key": "deriver",
+        "reason": "No saga: no event triggers a downstream command chain.",
+        "trigger": "an event-to-command reaction rule appears"
+      },
+      {
+        "key": "watermill",
+        "reason": "No broker and no multi-process bus: the journal, the dispatcher and the projection host share one process.",
+        "trigger": "a second process consumes the journal"
+      }
+    ]
   }
 }

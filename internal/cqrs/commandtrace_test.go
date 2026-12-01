@@ -13,14 +13,8 @@ func TestNewTracedCommandCarriesRequestContext(t *testing.T) {
 	if err != nil {
 		t.Fatalf("parse stream id: %v", err)
 	}
-	requestID, err := cqrshtmx.ParseRequestID("01JABCDEFGH0123456789ABCDEF")
-	if err != nil {
-		t.Fatalf("parse request id: %v", err)
-	}
-	correlationID, err := cqrshtmx.ParseCorrelationID("01JABCDEFGH9876543210FEDCBA")
-	if err != nil {
-		t.Fatalf("parse correlation id: %v", err)
-	}
+	requestID := cqrshtmx.NewRequestID()
+	correlationID := cqrshtmx.NewCorrelationID()
 	ctx := cqrshtmx.WithRequestID(context.Background(), requestID)
 	ctx = cqrshtmx.WithCorrelationID(ctx, correlationID)
 
