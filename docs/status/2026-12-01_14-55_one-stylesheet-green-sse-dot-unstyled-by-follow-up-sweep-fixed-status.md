@@ -42,7 +42,7 @@
 
 ## d) TOTALLY FUCKED UP
 
-- **The SSE live dot was unstyled on green CI** (follow-up sweep, `4d824008`…`cb07c311` range): a mechanical `.island ` prefix landed in front of a comment that precedes `#wp-sse-live`, scoping a `<body>`-level element out of existence. Nothing failed: the scoping test accepts id-only selectors, the served-bytes test greps `#wp-sse-live` (still present), CI concluded success. Fixed by me in the working tree; the lesson is "a scope-everything rewrite must list its body-level exceptions first" and "a green suite is not a rendered page".
+- **The SSE live dot was unstyled on green CI** (follow-up sweep, `4d824008`…`cb07c311` range): a mechanical `.island` prefix landed in front of a comment that precedes `#wp-sse-live`, scoping a `<body>`-level element out of existence. Nothing failed: the scoping test accepts id-only selectors, the served-bytes test greps `#wp-sse-live` (still present), CI concluded success. Fixed by me in the working tree; the lesson is "a scope-everything rewrite must list its body-level exceptions first" and "a green suite is not a rendered page".
 - **Regenerated templ with the AGENTS.md-named compiler, not the go.mod one**: `@v0.3.1100` rewrote 15 unrelated generated files' version headers. Caught on `git status`, redone with v0.3.1118; no wrong bytes committed.
 - **Two compile errors in the rewritten tests** (`declared and not used: manual`, unused `path/filepath` import), found by the test run instead of `go vet` before it. Fixed in one round trip each.
 - **Duplicate map key in `server_test.go`** when I added a second `/assets/app.css` entry to the served-assets table; caught by reading the diff before compiling, replaced by a dedicated test.
