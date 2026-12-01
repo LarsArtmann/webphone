@@ -8,8 +8,9 @@ human eyes (local-only by budget decision). This harness CLICKS: the
 login front door form, tab navigation without reload, the composer send,
 a LIVE inbound webhook appearing through SSE->morph in the open page,
 thread flags, snippet fills, contacts CRUD through the real forms, the
-language cookie, the styled 404, and the command palette. DOM assertions
-only — no screenshots, no visual budget.
+language cookie, the styled 404, the command palette, and the island's
+cascade (generic classes scoped to .island; the body-level live dot styled).
+DOM assertions only — no screenshots, no visual budget.
 
 Run inside the browser shell (the PYSEL dance):
 
@@ -1188,7 +1189,9 @@ def self_test() -> int:
         "dot verdict rejects an unstyled (mis-scoped) dot",
         not dot_verdict(unstyled_dot)[0],
     )
-    displaced_dot = {"sseDot": dict(styled_dot["sseDot"], parent: "ASIDE", insideIsland=True)}
+    displaced_dot = {
+        "sseDot": dict(styled_dot["sseDot"], parent="ASIDE", insideIsland=True)
+    }
     check(
         "dot verdict rejects a dot moved inside the island",
         not dot_verdict(displaced_dot)[0],
