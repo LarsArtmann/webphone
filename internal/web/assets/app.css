@@ -34,7 +34,7 @@
      manifest theme-color) is views.AccentColor; keep them in sync. */
   --accent: #17a467;
   --accent-strong: #3fd694;
-  --accent-soft: rgb(63 214 148 / 13%);
+  --accent-soft: color-mix(in srgb, var(--accent) 13%, transparent);
   /* Dark ink on the bright dark-theme fills: white ink measured 3.2:1 on
    * --accent and worse on hover — the fill family is bright by design, so
    * the ink goes dark instead (see the ink-discipline note above). The
@@ -43,7 +43,7 @@
   --on-accent: #0b0d11;
   --scrim: rgb(4 6 10 / 62%);
   --danger: #ef6a5f;
-  --danger-soft: rgb(239 106 95 / 14%);
+  --danger-soft: color-mix(in srgb, var(--danger) 14%, transparent);
   --warn: #e0a63e;
   --ok: #3fd694;
   /* Island-only tokens (the phone hardware): a brighter danger for the
@@ -52,6 +52,10 @@
   --led: #4a5361;
   --key: #202632;
   --key-down: #2a3242;
+  --key-face: color-mix(in srgb, var(--key) 92%, #ffffff 8%);
+  --key-hi: rgb(255 255 255 / 7%);
+  --key-shadow: rgb(2 8 10 / 25%);
+  --key-shadow-press: rgb(2 8 10 / 35%);
   /* Elevation ladder (destination §5): one meaning per level — 1 resting
    * panels, 2 raised chrome (nav, jump chip, popovers), 3 overlays. The
    * bare --shadow stays as the level-1 alias so existing call sites keep
@@ -86,6 +90,10 @@
   --text-xs: 0.8em;
   --text-sm: 0.875em;
   --text-md: 0.95em;
+  /* The micro sizes: rem-based on purpose (they label dense table
+     heads and dividers whose containers are not 1rem). */
+  --text-2xs: 0.72rem;
+  --text-3xs: 0.66rem;
   /* Ramp roles (destination §5): 17px emphasized body, then the two
    * display sizes — the fluid M26 curves live INSIDE the tokens so the
    * panel/page headings keep their raised presence from one home. */
@@ -153,9 +161,10 @@
     --muted: #5a6674;
     --accent: #0e8752;
     --accent-strong: #0a6e42;
-    --accent-soft: rgb(14 135 82 / 10%);
+    --accent-soft: color-mix(in srgb, var(--accent) 10%, transparent);
     --danger: #d3382c;
-    --danger-soft: rgb(211 56 44 / 10%);
+    --danger-soft: color-mix(in srgb, var(--danger) 10%, transparent);
+    --scrim: rgb(16 24 32 / 40%);
     --warn: #9a5b0a;
     --ok: #0e8752;
     --danger-strong: #b52f24;
@@ -189,9 +198,10 @@
   --muted: #5a6674;
   --accent: #0e8752;
   --accent-strong: #0a6e42;
-  --accent-soft: rgb(14 135 82 / 10%);
+  --accent-soft: color-mix(in srgb, var(--accent) 10%, transparent);
   --danger: #d3382c;
-  --danger-soft: rgb(211 56 44 / 10%);
+  --danger-soft: color-mix(in srgb, var(--danger) 10%, transparent);
+  --scrim: rgb(16 24 32 / 40%);
   --warn: #9a5b0a;
   --ok: #0e8752;
   --danger-strong: #b52f24;
@@ -441,6 +451,13 @@ h3 {
     color: var(--text);
     border-color: var(--accent);
   }
+}
+
+/* The library layout emits its own skip link to #main-content, an id
+   this shell never renders: hidden here so it is not a dead tab stop.
+   The shell's .wp-skip is the one skip link. */
+a.sr-only[href="#main-content"] {
+  display: none;
 }
 
 /* Skip link (E4): the first tab stop jumps past the island straight to
@@ -836,7 +853,7 @@ html.wp-rail-collapsed .wp-rail-toggle {
 .wp-nav-group-label {
   margin: 0 0 4px;
   padding-inline-start: 12px;
-  font-size: 0.66rem;
+  font-size: var(--text-3xs);
   font-weight: 700;
   letter-spacing: 0.09em;
   text-transform: uppercase;
@@ -2159,7 +2176,7 @@ a:focus-visible {
   padding: 8px 12px;
   border-bottom: var(--hairline);
   text-align: start;
-  font-size: 0.72rem;
+  font-size: var(--text-2xs);
   font-weight: 600;
   letter-spacing: 0.04em;
   text-transform: uppercase;
@@ -2592,7 +2609,7 @@ a:focus-visible {
   justify-content: center;
   gap: 8px;
   margin: 10px 0 6px;
-  font-size: 0.72rem;
+  font-size: var(--text-2xs);
   font-weight: 600;
   color: var(--muted);
   font-variant-numeric: tabular-nums;
@@ -2612,7 +2629,7 @@ a:focus-visible {
   gap: var(--row-gap);
   margin: 8px 0;
   color: var(--accent-strong);
-  font-size: 0.72rem;
+  font-size: var(--text-2xs);
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
@@ -2792,7 +2809,7 @@ a:focus-visible {
 
 .wp-failed-detail {
   margin: 4px 0 0;
-  font-size: 0.78rem;
+  font-size: var(--text-xs);
   color: var(--danger);
 }
 
@@ -2995,7 +3012,7 @@ a:focus-visible {
     min-height: 52px;
     padding: 6px 2px;
     border-radius: var(--radius);
-    font-size: 0.66rem;
+    font-size: var(--text-3xs);
     font-weight: 600;
     line-height: 1.15;
   }
@@ -3033,11 +3050,8 @@ a:focus-visible {
     justify-content: center;
   }
 
-  /* I5: comfortable tap targets on the mini row buttons. */
-  .wp-mini {
-    min-width: 44px;
-    min-height: 44px;
-  }
+  /* The mini row buttons' 44px tap targets ride the pointer: coarse rule
+     above, which already covers every touch device at any width. */
 
   .wp-panel {
     padding: 18px 16px 20px;
@@ -3187,7 +3201,7 @@ a:focus-visible {
 
 .wp-settings-head {
   margin: 20px 0 6px;
-  font-size: 0.72rem;
+  font-size: var(--text-2xs);
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.06em;
@@ -3487,7 +3501,7 @@ dialog.wp-lightbox img {
 .wp-vm-transcript,
 .wp-attachment-transcript {
   margin: 0.4rem 0;
-  font-size: 0.875rem;
+  font-size: var(--text-sm);
   white-space: pre-wrap;
 }
 
@@ -3504,7 +3518,7 @@ dialog.wp-lightbox img {
 
 .wp-transcripts h3 {
   margin: 0 0 0.5rem;
-  font-size: 0.72rem;
+  font-size: var(--text-2xs);
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.06em;
@@ -3526,7 +3540,7 @@ dialog.wp-lightbox img {
 
 .wp-transcript-text {
   margin: 0.4rem 0 0.2rem;
-  font-size: 0.875rem;
+  font-size: var(--text-sm);
   white-space: pre-wrap;
   text-wrap: pretty;
 }
@@ -3558,7 +3572,7 @@ dialog.wp-lightbox img {
 
 .wp-call-note textarea {
   width: 100%;
-  font-size: 0.875rem;
+  font-size: var(--text-sm);
   resize: vertical;
   min-height: 3.6em;
   padding: 0.45rem 0.6rem;
@@ -3624,7 +3638,7 @@ dialog.wp-lightbox img {
 
 .wp-reports-head {
   margin: 0 0 8px;
-  font-size: 0.78rem;
+  font-size: var(--text-xs);
   font-weight: 650;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -4131,7 +4145,7 @@ dialog.wp-lightbox img {
 
 .island button.small {
   padding: 4px 10px;
-  font-size: 0.78rem;
+  font-size: var(--text-xs);
   margin-inline-start: 8px;
   border-radius: var(--radius);
 }
@@ -4154,7 +4168,7 @@ dialog.wp-lightbox img {
 
 /* Line switcher (D1): JS-created next to the whoami line for mapped
    multi-line users only. */
-.whoami .wp-ext-switch {
+.island .whoami .wp-ext-switch {
   margin-inline-start: 8px;
   font-size: 0.8rem;
   color: var(--text);
@@ -4207,7 +4221,7 @@ dialog.wp-lightbox img {
 /* Dial typeahead (typeahead.js): the suggestions listbox is created by
  * JS inside #dial-form and anchored under the destination field. The
  * [hidden] guard matters: the UA's hidden rule must always win. */
-.wp-typeahead {
+.island .wp-typeahead {
   position: absolute;
   top: calc(100% + 4px);
   left: 0;
@@ -4222,11 +4236,11 @@ dialog.wp-lightbox img {
   box-shadow: var(--shadow-2);
 }
 
-.wp-typeahead[hidden] {
+.island .wp-typeahead[hidden] {
   display: none;
 }
 
-.wp-typeahead li {
+.island .wp-typeahead li {
   display: flex;
   justify-content: space-between;
   gap: 10px;
@@ -4236,24 +4250,24 @@ dialog.wp-lightbox img {
   color: var(--text);
 }
 
-.wp-typeahead li.active {
+.island .wp-typeahead li.active {
   background: var(--accent-soft);
   color: var(--accent-strong);
 }
 
-.wp-typeahead .typeahead-name {
+.island .wp-typeahead .typeahead-name {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.wp-typeahead .typeahead-number {
+.island .wp-typeahead .typeahead-number {
   color: var(--muted);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 
-.wp-typeahead li.active .typeahead-number {
+.island .wp-typeahead li.active .typeahead-number {
   color: var(--accent-strong);
 }
 
@@ -4261,7 +4275,7 @@ dialog.wp-lightbox img {
    window says so where the number is picked. Same muted register as
    the number, but never accent-colored: the state is informational,
    not interactive (the override lives under the dial form). */
-.wp-typeahead .typeahead-cooldown {
+.island .wp-typeahead .typeahead-cooldown {
   color: var(--muted);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
@@ -4272,7 +4286,7 @@ dialog.wp-lightbox img {
   margin: 8px 0 0;
 }
 
-.wp-dial-hint {
+.island .wp-dial-hint {
   margin: 6px 0 0;
   font-family: inherit;
   letter-spacing: 0.02em;
@@ -4282,7 +4296,7 @@ dialog.wp-lightbox img {
 /* Dial-cooldown chip (issue #7): the denied gate verdict renders inline
    under the dial form — state line plus the one-shot override button
    (the .wp-mini look comes from the shell's app.css). */
-.wp-dial-cooldown {
+.island .wp-dial-cooldown {
   margin: 6px 0 0;
   color: var(--warn);
   display: flex;
@@ -4327,7 +4341,7 @@ dialog.wp-lightbox img {
 
 /* Ended card (M12): the settled post-call shape. Muted surface, the
    state dot frozen gray, the transcript strip stays readable for Copy. */
-.call-card.wp-ended-card {
+.island .call-card.wp-ended-card {
   opacity: 0.85;
 }
 
@@ -4372,7 +4386,7 @@ dialog.wp-lightbox img {
   display: none;
 }
 
-.call-card.wp-ended-card[data-state] .call-state-text::before {
+.island .call-card.wp-ended-card[data-state] .call-state-text::before {
   background: var(--border);
   animation: none;
 }
@@ -4450,19 +4464,15 @@ dialog.wp-lightbox img {
   /* Keys stay KEYCAPS: the island's pill-button idiom must not round
    * the dial pad into lozenges — a keypad reads hardware, not chips. */
   border-radius: var(--radius-sm);
-  background: linear-gradient(
-    180deg,
-    color-mix(in srgb, var(--key) 92%, #ffffff 8%) 0%,
-    var(--key) 100%
-  );
+  background: linear-gradient(180deg, var(--key-face) 0%, var(--key) 100%);
   box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 7%),
-    0 1px 2px rgb(2 8 10 / 25%);
+    inset 0 1px 0 var(--key-hi),
+    0 1px 2px var(--key-shadow);
 }
 
 #keypad button:active {
   background: var(--key-down);
-  box-shadow: inset 0 1px 3px rgb(2 8 10 / 35%);
+  box-shadow: inset 0 1px 3px var(--key-shadow-press);
 }
 
 #keypad button span {
@@ -4483,19 +4493,19 @@ dialog.wp-lightbox img {
   }
 }
 
-#keypad button.wp-key-sent {
+.island #keypad button.wp-key-sent {
   animation: wp-key-sent 240ms ease-out;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  #keypad button.wp-key-sent {
+  .island #keypad button.wp-key-sent {
     animation: none;
   }
 }
 
 /* Transient tones-sent trail (JS-created, aria-hidden: #log is the
    durable record). */
-.wp-tones {
+.island .wp-tones {
   grid-column: 1 / -1;
   margin: 0;
   text-align: center;
@@ -4506,7 +4516,7 @@ dialog.wp-lightbox img {
 }
 
 /* Diagnostics gear bar (K5): right-aligned, one small control. */
-.wp-advanced-bar {
+.island .wp-advanced-bar {
   display: flex;
   justify-content: flex-end;
   margin-top: 14px;
@@ -4517,14 +4527,14 @@ dialog.wp-lightbox img {
 /* The chip strip: one chip per live call, one expanded focused card.
    Chips are class-built (strict CSP: no inline styles) and carry stable
    ids (wp-dock-chip-<callId>) so stateful nodes survive re-renders. */
-.wp-call-dock {
+.island .wp-call-dock {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
   margin-bottom: 10px;
 }
 
-.wp-dock-chip {
+.island .wp-dock-chip {
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -4537,26 +4547,26 @@ dialog.wp-lightbox img {
   font-size: 0.85rem;
 }
 
-.wp-dock-chip:hover {
+.island .wp-dock-chip:hover {
   border-color: var(--border-strong);
 }
 
-.wp-dock-chip:focus-visible {
+.island .wp-dock-chip:focus-visible {
   outline: var(--focus-ring);
   outline-offset: var(--focus-ring-offset);
 }
 
-.wp-dock-chip.focused {
+.island .wp-dock-chip.focused {
   border-color: var(--accent);
   background: var(--accent-soft);
 }
 
-.wp-dock-chip[data-state="held"] {
+.island .wp-dock-chip[data-state="held"] {
   border-color: var(--warn);
   animation: held-blip 0.9s ease-out 1;
 }
 
-.wp-dock-chip[data-state="held"] .wp-chip-pill {
+.island .wp-dock-chip[data-state="held"] .wp-chip-pill {
   color: var(--warn);
 }
 
@@ -4569,22 +4579,27 @@ dialog.wp-lightbox img {
   }
 }
 
-.wp-chip-name {
+.island .wp-chip-name {
   font-weight: 600;
   overflow-wrap: anywhere;
 }
 
-.wp-chip-pill {
-  font-size: 0.78rem;
+.island .wp-chip-pill {
+  font-size: var(--text-xs);
   color: var(--muted);
   white-space: nowrap;
 }
 
-.wp-chip-av {
+.island .wp-chip-av {
   width: 22px;
   height: 22px;
   border-radius: 50%;
-  color: #fff;
+  /* One avatar grammar with the shell (wp-av-h<deg>): the hue rides
+     --av-h; the chip stays a SOLID disc because 22px of tint cannot
+     carry white initials at AA. */
+  --av-h: 160;
+  background: oklch(0.55 0.11 var(--av-h));
+  color: oklch(0.98 0.005 var(--av-h));
   font-size: 0.64rem;
   font-weight: 650;
   display: inline-flex;
@@ -4593,43 +4608,43 @@ dialog.wp-lightbox img {
   flex: none;
   letter-spacing: 0.02em;
 }
+.island .wp-chip-av.h0 {
+  --av-h: 0deg;
+}
+.island .wp-chip-av.h30 {
+  --av-h: 30deg;
+}
+.island .wp-chip-av.h60 {
+  --av-h: 60deg;
+}
+.island .wp-chip-av.h90 {
+  --av-h: 90deg;
+}
+.island .wp-chip-av.h120 {
+  --av-h: 120deg;
+}
+.island .wp-chip-av.h150 {
+  --av-h: 150deg;
+}
+.island .wp-chip-av.h180 {
+  --av-h: 180deg;
+}
+.island .wp-chip-av.h210 {
+  --av-h: 210deg;
+}
+.island .wp-chip-av.h240 {
+  --av-h: 240deg;
+}
+.island .wp-chip-av.h270 {
+  --av-h: 270deg;
+}
+.island .wp-chip-av.h300 {
+  --av-h: 300deg;
+}
+.island .wp-chip-av.h330 {
+  --av-h: 330deg;
+}
 
-.wp-chip-av.h0 {
-  background: hsl(0 42% 38%);
-}
-.wp-chip-av.h30 {
-  background: hsl(30 42% 36%);
-}
-.wp-chip-av.h60 {
-  background: hsl(60 38% 33%);
-}
-.wp-chip-av.h90 {
-  background: hsl(90 34% 31%);
-}
-.wp-chip-av.h120 {
-  background: hsl(120 32% 30%);
-}
-.wp-chip-av.h150 {
-  background: hsl(150 34% 30%);
-}
-.wp-chip-av.h180 {
-  background: hsl(180 36% 31%);
-}
-.wp-chip-av.h210 {
-  background: hsl(210 40% 35%);
-}
-.wp-chip-av.h240 {
-  background: hsl(240 38% 40%);
-}
-.wp-chip-av.h270 {
-  background: hsl(270 36% 40%);
-}
-.wp-chip-av.h300 {
-  background: hsl(300 38% 39%);
-}
-.wp-chip-av.h330 {
-  background: hsl(330 40% 38%);
-}
 
 /* Per-call volume on the expanded card (the shared remote-audio element
    plays exactly the focused call). */
@@ -4641,19 +4656,19 @@ dialog.wp-lightbox img {
 /* Mobile: one scrollable dock row above the shell's fixed bottom tab
    bar; the banner stack's rows wrap under the caller line. */
 @media (max-width: 700px) {
-  .wp-call-dock {
+  .island .wp-call-dock {
     flex-wrap: nowrap;
     overflow-x: auto;
     padding-bottom: 4px;
   }
 
-  .wp-dock-chip {
+  .island .wp-dock-chip {
     flex: none;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .wp-dock-chip[data-state="held"] {
+  .island .wp-dock-chip[data-state="held"] {
     animation: none;
   }
 }
@@ -4738,7 +4753,7 @@ dialog.wp-lightbox img {
   font-family:
     ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono",
     monospace;
-  font-size: 0.72rem;
+  font-size: var(--text-2xs);
 }
 
 #log li[data-level="warn"] {
@@ -4781,7 +4796,7 @@ dialog.wp-lightbox img {
 
 .island .history .when {
   color: var(--muted);
-  font-size: 0.72rem;
+  font-size: var(--text-2xs);
   margin-inline-start: auto;
   font-variant-numeric: tabular-nums;
 }
@@ -4789,7 +4804,7 @@ dialog.wp-lightbox img {
 .island .history .redial,
 .island .history .save {
   padding: 0 6px;
-  font-size: 0.72rem;
+  font-size: var(--text-2xs);
 }
 
 .island .contacts,
@@ -4814,7 +4829,7 @@ dialog.wp-lightbox img {
 .island .contacts .number,
 .island .contacts .origin {
   color: var(--muted);
-  font-size: 0.72rem;
+  font-size: var(--text-2xs);
 }
 
 .island .contacts .call {
@@ -4853,7 +4868,7 @@ dialog.wp-lightbox img {
 .island .vm .len,
 .island .vm .when {
   color: var(--muted);
-  font-size: 0.72rem;
+  font-size: var(--text-2xs);
 }
 
 .island .vm .when {
@@ -4927,7 +4942,7 @@ dialog.wp-lightbox img {
 
 /* --- sse live indicator ----------------------------------------------------- */
 
-/* Live tab updates pill (created by session.js — never in served markup,
+.island /* Live tab updates pill (created by session.js — never in served markup,
    so the DOM contract and the upstream E2E stay untouched). Dimmed by
    default; lit only while the SSE feed is actually connected. */
 #wp-sse-live {
@@ -4978,7 +4993,7 @@ dialog.wp-lightbox img {
    bounded segment scrollback. The whole strip is aria-hidden: each
    segment already rides the polite announce path, and the strip must
    not double-speak to screen readers. */
-.wp-captions-head {
+.island .wp-captions-head {
   display: flex;
   justify-content: space-between;
   align-items: baseline;
@@ -4987,24 +5002,24 @@ dialog.wp-lightbox img {
   flex-wrap: wrap;
 }
 
-.wp-captions-title {
-  font-size: 0.78rem;
+.island .wp-captions-title {
+  font-size: var(--text-xs);
   font-weight: 600;
   color: var(--muted);
   letter-spacing: 0.02em;
 }
 
-.wp-captions-locality {
-  font-size: 0.72rem;
+.island .wp-captions-locality {
+  font-size: var(--text-2xs);
   color: var(--muted);
 }
 
-.wp-caption-line {
+.island .wp-caption-line {
   padding: 1px 0;
   overflow-wrap: anywhere;
 }
 
-.wp-caption-line + .wp-caption-line {
+.island .wp-caption-line + .wp-caption-line {
   border-top: 1px solid color-mix(in srgb, var(--border) 55%, transparent);
 }
 
