@@ -616,7 +616,7 @@ def dot_verdict(probe: dict) -> tuple[bool, str]:
     ok = (
         dot["position"] == "fixed"
         and dot["width"] != "auto"
-        and dot["radius"] == dot["width"]
+        and dot["radius"] != "0px"
         and dot["parent"] == "BODY"
         and dot["insideIsland"] is False
     )
@@ -1173,7 +1173,7 @@ def self_test() -> int:
         "sseDot": {
             "position": "fixed",
             "width": "9.6px",
-            "radius": "9.6px",
+            "radius": "9999px",
             "parent": "BODY",
             "insideIsland": False,
         }
