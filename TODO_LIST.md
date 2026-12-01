@@ -17,13 +17,13 @@ front matter does not carry their history (one home per fact, per the rule above
 
 ### 2026-12-01 cqrs-lint owner-policy alignment (status report docs/status/2026-12-01_16-57_scoped-cqrs-lint-triage.md; rulings in `.cqrs-lint.json` + `.buildflow.yml`)
 
-- [ ] **Owner ruling on the locked four: F003 OTel, F004 Prometheus, F007 dispatcher idempotency, F005 upcasters** (ADR-0170): adopt each, or record a `policy.owner-waivers` entry naming the accepted fallback; the config deliberately carries none. Effort M.
+- [ ] **Owner ruling on the locked four: F003 OTel, F004 Prometheus, F007 dispatcher idempotency, F005 upcasters** (ADR-0170): adopt each, or record a `policy.owner-waivers` row naming the accepted fallback; the config deliberately carries none. Effort M.
 - [ ] **Declare every event schema, then derive the catalog** (ADR-0170 "schema declarations everywhere"): `DomainConfig.Schema` / `system.SchemaEvent` per event type; `systemcatalog` derivation replaces the hand-built `webphone catalog` list. Effort M.
 - [ ] **Event signing + payload encryption** (scorecard RECOMMENDATIONS; owner policy: no deployment is exempt): `signing/` on journal write and read, `encryption/` payload AEAD keyed from a provisioned secret file (NixOS `LoadCredential` lane). Effort L.
 - [ ] **Durable at-least-once dispatch + command lifecycle** (`queue/`, `commandlifecycle/`, `middleware.CommandIdempotency`): gated on `system.New` composing them upstream; re-check at each go-cqrs-lite bump. Effort L.
 - [ ] **`systemscenario` for the seam suites**: Given/When/Then over the same DomainConfig/DeploymentConfig the binary boots (ADR-0153). Effort M.
 - [ ] **Stale-suppression gate in BuildFlow's embedded cqrs-lint path** (repo: BuildFlow): the toolspec takes no flags, so `--fail-on-stale-suppressions` runs only standalone. Effort S.
-- [ ] **Rule-by-count pin instead of a prose total** (repo: BuildFlow): EXPECTED SCOPED COUNTS is a comment; a constant total hid the F031 directive loss. Effort S.
+- [ ] **Rule-by-count pin instead of a prose sum** (repo: BuildFlow): EXPECTED SCOPED COUNTS is a comment; a constant sum hid the F031 directive loss. Effort S.
 
 ### 2026-11-24 architecture review #7 harvest (docs/architecture-understanding/2026-11-24_22-51_architecture-review.html)
 
