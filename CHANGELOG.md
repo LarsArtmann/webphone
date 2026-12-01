@@ -139,6 +139,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **The light theme dims overlays with its own scrim**: `--scrim` had one
+  (dark) value, so the palette, the lightbox and the dialog backdrop on
+  the light theme washed a 62% near-black over a white page; the light
+  blocks now carry a 40% ink wash. In the same token pass the soft
+  accent/danger fills follow their accent (`color-mix`), the micro type
+  sizes ride `--text-2xs`/`--text-3xs`, the keypad keycap literals are
+  tokens, every island rule (the `wp-` ones included) sits under
+  `.island` (pinned over the island section only), the call-dock chips
+  share the shell's avatar hue grammar, the library's target-less skip
+  link is hidden, and the workflow browser E2E asserts the island scope
+  through computed styles (`J11`).
+
+- **`export-legacy` reports a failed write**: the contacts-check report
+  ignored every write error on its way to stdout; one failed write now
+  fails the check instead of printing a truncated verdict.
+
 - **`ci-verdict.sh` pages past the watch-lane flood**: the CI verdict now
   walks every `actions/runs?head_sha=` page until `total_count` is covered
   (capped, greppable rc 3), so a RED tip whose CI run slid off the

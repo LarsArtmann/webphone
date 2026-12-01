@@ -1399,3 +1399,43 @@ session's 2026-11-15 pass. Two classes:
   identifier against the source before writing it as fact, and mark
   relayed details in briefs as unverified leads so the receiving
   agent's contract includes the check.
+
+## One-off rewrite scripts owe a dry run and a pure-deletion check (2026-12-01, CSS review session)
+
+- **A script that rewrites a stylesheet writes to a path it never
+  reuses.** The rescoping script bound its output-path variable and then
+  reused the same name for the selector text, so the scoped stylesheet
+  landed in a file named `.vm-transcript` in the repo root. Caught by
+  the next `git status`; the stray file was trashed and nothing wrong
+  was committed. Rule: a rewrite script takes the output path as a
+  constant, writes to a temp file, and the move is the last line.
+- **A diff of pure deletions is a dropped body, not a cleanup.** The
+  first pass treated rule bodies as selectors and emitted a stylesheet
+  with `1190 deletions` and nothing added; the diff stat was the tell.
+  Rule: before opening a scripted rewrite's diff line by line, read its
+  stat — a stylesheet rewrite that only removes lines has lost
+  declarations.
+- **A rewrite invalidates every earlier View.** Two edits were refused
+  because the script had changed the file after it was read; the tool
+  was right and the habit was wrong. Re-read after any scripted write.
+- **The CI banner is read first, attributed last.** The session opened on
+  a failing banner and spent it assuming the red was the scheduled
+  observer lane; the real red (`docs-gates audit-all`, 75 vs a pin of
+  74) predated the session and took a clean-clone baseline to prove.
+  Rule: `scripts/ci-verdict.sh <sha>` on the tip BEFORE the first edit,
+  so every later "is this red mine?" has a baseline to answer it.
+
+## A concurrent session's in-flight files are read, never edited (2026-12-01)
+
+- **`git status` before the first CSS edit found another session's
+  live work**: `island/style.css` deleted, `app.css` mid-merge, the
+  layouts rewritten. The plan for this session (a `tokens.css`
+  extraction) would have collided with a different architecture decision
+  landing at that moment. The protocol held: take the non-overlapping
+  items (the docs drain, the E2E probe, the lint fixes), re-check file
+  mtimes, and only take the CSS follow-ups once the other session's
+  tree had been idle and committed.
+- **`FileNotFoundError` on a file read two minutes earlier is the
+  signal, not an I/O flake.** It means another session moved it; stop
+  and re-read the tree instead of retrying the path.
+
