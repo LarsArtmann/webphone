@@ -222,7 +222,7 @@ func TestTemplDepthBudget(t *testing.T) {
 		if err != nil {
 			return err
 		}
-		defer raw.Close()
+		defer func() { _ = raw.Close() }()
 		scanner := bufio.NewScanner(raw)
 		for scanner.Scan() {
 			line := strings.TrimSpace(scanner.Text())

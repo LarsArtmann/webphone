@@ -75,6 +75,7 @@ var _ = Describe("A call-note slot", func() {
 
 			changed, err = s.SetDisposition(ctx, owner, "call-4", domain.DispositionAnswered)
 			Expect(err).To(Succeed())
+			Expect(changed).To(BeTrue())
 			view := awaitNote(notesSuiteT, s, owner, "call-4")
 			Expect(view.Disposition).To(Equal(domain.DispositionAnswered.String()))
 			Expect(view.Body).To(Equal("left a callback promise"))

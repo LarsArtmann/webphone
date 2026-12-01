@@ -297,7 +297,9 @@ func runExportLegacyCheck(dir, confirmationsPath string) error {
 	if err != nil {
 		return err
 	}
-	printCheckReport(os.Stdout, classification, confirmationsPath)
+	if err := printCheckReport(os.Stdout, classification, confirmationsPath); err != nil {
+		return err
+	}
 	if len(classification.Unconfirmed) > 0 {
 		return bootErr(bootGeneric, staticBootError(fmt.Sprintf(
 			"%d legacy-only contact row(s) remain unconfirmed — re-import them (a re-save in the UI re-classifies them as in-both) or record per-owner written confirmations via -confirmations before the §5 DROP window",
@@ -379,7 +381,7 @@ func classifyLegacyContacts(ctx context.Context, svc *cqrs.Contacts, rows []lega
 
 // printCheckReport renders the verdict a human archives beside the
 // dump: totals first, then every unconfirmed row named per owner.
-func printCheckReport(w io.Writer, c checkClassification, confirmationsPath string) {
+func printCheckReport(w io.Writer, c checkClassification, confirmationsPath string) error {
 	source := "(no confirmation file)"
 	if confirmationsPath != "" {
 		source = confirmationsPath
@@ -395,4 +397,5 @@ func printCheckReport(w io.Writer, c checkClassification, confirmationsPath stri
 	for _, r := range c.Unconfirmed {
 		fmt.Fprintf(w, "    owner=%s phone=%q name=%q created=%s\n", r.Owner, r.Phone, r.Name, r.CreatedAtISO)
 	}
+	return nil
 }
