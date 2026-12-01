@@ -662,8 +662,8 @@ func TestAppStylesheetCarriesTheIslandRules(t *testing.T) {
 		"/assets/island/style.css:gone": "",
 	} {
 		fetchPath := path
-		if i := strings.Index(path, ":"); i >= 0 {
-			fetchPath = path[:i]
+		if before, _, ok := strings.Cut(path, ":"); ok {
+			fetchPath = before
 		}
 		resp, body := c.do(http.MethodGet, fetchPath, nil, "")
 		if strings.HasSuffix(path, ":gone") {
