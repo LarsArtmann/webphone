@@ -133,9 +133,9 @@ func dispatchOwnerCommand[C command.Command](ctx context.Context, sys *system.Sy
 	if err != nil {
 		return errorfamily.WrapRejectionf(err, "cqrs.owner_stream", "parse owner stream id")
 	}
-	base, err := command.New(command.Type(name), streamID)
+	base, err := newTracedCommand(ctx, name, streamID)
 	if err != nil {
-		return errorfamily.WrapInfrastructuref(err, "cqrs.command_build", "build %s", name)
+		return err
 	}
 	return sys.CommandDispatcher().Dispatch(ctx, build(base))
 }

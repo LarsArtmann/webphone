@@ -77,9 +77,9 @@ func dispatchFax[C command.Command](ctx context.Context, sys *system.System, nam
 	if err != nil {
 		return errorfamily.WrapRejectionf(err, "cqrs.fax_stream", "parse fax stream key %s", faxID)
 	}
-	base, err := command.New(command.Type(name), streamID)
+	base, err := newTracedCommand(ctx, name, streamID)
 	if err != nil {
-		return errorfamily.WrapInfrastructuref(err, "cqrs.command_build", "build %s", name)
+		return err
 	}
 	return sys.CommandDispatcher().Dispatch(ctx, build(base))
 }
