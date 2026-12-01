@@ -4943,9 +4943,10 @@ dialog.wp-lightbox img {
 
 /* --- sse live indicator ----------------------------------------------------- */
 
-.island /* Live tab updates pill (created by session.js — never in served markup,
-   so the DOM contract and the upstream E2E stay untouched). Dimmed by
-   default; lit only while the SSE feed is actually connected. */
+/* Live tab updates pill (created by session.js — never in served markup,
+   so the DOM contract and the upstream E2E stay untouched; appended to
+   <body>, OUTSIDE .island, so it must stay id-keyed and unscoped).
+   Dimmed by default; lit only while the SSE feed is actually connected. */
 #wp-sse-live {
   position: fixed;
   right: 0.75rem;
