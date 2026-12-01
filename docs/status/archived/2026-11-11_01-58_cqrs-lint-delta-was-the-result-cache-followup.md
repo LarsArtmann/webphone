@@ -314,7 +314,7 @@ the full buildflow run passed (73 steps, exit 0).
 28. Rebuild + reinstall BuildFlow (freshness only; owner infrastructure call).
 29. After any rebuild: re-review `buildflow timings --regressions` on a quiet
     host (test-race +202% attribution).
-30. `buildflow format` for the formatter-fingerprint drift.
+30. ~~`buildflow format` for the formatter-fingerprint drift.~~ → done 2026-12-01 — `buildflow format` run for the dprint 0.64.3 → 0.65.0 / templ v0.3.1118 drift advisory
 31. Decide the dprint-remote-plugins advisory (nix-store pin vs accept).
 
 **Longer-lived watchers (reopen triggers):**
