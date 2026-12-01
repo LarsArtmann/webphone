@@ -563,8 +563,19 @@ reference.style.background = "var(--surface)";
 document.body.appendChild(reference);
 const surface = getComputedStyle(reference).backgroundColor;
 reference.remove();
+const dot = document.querySelector("#wp-sse-live");
+const dotCs = dot ? getComputedStyle(dot) : null;
 return {
   surface,
+  sseDot: dot
+    ? {
+        position: dotCs.position,
+        width: dotCs.width,
+        radius: dotCs.borderTopLeftRadius,
+        parent: dot.parentElement ? dot.parentElement.tagName : "",
+        insideIsland: dot.closest(".island") !== null,
+      }
+    : null,
   islandCard: probe(island, "card"),
   tabCard: probe(root, "card"),
   islandBadge: probe(island, "badge"),
@@ -592,16 +603,39 @@ def scope_verdict(probe: dict) -> tuple[bool, str]:
     return ok_card and ok_tab_card and ok_badge, detail
 
 
+def dot_verdict(probe: dict) -> tuple[bool, str]:
+    """Pure decision over the live dot's half of one ISLAND_SCOPE_PROBE.
+
+    The dot is appended to <body>, OUTSIDE .island, so a rule wrongly
+    scoped under .island matches nothing and the dot flows inline: the
+    2026-12-01 regression class, invisible to the textual pins."""
+    dot = probe.get("sseDot")
+    if not dot:
+        return False, "no #wp-sse-live on the page"
+    ok = (
+        dot["position"] == "fixed"
+        and dot["width"] != "auto"
+        and dot["radius"] == dot["width"]
+        and dot["parent"] == "BODY"
+        and dot["insideIsland"] is False
+    )
+    return ok, f"sseDot={dot}"
+
+
 def journey_island_scope(driver, base: str, c: Check) -> None:
     driver.get(base + "/")
     try:
         wait(driver, lambda d: d.find_elements("css selector", ".island .card"))
         wait(driver, lambda d: d.find_elements("css selector", "#tab-content"))
+        wait(driver, lambda d: d.find_elements("css selector", "#wp-sse-live"), timeout=15)
         probe = driver.execute_script(ISLAND_SCOPE_PROBE)
         ok, detail = scope_verdict(probe)
         c.ok("J11 island generic classes stay scoped to .island", ok, detail)
+        ok, detail = dot_verdict(probe)
+        c.ok("J12 live dot is styled though it sits outside .island", ok, detail)
     except Exception as err:  # noqa: BLE001 - journey assertion failure, not control flow
         c.ok("J11 island generic classes stay scoped to .island", False, str(err)[:120])
+        c.ok("J12 live dot is styled though it sits outside .island", False, str(err)[:120])
 
 
 def wav_silence(seconds: float = 0.6, rate: int = 8000) -> bytes:
@@ -1134,7 +1168,32 @@ def self_test() -> int:
     check(
         "scope verdict reports a missing shell", not scope_verdict({"error": "no"})[0]
     )
-    print(f"self-test: {7 - failures} passed, {failures} failed")
+    styled_dot = {
+        "sseDot": {
+            "position": "fixed",
+            "width": "9.6px",
+            "radius": "9.6px",
+            "parent": "BODY",
+            "insideIsland": False,
+        }
+    }
+    check("dot verdict accepts the body-level fixed dot", dot_verdict(styled_dot)[0])
+    check(
+        "dot verdict reports a missing dot", not dot_verdict({"sseDot": None})[0]
+    )
+    unstyled_dot = {
+        "sseDot": dict(styled_dot["sseDot"], position="static", width="auto", radius="0px")
+    }
+    check(
+        "dot verdict rejects an unstyled (mis-scoped) dot",
+        not dot_verdict(unstyled_dot)[0],
+    )
+    displaced_dot = {"sseDot": dict(styled_dot["sseDot"], parent: "ASIDE", insideIsland=True)}
+    check(
+        "dot verdict rejects a dot moved inside the island",
+        not dot_verdict(displaced_dot)[0],
+    )
+    print(f"self-test: {11 - failures} passed, {failures} failed")
     return 1 if failures else 0
 
 
