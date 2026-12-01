@@ -17,7 +17,9 @@
  * 6.0:1 on --accent #17a467, 10.1:1 on hover #3fd694, 6.3:1 on --danger
  * #ef6a5f — one token serves every fill). The light theme fills with a
  * DEEP green and paints white (4.6:1 on #0e8752, better on hover
- * #0a6e42). Never point a fill at the other theme's ink. */
+ * #0a6e42). The danger fills reuse the same ink token and measure
+ * 6.4:1 (dark) and 4.8:1 (light). Never point a fill at the other
+ * theme's ink. */
 
 :root,
 :root[data-theme="dark"] {

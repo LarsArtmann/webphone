@@ -1438,4 +1438,3 @@ session's 2026-11-15 pass. Two classes:
 - **`FileNotFoundError` on a file read two minutes earlier is the
   signal, not an I/O flake.** It means another session moved it; stop
   and re-read the tree instead of retrying the path.
-
