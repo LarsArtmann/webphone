@@ -391,7 +391,7 @@ a deliberate code change, regenerate:
 | cqrs.attachment_get                          | Infrastructure             | internal/cqrs/threadsadmin.go       |
 | cqrs.attachments_list                        | Infrastructure             | internal/cqrs/threadsreads.go       |
 | cqrs.attachments_sweep                       | Infrastructure             | internal/cqrs/threadssweep.go       |
-| cqrs.command_build                           | Infrastructure             | internal/cqrs/dialwindows.go        |
+| cqrs.command_build                           | Infrastructure             | internal/cqrs/commandtrace.go       |
 | cqrs.contact_count                           | Infrastructure             | internal/cqrs/contacts.go           |
 | cqrs.contact_delete                          | Infrastructure             | internal/cqrs/contacts.go           |
 | cqrs.contact_fold                            | Corruption                 | internal/cqrs/contacts.go           |
