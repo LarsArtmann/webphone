@@ -132,7 +132,7 @@ saturator — load peaked at 142).
 6. ~~Single-flight in `crm.Resolver` (history burst fans out).~~ done
    (21:12, leader/waiter single-flight, race-tested)
 7. Stack-side `crm.url`/`crm.token` wiring story (secrets dir). ← TODO CRM row
-8. Cross-doc CRM surfaces into the stack runbook § error contract. ← TODO CRM row
+8. ~~Cross-doc CRM surfaces into the stack runbook § error contract.~~ ← TODO CRM row → done 2026-12-01 — the stack runbook § Webphone error contract carries the "CRM seam surfaces" paragraph (nix-international-telephony docs/ops-runbook.md: 502 call-log toast, the strict /healthz 503 leg, the crm.* journal codes, the operator fix)
 9. Restore-drill proving `call_logged` survives a CRM journal restore. ← TODO CRM row
 10. ~~aarch64 cross-build + stack input bump~~ (release territory; gated on
     the vulnix fix anyway). ← release-TAIL row
@@ -227,7 +227,7 @@ first ~15 are already harvested into TODO_LIST.md)
 9. ~~Single-flight lookups in `crm.Resolver`.~~ done — landed — the Resolver single-flights name lookups (AGENTS § CRM seam)
 10. Lookup hit/miss/timeout counters (replace debug-only slog).
 11. Stack-side wiring story for `crm.url`/`crm.token` (secrets dir).
-12. Cross-doc CRM surfaces into the stack runbook § error contract.
+12. ~~Cross-doc CRM surfaces into the stack runbook § error contract.~~ → done 2026-12-01 — the stack runbook § Webphone error contract carries the "CRM seam surfaces" paragraph (nix-international-telephony docs/ops-runbook.md: 502 call-log toast, the strict /healthz 503 leg, the crm.* journal codes, the operator fix)
 13. Restore-drill: prove `call_logged` entries survive a CRM journal
     restore.
 14. CRM phones-column CSV import E2E (TODO row exists).

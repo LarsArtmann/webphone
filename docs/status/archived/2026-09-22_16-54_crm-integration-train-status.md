@@ -212,8 +212,8 @@ host is UTC+2). Not introduced or touched by this train.
 15. Stack-side wiring story for CRM URL/token (secrets dir) when
     co-located with the stack.
 16. Backoff/Retry-After handling when the CRM rate limits (future).
-17. Cross-doc the CRM surfaces in the stack runbook's webphone error
-    contract section.
+17. ~~Cross-doc the CRM surfaces in the stack runbook's webphone error
+    contract section.~~ → done 2026-12-01 — the stack runbook § Webphone error contract carries the "CRM seam surfaces" paragraph (nix-international-telephony docs/ops-runbook.md: 502 call-log toast, the strict /healthz 503 leg, the crm.* journal codes, the operator fix)
 18. Restore-drill: prove call_logged events survive a journal restore.
 19. ~~Lookup hit/miss/timeout counters (slog debug exists; counters~~ done (21:12 counters + 02:47 /metrics family)
     ~~better).~~

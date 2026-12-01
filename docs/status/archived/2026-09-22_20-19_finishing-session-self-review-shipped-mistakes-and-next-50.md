@@ -190,7 +190,7 @@ closing report), including the mistakes, told straight.
 29. ~~CRM (c): single-flight in `crm.Resolver`.~~ done (21:12, leader/waiter single-flight)
 30. ~~CRM (d): hit/miss/timeout counters.~~ done (21:12 counters + 02:47 /metrics family)
 31. CRM (e): stack-side wiring for crm.url/crm.token (secrets dir).
-32. CRM (f): cross-doc CRM surfaces into the stack runbook.
+32. ~~CRM (f): cross-doc CRM surfaces into the stack runbook.~~ → done 2026-12-01 — the stack runbook § Webphone error contract carries the "CRM seam surfaces" paragraph (nix-international-telephony docs/ops-runbook.md: 502 call-log toast, the strict /healthz 503 leg, the crm.* journal codes, the operator fix)
 33. CRM (g): restore drill for `call_logged` journal entries.
 34. CRM (h): one HTTP-level island→server→CRM-stub integration test.
 35. Send-failure C: pre-flight self-send 422 fast path (owner call).
