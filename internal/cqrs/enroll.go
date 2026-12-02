@@ -177,6 +177,7 @@ func EnrollDomainDecl() system.DomainConfig {
 		},
 		Projections: []system.ProjectionDeclaration{system.RawQuery(enrollProjection())},
 		Events:      enrollStreamEventTypes,
+		Schema:      enrollSchema(),
 	}
 }
 

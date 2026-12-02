@@ -336,5 +336,6 @@ func DialDomainDecl() system.DomainConfig {
 			system.RawQuery(dialOverridesProjection()),
 		},
 		Events: dialStreamEventTypes,
+		Schema: dialSchema(),
 	}
 }

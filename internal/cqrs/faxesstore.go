@@ -282,6 +282,7 @@ func FaxesDomainDecl() system.DomainConfig {
 			system.RawQuery(readmodels.FaxesProjection(systemFaxesCollection)),
 		},
 		Events: faxStreamEventTypes,
+		Schema: faxSchema(),
 	}
 }
 

@@ -190,6 +190,7 @@ func SnippetsDomainDecl() system.DomainConfig {
 		},
 		Projections: []system.ProjectionDeclaration{system.RawQuery(snippetsProjection())},
 		Events:      snippetStreamEventTypes,
+		Schema:      snippetSchema(),
 	}
 }
 

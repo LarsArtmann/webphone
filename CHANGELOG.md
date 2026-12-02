@@ -9,6 +9,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Microphone picker**: the phone island's audio-devices popover now
+  carries a microphone choice beside the speaker one (hidden until a
+  physical input exists). The pick is remembered per device and applies
+  from the next call; the popover says so while a call is up.
+- **Ringing dims the shell**: `html.wp-incoming-focus` had been set for
+  weeks without a single rule reading it, so the documented "the page
+  recedes while the phone rings" never rendered. It does now.
+- **One icon sheet for the call surface**: `phone.templ` renders the
+  call controls' glyphs ONCE from the templ-components icons package into
+  a hidden `#wp-call-icons` sheet; the island clones them, so the
+  library's paths are the only source (no hand-copied twins in JS).
+
 - **Native-shell sign-in handoff (the Android call shell's Pocket ID
   login)**: a native shell cannot finish the OIDC dance inside an
   embedded WebView — Pocket ID is passkey-only and a WebView's WebAuthn
@@ -35,6 +47,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **The call surface speaks the shell's language (2026-12-02 rebuild)**:
+  the call card is a first-class shell citizen instead of an island-only
+  block — the peer renders as the shell's `.wp-avatar` with the contact
+  name over the formatted number and a direction glyph; every in-call
+  action is an icon key with a label (Mute, Keypad, Transfer, Hold, End as
+  the one filled key; setup and teardown show End alone); the keypad opens
+  as a sheet INSIDE the focused card and the transfer row is a styled
+  destination field with its Blind/Attended pair; per-call volume moved to
+  a quiet footer. The incoming call is a document-level takeover banner
+  above every surface (large avatar, filled Accept, quiet Reject, queued
+  callers as slots with their own keys). Speaker and microphone live in
+  one native-Popover devices panel. Outbound setup now says "Calling"
+  until the far end rings ("Ringing" on 180 progress). Island classes
+  renamed to the `wp-call-*` namespace (ids and `.call-card` unchanged):
+  `controls`, `call-state`, `target`, `incoming`.
 - **Commands carry their request's tracing metadata**: every command the
   journal world dispatches (threads, faxes, dial windows and the other
   owner-keyed aggregates) is stamped with the request id and correlation id

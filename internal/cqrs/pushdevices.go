@@ -199,6 +199,7 @@ func PushDevicesDomainDecl() system.DomainConfig {
 		},
 		Projections: []system.ProjectionDeclaration{system.RawQuery(pushDevicesProjection())},
 		Events:      pushDeviceStreamEventTypes,
+		Schema:      pushDeviceSchema(),
 	}
 }
 
