@@ -14,8 +14,8 @@ import (
 	"github.com/larsartmann/go-cqrs-lite/system/v4"
 	errorfamily "github.com/larsartmann/go-error-family"
 	idempotency "github.com/larsartmann/go-idempotency"
-	cqrsdomain "github.com/larsartmann/webphone/internal/cqrs"
 	"github.com/larsartmann/webphone/internal/config"
+	cqrsdomain "github.com/larsartmann/webphone/internal/cqrs"
 	"github.com/larsartmann/webphone/internal/domain"
 )
 
