@@ -71,7 +71,7 @@ func Domain(decls ...system.DomainConfig) system.DomainConfig {
 	// boot-time contract behind rule E021) and none is handed to
 	// system.New: at system v4.19 a declared Schema decorates the event
 	// store, and the trim surfaces (TrimStream, the GDPR erasure arm) only
-	// accept the raw engine adapter. Upstream ask: trimBackend must resolve
+	// accept the raw engine adapter. Upstream ask (go-cqrs-lite#170): trimBackend must resolve
 	// through the decorator. Until it ships, Domain clears Schema, and a
 	// composition sets it only when it never trims the journal.
 	for _, declare := range journalSchemas {
