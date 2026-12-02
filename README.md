@@ -79,6 +79,28 @@ only. Readiness stays `/healthz` alone; `/livez` deliberately runs no
 checks so a prober can tell "wedged process" from "degraded
 dependencies".
 
+### CQRS tracing and metrics (optional, off)
+
+Every write behind the tabs is a journaled CQRS command, and the
+journal path can be observed without touching the product:
+
+- `observability.prometheus.enable = true` adds two families to
+  `/metrics`: `cqrs_operation_duration_milliseconds` and
+  `cqrs_operation_count`, labeled by message kind (command, event,
+  query), type and status. Aggregates only — never an owner, a stream
+  id or a path, so the scrape stays safe behind the same fence as the
+  rest of `/metrics`.
+- `observability.otel.mode = "stdout"` writes one OTLP-JSON span per
+  command, event and publish to the unit's journal (stderr). Off boots
+  no provider at all.
+
+Under NixOS both are typed switches:
+`services.webphone.observability.metrics.enable` and
+`services.webphone.observability.tracing.enable`. With tracing on,
+`journalctl -u webphone | grep '"Name": "command.handle"'` follows one
+dispatch end to end. Off, the scrape and the journal are byte-identical
+to a build without the seam.
+
 ### Health dashboard (optional, off by default)
 
 Set `WEBPHONE_DASHBOARD__ENABLE=true` (or `dashboard.enable` in the
@@ -811,7 +833,8 @@ aggregates only, no owner or stream id), so a scraping Prometheus can
 alert on a rising `status="failure"` count per command type.
 `observability.tracing.enable = true` additionally writes one OTLP-JSON
 span per command, event and publish to the unit's journal (stderr); grep
-`"Name":"command.handle"` to follow one dispatch end to end.
+`"Name": "command.handle"` (the exporter pretty-prints) to follow one
+dispatch end to end.
 
 ### Troubleshooting: 403 logins behind a TLS proxy
 
