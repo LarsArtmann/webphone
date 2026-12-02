@@ -3888,9 +3888,18 @@ html.wp-incoming-focus #toasts {
  * ================================================================== */
 
 @media (prefers-reduced-motion: reduce) {
-  .island .call-card[data-state="ringing"] .wp-call-state .call-state-text::before,
-  .island .call-card[data-state="holding"] .wp-call-state .call-state-text::before,
-  .island .call-card[data-state="resuming"] .wp-call-state .call-state-text::before,
+  .island
+    .call-card[data-state="ringing"]
+    .wp-call-state
+    .call-state-text::before,
+  .island
+    .call-card[data-state="holding"]
+    .wp-call-state
+    .call-state-text::before,
+  .island
+    .call-card[data-state="resuming"]
+    .wp-call-state
+    .call-state-text::before,
   .island .offline-banner::before {
     animation: none;
   }
@@ -4629,7 +4638,10 @@ html.wp-incoming-focus #toasts {
     inset: auto;
     margin: 6px 0 0;
     position-area: block-end span-inline-end;
-    position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
+    position-try-fallbacks:
+      flip-block,
+      flip-inline,
+      flip-block flip-inline;
   }
 }
 
@@ -4752,7 +4764,10 @@ html.wp-incoming-focus #toasts {
   background: var(--muted);
 }
 
-.island .call-card[data-state="ringing"] .wp-call-state .call-state-text::before {
+.island
+  .call-card[data-state="ringing"]
+  .wp-call-state
+  .call-state-text::before {
   background: var(--accent-strong);
   animation: wp-state-pulse 1.2s ease-in-out infinite;
 }
@@ -4768,8 +4783,14 @@ html.wp-incoming-focus #toasts {
 /* Pending hold transitions pulse: the UI says WORK, not the hoped-for
  * end state (calls.js sets data-state to holding/resuming only while
  * the re-INVITE is in flight). */
-.island .call-card[data-state="holding"] .wp-call-state .call-state-text::before,
-.island .call-card[data-state="resuming"] .wp-call-state .call-state-text::before {
+.island
+  .call-card[data-state="holding"]
+  .wp-call-state
+  .call-state-text::before,
+.island
+  .call-card[data-state="resuming"]
+  .wp-call-state
+  .call-state-text::before {
   background: var(--accent-strong);
   animation: wp-state-pulse 1.2s ease-in-out infinite;
 }

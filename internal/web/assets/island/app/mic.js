@@ -142,6 +142,7 @@ export function micMediaStreamFactory(constraints) {
   }
   // An audio ask without its own device pin takes the owner's pick (the
   // warm-up's constraints, so both paths always agree on the device).
-  if (wantAudio && constraints.audio === true) return mediaDevices.getUserMedia(micConstraints());
+  if (wantAudio && constraints.audio === true)
+    return mediaDevices.getUserMedia(micConstraints());
   return mediaDevices.getUserMedia(constraints);
 }

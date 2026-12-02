@@ -28,8 +28,7 @@ export function callIcon(name, extraClass = "") {
     sheet && typeof sheet.querySelector === "function"
       ? sheet.querySelector(`[data-icon="${name}"]`)
       : null;
-  const source =
-    slot && slot.firstElementChild ? slot.firstElementChild : null;
+  const source = slot && slot.firstElementChild ? slot.firstElementChild : null;
   if (source && typeof source.cloneNode === "function") {
     const clone = /** @type {HTMLElement} */ (source.cloneNode(true));
     if (extraClass) clone.classList.add(extraClass);

@@ -41,7 +41,31 @@ func PhoneIsland() templ.Component {
 		}
 		ctx = templ.InitializeContext(ctx)
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 1, "<div class=\"island\"><main class=\"app\"><header class=\"topbar\"><span class=\"brand\"></span> <select id=\"lang\" title=\"Language / Sprache\" data-i18n-arialabel=\"langLabel\" aria-label=\"Language\"><option value=\"en\">EN</option> <option value=\"de\">DE</option></select> <span id=\"reg-status\" class=\"status status-offline\" data-i18n-title=\"regState\">offline</span></header><section id=\"phone-view\" class=\"card\" hidden><div id=\"offline-banner\" class=\"offline-banner\" role=\"status\" hidden data-i18n=\"offlineBanner\">You are offline — calls cannot be made or received.</div><div class=\"whoami\"><span data-i18n=\"signedInAs\">signed in as</span> <strong id=\"whoami-ext\"></strong> <button id=\"logout\" class=\"ghost small\" data-i18n=\"signOut\" data-i18n-title=\"signOutTitle\">sign out</button></div><form id=\"dial-form\" autocomplete=\"off\" novalidate aria-describedby=\"dial-error\"><input id=\"dest\" inputmode=\"tel\" data-i18n-placeholder=\"dialPlaceholder\" data-i18n-arialabel=\"dialDestLabel\" aria-label=\"Number to call\" required> <button type=\"submit\" class=\"primary\" id=\"call-btn\" data-i18n=\"call\">Call</button></form><p id=\"dial-error\" class=\"hint dial-error\" role=\"status\" hidden></p><p id=\"wp-dial-hint\" class=\"hint wp-dial-hint\" hidden aria-hidden=\"true\"></p><div id=\"calls\"></div><div id=\"keypad\" hidden><button data-tone=\"1\">1</button> <button data-tone=\"2\">2<span>ABC</span></button> <button data-tone=\"3\">3<span>DEF</span></button> <button data-tone=\"4\">4<span>GHI</span></button> <button data-tone=\"5\">5<span>JKL</span></button> <button data-tone=\"6\">6<span>MNO</span></button> <button data-tone=\"7\">7<span>PQRS</span></button> <button data-tone=\"8\">8<span>TUV</span></button> <button data-tone=\"9\">9<span>WXYZ</span></button> <button data-tone=\"*\" aria-label=\"Star\">✱</button> <button data-tone=\"0\">0<span>+</span></button> <button data-tone=\"#\" aria-label=\"Hash\">#</button></div><div id=\"incoming-call\" class=\"incoming\" hidden><span><span data-i18n=\"incoming\">Incoming call from</span> <strong id=\"incoming-from\"></strong></span><div class=\"controls\"><button id=\"accept-btn\" class=\"primary\" data-i18n=\"accept\">Accept</button> <button id=\"reject-btn\" class=\"danger\" data-i18n=\"reject\">Reject</button></div><div id=\"incoming-queue\"></div></div><div id=\"audio-out-wrap\" class=\"audio-out\" hidden><span data-i18n=\"audioOutput\">Speaker</span> <select id=\"audio-output\" data-i18n-arialabel=\"audioOutput\" aria-label=\"Speaker\"></select></div><details class=\"log-wrap\" id=\"contacts-wrap\" hidden><summary data-i18n=\"contacts\">Contacts</summary><ul id=\"contacts-list\" class=\"contacts\"></ul></details> <details class=\"log-wrap\" id=\"history-wrap\" hidden><summary data-i18n=\"recentCalls\">Recent calls</summary><ul id=\"history-list\" class=\"history\"></ul></details> <details class=\"log-wrap\" id=\"vm-wrap\" hidden><summary><span data-i18n=\"voicemail\">Voicemail</span> <span id=\"vm-badge\" class=\"badge\" hidden></span></summary><div class=\"vm-toolbar\"><button id=\"vm-refresh\" class=\"ghost small\" data-i18n=\"vmRefresh\">Refresh</button> <span id=\"vm-status\" class=\"hint\"></span></div><ul id=\"vm-list\" class=\"vm\"></ul></details><div class=\"wp-advanced-bar\"><button id=\"wp-adv-toggle\" class=\"ghost small\" type=\"button\" aria-expanded=\"true\" aria-controls=\"wp-advanced\" data-i18n-title=\"advancedSection\">")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 1, "<div class=\"island\"><main class=\"app\"><header class=\"topbar\"><span class=\"brand\"></span> <select id=\"lang\" title=\"Language / Sprache\" data-i18n-arialabel=\"langLabel\" aria-label=\"Language\"><option value=\"en\">EN</option> <option value=\"de\">DE</option></select> <span id=\"reg-status\" class=\"status status-offline\" data-i18n-title=\"regState\">offline</span></header><section id=\"phone-view\" class=\"card\" hidden><div id=\"offline-banner\" class=\"offline-banner\" role=\"status\" hidden data-i18n=\"offlineBanner\">You are offline — calls cannot be made or received.</div><div class=\"whoami\"><span data-i18n=\"signedInAs\">signed in as</span> <strong id=\"whoami-ext\"></strong> <button id=\"logout\" class=\"ghost small\" data-i18n=\"signOut\" data-i18n-title=\"signOutTitle\">sign out</button></div><form id=\"dial-form\" autocomplete=\"off\" novalidate aria-describedby=\"dial-error\"><input id=\"dest\" inputmode=\"tel\" data-i18n-placeholder=\"dialPlaceholder\" data-i18n-arialabel=\"dialDestLabel\" aria-label=\"Number to call\" required> <button type=\"submit\" class=\"primary\" id=\"call-btn\" data-i18n=\"call\">Call</button></form><p id=\"dial-error\" class=\"hint dial-error\" role=\"status\" hidden></p><p id=\"wp-dial-hint\" class=\"hint wp-dial-hint\" hidden aria-hidden=\"true\"></p><div id=\"calls\"></div><div id=\"keypad\" hidden><button data-tone=\"1\">1</button> <button data-tone=\"2\">2<span>ABC</span></button> <button data-tone=\"3\">3<span>DEF</span></button> <button data-tone=\"4\">4<span>GHI</span></button> <button data-tone=\"5\">5<span>JKL</span></button> <button data-tone=\"6\">6<span>MNO</span></button> <button data-tone=\"7\">7<span>PQRS</span></button> <button data-tone=\"8\">8<span>TUV</span></button> <button data-tone=\"9\">9<span>WXYZ</span></button> <button data-tone=\"*\" aria-label=\"Star\">✱</button> <button data-tone=\"0\">0<span>+</span></button> <button data-tone=\"#\" aria-label=\"Hash\">#</button></div><div id=\"incoming-call\" class=\"wp-incoming\" hidden><div class=\"wp-incoming-who\"><span class=\"wp-avatar wp-incoming-avatar\" aria-hidden=\"true\">?</span> <span class=\"wp-incoming-text\"><span data-i18n=\"incoming\">Incoming call from</span> <strong id=\"incoming-from\"></strong></span></div><div class=\"wp-call-controls\"><button type=\"button\" id=\"reject-btn\" class=\"wp-call-key wp-call-reject\" data-i18n-arialabel=\"reject\"><span class=\"wp-call-key-face\" aria-hidden=\"true\">")
+		if templ_7745c5c3_Err != nil {
+			return templ_7745c5c3_Err
+		}
+		templ_7745c5c3_Err = icons.Icon(icons.Phone, "wp-icon wp-call-ic-hangup").Render(ctx, templ_7745c5c3_Buffer)
+		if templ_7745c5c3_Err != nil {
+			return templ_7745c5c3_Err
+		}
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 2, "</span> <span class=\"wp-call-key-label\" data-i18n=\"reject\">Reject</span></button> <button type=\"button\" id=\"accept-btn\" class=\"wp-call-key wp-call-accept\" data-i18n-arialabel=\"accept\"><span class=\"wp-call-key-face\" aria-hidden=\"true\">")
+		if templ_7745c5c3_Err != nil {
+			return templ_7745c5c3_Err
+		}
+		templ_7745c5c3_Err = icons.Icon(icons.Phone, "wp-icon").Render(ctx, templ_7745c5c3_Buffer)
+		if templ_7745c5c3_Err != nil {
+			return templ_7745c5c3_Err
+		}
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 3, "</span> <span class=\"wp-call-key-label\" data-i18n=\"accept\">Accept</span></button></div><div id=\"incoming-queue\"></div></div><details class=\"log-wrap\" id=\"contacts-wrap\" hidden><summary data-i18n=\"contacts\">Contacts</summary><ul id=\"contacts-list\" class=\"contacts\"></ul></details> <details class=\"log-wrap\" id=\"history-wrap\" hidden><summary data-i18n=\"recentCalls\">Recent calls</summary><ul id=\"history-list\" class=\"history\"></ul></details> <details class=\"log-wrap\" id=\"vm-wrap\" hidden><summary><span data-i18n=\"voicemail\">Voicemail</span> <span id=\"vm-badge\" class=\"badge\" hidden></span></summary><div class=\"vm-toolbar\"><button id=\"vm-refresh\" class=\"ghost small\" data-i18n=\"vmRefresh\">Refresh</button> <span id=\"vm-status\" class=\"hint\"></span></div><ul id=\"vm-list\" class=\"vm\"></ul></details><div class=\"wp-advanced-bar\"><div class=\"wp-devices\"><button type=\"button\" id=\"wp-devices-btn\" class=\"ghost small wp-devices-btn\" popovertarget=\"wp-devices\" data-i18n-arialabel=\"devicesLabel\">")
+		if templ_7745c5c3_Err != nil {
+			return templ_7745c5c3_Err
+		}
+		templ_7745c5c3_Err = icons.Icon(icons.Microphone, "wp-icon").Render(ctx, templ_7745c5c3_Buffer)
+		if templ_7745c5c3_Err != nil {
+			return templ_7745c5c3_Err
+		}
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 4, "<span class=\"wp-icon-text\"></span><span data-i18n=\"devicesLabel\">Audio devices</span></button><div id=\"wp-devices\" popover=\"auto\" class=\"wp-call-popover\" role=\"dialog\" aria-labelledby=\"wp-devices-btn\"><div id=\"audio-out-wrap\" class=\"audio-out\" hidden><label for=\"audio-output\" data-i18n=\"audioOutput\">Speaker</label> <select id=\"audio-output\" data-i18n-arialabel=\"audioOutput\" aria-label=\"Speaker\"></select></div><div id=\"wp-mic-wrap\" class=\"audio-out\" hidden><label for=\"wp-mic-input\" data-i18n=\"microphone\">Microphone</label> <select id=\"wp-mic-input\" data-i18n-arialabel=\"microphone\" aria-label=\"Microphone\"></select></div><p class=\"hint\" id=\"wp-devices-note\" hidden data-i18n=\"micAppliesNext\"></p><button id=\"wp-devtest-btn\" class=\"ghost small\" type=\"button\" data-i18n=\"deviceTest\">Test audio devices</button></div></div><button id=\"wp-adv-toggle\" class=\"ghost small\" type=\"button\" aria-expanded=\"true\" aria-controls=\"wp-advanced\" data-i18n-title=\"advancedSection\">")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -49,7 +73,39 @@ func PhoneIsland() templ.Component {
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 2, "</button></div><div id=\"wp-advanced\"><button id=\"wp-devtest-btn\" class=\"ghost small\" type=\"button\" data-i18n=\"deviceTest\">Test audio devices</button> <details class=\"log-wrap\" id=\"ice-wrap\" hidden><summary data-i18n=\"connectionQuality\">Connection quality</summary><div id=\"ice-panel\" class=\"ice\">—</div></details> <details class=\"log-wrap\"><summary data-i18n=\"eventLog\">Event log</summary><ul id=\"log\"></ul></details></div></section></main><div id=\"toasts\" role=\"status\" aria-live=\"polite\"></div><audio id=\"remote-audio\" autoplay></audio></div>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 5, "</button></div><div id=\"wp-advanced\"><details class=\"log-wrap\" id=\"ice-wrap\" hidden><summary data-i18n=\"connectionQuality\">Connection quality</summary><div id=\"ice-panel\" class=\"ice\">—</div></details> <details class=\"log-wrap\"><summary data-i18n=\"eventLog\">Event log</summary><ul id=\"log\"></ul></details></div></section></main><div id=\"toasts\" role=\"status\" aria-live=\"polite\"></div><audio id=\"remote-audio\" autoplay></audio><div id=\"wp-call-icons\" hidden aria-hidden=\"true\"><span data-icon=\"play\"><svg class=\"wp-icon\" fill=\"none\" viewBox=\"0 0 24 24\" stroke-width=\"1.5\" stroke=\"currentColor\" aria-hidden=\"true\"><path stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M8 5.14v13.72L19 12 8 5.14z\"></path></svg></span> <span data-icon=\"pause\"><svg class=\"wp-icon\" fill=\"none\" viewBox=\"0 0 24 24\" stroke-width=\"1.5\" stroke=\"currentColor\" aria-hidden=\"true\"><path stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M8 5v14M16 5v14\"></path></svg></span> <span data-icon=\"phone\">")
+		if templ_7745c5c3_Err != nil {
+			return templ_7745c5c3_Err
+		}
+		templ_7745c5c3_Err = icons.Icon(icons.Phone, "wp-icon").Render(ctx, templ_7745c5c3_Buffer)
+		if templ_7745c5c3_Err != nil {
+			return templ_7745c5c3_Err
+		}
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 6, "</span> <span data-icon=\"mic\">")
+		if templ_7745c5c3_Err != nil {
+			return templ_7745c5c3_Err
+		}
+		templ_7745c5c3_Err = icons.Icon(icons.Microphone, "wp-icon").Render(ctx, templ_7745c5c3_Buffer)
+		if templ_7745c5c3_Err != nil {
+			return templ_7745c5c3_Err
+		}
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 7, "</span> <span data-icon=\"close\">")
+		if templ_7745c5c3_Err != nil {
+			return templ_7745c5c3_Err
+		}
+		templ_7745c5c3_Err = icons.Icon(icons.Close, "wp-icon").Render(ctx, templ_7745c5c3_Buffer)
+		if templ_7745c5c3_Err != nil {
+			return templ_7745c5c3_Err
+		}
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 8, "</span> <span data-icon=\"forward\">")
+		if templ_7745c5c3_Err != nil {
+			return templ_7745c5c3_Err
+		}
+		templ_7745c5c3_Err = icons.Icon(icons.ArrowRight, "wp-icon").Render(ctx, templ_7745c5c3_Buffer)
+		if templ_7745c5c3_Err != nil {
+			return templ_7745c5c3_Err
+		}
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 9, "</span> <span data-icon=\"keypad\"><svg class=\"wp-icon\" fill=\"none\" viewBox=\"0 0 24 24\" stroke-width=\"1.5\" stroke=\"currentColor\" aria-hidden=\"true\"><path stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M6 6h.01M12 6h.01M18 6h.01M6 12h.01M12 12h.01M18 12h.01M6 18h.01M12 18h.01M18 18h.01\"></path></svg></span> <span data-icon=\"speaker\"><svg class=\"wp-icon\" fill=\"none\" viewBox=\"0 0 24 24\" stroke-width=\"1.5\" stroke=\"currentColor\" aria-hidden=\"true\"><path stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M19.114 5.636a9 9 0 010 12.728M16.463 7.757a5.25 5.25 0 010 8.486M8.25 6.75L12.75 3v18l-4.5-3.75H4.5a.75.75 0 01-.75-.75v-9a.75.75 0 01.75-.75h3.75z\"></path></svg></span></div></div>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -77,7 +133,7 @@ func IslandScripts() templ.Component {
 		}
 		ctx = templ.InitializeContext(ctx)
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 3, "<script src=\"/config.js\"></script><script src=\"/assets/vendor/sip.min.js\"></script><script type=\"module\" src=\"/assets/island/app/main.js\"></script>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 10, "<script src=\"/config.js\"></script><script src=\"/assets/vendor/sip.min.js\"></script><script type=\"module\" src=\"/assets/island/app/main.js\"></script>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
