@@ -541,7 +541,13 @@ a.sr-only[href="#main-content"] {
   overflow-y: auto;
 }
 
+/* The column sizes to its parent, never to its content: a wide chip
+ * row or a long caller name must wrap inside the island instead of
+ * pushing it past the viewport (the mobile 390px pass caught a dock
+ * that stretched the island to 470px). */
 .wp-island {
+  min-width: 0;
+  contain: inline-size;
   position: sticky;
   /* The header's edge plus the dock's own breathing room (the 24px
    * margin-top the desktop block gives it), so the stuck offset and the
@@ -4966,18 +4972,8 @@ html.wp-incoming-focus #toasts {
   min-width: 90px;
 }
 
-/* Mobile: one scrollable dock row above the shell's fixed bottom tab
-   bar; the banner stack's rows wrap under the caller line. */
+/* Mobile: the banner stack's rows wrap under the caller line. */
 @media (max-width: 700px) {
-  .island .wp-call-dock {
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    padding-bottom: 4px;
-  }
-
-  .island .wp-dock-chip {
-    flex: none;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {

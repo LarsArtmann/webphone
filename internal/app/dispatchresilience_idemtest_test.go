@@ -28,9 +28,14 @@ func drillStore(t *testing.T) dedupIdempotencyStore {
 	return dedupIdempotencyStore{store: dedup}
 }
 
-func drill(store dedupIdempotencyStore) idemtest.Dispatch {
+// drill is the keyed-dispatch pipeline under test: claim the key on the
+// CAS window, then run the side effect only when the claim is fresh.
+func drill(store dedupIdempotencyStore, exec *idemtest.Executions) idemtest.Dispatch {
 	return func(ctx context.Context, key string) error {
-		return store.CheckAndRecord(ctx, key, commandIdempotencyTTL)
+		if err := store.CheckAndRecord(ctx, key, commandIdempotencyTTL); err != nil {
+			return err
+		}
+		return exec.Fn()(ctx)
 	}
 }
 
@@ -42,14 +47,14 @@ func TestDedupIdempotencyStoreDrills(t *testing.T) {
 	store := drillStore(t)
 
 	storm := idemtest.NewExecutions()
-	idemtest.RequireExactlyOnce(t, drill(store), "drill:storm", 5, storm)
+	idemtest.RequireExactlyOnce(t, drill(store, storm), "drill:storm", 5, storm)
 
 	race := idemtest.NewExecutions()
-	idemtest.RequireOneWinner(t, drill(store), "drill:race", 25, race)
+	idemtest.RequireOneWinner(t, drill(store, race), "drill:race", 25, race)
 
 	broken := dedupIdempotencyStore{store: failingDedup{err: errors.New("window down")}}
 	failed := idemtest.NewExecutions()
-	idemtest.RequireFailClosed(t, drill(broken), "drill:fail", failed)
+	idemtest.RequireFailClosed(t, drill(broken, failed), "drill:fail", failed)
 }
 
 // failingDedup is a CAS window whose every answer is the injected error.

@@ -281,7 +281,9 @@ export function renderIncomingSlots() {
     active &&
     typeof (/** @type {Element} */ (active).closest) === "function"
   ) {
-    const slotRow = /** @type {Element} */ (active).closest(".wp-incoming-slot");
+    const slotRow = /** @type {Element} */ (active).closest(
+      ".wp-incoming-slot",
+    );
     if (slotRow) heldSlotId = slotRow.id || "";
   }
   focusAfterReplace(
