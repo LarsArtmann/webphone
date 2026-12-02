@@ -328,7 +328,7 @@ sessions:
 - `wp-captions-<callId>` — the caption strip wrapper (aria-hidden) on
   an ASR-enabled call card; the inner `call-transcript-<callId>` node
   carries the bounded line scrollback (`wp-caption-line` children)
-- `wp-incoming-slot-<n>` — ringing-queue slots 2..N inside
+- `wp-incoming-slot-<n>` — ringing-queue slots 2..N (rows carry the `wp-incoming-slot` class, the caller line `wp-incoming-slot-from`) inside
   `#incoming-queue` (slot 1 IS the pinned `#incoming-from` /
   `#accept-btn` / `#reject-btn` markup above)
 - `wp-devices-btn` / `wp-devices` — the audio-devices trigger and its

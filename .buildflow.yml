@@ -195,14 +195,16 @@ exclude:
 #   disabled only under a policy.owner-waivers recording the OWNER's
 #   accepted fallback, and the old F005 reason cited the refused
 #   "schema v1" class, so HEAD cqrs-lint exits 1 on the old config —
-#   verified by building go-cqrs-lite HEAD): F003 OTel (declined by the
-#   go-appkit deep-dive ruling), F004 Prometheus (httputil.Metrics IS the
-#   /metrics surface; the rule only sees cqrsprometheus.Setup), F007
-#   dispatcher idempotency (sys.Dedup is the ONE CAS home), F005 upcasters
+#   verified by building go-cqrs-lite HEAD): F005 upcasters
 #   (EMBEDDED-ONLY: v4.21.0 still fires "WithSchemaVersion without
 #   NewUpcaster"; HEAD does not — drop this line at the next BuildFlow
-#   bump). Waive or adopt these four by OWNER decision, never by a config
-#   edit. B032 command-without-tracing-metadata (standalone oracle only,
+#   bump). F003 (OTel), F004 (Prometheus) and F007 (dispatcher
+#   idempotency) LEFT the set 2026-12-02 (library leverage train T05-T10):
+#   they were ADOPTED, not waived — the cqrsotel/cqrsprom providers in
+#   internal/app/observability.go and the library CommandIdempotency
+#   middleware over sys.Dedup in dispatchresilience.go took all three to
+#   ZERO findings. Waive or adopt a locked rule by OWNER decision, never
+#   by a config edit. B032 command-without-tracing-metadata (standalone oracle only,
 #   newer than the embedded analyzer) was FIXED 2026-12-01:
 #   cqrs.newTracedCommand stamps the request context's ids via
 #   cqrshtmx.CommandOptionsFromContext. ORACLE RULE: the standalone
@@ -216,12 +218,13 @@ exclude:
 #   actions.go); N distinct files ARE the work, nothing to hoist or
 #   batch. ACCEPT (inherent per-item I/O); re-litigate only if a loop
 #   ever re-reads the SAME path per iteration.
-#   EXPECTED SCOPED COUNTS (re-pinned 2026-12-01; a scoped run reading
+#   EXPECTED SCOPED COUNTS (re-pinned 2026-12-02 after the F003/F004/F007
+#   adoption; previously 2026-12-01; a scoped run reading
 #   MORE than these means a lost directive or a new finding — diff
 #   before assuming anything; the F031 loss hid because the total
 #   coincidentally stayed 12): cqrs-lint 17 under the EMBEDDED v4.21.0
-#   analyzer (C014x2, D006, E023x6, F003, F004, F005, F007, F009, F021x3)
-#   and 16 under the standalone binary (same minus the embedded-only F005);
+#   analyzer (C014x2, D006, E023x6, F005, F009, F021x3) and 13 under the
+#   standalone binary (same minus the embedded-only F005);
 #   standalone check: `cqrs-lint --fail-on-stale-suppressions` exits 0
 #   (no stale directive) — BuildFlow's toolspec path takes no extra flags,
 #   an upstream ask; samber-linter 0, io-surface 6, jscpd 16
