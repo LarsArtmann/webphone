@@ -54,11 +54,20 @@ templ PhoneIsland() {
 					<button data-tone="0">0<span>+</span></button>
 					<button data-tone="#" aria-label="Hash">#</button>
 				</div>
-				<div id="incoming-call" class="incoming" hidden>
-					<span><span data-i18n="incoming">Incoming call from</span> <strong id="incoming-from"></strong></span>
-					<div class="controls">
-						<button id="accept-btn" class="primary" data-i18n="accept">Accept</button>
-						<button id="reject-btn" class="danger" data-i18n="reject">Reject</button>
+				<div id="incoming-call" class="wp-incoming" hidden>
+					<div class="wp-incoming-who">
+						<span class="wp-avatar wp-incoming-avatar" aria-hidden="true">?</span>
+						<span class="wp-incoming-text"><span data-i18n="incoming">Incoming call from</span> <strong id="incoming-from"></strong></span>
+					</div>
+					<div class="wp-call-controls">
+						<button type="button" id="reject-btn" class="wp-call-key wp-call-reject" data-i18n-arialabel="reject">
+							<span class="wp-call-key-face" aria-hidden="true">@icons.Icon(icons.Phone, "wp-icon wp-call-ic-hangup")</span>
+							<span class="wp-call-key-label" data-i18n="reject">Reject</span>
+						</button>
+						<button type="button" id="accept-btn" class="wp-call-key wp-call-accept" data-i18n-arialabel="accept">
+							<span class="wp-call-key-face" aria-hidden="true">@icons.Icon(icons.Phone, "wp-icon")</span>
+							<span class="wp-call-key-label" data-i18n="accept">Accept</span>
+						</button>
 					</div>
 					// The ringing queue's slots 2..N (JS-rendered): one row per
 					// additional simultaneous caller, each with its own answer
@@ -114,6 +123,20 @@ templ PhoneIsland() {
 		</main>
 		<div id="toasts" role="status" aria-live="polite"></div>
 		<audio id="remote-audio" autoplay></audio>
+	// The call surface's icon sheet: every glyph the island's JS-built
+	// controls use, rendered ONCE by the templ-components icons package
+	// (callui.js clones the nodes — the library's paths stay the only
+	// source). Hidden; its shape is `<span data-icon="name"><svg/>`. The
+	// two glyphs the icons package does not ship (keypad, speaker) are
+	// drawn in the same stroke grammar beside the library ones.
+	<div id="wp-call-icons" hidden aria-hidden="true">
+		<span data-icon="phone">@icons.Icon(icons.Phone, "wp-icon")</span>
+		<span data-icon="mic">@icons.Icon(icons.Microphone, "wp-icon")</span>
+		<span data-icon="close">@icons.Icon(icons.Close, "wp-icon")</span>
+		<span data-icon="forward">@icons.Icon(icons.ArrowRight, "wp-icon")</span>
+		<span data-icon="keypad"><svg class="wp-icon" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M6 6h.01M12 6h.01M18 6h.01M6 12h.01M12 12h.01M18 12h.01M6 18h.01M12 18h.01M18 18h.01"></path></svg></span>
+		<span data-icon="speaker"><svg class="wp-icon" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M19.114 5.636a9 9 0 010 12.728M16.463 7.757a5.25 5.25 0 010 8.486M8.25 6.75L12.75 3v18l-4.5-3.75H4.5a.75.75 0 01-.75-.75v-9a.75.75 0 01.75-.75h3.75z"></path></svg></span>
+	</div>
 	</div>
 }
 
