@@ -249,7 +249,6 @@ func ContactsDomainDecl() system.DomainConfig {
 		},
 		Projections: []system.ProjectionDeclaration{system.RawQuery(contactsProjection())},
 		Events:      contactStreamEventTypes,
-		Schema:      contactSchema(),
 	}
 }
 

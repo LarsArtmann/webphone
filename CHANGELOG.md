@@ -48,14 +48,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - **Journal events carry declared schemas (2026-12-02 leverage train,
-  T02+T03)**: `cqrs.Domain` now merges every `DomainConfig` field (queries,
-  timers, evolutions, schema, middleware, shutdown edges concatenate or
+  T01+T02+T03)**: `cqrs.Domain` now merges every `DomainConfig` field
+  (queries, timers, evolutions, middleware, shutdown edges concatenate or
   chain; flags OR; a decoder or checkpoint store named by two decls panics
   at composition), and all 30 journal event types across the 11 aggregates
   declare their payload contract (`journalSchemaVersion` 1) with the wire
-  name derived from the Go type. Production boots stamp each declared
-  event with its schema fingerprint. An upcaster smoke test proves a
-  stored v1 payload reads back in its declared current shape.
+  name derived from the Go type, validated by the library's own
+  `schema.Declare` at every composition. The declarations are deliberately
+  NOT armed on the event store yet: at system v4.19 a declared schema
+  decorates the store and the trim surfaces (the GDPR erasure arm) only
+  accept the raw engine adapter; arming waits on the upstream trim fix.
+  go-cqrs-lite pins moved to the 2026-11-24 batch (system v4.19.1, otel
+  v4.5.5, commandlifecycle v4.3.2, schema v4.7.2) and prometheus/v4 +
+  systemscenario/v4 joined as direct modules.
 - **The call surface speaks the shell's language (2026-12-02 rebuild)**:
   the call card is a first-class shell citizen instead of an island-only
   block — the peer renders as the shell's `.wp-avatar` with the contact

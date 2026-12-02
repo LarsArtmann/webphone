@@ -220,7 +220,6 @@ func AgentAuditDomainDecl() system.DomainConfig {
 		},
 		Projections: []system.ProjectionDeclaration{system.RawQuery(agentAuditProjection())},
 		Events:      agentAuditStreamEventTypes,
-		Schema:      agentAuditSchema(),
 	}
 }
 

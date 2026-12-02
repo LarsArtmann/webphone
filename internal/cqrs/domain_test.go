@@ -138,22 +138,22 @@ func TestJournalSchemasDeclareEveryStreamEventType(t *testing.T) {
 		"snippets":    snippetStreamEventTypes,
 		"pushDevices": pushDeviceStreamEventTypes,
 	}
-	merged := Domain(ThreadsDomainDecl(), FaxesDomainDecl(), TranscriptsDomainDecl(), NotesDomainDecl(),
-		ReviewsDomainDecl(), ContactsDomainDecl(), SnippetsDomainDecl(), DialDomainDecl(),
-		PushDevicesDomainDecl(), AgentAuditDomainDecl(), EnrollDomainDecl())
-
-	declared := make(map[event.Type]schema.EventSchema, len(merged.Schema))
-	for _, decl := range merged.Schema {
-		if _, dup := declared[decl.Type()]; dup {
+	var declared []schema.EventSchema
+	for _, declare := range journalSchemas {
+		declared = append(declared, declare()...)
+	}
+	byType := make(map[event.Type]schema.EventSchema, len(declared))
+	for _, decl := range declared {
+		if _, dup := byType[decl.Type()]; dup {
 			t.Errorf("event type %q declared twice", decl.Type())
 		}
-		declared[decl.Type()] = decl
+		byType[decl.Type()] = decl
 	}
 	total := 0
-	for name, types := range vocabularies {
-		for _, eventType := range types {
+	for name, vocabulary := range vocabularies {
+		for _, eventType := range vocabulary {
 			total++
-			decl, ok := declared[eventType]
+			decl, ok := byType[eventType]
 			if !ok {
 				t.Errorf("%s: event type %q has no schema declaration", name, eventType)
 				continue
@@ -163,7 +163,7 @@ func TestJournalSchemasDeclareEveryStreamEventType(t *testing.T) {
 			}
 		}
 	}
-	if extra := len(declared) - total; extra != 0 {
+	if extra := len(byType) - total; extra != 0 {
 		t.Errorf("%d schema declarations name no journal event type", extra)
 	}
 }
@@ -181,7 +181,7 @@ func TestJournalSchemaUpcastsOlderPayloads(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Build: %v", err)
 	}
-	decl := ThreadsDomainDecl()
+	decl := Domain(ThreadsDomainDecl())
 	decl.Schema = decls.Declarations()
 	sys, err := system.New(ctx, decl, system.DeploymentConfig{
 		Engines: map[string]system.EngineConfig{
@@ -236,6 +236,6 @@ func TestDomainValidatesSchemasBeforeClearing(t *testing.T) {
 			t.Error("a malformed declaration set must panic at composition")
 		}
 	}()
-	duplicate := system.DomainConfig{Schema: []schema.EventSchema{schema.Event("dup.a", 1), schema.Event("dup.a", 2)}}
-	_ = Domain(duplicate)
+	duplicate := system.DomainConfig{Schema: []schema.EventSchema{schema.Event(schemaType[domain.MessageAppended](), 1)}}
+	_ = Domain(ThreadsDomainDecl(), duplicate)
 }

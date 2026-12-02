@@ -14,6 +14,13 @@ import (
 // declaration and adds the upcast op from the prior version.
 const journalSchemaVersion event.SchemaVersion = 1
 
+// journalSchemas is every aggregate's declarations in one list — what
+// Domain validates at composition.
+var journalSchemas = []func() []schema.EventSchema{
+	threadSchema, faxSchema, transcriptSchema, contactSchema, dialSchema, enrollSchema,
+	noteSchema, reviewSchema, agentAuditSchema, snippetSchema, pushDeviceSchema,
+}
+
 // The per-aggregate schema declarations (the payload contracts behind each
 // `*StreamEventTypes` vocabulary). Declared from day one (owner default,
 // locked rule E021): the wire name derives from the Go type on both sides,
