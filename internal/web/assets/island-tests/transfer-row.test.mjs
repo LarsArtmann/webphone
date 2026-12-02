@@ -45,10 +45,13 @@ test("Escape closes the transfer row", () => {
   const input = row.querySelector(".transfer-dest");
 
   input.listeners.keydown.forEach((fn) => fn({ key: "Escape" }));
-  assert.ok(!card.children.includes(row), "the row is gone");
+  const sheet = card.querySelector(".wp-call-sheet");
+  assert.ok(!sheet.children.includes(row), "the row is gone");
 
   const row2 = toggleTransferRow(card, "transfer-x3");
-  input.listeners.keydown.forEach((fn) => fn({ key: "Enter" }));
-  assert.ok(card.children.includes(row2), "other keys leave the row open");
+  row2.querySelector(".transfer-dest").listeners.keydown.forEach((fn) =>
+    fn({ key: "Enter" }),
+  );
+  assert.ok(sheet.children.includes(row2), "other keys leave the row open");
   row2.remove();
 });

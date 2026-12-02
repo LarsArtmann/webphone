@@ -49,7 +49,7 @@ func TestObservabilityRecordsCommands(t *testing.T) {
 	if err != nil {
 		t.Fatalf("owner: %v", err)
 	}
-	err = snippets.Save(ctx, domain.Snippet{ID: domain.MustSnippetID("s1"), Owner: owner, Body: "secret-owner-text"})
+	err = snippets.Save(ctx, domain.Snippet{ID: domain.GenerateSnippetID(), Owner: owner, Body: "secret-owner-text"})
 	if err != nil {
 		t.Fatalf("save: %v", err)
 	}
