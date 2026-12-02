@@ -106,7 +106,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `controls`, `call-state`, `target`, `incoming`, `incoming-slot`. The
   island column sizes to its parent (`contain: inline-size`), so a long
   caller list or a wide chip row wraps instead of pushing the phone past
-  a narrow viewport, and the card's keys step down below 360px.
+  a narrow viewport, and the card's keys step down below 360px. With the
+  ASR seam on, the transcript tools (Transcribe, Copy, Clear) moved onto
+  the captions strip's head: in the key row their text widths starved
+  the five icon keys down to zero width. On phone-width viewports the
+  header no longer scrolls sideways: the identity pill truncates and the
+  header's padding and gaps tighten.
 - **Commands carry their request's tracing metadata**: every command the
   journal world dispatches (threads, faxes, dial windows and the other
   owner-keyed aggregates) is stamped with the request id and correlation id

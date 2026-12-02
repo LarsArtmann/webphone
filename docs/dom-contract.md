@@ -353,7 +353,10 @@ share ONE grammar (`callui.js` builds it, the PHONE ISLAND section of
 .hangup-btn.wp-call-end]` (each `> .wp-call-key-face > svg` +
   `.wp-call-key-label`; the settled toggle state is `wp-on` + `aria-pressed`);
   `.wp-call-sheet` (one tool at a time: `#keypad` moved in, or
-  `.transfer-row`); `.wp-call-foot` (volume). The takeover is
+  `.transfer-row`); `.wp-call-foot` (volume); the transcript tools
+  (`.transcribe-btn`, `.copy-transcript-btn`, `.clear-transcript-btn`)
+  ride the captions strip's head in `.wp-captions-actions`, NEVER the key
+  row (their text widths starved the keys to zero width). The takeover is
   `#incoming-call.wp-incoming` (fixed, document-level) and the shell dims
   under it through `html.wp-incoming-focus`. Renamed 2026-12-02, class only:
   `controls` → `wp-call-controls`, `call-state` → `wp-call-state`, `target` →
