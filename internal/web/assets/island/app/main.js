@@ -49,7 +49,7 @@ import {
   toastKindFor,
   whoamiLine,
 } from "./ui.js";
-import { initAudioOutput } from "./audioout.js";
+import { initAudioOutput, initMicrophoneInput } from "./audioout.js";
 import { initDeviceCheck } from "./selftest.js";
 
 renderHistory();
@@ -295,6 +295,7 @@ initAdvancedToggle();
 initDeviceCheck();
 relabelTypeahead(t("typeaheadLabel"));
 initAudioOutput();
+initMicrophoneInput();
 
 // The browser's own network truth is the EARLIEST offline signal (the
 // websocket notices later). "offline" says so immediately; "online"
