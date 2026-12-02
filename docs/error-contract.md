@@ -361,6 +361,7 @@ a deliberate code change, regenerate:
 | config.matrix.homeserver                     | Rejection                  | internal/config/config.go           |
 | config.matrix.owner                          | Rejection                  | internal/config/config.go           |
 | config.matrix.user_id                        | Rejection                  | internal/config/config.go           |
+| config.observability.otel.mode               | Rejection                  | internal/config/config.go           |
 | config.paperless.token                       | Rejection                  | internal/config/config.go           |
 | config.paperless.token_file                  | Rejection                  | internal/config/config.go           |
 | config.paperless.token_sources               | Rejection                  | internal/config/config.go           |
@@ -407,6 +408,7 @@ a deliberate code change, regenerate:
 | cqrs.dial_override                           | Infrastructure             | internal/cqrs/dialwindows.go        |
 | cqrs.dial_register                           | Infrastructure             | internal/cqrs/dial.go               |
 | cqrs.dial_window_load                        | Infrastructure             | internal/cqrs/dialwindows.go        |
+| cqrs.dispatch_middleware                     | Infrastructure             | internal/app/cqrs.go                |
 | cqrs.disposition_save                        | Infrastructure             | internal/cqrs/callnotes.go          |
 | cqrs.dlq                                     | Infrastructure             | internal/app/cqrs.go                |
 | cqrs.engine                                  | Infrastructure             | internal/app/cqrs.go                |
@@ -438,6 +440,8 @@ a deliberate code change, regenerate:
 | cqrs.message_by_ref                          | Infrastructure             | internal/cqrs/threadsstore.go       |
 | cqrs.message_count                           | Infrastructure             | internal/cqrs/threadsreads.go       |
 | cqrs.message_lookup                          | Infrastructure             | internal/cqrs/threadsreads.go       |
+| cqrs.metrics_encode                          | Infrastructure             | internal/app/observability.go       |
+| cqrs.metrics_gather                          | Infrastructure             | internal/app/observability.go       |
 | cqrs.note_count                              | Infrastructure             | internal/cqrs/callnotes.go          |
 | cqrs.note_delete                             | Infrastructure             | internal/cqrs/callnotes.go          |
 | cqrs.note_dispatch                           | Infrastructure             | internal/cqrs/callnotes.go          |
@@ -449,7 +453,11 @@ a deliberate code change, regenerate:
 | cqrs.note_save                               | Infrastructure             | internal/cqrs/callnotes.go          |
 | cqrs.note_search                             | Infrastructure             | internal/cqrs/callnotes.go          |
 | cqrs.open                                    | Infrastructure             | internal/app/cqrs.go                |
+| cqrs.otel_bundle                             | Infrastructure             | internal/app/observability.go       |
+| cqrs.otel_bus                                | Infrastructure             | internal/app/observability.go       |
+| cqrs.otel_setup                              | Infrastructure             | internal/app/observability.go       |
 | cqrs.owner_stream                            | Rejection                  | internal/cqrs/dialwindows.go        |
+| cqrs.prometheus_setup                        | Infrastructure             | internal/app/observability.go       |
 | cqrs.push_device_fold                        | Corruption                 | internal/cqrs/pushdevices.go        |
 | cqrs.push_device_list                        | Infrastructure             | internal/cqrs/pushdevices.go        |
 | cqrs.push_device_list_full                   | Rejection                  | internal/cqrs/pushdevices.go        |
