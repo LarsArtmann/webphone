@@ -3,6 +3,9 @@
 # leverage train). Two independent switches, both off by default, so a
 # deployment without the block renders the exact config it did before.
 #
+# The block is absent entirely when both switches are off, so the raw
+# settings.observability lane stays untouched (the textagent precedent).
+#
 # Why a typed front: the app's `observability.otel.mode` is a CLOSED set
 # ("off" | "stdout"; OTLP is not shipped yet), and the app refuses to
 # boot on anything else. A boolean here means an operator cannot spell a
@@ -37,25 +40,11 @@ in
   };
 
   config = lib.mkIf cfg.enable {
-    assertions = [
-      {
-        # One home per fact: the typed lane OWNS settings.observability
-        # once either switch is on; a raw block of the same key is a
-        # split brain (the textagent/oauth2 precedent).
-        assertion =
-          !(cfg.observability.tracing.enable || cfg.observability.metrics.enable)
-          || !(cfg.settings ? observability);
-        message = ''
-          services.webphone.observability and settings.observability both
-          set: the typed lane owns the observability block once either
-          switch is on — drop the raw settings.observability.
-        '';
-      }
-    ];
-
-    services.webphone.settings.observability = lib.optionalAttrs (cfg.observability.tracing.enable || cfg.observability.metrics.enable) (
-      lib.optionalAttrs cfg.observability.tracing.enable { otel.mode = "stdout"; }
-      // lib.optionalAttrs cfg.observability.metrics.enable { prometheus.enable = true; }
-    );
+    services.webphone.settings.observability =
+      lib.optionalAttrs (cfg.observability.tracing.enable || cfg.observability.metrics.enable)
+        (
+          lib.optionalAttrs cfg.observability.tracing.enable { otel.mode = "stdout"; }
+          // lib.optionalAttrs cfg.observability.metrics.enable { prometheus.enable = true; }
+        );
   };
 }

@@ -13,9 +13,11 @@ import (
 func TestEndpointsListingRecordsTheMux(t *testing.T) {
 	handler := newTestServer(t).handler
 
+	loopback := httptest.NewRequest(http.MethodGet, "http://webphone.test/endpoints", nil)
+	loopback.RemoteAddr = "127.0.0.1:4000"
 	json := httptest.NewRecorder()
 	json.Header().Set("Accept", "application/json")
-	handler.ServeHTTP(json, httptest.NewRequest(http.MethodGet, "http://webphone.test/endpoints", nil))
+	handler.ServeHTTP(json, loopback)
 	if json.Code != http.StatusOK {
 		t.Fatalf("loopback JSON listing: status %d, body %s", json.Code, json.Body.String())
 	}
@@ -30,7 +32,8 @@ func TestEndpointsListingRecordsTheMux(t *testing.T) {
 
 	html := httptest.NewRecorder()
 	html.Header().Set("Accept", "text/html")
-	handler.ServeHTTP(html, httptest.NewRequest(http.MethodGet, "http://webphone.test/endpoints", nil))
+	loopback.RemoteAddr = "127.0.0.1:4001"
+	handler.ServeHTTP(html, loopback)
 	if html.Code != http.StatusOK || !strings.HasPrefix(html.Header().Get("Content-Type"), "text/html") {
 		t.Errorf("HTML listing: status %d, content-type %q", html.Code, html.Header().Get("Content-Type"))
 	}

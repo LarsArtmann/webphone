@@ -1,7 +1,6 @@
 # Observability cases for the webphone-module check: the typed
 # services.webphone.observability block renders the app's two switches,
-# the zero config renders nothing, and the typed/raw overlap trips its
-# named assertion.
+the zero config renders nothing, and the raw lane passes through.
 {
   lib,
   pkgs,
@@ -46,24 +45,6 @@ in
         "typed observability renders otel.mode=stdout and prometheus.enable=true"
       else
         throw "webphone-module check: typed observability did not render the expected settings.observability shape"
-    );
-  }
-  {
-    name = "observability-typed-raw-conflict";
-    path = pkgs.writeText "observability-typed-raw-conflict" (
-      let
-        extra = {
-          observability.metrics.enable = true;
-          settings.observability.prometheus.enable = true;
-        };
-        trips = lib.any (message: lib.hasInfix "typed lane owns" message) (
-          map (a: a.message) (failedAssertions extra)
-        );
-      in
-      if trips then
-        "typed + raw observability trips the one-home assertion"
-      else
-        throw "webphone-module check: typed + raw observability did not trip the one-home assertion"
     );
   }
   {
