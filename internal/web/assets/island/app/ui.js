@@ -3,7 +3,7 @@
 // contract — external E2E harnesses drive this page through them (see
 // AGENTS.md before renaming anything).
 
-import { callKey, callerAvatar, callerIdentity } from "./callui.js";
+import { callKey, callerAvatar } from "./callui.js";
 import { callerDisplay, sipDomain } from "./config.js";
 import { t } from "./i18n.js";
 import { state } from "./state.js";
@@ -337,14 +337,12 @@ function renderIncomingAvatar(from) {
     els.incoming.querySelector(".wp-incoming-avatar")
   );
   if (!avatar) return;
-  const { seed } = callerIdentity(from);
   const source = callerAvatar(from);
-  avatar.className = `wp-avatar wp-incoming-avatar ${source.classList.contains("x") ? "" : ""}`.trim();
-  for (const cls of Array.from(source.classList)) {
-    if (cls.startsWith("wp-av-h")) avatar.classList.add(cls);
-  }
+  avatar.className = source.className.replace(
+    "wp-call-avatar",
+    "wp-incoming-avatar",
+  );
   avatar.textContent = source.textContent;
-  void seed;
 }
 
 export function hideIncomingBanner() {

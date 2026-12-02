@@ -77,6 +77,10 @@ interface IslandCallEntry {
   holdQueued?: boolean;
   muted: boolean;
   established: boolean;
+  /** Which side dialed: "out" for an Inviter, "in" for an accepted Invitation. */
+  direction: "out" | "in";
+  /** The far end answered 180 Ringing (outbound only): "Ringing", not "Calling". */
+  progress?: boolean;
   startedAt: number;
   timer: ReturnType<typeof setInterval> | null;
   dom: HTMLElement;
@@ -373,4 +377,11 @@ type IslandMessageKey = Parameters<typeof import("../internal/web/assets/island/
 
 /** The dock chip / card `data-state` vocabulary. It is the CALL_TRANSITIONS
  * vocabulary minus the settled "ended" (an ended call has no live chip). */
-type IslandCallDockState = "ringing" | "established" | "holding" | "held" | "resuming" | "ending";
+type IslandCallDockState =
+  | "calling"
+  | "ringing"
+  | "established"
+  | "holding"
+  | "held"
+  | "resuming"
+  | "ending";

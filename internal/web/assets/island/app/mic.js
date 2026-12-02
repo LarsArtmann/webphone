@@ -1,3 +1,33 @@
+// The chosen microphone (the devices popover writes it, see audioout.js
+// MIC_KEY): the pick rides every acquisition — the warm-up AND the
+// session's own media request — so a call never opens the browser's
+// default device while the owner picked another. Read at use time, never
+// cached: a pick made mid-page applies to the next acquisition.
+const MIC_KEY = "wp-mic";
+
+/** @returns {string} */
+function chosenMic() {
+  try {
+    return localStorage.getItem(MIC_KEY) || "";
+  } catch {
+    // Private-mode storage: the browser's default microphone.
+    return "";
+  }
+}
+
+/**
+ * The audio constraints for every microphone acquisition: the chosen
+ * device pinned exactly, or the browser default.
+ * @returns {MediaStreamConstraints}
+ */
+export function micConstraints() {
+  const deviceId = chosenMic();
+  return {
+    video: false,
+    audio: deviceId ? { deviceId: { exact: deviceId } } : true,
+  };
+}
+
 /** @type {MediaStream | null} */
 let warmStream = null;
 let warmToken = 0;
@@ -59,7 +89,7 @@ export function warmMic(ttlMs = 0) {
   if (!mediaDevices || !mediaDevices.getUserMedia) return;
   const token = ++warmToken;
   mediaDevices
-    .getUserMedia({ audio: true, video: false })
+    .getUserMedia(micConstraints())
     .then((stream) => {
       if (token !== warmToken) {
         discard(stream);
@@ -101,10 +131,8 @@ export function micMediaStreamFactory(constraints) {
   if (constraints && !constraints.audio && !constraints.video) {
     return Promise.resolve(new MediaStream());
   }
-  const warm =
-    constraints && constraints.audio && !constraints.video
-      ? takeWarmMic()
-      : null;
+  const wantAudio = Boolean(constraints && constraints.audio);
+  const warm = wantAudio && !constraints.video ? takeWarmMic() : null;
   if (warm) return Promise.resolve(warm);
   const mediaDevices = navigator.mediaDevices;
   if (!mediaDevices || !mediaDevices.getUserMedia) {
@@ -112,5 +140,8 @@ export function micMediaStreamFactory(constraints) {
       new Error("Media devices not available in insecure contexts."),
     );
   }
+  // An audio ask without its own device pin takes the owner's pick (the
+  // warm-up's constraints, so both paths always agree on the device).
+  if (wantAudio && constraints.audio === true) return mediaDevices.getUserMedia(micConstraints());
   return mediaDevices.getUserMedia(constraints);
 }
