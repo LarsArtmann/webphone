@@ -31,8 +31,8 @@ transcript search (seeded via POST /api/transcripts), and a thread with
 an AUDIO attachment whose transcribe button carries the same
 data-transcribe-src shape the voicemail rows use (a bare boot has no
 voicemail rows — PBX-owned — so the attachment variant is the
-deterministic stand-in; the island's live call card needs a real SIP
-call and stays covered by the island node specs).
+deterministic stand-in; the island's LIVE call shapes ride the
+call-state surfaces below).
 
 CRM extension (2026-10-29): `--crm` boots a fake Kith machine API beside
 the app and turns the seam on (url + token + a `contact_url` template),
@@ -261,6 +261,97 @@ SURFACE_MARKERS: dict[
     "settings": ("#settings-panel dd .wp-service-on", "openai-compatible"),
     "not-found": (".wp-panel.wp-notfound", "404 — page not found"),
 }
+
+# Call-state surfaces (see the module docstring): every one boots on `/`
+# (the island lives there) and is built by one island step, a JS body
+# spliced into CALL_STEP_TEMPLATE. The template's locals: `calls`,
+# `ui`, `stateMod` (the served modules), `established` (the sip.js state
+# name) and `fake(id, target, callState, outbound)` (a stub session —
+# `outbound` makes it an Inviter instance so the card reads direction
+# "out"; inbound Establishing has no card in the product).
+CALL_STEP_TEMPLATE = """
+window.__wpStep = { done: false, error: null };
+(async () => {
+  try {
+    const [calls, ui, stateMod] = await Promise.all([
+      import("/assets/island/app/calls.js"),
+      import("/assets/island/app/ui.js"),
+      import("/assets/island/app/state.js"),
+    ]);
+    const established = "Established";
+    const fake = (id, target, callState, outbound) => {
+      const session = outbound
+        ? Object.create(window.SIP.Inviter.prototype)
+        : {};
+      session.id = id;
+      session.state = callState;
+      session.stateChange = { addListener() {} };
+      return session;
+    };
+    /*__BODY__*/
+  } catch (err) {
+    window.__wpStep.error = String((err && err.stack) || err);
+  }
+  window.__wpStep.done = true;
+})();
+"""
+CALL_KNOWN = "+441632960961"  # the seeded contact's number (name resolves when the boot carries shared contacts)
+CALL_SECOND = "+493012345678"  # an unknown caller: the bare-number shape
+_CALL_BIND = """
+    calls.bindSession(fake("cap-live", CALL_KNOWN, established), CALL_KNOWN);
+""".replace("CALL_KNOWN", CALL_KNOWN)
+CALL_STEPS: dict[str, str] = {
+    "call-ringing": (
+        'calls.bindSession(fake("cap-ring", "%s", "Establishing", true), "%s");'
+        % (CALL_KNOWN, CALL_KNOWN)
+    ),
+    "call-established": _CALL_BIND,
+    "call-keypad": _CALL_BIND
+    + 'document.querySelector(".call-card .keypad-btn").click();',
+    "call-transfer": _CALL_BIND
+    + 'document.querySelector(".call-card .transfer-btn").click();',
+    "call-dock": _CALL_BIND
+    + 'calls.bindSession(fake("cap-wait", "%s", established), "%s");'
+    % (CALL_SECOND, CALL_SECOND),
+    "call-ended": _CALL_BIND + 'calls.settleEndedCall("cap-live");',
+    "incoming": (
+        "stateMod.incomingSessions.push("
+        '{ invitation: { id: "cap-in", reject() {} }, from: "%s" });'
+        "ui.renderIncomingSlots();" % CALL_KNOWN
+    ),
+    "incoming-queue": (
+        "stateMod.incomingSessions.push("
+        '{ invitation: { id: "cap-in", reject() {} }, from: "%s" },'
+        '{ invitation: { id: "cap-in-2", reject() {} }, from: "%s" });'
+        "ui.renderIncomingSlots();" % (CALL_KNOWN, CALL_SECOND)
+    ),
+}
+# After the shot: empty the live tables so the island's beforeunload
+# guard (sessions.size > 0) lets the next navigation through, and drop
+# the cards so a failed step can never leak its state into the next cell.
+CALL_CLEANUP = """
+    stateMod.sessions.clear();
+    stateMod.state.focusedId = null;
+    stateMod.incomingSessions.length = 0;
+    ui.hideIncomingBanner();
+    document.querySelectorAll(".call-card").forEach((card) => card.remove());
+"""
+CALL_SURFACES: list[tuple[str, str]] = [(name, "/") for name in CALL_STEPS]
+SURFACE_MARKERS.update(
+    {
+        "call-ringing": ('.call-card[data-state="calling"][data-dir="out"]', "Calling"),
+        "call-established": (
+            '.call-card[data-state="established"]',
+            "Hold",
+        ),
+        "call-keypad": ".call-card .wp-call-sheet #keypad:not([hidden])",
+        "call-transfer": (".call-card .wp-call-sheet .transfer-row", "Blind"),
+        "call-dock": "#wp-call-dock .wp-dock-chip",
+        "call-ended": (".call-card.wp-ended-card", "Close"),
+        "incoming": "#incoming-call.wp-incoming:not([hidden])",
+        "incoming-queue": "#incoming-queue .wp-incoming-slot .wp-incoming-slot-from",
+    }
+)
 
 # F20 split Settings into My preferences / My data / a COLLAPSED server
 # section. The server facts (the ASR provider row among them) are in the
