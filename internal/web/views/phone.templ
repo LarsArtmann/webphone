@@ -142,8 +142,11 @@ templ PhoneIsland() {
 		// (callui.js clones the nodes — the library's paths stay the only
 		// source). Hidden; its shape is `<span data-icon="name"><svg/>`. The
 		// two glyphs the icons package does not ship (keypad, speaker) are
-		// drawn in the same stroke grammar beside the library ones.
+		// drawn in the same stroke grammar beside the library ones, as are
+		// play and pause (the package ships neither; upstream ask).
 		<div id="wp-call-icons" hidden aria-hidden="true">
+			<span data-icon="play"><svg class="wp-icon" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M8 5.14v13.72L19 12 8 5.14z"></path></svg></span>
+			<span data-icon="pause"><svg class="wp-icon" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M8 5v14M16 5v14"></path></svg></span>
 			<span data-icon="phone">@icons.Icon(icons.Phone, "wp-icon")</span>
 			<span data-icon="mic">@icons.Icon(icons.Microphone, "wp-icon")</span>
 			<span data-icon="close">@icons.Icon(icons.Close, "wp-icon")</span>
