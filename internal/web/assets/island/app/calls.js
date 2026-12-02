@@ -8,6 +8,14 @@
 // sipfrag verdict.
 
 import {
+  callKey,
+  callerAvatar,
+  callerIdentity,
+  callIcon,
+  relabelKey,
+  setPressed,
+} from "./callui.js";
+import {
   resumeAudio,
   ringbackStart,
   ringbackStop,
@@ -293,7 +301,7 @@ function morphToEndedCard(id, entry) {
       ? `${t("ended")} · ${durationLabel(entry.startedAt)}`
       : t("ended");
   }
-  const controls = card.querySelector(".controls");
+  const controls = card.querySelector(".wp-call-controls");
   if (!controls) return;
   focusAfterReplace(
     controls,
@@ -342,6 +350,7 @@ const DIAL_TIMEOUT_MS = 32000;
 export function teardownAll() {
   [...sessions.keys()].forEach(teardownSession);
   state.focusedId = null;
+  keypadOpen = false;
 }
 
 /** @param {number} startedAt @returns {string} */
@@ -352,7 +361,11 @@ function durationLabel(startedAt) {
 
 // liveStateLine derives the card/chip state line for one entry — the
 // ONE derivation both surfaces read (the dock chip and the expanded
-// card can never disagree about what a call is doing).
+// card can never disagree about what a call is doing). Setup splits in
+// two honest states (2026-12-02): "calling" is the INVITE on the wire
+// with no 180 Ringing back yet; "ringing" means the far end's phone is
+// actually ringing (onProgress). An accepted inbound call has no
+// ringing phase on our side — it reads as ringing until media flows.
 /**
  * @param {IslandCallEntry} entry
  * @returns {{dataState: IslandCallDockState, text: string}}
@@ -370,9 +383,32 @@ function liveStateLine(entry) {
     return { dataState, text };
   }
   if (sessionState === SIP.SessionState.Establishing) {
-    return { dataState: "ringing", text: t("ringing") };
+    if (entry.progress || entry.direction === "in") {
+      return { dataState: "ringing", text: t("callProgress") };
+    }
+    return { dataState: "calling", text: t("callDialing") };
   }
   return { dataState: "ending", text: t("ending") };
+}
+
+// The in-card sheet: one slot per card that hosts whichever tool is
+// open — the keypad (#keypad, a served node with pinned ids, MOVED into
+// the focused card so its listeners survive) or the transfer row. Only
+// one tool is open at a time; the flag resets with the last call.
+/** @type {boolean} */
+let keypadOpen = false;
+
+/**
+ * The sheet slot of a card (absent only on a stub DOM, which then
+ * degrades to the card itself).
+ * @param {HTMLElement} card
+ * @returns {HTMLElement}
+ */
+function sheetOf(card) {
+  return (
+    /** @type {HTMLElement | null} */ (card.querySelector(".wp-call-sheet")) ||
+    card
+  );
 }
 
 // --- the call dock (multi-call train) ---------------------------------------
@@ -438,7 +474,7 @@ function buildDockChip(id, entry) {
   chip.id = `wp-dock-chip-${id}`;
   chip.dataset.callId = id;
   chip.tabIndex = 0;
-  chip.append(chipAvatar(entry.target), chipName(entry.target));
+  chip.append(callerAvatar(entry.target), chipName(entry.target));
   const pill = document.createElement("span");
   pill.className = "wp-chip-pill";
   chip.append(pill);
@@ -462,23 +498,6 @@ function updateDockChip(chip, id, entry) {
   chip.classList.toggle("focused", id === state.focusedId);
   const pill = /** @type {HTMLElement} */ (chip.children[2]);
   pill.textContent = text;
-}
-
-// chipAvatar mirrors the server's desk-phone vernacular: a hue-bucketed
-// disc showing the number's LAST TWO DIGITS (never a country signum).
-// Classes, never inline styles — the strict CSP silently drops those.
-/** @param {string} target @returns {HTMLSpanElement} */
-function chipAvatar(target) {
-  const digits = String(target).replace(/\D/g, "");
-  const label =
-    digits.length >= 2 ? digits.slice(-2) : String(target).slice(-2) || "·";
-  let sum = 0;
-  for (const ch of String(target)) sum = (sum * 31 + ch.charCodeAt(0)) % 360;
-  const av = document.createElement("span");
-  av.className = `wp-chip-av h${Math.floor(sum / 30) * 30}`;
-  av.textContent = label;
-  av.setAttribute("aria-hidden", "true");
-  return av;
 }
 
 /** @param {string} target @returns {HTMLSpanElement} */
@@ -508,24 +527,33 @@ export function renderCalls() {
       entry.dom.querySelector(".hold-btn")
     );
     holdBtn.disabled = Boolean(entry.holdPending);
-    holdBtn.textContent = entry.holdPending
-      ? t(entry.holdPending === "holding" ? "callHolding" : "callResuming")
-      : entry.held
-        ? t("resume")
-        : t("hold");
+    const settled = entry.held ? "held" : "active";
+    relabelKey(
+      holdBtn,
+      entry.holdPending
+        ? t(entry.holdPending === "holding" ? "callHolding" : "callResuming")
+        : entry.held
+          ? t("resume")
+          : t("hold"),
+      entry.holdPending ? "" : entry.held ? "play" : "pause",
+    );
+    setPressed(holdBtn, settled === "held");
     const muteBtn = /** @type {HTMLButtonElement} */ (
       entry.dom.querySelector(".mute-btn")
     );
-    muteBtn.textContent = entry.muted ? t("unmute") : t("mute");
-    const focusBtn = entry.dom.querySelector(".focus-btn");
-    if (focusBtn) focusBtn.textContent = t("focus");
-    const endBtn = entry.dom.querySelector(".hangup-btn");
-    if (endBtn) endBtn.textContent = t("end");
+    relabelKey(muteBtn, entry.muted ? t("unmute") : t("mute"), "mic");
+    setPressed(muteBtn, entry.muted);
+    const endBtn = /** @type {HTMLElement | null} */ (
+      entry.dom.querySelector(".hangup-btn")
+    );
+    if (endBtn) relabelKey(endBtn, t("end"), "phone", "wp-call-ic-hangup");
     const slider = /** @type {HTMLInputElement | null} */ (
       entry.dom.querySelector(".volume-slider")
     );
     if (slider) slider.value = String(Math.round((entry.volume ?? 1) * 100));
-    const transcribeBtn = entry.dom.querySelector(".transcribe-btn");
+    const transcribeBtn = /** @type {HTMLElement | null} */ (
+      entry.dom.querySelector(".transcribe-btn")
+    );
     if (transcribeBtn)
       transcribeBtn.textContent = isTranscribing(id)
         ? t("transcribeStop")
@@ -538,9 +566,26 @@ export function renderCalls() {
     }
   });
   const focused = state.focusedId ? sessions.get(state.focusedId) : undefined;
-  els.keypad.hidden = !(
-    focused && focused.session.state === SIP.SessionState.Established
+  const mediaUp = Boolean(
+    focused && focused.session.state === SIP.SessionState.Established,
   );
+  const keypadBtn = /** @type {HTMLElement | null} */ (
+    focused && focused.dom.querySelector(".keypad-btn")
+  );
+  if (keypadBtn) setPressed(keypadBtn, keypadOpen);
+  // The keypad is a sheet in the focused card: shown only while a call
+  // carries media AND the owner opened it. The MOVE (not a copy) keeps
+  // the served node's pinned ids and its listeners; with no card wanting
+  // it, it goes back to the calls column hidden (never orphaned inside a
+  // torn-down card).
+  if (mediaUp && keypadOpen && focused) {
+    sheetOf(focused.dom).append(els.keypad);
+    els.keypad.hidden = false;
+  } else {
+    if (!mediaUp) keypadOpen = false;
+    els.keypad.hidden = true;
+    if (els.keypad.parentElement !== els.calls) els.calls.append(els.keypad);
+  }
   // ice.js listens for this (calls and ice never import each other —
   // the module-graph invariant the arch test enforces).
   document.dispatchEvent(new CustomEvent("wp:calls-changed"));
