@@ -58,6 +58,10 @@ func Domain(decls ...system.DomainConfig) system.DomainConfig {
 			}
 			target := reflect.ValueOf(&merged).Elem().FieldByName(name)
 			if !target.IsZero() {
+				// Deliberate fail-fast at composition: a decl conflict is a
+				// programming error in the composition root (DO-1), not a
+				// runtime state a caller could recover from.
+				//cqrs-lint:ignore(C009) composition-root invariant: two decls naming one single-set field is a miswire, caught at boot
 				panic(fmt.Sprintf("cqrs: DomainConfig.%s set by more than one decl", name))
 			}
 			target.Set(incoming)

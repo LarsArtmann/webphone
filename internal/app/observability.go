@@ -64,7 +64,9 @@ func buildObservability(cfg config.Observability, log *slog.Logger) (*observabil
 			cqrsprom.WithViews(cqrsotel.NewCQRSViews()...),
 		)
 		if err != nil {
-			_ = traces.Shutdown(context.Background()) //cqrs-lint:ignore(C023) deliberate cleanup idiom: best-effort close; the primary error owns reporting
+			// Best-effort cleanup: the setup error owns reporting.
+			//cqrs-lint:ignore(C023) deliberate cleanup idiom: the primary error owns reporting
+			_ = traces.Shutdown(context.Background())
 			return nil, errorfamily.WrapInfrastructuref(err, "cqrs.prometheus_setup", "build the metrics provider")
 		}
 		log.Info("cqrs metrics seam on", "note", "CQRS families join /metrics")
@@ -78,6 +80,8 @@ func buildObservability(cfg config.Observability, log *slog.Logger) (*observabil
 	bundle, err := middleware.NewOTelBundle(tracer, meter)
 	if err != nil {
 		seam := &observabilitySeam{traces: traces, registry: registry, metrics: metrics}
+		// Best-effort cleanup: the bundle error owns reporting.
+		//cqrs-lint:ignore(C023) deliberate cleanup idiom: the primary error owns reporting
 		_ = seam.Shutdown(context.Background())
 		return nil, errorfamily.WrapInfrastructuref(err, "cqrs.otel_bundle", "build the CQRS middleware bundle")
 	}

@@ -4052,7 +4052,12 @@ html.wp-incoming-focus #toasts {
 
 /* --- cards and sections ------------------------------------------------- */
 
+/* A query container so the card's controls answer the island's width
+ * (the mobile pass: five keys with labels do not fit a 300px card at
+ * desktop sizes). */
 .island .card {
+  container: islandcard / inline-size;
+
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
@@ -4476,6 +4481,31 @@ html.wp-incoming-focus #toasts {
   overflow: hidden;
   text-overflow: ellipsis;
   max-width: 100%;
+}
+
+@container islandcard (max-width: 360px) {
+  .island .wp-call-controls {
+    gap: 2px;
+  }
+
+  .island .wp-call-key {
+    gap: 4px;
+  }
+
+  .island .wp-call-key-face {
+    width: 42px;
+    height: 42px;
+  }
+
+  .island .wp-call-key-face .wp-icon {
+    width: 18px;
+    height: 18px;
+  }
+
+  .island .wp-call-key-label {
+    font-size: 0.66rem;
+    letter-spacing: 0;
+  }
 }
 
 /* The settled toggle state (muted, held, keypad open): the look and

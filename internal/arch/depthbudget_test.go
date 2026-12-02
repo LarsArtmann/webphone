@@ -47,7 +47,9 @@ var depthBudgetNames = map[string]depthCeiling{
 	// direction stays DOWN (the T06 runway note owns the next split).
 	// 5300 -> 5330 on 2026-12-02: the CQRSMetrics Deps field (the
 	// observability seam's exposition door) rides with its feature.
-	"server": {loc: 5330, exports: 60},
+	// 5330 -> 5380 on 2026-12-02: routetable.go (the endpoints Registry
+	// wrapper that mounts AND lists every route) rides with its feature.
+	"server": {loc: 5380, exports: 60},
 	// The carved island JSON surface: fixture-heavy (wire DTOs + fuzz
 	// corpora) but the ceiling still pins today's shape.
 	"server/api": {loc: 1900, exports: 60},
@@ -66,8 +68,11 @@ var depthBudgetNames = map[string]depthCeiling{
 	// system.UseCommandMiddleware / Bus.Use, which is composition-root
 	// doctrine (the same reason dlq.go lives here); the next downward
 	// step is folding the one-shot adapters behind a single
-	// cqrs-composition file, not a package split.
-	"app": {loc: 1960, exports: 40},
+	// cqrs-composition file, not a package split. 1960 -> 2010 on
+	// 2026-12-02: auditlog.go (the DI audit plugin's injector
+	// constructor; the injector lives ONLY here, so the hook cannot
+	// live anywhere else) rides with its feature.
+	"app": {loc: 2010, exports: 40},
 	// One struct, one loader, per-section validation: every optional
 	// seam adds its section + its validator (asr, push, chat, dial,
 	// lens…). Named pin 2026-11-21 at the lens seam (1532 measured),
