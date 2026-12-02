@@ -2351,6 +2351,8 @@ a.sr-only[href="#main-content"] {
   overflow-y: auto;
 }
 .wp-island {
+  min-width: 0;
+  contain: inline-size;
   position: sticky;
   top: calc(var(--header-h) + 24px);
 }
@@ -4284,7 +4286,7 @@ a:focus-visible {
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
-  .island .incoming {
+  .island .wp-incoming {
     animation: none;
   }
   .island button,
@@ -4849,10 +4851,41 @@ dialog.wp-lightbox img {
   border-top: 0;
   padding-top: 0;
 }
+html.wp-incoming-focus .wp-header,
+html.wp-incoming-focus .wp-rail,
+html.wp-incoming-focus #tab-content,
+html.wp-incoming-focus .wp-nav,
+html.wp-incoming-focus .island .topbar,
+html.wp-incoming-focus .island .card > :not(.wp-incoming),
+html.wp-incoming-focus #wp-sse-live {
+  opacity: 0.35;
+  transition: opacity var(--dur) var(--ease);
+}
+html.wp-incoming-focus #toasts {
+  top: 290px;
+}
 @media (prefers-reduced-motion: reduce) {
-  .island .call-card[data-state="ringing"] .call-state-text::before,
-  .island .call-card[data-state="holding"] .call-state-text::before,
-  .island .call-card[data-state="resuming"] .call-state-text::before,
+  html.wp-incoming-focus .wp-header,
+  html.wp-incoming-focus .wp-rail,
+  html.wp-incoming-focus #tab-content,
+  html.wp-incoming-focus .wp-nav,
+  html.wp-incoming-focus .island .topbar,
+  html.wp-incoming-focus .island .card > :not(.wp-incoming),
+  html.wp-incoming-focus #wp-sse-live {
+    transition: none;
+  }
+  .island
+    .call-card[data-state="ringing"]
+    .wp-call-state
+    .call-state-text::before,
+  .island
+    .call-card[data-state="holding"]
+    .wp-call-state
+    .call-state-text::before,
+  .island
+    .call-card[data-state="resuming"]
+    .wp-call-state
+    .call-state-text::before,
   .island .offline-banner::before {
     animation: none;
   }
@@ -4985,6 +5018,7 @@ dialog.wp-lightbox img {
   display: none;
 }
 .island .card {
+  container: islandcard / inline-size;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
@@ -5224,21 +5258,286 @@ dialog.wp-lightbox img {
   gap: 8px;
   flex-wrap: wrap;
 }
-.island .call-state {
-  margin: 20px 0 8px;
-  font-size: 0.95rem;
+.island .wp-call-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
 }
-.island .call-state .target {
-  display: block;
+.island .wp-call-ident {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+.island .wp-call-name {
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.island .wp-call-number {
   color: var(--muted);
   font-size: 0.85rem;
-  margin-top: 2px;
+  font-variant-numeric: tabular-nums;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
-.island .controls {
+.island .wp-call-dir {
+  color: var(--muted);
+  display: inline-flex;
+  flex: none;
+}
+.island .wp-call-dir .wp-icon {
+  width: 18px;
+  height: 18px;
+}
+.island .call-card[data-dir="in"] .wp-call-dir .wp-icon {
+  scale: -1 1;
+}
+.island .wp-call-state {
+  margin: 12px 0 14px;
+  font-size: 0.95rem;
+}
+.island .wp-call-controls {
+  display: flex;
+  justify-content: space-between;
+  gap: 4px;
+}
+.island .wp-call-key {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius);
+  background: none;
+  color: var(--muted);
+}
+.island .wp-call-key:hover {
+  background: none;
+}
+.island .wp-call-key-face {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: var(--key);
+  box-shadow:
+    inset 0 1px 0 var(--key-hi),
+    0 1px 2px var(--key-shadow);
+  color: var(--text);
+  transition:
+    background var(--dur-fast) var(--ease),
+    border-color var(--dur-fast) var(--ease),
+    color var(--dur-fast) var(--ease);
+}
+.island .wp-call-key-face .wp-icon {
+  width: 20px;
+  height: 20px;
+}
+.island .wp-call-key:hover .wp-call-key-face {
+  border-color: var(--accent);
+  background: var(--accent);
+  @supports (color: color-mix(in lab, red, red)) {
+    background: color-mix(
+      in srgb,
+      var(--accent) var(--state-hover),
+      var(--key)
+    );
+  }
+}
+.island .wp-call-key-label {
+  font-size: var(--text-2xs);
+  font-weight: 550;
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+@container islandcard (max-width: 360px) {
+  .island .wp-call-controls {
+    gap: 2px;
+  }
+  .island .wp-call-key {
+    gap: 4px;
+  }
+  .island .wp-call-key-face {
+    width: 42px;
+    height: 42px;
+  }
+  .island .wp-call-key-face .wp-icon {
+    width: 18px;
+    height: 18px;
+  }
+  .island .wp-call-key-label {
+    font-size: 0.66rem;
+    letter-spacing: 0;
+  }
+}
+.island .wp-call-key.wp-on .wp-call-key-face {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+}
+.island .wp-call-end .wp-call-key-face {
+  border-color: var(--danger);
+  background: var(--danger);
+  color: var(--on-accent);
+}
+.island .wp-call-end:hover .wp-call-key-face {
+  border-color: var(--danger-strong);
+  background: var(--danger-strong);
+}
+.island .wp-call-ic-hangup {
+  rotate: 135deg;
+}
+.island .call-card[data-state="calling"] .wp-call-key:not(.wp-call-end),
+.island .call-card[data-state="ringing"] .wp-call-key:not(.wp-call-end),
+.island .call-card[data-state="ending"] .wp-call-key:not(.wp-call-end) {
+  display: none;
+}
+.island .call-card[data-state="calling"] .wp-call-end,
+.island .call-card[data-state="ringing"] .wp-call-end,
+.island .call-card[data-state="ending"] .wp-call-end {
+  flex: 0 0 auto;
+  margin-inline-start: calc(50% - 24px);
+}
+.island .wp-call-sheet {
+  margin-top: 12px;
+}
+.island .wp-call-sheet:empty {
+  display: none;
+}
+.island .wp-call-sheet .wp-tones {
+  margin-top: 8px;
+}
+.island .transfer-row {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  margin-bottom: 8px;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.island .wp-transfer-label {
+  flex: 1 1 100%;
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+.island .transfer-dest {
+  font-variant-numeric: tabular-nums;
+}
+.island .transfer-row .wp-mini {
+  flex: 1 1 auto;
+  justify-content: center;
+  text-align: center;
+}
+.island .wp-mini {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin: 0;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  font-size: var(--text-sm);
+  font-weight: 550;
+  white-space: nowrap;
+}
+.island .wp-mini:hover {
+  color: var(--accent-strong);
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+.island button.wp-primary {
+  width: auto;
+  padding: 5px 12px;
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+.island button.wp-danger {
+  font-size: var(--text-sm);
+  padding: 5px 12px;
+}
+.island button.wp-danger:hover {
+  color: var(--on-accent);
+}
+.island .wp-call-foot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 14px;
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+.island .wp-call-foot .wp-icon {
+  width: 16px;
+  height: 16px;
+}
+.island .call-reason-text {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+.island .wp-call-popover {
+  width: min(320px, calc(100vw - 24px));
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--shadow-2);
+  font-size: 0.85rem;
+}
+.island .wp-call-popover::backdrop {
+  background: transparent;
+}
+@supports (position-area: block-end) {
+  .island .wp-call-popover {
+    inset: auto;
+    margin: 6px 0 0;
+    position-area: block-end span-inline-end;
+    position-try-fallbacks:
+      flip-block,
+      flip-inline,
+      flip-block flip-inline;
+  }
+}
+.island .wp-call-popover .audio-out {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 4px;
+  margin: 0 0 10px;
+}
+.island .wp-call-popover .audio-out[hidden] {
+  display: none;
+}
+.island .wp-call-popover label {
+  margin: 0;
+  font-size: 0.8rem;
+}
+.island .wp-call-popover select {
+  width: 100%;
+  border-radius: var(--radius-sm);
+}
+.island .wp-call-popover .hint {
+  margin: 0 0 10px;
+}
+.island .wp-call-popover .hint[hidden] {
+  display: none;
+}
+.island .wp-call-popover .small {
+  margin: 0;
 }
 .island .call-card {
   margin-top: 16px;
@@ -5289,7 +5588,7 @@ dialog.wp-lightbox img {
   background: var(--border);
   animation: none;
 }
-.island .call-card .call-state {
+.island .call-card .wp-call-state {
   margin: 0 0 10px;
 }
 .island .call-card .call-state-text {
@@ -5305,7 +5604,10 @@ dialog.wp-lightbox img {
   margin-inline-end: 7px;
   background: var(--muted);
 }
-.island .call-card[data-state="ringing"] .call-state-text::before {
+.island
+  .call-card[data-state="ringing"]
+  .wp-call-state
+  .call-state-text::before {
   background: var(--accent-strong);
   animation: wp-state-pulse 1.2s ease-in-out infinite;
 }
@@ -5315,8 +5617,14 @@ dialog.wp-lightbox img {
 .island .call-card[data-state="held"] .call-state-text::before {
   background: var(--warn);
 }
-.island .call-card[data-state="holding"] .call-state-text::before,
-.island .call-card[data-state="resuming"] .call-state-text::before {
+.island
+  .call-card[data-state="holding"]
+  .wp-call-state
+  .call-state-text::before,
+.island
+  .call-card[data-state="resuming"]
+  .wp-call-state
+  .call-state-text::before {
   background: var(--accent-strong);
   animation: wp-state-pulse 1.2s ease-in-out infinite;
 }
@@ -5441,96 +5749,99 @@ dialog.wp-lightbox img {
   color: var(--muted);
   white-space: nowrap;
 }
-.island .wp-chip-av {
+.island .wp-call-dock .wp-call-avatar {
   width: 22px;
   height: 22px;
-  border-radius: 50%;
-  --av-h: 160;
-  background: oklch(0.55 0.11 var(--av-h));
-  color: oklch(0.98 0.005 var(--av-h));
   font-size: 0.64rem;
-  font-weight: 650;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex: none;
-  letter-spacing: 0.02em;
-}
-.island .wp-chip-av.h0 {
-  --av-h: 0deg;
-}
-.island .wp-chip-av.h30 {
-  --av-h: 30deg;
-}
-.island .wp-chip-av.h60 {
-  --av-h: 60deg;
-}
-.island .wp-chip-av.h90 {
-  --av-h: 90deg;
-}
-.island .wp-chip-av.h120 {
-  --av-h: 120deg;
-}
-.island .wp-chip-av.h150 {
-  --av-h: 150deg;
-}
-.island .wp-chip-av.h180 {
-  --av-h: 180deg;
-}
-.island .wp-chip-av.h210 {
-  --av-h: 210deg;
-}
-.island .wp-chip-av.h240 {
-  --av-h: 240deg;
-}
-.island .wp-chip-av.h270 {
-  --av-h: 270deg;
-}
-.island .wp-chip-av.h300 {
-  --av-h: 300deg;
-}
-.island .wp-chip-av.h330 {
-  --av-h: 330deg;
 }
 .island .volume-slider {
   accent-color: var(--accent);
   min-width: 90px;
-}
-@media (max-width: 700px) {
-  .island .wp-call-dock {
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    padding-bottom: 4px;
-  }
-  .island .wp-dock-chip {
-    flex: none;
-  }
 }
 @media (prefers-reduced-motion: reduce) {
   .island .wp-dock-chip[data-state="held"] {
     animation: none;
   }
 }
-.island .incoming {
-  margin-top: 20px;
-  padding: 14px;
+.island .wp-incoming {
+  position: fixed;
+  top: calc(12px + env(safe-area-inset-top, 0px));
+  left: 50%;
+  translate: -50% 0;
+  z-index: 95;
+  width: min(520px, calc(100vw - 24px));
+  padding: 16px 18px 14px;
   border: 1px solid var(--accent);
-  border-radius: var(--radius);
-  background: var(--accent-soft);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-3);
   animation: incoming-pulse 1.6s ease-in-out infinite;
+}
+.island .wp-incoming[hidden] {
+  display: none;
+}
+.island .wp-incoming-who {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.island .wp-incoming-avatar {
+  width: 56px;
+  height: 56px;
+  font-size: 1.05rem;
+}
+.island .wp-incoming-text {
+  min-width: 0;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+.island .wp-incoming-text strong {
+  display: block;
+  color: var(--text);
+  font-size: 1.15rem;
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+.island .wp-incoming .wp-call-controls {
+  justify-content: center;
+  gap: 28px;
+  margin-top: 16px;
+}
+.island .wp-incoming .wp-call-key {
+  flex: 0 0 auto;
+}
+.island .wp-incoming .wp-call-key-face {
+  width: 60px;
+  height: 60px;
+}
+.island .wp-incoming .wp-call-key-face .wp-icon {
+  width: 26px;
+  height: 26px;
+}
+.island .wp-call-accept .wp-call-key-face {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.island .wp-call-accept:hover .wp-call-key-face {
+  border-color: var(--accent-strong);
+  background: var(--accent-strong);
 }
 @keyframes incoming-pulse {
   0%,
   100% {
-    box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 35%, transparent);
+    box-shadow:
+      var(--shadow-3),
+      0 0 0 0 color-mix(in srgb, var(--accent) 45%, transparent);
   }
   50% {
-    box-shadow: 0 0 0 5px transparent;
+    box-shadow:
+      var(--shadow-3),
+      0 0 0 6px transparent;
   }
 }
-.island .incoming-slot {
+.island .wp-incoming-slot {
   display: flex;
-  justify-content: space-between;
   align-items: center;
   gap: 10px;
   margin-top: 10px;
@@ -5539,10 +5850,27 @@ dialog.wp-lightbox img {
   @supports (color: color-mix(in lab, red, red)) {
     border-top: 1px solid color-mix(in srgb, var(--accent) 30%, transparent);
   }
-  flex-wrap: wrap;
 }
-.island .incoming-slot-from {
+.island .wp-incoming-slot .wp-call-avatar {
+  width: 28px;
+  height: 28px;
+  font-size: 0.64rem;
+}
+.island .wp-incoming-slot-from {
+  flex: 1 1 auto;
+  min-width: 0;
   overflow-wrap: anywhere;
+}
+.island .wp-incoming-slot .wp-call-key {
+  flex: 0 0 auto;
+}
+.island .wp-incoming-slot .wp-call-key-face {
+  width: 40px;
+  height: 40px;
+}
+.island .wp-incoming-slot .wp-call-accept .wp-call-key-face {
+  background: var(--accent-soft);
+  color: var(--accent-strong);
 }
 .island .log-wrap {
   margin-top: 14px;

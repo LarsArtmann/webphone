@@ -15,6 +15,13 @@ front matter does not carry their history (one home per fact, per the rule above
 
 ## Open tasks
 
+### 2026-12-02 samber/do + health review harvest (docs/architecture-understanding/2026-12-02_17-50_samber-do-health-architecture.md)
+
+- [ ] **P0 journal gates no probe**: add a `cqrs` readiness leg + `WithCriticalServices`; delete the stale advisory comment (app.go) — the promotion gate in the cqrs composition contract § 6 fired 2026-11-09.
+- [ ] **P0 zero-config `readyz` is warn**: register the CRM pair only when the seam is on; pin overall `pass`.
+- [ ] **P1 injector-path health**: per-service probe timeout in `newInjector`; `Shutdown` on the `app.New` error path; close `sys` in `newCqrs` failures.
+- [ ] **P1 arm the samber-linter health baseline** (7/19 probed) and rule each unprobed service; **P2** loops under a `Shutdowner` + probe leg, readiness-endpoint limiter, drop the dead `*push.Fanout` provider, fix the `App.Shutdown` comment.
+
 ### 2026-12-01 cqrs-lint owner-policy alignment (status report docs/status/2026-12-01_16-57_scoped-cqrs-lint-triage.md; rulings in `.cqrs-lint.json` + `.buildflow.yml`)
 
 - [ ] **Owner ruling on the locked four: F003 OTel, F004 Prometheus, F007 dispatcher idempotency, F005 upcasters** (ADR-0170): adopt each, or record a `policy.owner-waivers` row naming the accepted fallback; the config deliberately carries none. Effort M.

@@ -103,7 +103,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   one native-Popover devices panel. Outbound setup now says "Calling"
   until the far end rings ("Ringing" on 180 progress). Island classes
   renamed to the `wp-call-*` namespace (ids and `.call-card` unchanged):
-  `controls`, `call-state`, `target`, `incoming`.
+  `controls`, `call-state`, `target`, `incoming`, `incoming-slot`. The
+  island column sizes to its parent (`contain: inline-size`), so a long
+  caller list or a wide chip row wraps instead of pushing the phone past
+  a narrow viewport, and the card's keys step down below 360px.
 - **Commands carry their request's tracing metadata**: every command the
   journal world dispatches (threads, faxes, dial windows and the other
   owner-keyed aggregates) is stamped with the request id and correlation id
