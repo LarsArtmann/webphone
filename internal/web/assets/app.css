@@ -3105,7 +3105,7 @@ a:focus-visible {
 
   /* The island's own motion: the incoming banner's pulse stops, its
    * keys drop the press scale and the input transitions end at once. */
-  .island .incoming {
+  .island .wp-incoming {
     animation: none;
   }
 
@@ -3840,6 +3840,38 @@ dialog.wp-lightbox img {
   padding-top: 0;
 }
 
+/* Incoming focus (B0, 2026-12-02): ui.js sets html.wp-incoming-focus while
+ * a ring is up; until now no rule read it. The takeover banner lives in
+ * the top layer of the page, so everything that is NOT the call recedes
+ * (opacity only: the page stays laid out and interactive underneath). */
+html.wp-incoming-focus .wp-header,
+html.wp-incoming-focus .wp-rail,
+html.wp-incoming-focus #tab-content,
+html.wp-incoming-focus .wp-nav,
+html.wp-incoming-focus .island .topbar,
+html.wp-incoming-focus .island .card > :not(.wp-incoming),
+html.wp-incoming-focus #wp-sse-live {
+  opacity: 0.35;
+  transition: opacity var(--dur) var(--ease);
+}
+
+/* Toasts stay clear of the banner while it owns the top of the page. */
+html.wp-incoming-focus #toasts {
+  top: 200px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.wp-incoming-focus .wp-header,
+  html.wp-incoming-focus .wp-rail,
+  html.wp-incoming-focus #tab-content,
+  html.wp-incoming-focus .wp-nav,
+  html.wp-incoming-focus .island .topbar,
+  html.wp-incoming-focus .island .card > :not(.wp-incoming),
+  html.wp-incoming-focus #wp-sse-live {
+    transition: none;
+  }
+}
+
 /* ==================================================================
  * PHONE ISLAND (the SIP call surface in the docked column)
  *
@@ -3856,9 +3888,9 @@ dialog.wp-lightbox img {
  * ================================================================== */
 
 @media (prefers-reduced-motion: reduce) {
-  .island .call-card[data-state="ringing"] .call-state-text::before,
-  .island .call-card[data-state="holding"] .call-state-text::before,
-  .island .call-card[data-state="resuming"] .call-state-text::before,
+  .island .call-card[data-state="ringing"] .wp-call-state .call-state-text::before,
+  .island .call-card[data-state="holding"] .wp-call-state .call-state-text::before,
+  .island .call-card[data-state="resuming"] .wp-call-state .call-state-text::before,
   .island .offline-banner::before {
     animation: none;
   }
@@ -4309,23 +4341,329 @@ dialog.wp-lightbox img {
 
 /* --- call cards ----------------------------------------------------------- */
 
-.island .call-state {
-  margin: 20px 0 8px;
+/* Call vocabulary (2026-12-02 rebuild): the card speaks the shell's
+ * grammar — the shell's .wp-avatar / wp-av-h<deg> pair for the peer, an
+ * icon-plus-label key for every in-call action, a sheet for the one tool
+ * open at a time (keypad, transfer row) and a quiet footer for volume. */
+
+/* Head: avatar, then name over number, then the direction glyph. */
+.island .wp-call-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.island .wp-call-ident {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.island .wp-call-name {
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.island .wp-call-number {
+  color: var(--muted);
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.island .wp-call-dir {
+  color: var(--muted);
+  display: inline-flex;
+  flex: none;
+}
+
+.island .wp-call-dir .wp-icon {
+  width: 18px;
+  height: 18px;
+}
+
+/* An inbound call mirrors the handset glyph: the arrow points at the
+ * owner instead of away. */
+.island .call-card[data-dir="in"] .wp-call-dir .wp-icon {
+  scale: -1 1;
+}
+
+.island .wp-call-state {
+  margin: 12px 0 14px;
   font-size: 0.95rem;
 }
 
-.island .call-state .target {
-  display: block;
-  color: var(--muted);
-  font-size: 0.85rem;
-  margin-top: 2px;
+/* The key row: five equal slots so the row fits the narrowest island
+ * column without wrapping; every key is a round face plus its label. */
+.island .wp-call-controls {
+  display: flex;
+  justify-content: space-between;
+  gap: 4px;
 }
 
-.island .controls {
+.island .wp-call-key {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius);
+  background: none;
+  color: var(--muted);
+}
+
+.island .wp-call-key:hover {
+  background: none;
+}
+
+.island .wp-call-key-face {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: var(--key);
+  box-shadow:
+    inset 0 1px 0 var(--key-hi),
+    0 1px 2px var(--key-shadow);
+  color: var(--text);
+  transition:
+    background var(--dur-fast) var(--ease),
+    border-color var(--dur-fast) var(--ease),
+    color var(--dur-fast) var(--ease);
+}
+
+.island .wp-call-key-face .wp-icon {
+  width: 20px;
+  height: 20px;
+}
+
+.island .wp-call-key:hover .wp-call-key-face {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) var(--state-hover), var(--key));
+}
+
+.island .wp-call-key-label {
+  font-size: var(--text-2xs);
+  font-weight: 550;
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+/* The settled toggle state (muted, held, keypad open): the look and
+ * aria-pressed ride the same class, so they cannot disagree. */
+.island .wp-call-key.wp-on .wp-call-key-face {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+}
+
+/* End: the one filled key on the card. The handset glyph is the
+ * library's Phone icon rotated into the hangup orientation. */
+.island .wp-call-end .wp-call-key-face {
+  border-color: var(--danger);
+  background: var(--danger);
+  color: var(--on-accent);
+}
+
+.island .wp-call-end:hover .wp-call-key-face {
+  border-color: var(--danger-strong);
+  background: var(--danger-strong);
+}
+
+.island .wp-call-ic-hangup {
+  rotate: 135deg;
+}
+
+/* Setup and teardown show one action: nothing else is answerable yet. */
+.island .call-card[data-state="calling"] .wp-call-key:not(.wp-call-end),
+.island .call-card[data-state="ringing"] .wp-call-key:not(.wp-call-end),
+.island .call-card[data-state="ending"] .wp-call-key:not(.wp-call-end) {
+  display: none;
+}
+
+.island .call-card[data-state="calling"] .wp-call-end,
+.island .call-card[data-state="ringing"] .wp-call-end,
+.island .call-card[data-state="ending"] .wp-call-end {
+  flex: 0 0 auto;
+  margin-inline-start: calc(50% - 24px);
+}
+
+/* The sheet: one tool at a time, opened under the keys. Empty sheets
+ * take no space. */
+.island .wp-call-sheet {
+  margin-top: 12px;
+}
+
+.island .wp-call-sheet:empty {
+  display: none;
+}
+
+.island .wp-call-sheet .wp-tones {
+  margin-top: 8px;
+}
+
+/* Transfer row: the destination field on its own line, the two ways to
+ * hand the call on as a segmented pair under it. */
+.island .transfer-row {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  margin-bottom: 8px;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.island .wp-transfer-label {
+  flex: 1 1 100%;
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.island .transfer-dest {
+  font-variant-numeric: tabular-nums;
+}
+
+.island .transfer-row .wp-mini {
+  flex: 1 1 auto;
+  justify-content: center;
+  text-align: center;
+}
+
+/* The shell's minis inside the island: the island's bare button rule
+ * outranks them by specificity, so their look is restated here. */
+.island .wp-mini {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin: 0;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  font-size: var(--text-sm);
+  font-weight: 550;
+  white-space: nowrap;
+}
+
+.island .wp-mini:hover {
+  color: var(--accent-strong);
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.island button.wp-primary {
+  width: auto;
+  padding: 5px 12px;
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.island button.wp-danger {
+  font-size: var(--text-sm);
+  padding: 5px 12px;
+}
+
+.island button.wp-danger:hover {
+  color: var(--on-accent);
+}
+
+/* The quiet footer: per-call volume under the keys, never among them. */
+.island .wp-call-foot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 14px;
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.island .wp-call-foot .wp-icon {
+  width: 16px;
+  height: 16px;
+}
+
+/* The ended call's reason line (postcall.js): quiet copy under the
+ * summary, never a bare unstyled paragraph. */
+.island .call-reason-text {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+/* Devices popover (native Popover API, opened by #wp-devices-btn). Where
+ * anchor positioning exists the panel hangs under its trigger and flips
+ * at the viewport edges; elsewhere the browser's centred dialog is the
+ * fallback, so the insets stay untouched outside the @supports block. */
+.island .wp-call-popover {
+  width: min(320px, calc(100vw - 24px));
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--shadow-2);
+  font-size: 0.85rem;
+}
+
+.island .wp-call-popover::backdrop {
+  background: transparent;
+}
+
+@supports (position-area: block-end) {
+  .island .wp-call-popover {
+    inset: auto;
+    margin: 6px 0 0;
+    position-area: block-end span-inline-end;
+    position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
+  }
+}
+
+.island .wp-call-popover .audio-out {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 4px;
+  margin: 0 0 10px;
+}
+
+.island .wp-call-popover .audio-out[hidden] {
+  display: none;
+}
+
+.island .wp-call-popover label {
+  margin: 0;
+  font-size: 0.8rem;
+}
+
+.island .wp-call-popover select {
+  width: 100%;
+  border-radius: var(--radius-sm);
+}
+
+.island .wp-call-popover .hint {
+  margin: 0 0 10px;
+}
+
+.island .wp-call-popover .hint[hidden] {
+  display: none;
+}
+
+.island .wp-call-popover .small {
+  margin: 0;
 }
 
 .island .call-card {
@@ -4393,7 +4731,7 @@ dialog.wp-lightbox img {
   animation: none;
 }
 
-.island .call-card .call-state {
+.island .call-card .wp-call-state {
   margin: 0 0 10px;
 }
 
@@ -4414,7 +4752,7 @@ dialog.wp-lightbox img {
   background: var(--muted);
 }
 
-.island .call-card[data-state="ringing"] .call-state-text::before {
+.island .call-card[data-state="ringing"] .wp-call-state .call-state-text::before {
   background: var(--accent-strong);
   animation: wp-state-pulse 1.2s ease-in-out infinite;
 }
@@ -4430,8 +4768,8 @@ dialog.wp-lightbox img {
 /* Pending hold transitions pulse: the UI says WORK, not the hoped-for
  * end state (calls.js sets data-state to holding/resuming only while
  * the re-INVITE is in flight). */
-.island .call-card[data-state="holding"] .call-state-text::before,
-.island .call-card[data-state="resuming"] .call-state-text::before {
+.island .call-card[data-state="holding"] .wp-call-state .call-state-text::before,
+.island .call-card[data-state="resuming"] .wp-call-state .call-state-text::before {
   background: var(--accent-strong);
   animation: wp-state-pulse 1.2s ease-in-out infinite;
 }
@@ -4592,59 +4930,12 @@ dialog.wp-lightbox img {
   white-space: nowrap;
 }
 
-.island .wp-chip-av {
+/* The dock chip's avatar is the same .wp-avatar the cards and the
+ * thread list render; inside a pill it shrinks one step. */
+.island .wp-call-dock .wp-call-avatar {
   width: 22px;
   height: 22px;
-  border-radius: 50%;
-  /* One avatar grammar with the shell (wp-av-h<deg>): the hue rides
-     --av-h; the chip stays a SOLID disc because 22px of tint cannot
-     carry white initials at AA. */
-  --av-h: 160;
-  background: oklch(0.55 0.11 var(--av-h));
-  color: oklch(0.98 0.005 var(--av-h));
   font-size: 0.64rem;
-  font-weight: 650;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex: none;
-  letter-spacing: 0.02em;
-}
-.island .wp-chip-av.h0 {
-  --av-h: 0deg;
-}
-.island .wp-chip-av.h30 {
-  --av-h: 30deg;
-}
-.island .wp-chip-av.h60 {
-  --av-h: 60deg;
-}
-.island .wp-chip-av.h90 {
-  --av-h: 90deg;
-}
-.island .wp-chip-av.h120 {
-  --av-h: 120deg;
-}
-.island .wp-chip-av.h150 {
-  --av-h: 150deg;
-}
-.island .wp-chip-av.h180 {
-  --av-h: 180deg;
-}
-.island .wp-chip-av.h210 {
-  --av-h: 210deg;
-}
-.island .wp-chip-av.h240 {
-  --av-h: 240deg;
-}
-.island .wp-chip-av.h270 {
-  --av-h: 270deg;
-}
-.island .wp-chip-av.h300 {
-  --av-h: 300deg;
-}
-.island .wp-chip-av.h330 {
-  --av-h: 330deg;
 }
 
 /* Per-call volume on the expanded card (the shared remote-audio element
@@ -4676,42 +4967,138 @@ dialog.wp-lightbox img {
 
 /* --- incoming call ------------------------------------------------------------ */
 
-.island .incoming {
-  margin-top: 20px;
-  padding: 14px;
+/* The takeover (2026-12-02 rebuild): a document-level banner above every
+ * other surface (the mobile bottom bar included), not a block in the
+ * island column. Large avatar, the caller's name, one filled Accept and
+ * a quiet Reject. The [hidden] guard matters: the UA's hidden rule must
+ * always win over the display below. */
+.island .wp-incoming {
+  position: fixed;
+  top: calc(12px + env(safe-area-inset-top, 0px));
+  left: 50%;
+  translate: -50% 0;
+  z-index: 95;
+  width: min(520px, calc(100vw - 24px));
+  padding: 16px 18px 14px;
   border: 1px solid var(--accent);
-  border-radius: var(--radius);
-  background: var(--accent-soft);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-3);
   animation: incoming-pulse 1.6s ease-in-out infinite;
+}
+
+.island .wp-incoming[hidden] {
+  display: none;
+}
+
+.island .wp-incoming-who {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.island .wp-incoming-avatar {
+  width: 56px;
+  height: 56px;
+  font-size: 1.05rem;
+}
+
+.island .wp-incoming-text {
+  min-width: 0;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.island .wp-incoming-text strong {
+  display: block;
+  color: var(--text);
+  font-size: 1.15rem;
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+
+.island .wp-incoming .wp-call-controls {
+  justify-content: center;
+  gap: 28px;
+  margin-top: 16px;
+}
+
+.island .wp-incoming .wp-call-key {
+  flex: 0 0 auto;
+}
+
+.island .wp-incoming .wp-call-key-face {
+  width: 60px;
+  height: 60px;
+}
+
+.island .wp-incoming .wp-call-key-face .wp-icon {
+  width: 26px;
+  height: 26px;
+}
+
+.island .wp-call-accept .wp-call-key-face {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.island .wp-call-accept:hover .wp-call-key-face {
+  border-color: var(--accent-strong);
+  background: var(--accent-strong);
 }
 
 @keyframes incoming-pulse {
   0%,
   100% {
-    box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 35%, transparent);
+    box-shadow:
+      var(--shadow-3),
+      0 0 0 0 color-mix(in srgb, var(--accent) 45%, transparent);
   }
   50% {
-    box-shadow: 0 0 0 5px transparent;
+    box-shadow:
+      var(--shadow-3),
+      0 0 0 6px transparent;
   }
 }
 
 /* Ringing-queue slots 2..N (JS-rendered into #incoming-queue): each
-   row is one queued caller with its own answer/reject pair. Quieter
-   than slot 1 — the pulse stays on the banner that owns the pinned
-   ids — but every row answers the same phone vernacular. */
-.island .incoming-slot {
+   row is one queued caller as a chip-like line with its own answer and
+   reject keys. Quieter than slot 1 — the pulse stays on the banner that
+   owns the pinned ids — but every row answers the same phone vernacular. */
+.island .wp-incoming-slot {
   display: flex;
-  justify-content: space-between;
   align-items: center;
   gap: 10px;
   margin-top: 10px;
   padding-top: 10px;
   border-top: 1px solid color-mix(in srgb, var(--accent) 30%, transparent);
-  flex-wrap: wrap;
+}
+
+.island .wp-incoming-slot .wp-call-avatar {
+  width: 28px;
+  height: 28px;
+  font-size: 0.64rem;
 }
 
 .island .incoming-slot-from {
+  flex: 1 1 auto;
+  min-width: 0;
   overflow-wrap: anywhere;
+}
+
+.island .wp-incoming-slot .wp-call-key {
+  flex: 0 0 auto;
+}
+
+.island .wp-incoming-slot .wp-call-key-face {
+  width: 40px;
+  height: 40px;
+}
+
+.island .wp-incoming-slot .wp-call-accept .wp-call-key-face {
+  background: var(--accent-soft);
+  color: var(--accent-strong);
 }
 
 /* --- panels (contacts, history, voicemail, ICE, log) --------------------------- */
