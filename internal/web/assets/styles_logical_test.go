@@ -92,8 +92,14 @@ func TestCallIconSheetCoversEveryRequestedIcon(t *testing.T) {
 		t.Fatalf("read phone.templ: %v", err)
 	}
 	sheet := map[string]bool{}
-	for _, m := range regexp.MustCompile(`data-icon="([a-z-]+)"`).FindAllStringSubmatch(string(templ), -1) {
+	// The sheet is two templ loops over Go slices (phone.templ): the
+	// library icons and the hand-drawn ones.
+	sheetRe := regexp.MustCompile(`\{"([a-z-]+)", (?:icons\.|")`)
+	for _, m := range sheetRe.FindAllStringSubmatch(string(templ), -1) {
 		sheet[m[1]] = true
+	}
+	if len(sheet) < 2 {
+		t.Fatalf("the #wp-call-icons slice scan found %d names — it rotted", len(sheet))
 	}
 	files, err := filepath.Glob("island/app/*.js")
 	if err != nil {
