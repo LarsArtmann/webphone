@@ -2,6 +2,7 @@ package app
 
 import (
 	"context"
+	"log/slog"
 	"regexp"
 	"strings"
 	"testing"
@@ -77,5 +78,35 @@ func TestObservabilityRecordsCommands(t *testing.T) {
 		default:
 			t.Errorf("unexpected cqrs metric label %q (the pinned vocabulary is kind/type/status + OTel scope/target + bucket le):\n%s", label[1], page)
 		}
+	}
+}
+
+// TestObservabilityTracingBoots pins the stdout tracing arm: the boot
+// succeeds with both switches on, announces the seam (the operator's
+// "why is my journal noisy" line), and a command still dispatches and
+// records through the bundle.
+func TestObservabilityTracingBoots(t *testing.T) {
+	ctx := context.Background()
+	cfg := observabilityCfg(t)
+	cfg.Observability.Otel.Mode = config.OtelModeStdout
+	var logs strings.Builder
+	log := slog.New(slog.NewTextHandler(&logs, nil))
+	svc, err := newCqrs(cfg, log, testDomainForDispatch())
+	if err != nil {
+		t.Fatalf("boot: %v", err)
+	}
+	defer svc.Shutdown()
+	if !strings.Contains(logs.String(), "cqrs tracing seam on") {
+		t.Errorf("boot did not announce the tracing seam:\n%s", logs.String())
+	}
+	owner, err := domain.ParseExtension("1001")
+	if err != nil {
+		t.Fatalf("owner: %v", err)
+	}
+	if err := cqrsdomain.NewSnippets(svc.Sys).Save(ctx, domain.Snippet{ID: domain.GenerateSnippetID(), Owner: owner}); err != nil {
+		t.Fatalf("save: %v", err)
+	}
+	if err := svc.Shutdown(); err != nil {
+		t.Fatalf("shutdown: %v", err)
 	}
 }

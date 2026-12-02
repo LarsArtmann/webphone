@@ -47,6 +47,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **Command dispatch is hardened (2026-12-02 leverage train, T05-T07)**:
+  every dispatched command rides the library's recovery (a panicking
+  handler is a failed dispatch, never a dead worker), a transient-only
+  retry ladder (`errorfamily.IsRetryable`; a poison command dead-letters
+  with a greppable WARN) and a durable idempotency guard over the
+  `command_idem` dedup collection (1h TTL, swept with the hook windows).
+  A command carrying `webphone.idempotency_key` metadata replays as a
+  duplicate instead of running twice; no producer sends the key yet.
+- **Optional CQRS tracing and metrics (2026-12-02 leverage train,
+  T08-T10)**: `observability.otel.mode: stdout` exports CQRS spans to
+  stderr and `observability.prometheus.enable: true` appends the
+  library's `cqrs_operation_*` families (command, event, publish; labeled
+  by operation kind, type and status only — the aggregates-only
+  /metrics doctrine is pinned on them) to `/metrics`. Both default off
+  and the off shape is byte-identical; providers are never registered
+  globally.
+- **One SQLite deployment literal (T15)**: the eleven aggregate decls
+  build their engine through `cqrs.SQLiteDeployment(dsn)`; the per-decl
+  engine blocks are gone.
 - **Journal events carry declared schemas (2026-12-02 leverage train,
   T01+T02+T03)**: `cqrs.Domain` now merges every `DomainConfig` field
   (queries, timers, evolutions, middleware, shutdown edges concatenate or

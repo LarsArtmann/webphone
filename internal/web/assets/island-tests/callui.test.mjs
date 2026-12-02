@@ -10,6 +10,7 @@ import { installBrowserGlobals } from "./helpers.mjs";
 
 const doc = installBrowserGlobals();
 
+const config = await import("../island/app/config.js");
 const {
   avatarHueClass,
   avatarLabel,
@@ -25,11 +26,11 @@ const {
 // (sum = (sum*31 + rune) % 360, bucketed to 10 degrees), so a drift on
 // either side of the wire shows up here as a tint mismatch.
 const hueVectors = [
-  ["+441632960961", "wp-av-h110"],
-  ["+493012345678", "wp-av-h70"],
-  ["Marta Jensen", "wp-av-h260"],
-  ["1001", "wp-av-h110"],
-  ["A", "wp-av-h10"],
+  ["+441632960961", "wp-av-h40"],
+  ["+493012345678", "wp-av-h280"],
+  ["Marta Jensen", "wp-av-h210"],
+  ["1001", "wp-av-h100"],
+  ["M\u00fcller", "wp-av-h220"],
 ];
 
 test("avatarHueClass buckets the rolling hash like helpers.go", () => {
@@ -45,7 +46,7 @@ test("avatarHueClass buckets the rolling hash like helpers.go", () => {
   for (const [seed] of hueVectors) {
     assert.match(
       avatarHueClass(seed),
-      /^wp-av-h(\d|[1-8]\d|90)$/,
+      /^wp-av-h(?:0|[1-9]0|[12]\d0|3[0-5]0)$/,
       "the class names a 10-degree bucket",
     );
   }
@@ -63,19 +64,26 @@ test("avatarLabel mirrors helpers.go avatarFor", () => {
 });
 
 test("callerIdentity splits a remote into name + number + tint seed", () => {
-  const { contactName } = await import("../island/app/config.js");
-  void contactName;
   const unknown = callerIdentity("+493012345678");
   assert.deepEqual(unknown, {
     name: "",
     number: "+493012345678",
     seed: "+493012345678",
   });
+  const { setExtraContacts } = config;
+  setExtraContacts([{ name: "Marta Jensen", number: "+493012345678" }]);
+  const known = callerIdentity("+493012345678");
+  assert.deepEqual(known, {
+    name: "Marta Jensen",
+    number: "+493012345678",
+    seed: "Marta Jensen",
+  });
+  setExtraContacts([]);
 });
 
 test("callerAvatar wears the shell's avatar pair with the label rule", () => {
   const avatar = callerAvatar("+441632960961");
-  assert.equal(avatar.className, "wp-avatar wp-call-avatar wp-av-h110");
+  assert.equal(avatar.className, "wp-avatar wp-call-avatar wp-av-h40");
   assert.equal(avatar.textContent, "61");
   assert.equal(avatar.getAttribute("aria-hidden"), "true", "decorative beside the name");
 });
