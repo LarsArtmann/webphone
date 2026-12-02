@@ -1,6 +1,6 @@
 # Observability cases for the webphone-module check: the typed
 # services.webphone.observability block renders the app's two switches,
-the zero config renders nothing, and the raw lane passes through.
+# the zero config renders nothing, and the raw lane passes through.
 {
   lib,
   pkgs,

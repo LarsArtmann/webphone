@@ -41,7 +41,7 @@ in
 
   config = lib.mkIf cfg.enable {
     services.webphone.settings.observability =
-      lib.optionalAttrs (cfg.observability.tracing.enable || cfg.observability.metrics.enable)
+      lib.mkIf (cfg.observability.tracing.enable || cfg.observability.metrics.enable)
         (
           lib.optionalAttrs cfg.observability.tracing.enable { otel.mode = "stdout"; }
           // lib.optionalAttrs cfg.observability.metrics.enable { prometheus.enable = true; }
