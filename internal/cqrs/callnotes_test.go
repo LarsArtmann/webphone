@@ -9,7 +9,9 @@ import (
 
 	errorfamilytest "github.com/larsartmann/go-error-family/errorfamilytest"
 
+	"github.com/larsartmann/go-cqrs-lite/command/v4"
 	"github.com/larsartmann/go-cqrs-lite/event/v4"
+	"github.com/larsartmann/go-cqrs-lite/id/v4"
 
 	"github.com/larsartmann/go-error-family"
 
@@ -24,7 +26,14 @@ func bootNotes(t *testing.T, dir string) *Notes {
 
 func awaitNote(t *testing.T, s *Notes, owner domain.Extension, callID string) *readmodels.CallNoteView {
 	t.Helper()
-	deadline := time.Now().Add(5 * time.Second)
+	return awaitNoteWithin(t, s, owner, callID, 5*time.Second)
+}
+
+// awaitNoteWithin is awaitNote with an explicit budget, for batches
+// whose fold legitimately outlasts the single-command default.
+func awaitNoteWithin(t *testing.T, s *Notes, owner domain.Extension, callID string, within time.Duration) *readmodels.CallNoteView {
+	t.Helper()
+	deadline := time.Now().Add(within)
 	for {
 		view, err := s.Get(context.Background(), owner, callID)
 		if err != nil {
@@ -349,11 +358,28 @@ func TestNoteDeleteFreesCapPressure(t *testing.T) {
 	ctx := context.Background()
 	owner := mustExt(t, "1001")
 
+	// Fill straight through the dispatcher: the cap assertion only needs
+	// the 2000 slots FOLDED, and the service seam's per-command read-your-
+	// writes wait (D7) costs ~50 ms each here, minutes under -race. The
+	// lane under test is the cap, so the fill rides the journal and one
+	// wait for the last slot lands the whole batch (per-stream order).
+	streamID, err := id.ParseStreamID(owner.String())
+	if err != nil {
+		t.Fatalf("owner stream: %v", err)
+	}
 	for i := range readmodels.NotesMaxPerExtension {
-		if _, err := s.Set(ctx, owner, fmt.Sprintf("call-%03d", i), "filler"); err != nil {
+		base, err := command.New(command.Type("note.save"), streamID)
+		if err != nil {
+			t.Fatalf("build %d: %v", i, err)
+		}
+		err = s.sys.CommandDispatcher().Dispatch(ctx, &SaveCallNote{
+			BasicCommand: base, Owner: owner.String(), CallID: fmt.Sprintf("call-%03d", i), Body: "filler", At: time.Now(),
+		})
+		if err != nil {
 			t.Fatalf("fill %d: %v", i, err)
 		}
 	}
+	awaitNoteWithin(t, s, owner, fmt.Sprintf("call-%03d", readmodels.NotesMaxPerExtension-1), time.Minute)
 	if _, err := s.Set(ctx, owner, "call-new", "one past the cap"); !errors.Is(err, readmodels.ErrNoteListFull) {
 		t.Fatalf("cap: %v, want ErrNoteListFull", err)
 	}
