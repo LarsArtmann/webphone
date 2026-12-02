@@ -190,6 +190,22 @@ test("live transcription auto-starts on connect, persists segments, and tears do
   const strip = entry.dom.querySelector(".wp-captions");
   assert.ok(strip, "the strip wraps the lines when the seam is on");
   assert.equal(strip.getAttribute("aria-hidden"), "true");
+  // The transcript tools live ON the strip, never in the key row: their
+  // text widths starved the five icon keys (flex-basis 0) to zero width
+  // whenever the seam was on — the 2026-12-02 ui-capture call-state pass.
+  const toolClasses = ["transcribe-btn", "copy-transcript-btn", "clear-transcript-btn"];
+  const actions = entry.dom.querySelector(".wp-captions-actions");
+  assert.ok(actions, "the strip's head carries the transcript tools");
+  const keys = entry.dom.querySelector(".wp-call-controls");
+  for (const cls of toolClasses) {
+    assert.ok(actions.querySelector(`.${cls}`), `${cls} sits in the strip's actions`);
+    assert.equal(keys.querySelector(`.${cls}`), null, `${cls} must not share the key row`);
+  }
+  assert.equal(
+    keys.children.filter((child) => child.classList.contains("wp-call-key")).length,
+    5,
+    "the key row is exactly the five icon keys",
+  );
   const saved = fetchCalls.find((c) => c.url === "/api/transcripts");
   assert.ok(saved, "segment persisted via POST /api/transcripts");
   // `startedAt` is the SEGMENT's capture stamp (calls.js onCallTranscript:

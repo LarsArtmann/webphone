@@ -809,10 +809,13 @@ function addCallCard(id, target) {
       );
       captionsHead.append(locality);
     }
-    strip.append(captionsHead, transcript);
-    card.append(strip);
-    for (const line of callSegments(id)) appendTranscript(transcript, line);
-    controls.append(
+    // The transcript tools live ON the strip they act on. They used to
+    // sit in the key row, where their text widths starved the five icon
+    // keys (flex-basis 0) down to zero width whenever the seam was on
+    // (the 2026-12-02 ui-capture call-state pass caught it).
+    const actions = document.createElement("span");
+    actions.className = "wp-captions-actions";
+    actions.append(
       mkBtn(t("transcribe"), "transcribe-btn", () =>
         toggleTranscription(id, transcript),
       ),
@@ -823,6 +826,10 @@ function addCallCard(id, target) {
         clearCardTranscript(transcript),
       ),
     );
+    captionsHead.append(actions);
+    strip.append(captionsHead, transcript);
+    card.append(strip);
+    for (const line of callSegments(id)) appendTranscript(transcript, line);
   } else {
     card.append(transcript);
   }

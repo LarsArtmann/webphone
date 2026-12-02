@@ -326,9 +326,9 @@ window.__wpStep = { done: false, error: null };
 """
 CALL_KNOWN = "+441632960961"  # the seeded contact's number (name resolves when the boot carries shared contacts)
 CALL_SECOND = "+493012345678"  # an unknown caller: the bare-number shape
-_CALL_BIND = (
-    'calls.bindSession(fake("cap-live", "%s", established), "%s");'
-    % (CALL_KNOWN, CALL_KNOWN)
+_CALL_BIND = 'calls.bindSession(fake("cap-live", "%s", established), "%s");' % (
+    CALL_KNOWN,
+    CALL_KNOWN,
 )
 CALL_STEPS: dict[str, str] = {
     "call-ringing": (
@@ -1667,7 +1667,9 @@ def capture(
                     is_call_surface = name in CALL_STEPS
                     if is_call_surface:
                         run_island_step(driver, CALL_STEPS[name])
-                        time.sleep(0.3)  # settle: the transfer row focuses its input, the takeover fades in
+                        time.sleep(
+                            0.3
+                        )  # settle: the transfer row focuses its input, the takeover fades in
                     if name == "history-transcript":
                         # Transcript groups ship as collapsed <details>; open
                         # them so the shot carries the text, not just rows.

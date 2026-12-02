@@ -102,11 +102,7 @@ test("callKey builds one icon-plus-label control", () => {
   assert.equal(key.getAttribute("aria-label"), "Mute", "the accessible name");
   assert.equal(key.title, "Mute", "the tooltip says the same");
   assert.equal(key.disabled, false, "enabled by default");
-  assert.equal(
-    key.querySelector(".wp-call-key-label").textContent,
-    "Mute",
-    "the visible label",
-  );
+  assert.equal(key.querySelector(".wp-call-key-label").textContent, "Mute", "the visible label");
   const face = key.querySelector(".wp-call-key-face");
   assert.equal(face.getAttribute("aria-hidden"), "true", "the glyph never speaks twice");
   assert.equal(

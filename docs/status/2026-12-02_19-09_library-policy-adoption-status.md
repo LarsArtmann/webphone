@@ -7,14 +7,14 @@
 
 ## Scan at start versus now
 
-| # | Finding | Severity | Then | Now | Verdict |
-| - | ------- | -------- | ---- | --- | ------- |
-| 1 | `crypto/sha1` | critical | flagged | flagged | false positive, upstream |
-| 2 | `encoding/json` in `internal/domain/ids.go` | moderate | flagged | gone | FIXED |
-| 3 | `httputil` without `/endpoints` | moderate | flagged | gone | ADOPTED |
-| 4 | `samber/do/v2` without `samber-do-auditlog` | moderate | flagged | gone | ADOPTED |
-| 5 | `go-idempotency` without `/idemtest` | moderate | not in the pasted output | gone | ADOPTED (test-only) |
-| 6 | `prometheus/client_golang` | moderate | not in the pasted output | flagged | NOT DONE |
+| # | Finding                                     | Severity | Then                     | Now     | Verdict                  |
+| - | ------------------------------------------- | -------- | ------------------------ | ------- | ------------------------ |
+| 1 | `crypto/sha1`                               | critical | flagged                  | flagged | false positive, upstream |
+| 2 | `encoding/json` in `internal/domain/ids.go` | moderate | flagged                  | gone    | FIXED                    |
+| 3 | `httputil` without `/endpoints`             | moderate | flagged                  | gone    | ADOPTED                  |
+| 4 | `samber/do/v2` without `samber-do-auditlog` | moderate | flagged                  | gone    | ADOPTED                  |
+| 5 | `go-idempotency` without `/idemtest`        | moderate | not in the pasted output | gone    | ADOPTED (test-only)      |
+| 6 | `prometheus/client_golang`                  | moderate | not in the pasted output | flagged | NOT DONE                 |
 
 Total: 4 in the pasted output, 5 on the first rescan, 2 now. The exit
 code is still 1, so a clean scan needs the two open rows below.

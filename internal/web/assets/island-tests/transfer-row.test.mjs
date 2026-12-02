@@ -49,9 +49,7 @@ test("Escape closes the transfer row", () => {
   assert.ok(!sheet.children.includes(row), "the row is gone");
 
   const row2 = toggleTransferRow(card, "transfer-x3");
-  row2.querySelector(".transfer-dest").listeners.keydown.forEach((fn) =>
-    fn({ key: "Enter" }),
-  );
+  row2.querySelector(".transfer-dest").listeners.keydown.forEach((fn) => fn({ key: "Enter" }));
   assert.ok(sheet.children.includes(row2), "other keys leave the row open");
   row2.remove();
 });

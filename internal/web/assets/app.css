@@ -357,6 +357,7 @@ h3 {
 .wp-brand-h1 {
   margin: 0;
   font: inherit;
+  flex-shrink: 0;
 }
 
 .wp-brand {
@@ -391,6 +392,13 @@ h3 {
   border-radius: 999px;
   padding: 3px 12px;
   background: var(--surface-2);
+  /* Yields first: a long display name plus its DID must never widen the
+   * header past the viewport (the 2026-12-02 mobile pass found every
+   * signed-in mobile page scrolling sideways). */
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .wp-signed-in-did {
@@ -402,6 +410,7 @@ h3 {
   display: inline-flex;
   align-items: center;
   gap: var(--row-gap);
+  min-width: 0;
 }
 
 .wp-theme-toggle {
@@ -5000,10 +5009,6 @@ html.wp-incoming-focus #toasts {
 .island .volume-slider {
   accent-color: var(--accent);
   min-width: 90px;
-}
-
-/* Mobile: the banner stack's rows wrap under the caller line. */
-@media (max-width: 700px) {
 }
 
 @media (prefers-reduced-motion: reduce) {
