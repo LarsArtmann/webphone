@@ -2,7 +2,9 @@ package assets
 
 import (
 	"os"
+	"path/filepath"
 	"regexp"
+	"sort"
 	"strings"
 	"testing"
 )
@@ -76,5 +78,59 @@ func TestIslandGenericSelectorsAreScoped(t *testing.T) {
 			}
 			t.Errorf("PHONE ISLAND selector %q carries a class outside .island — every class-bearing island rule sits under .island", part)
 		}
+	}
+}
+
+// TestCallIconSheetCoversEveryRequestedIcon pins the one icon source of
+// the call surface: callui.js clones glyphs out of the served
+// #wp-call-icons sheet (phone.templ) and renders a BLANK span for a
+// name the sheet lacks, so an icon requested in JS without its sheet
+// span is a silently faceless key.
+func TestCallIconSheetCoversEveryRequestedIcon(t *testing.T) {
+	templ, err := os.ReadFile("../views/phone.templ")
+	if err != nil {
+		t.Fatalf("read phone.templ: %v", err)
+	}
+	sheet := map[string]bool{}
+	for _, m := range regexp.MustCompile(`data-icon="([a-z-]+)"`).FindAllStringSubmatch(string(templ), -1) {
+		sheet[m[1]] = true
+	}
+	files, err := filepath.Glob("island/app/*.js")
+	if err != nil {
+		t.Fatalf("glob island modules: %v", err)
+	}
+	requested := map[string]bool{}
+	request := regexp.MustCompile(`(?:icon: |callIcon\()"([a-z-]+)"`)
+	ternary := regexp.MustCompile(`"([a-z-]+)" : "([a-z-]+)"`)
+	for _, file := range files {
+		body, err := os.ReadFile(file)
+		if err != nil {
+			t.Fatalf("read %s: %v", file, err)
+		}
+		for _, line := range strings.Split(string(body), "\n") {
+			if !strings.Contains(line, "callIcon(") && !strings.Contains(line, "icon: ") && !strings.Contains(line, `? "play" : "pause"`) && !strings.Contains(line, `? "pause" : "play"`) {
+				continue
+			}
+			names := request.FindAllStringSubmatch(line, -1)
+			for _, m := range ternary.FindAllStringSubmatch(line, -1) {
+				names = append(names, []string{m[1]}, []string{m[2]})
+			}
+			for _, m := range names {
+				requested[m[1]] = true
+			}
+		}
+	}
+	names := make([]string, 0, len(requested))
+	for name := range requested {
+		names = append(names, name)
+	}
+	sort.Strings(names)
+	for _, name := range names {
+		if !sheet[name] {
+			t.Errorf("the island requests icon %q that the #wp-call-icons sheet does not carry", name)
+		}
+	}
+	if len(requested) == 0 {
+		t.Fatal("no icon requests found — the scan rotted")
 	}
 }

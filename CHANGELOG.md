@@ -9,6 +9,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Route listing**: `GET /endpoints` answers every pattern the mux
+  serves (JSON or an HTML table by `Accept`). Each registration now
+  mounts and records itself through one declaration (`routeTable` over
+  `httputil/endpoints`), so the listing cannot drift from the code; it is
+  loopback-only like the other machine surfaces.
+- **DI audit plugin**: the composition root's container runs with the
+  `samber-do-auditlog` hooks. OFF unless `DO_AUDITLOG_ENABLED` is set;
+  on, every container registration, invocation and shutdown journals a
+  debug line and a failed one a warning (bounded to 4096 events).
 - **Microphone picker**: the phone island's audio-devices popover now
   carries a microphone choice beside the speaker one (hidden until a
   physical input exists). The pick is remembered per device and applies
