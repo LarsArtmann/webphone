@@ -183,15 +183,7 @@ func TestJournalSchemaUpcastsOlderPayloads(t *testing.T) {
 	}
 	decl := Domain(ThreadsDomainDecl())
 	decl.Schema = decls.Declarations()
-	sys, err := system.New(ctx, decl, system.DeploymentConfig{
-		Engines: map[string]system.EngineConfig{
-			"db": {Driver: "sqlite", DSN: "file:" + t.TempDir() + "/upcast.db", Pragmas: []string{"wal"}},
-		},
-		Instances: []system.InstanceConfig{
-			{Role: system.RoleSourceOfTruth, Engine: "db", Durability: system.DurabilityNormal},
-			{Role: system.RoleProjections, Engine: "db", Durability: system.DurabilityNormal},
-		},
-	})
+	sys, err := system.New(ctx, decl, SQLiteDeployment("file:"+t.TempDir()+"/upcast.db"))
 	if err != nil {
 		t.Fatalf("system.New: %v", err)
 	}

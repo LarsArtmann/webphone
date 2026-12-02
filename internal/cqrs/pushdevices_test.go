@@ -22,15 +22,7 @@ func bootPushDevicesSystem(t *testing.T, dir string) *PushDevices {
 	domainCfg := PushDevicesDomainDecl()
 	domainCfg.ProjectionHostOptions = append(domainCfg.ProjectionHostOptions,
 		projectionhost.WithBackoff(time.Millisecond, 5*time.Millisecond))
-	sys, err := system.New(ctx, domainCfg, system.DeploymentConfig{
-		Engines: map[string]system.EngineConfig{
-			"db": {Driver: "sqlite", DSN: dsn, Pragmas: []string{"wal"}},
-		},
-		Instances: []system.InstanceConfig{
-			{Role: system.RoleSourceOfTruth, Engine: "db", Durability: system.DurabilityNormal},
-			{Role: system.RoleProjections, Engine: "db", Durability: system.DurabilityNormal},
-		},
-	})
+	sys, err := system.New(ctx, domainCfg, SQLiteDeployment(dsn))
 	if err != nil {
 		t.Fatalf("system.New: %v", err)
 	}

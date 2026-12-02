@@ -190,15 +190,7 @@ func EnrollDomainDecl() system.DomainConfig {
 // shared planned table before the process exits (the cross-process
 // read-your-writes contract the stack's enroll-verify VM check pins).
 func NewEnrollSystem(ctx context.Context, dsn string) (*system.System, error) {
-	sys, err := system.New(ctx, Domain(EnrollDomainDecl()), system.DeploymentConfig{
-		Engines: map[string]system.EngineConfig{
-			"db": {Driver: "sqlite", DSN: dsn, Pragmas: []string{"wal"}},
-		},
-		Instances: []system.InstanceConfig{
-			{Role: system.RoleSourceOfTruth, Engine: "db", Durability: system.DurabilityNormal},
-			{Role: system.RoleProjections, Engine: "db", Durability: system.DurabilityNormal},
-		},
-	})
+	sys, err := system.New(ctx, Domain(EnrollDomainDecl()), SQLiteDeployment(dsn))
 	if err != nil {
 		return nil, errorfamily.WrapInfrastructuref(err, "cqrs.enroll_boot", "boot enroll system at %s", dsn)
 	}

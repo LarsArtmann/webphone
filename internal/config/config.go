@@ -129,6 +129,10 @@ type Config struct {
 	// optional weekly talk-time budget its one bar measures against.
 	// Zero = no budget, no bar — the tab still reports talk time.
 	Reports Reports `json:"reports" koanf:"reports"`
+	// Observability carries the OPTIONAL CQRS-path tracing and metrics
+	// seams over the journal's command and event dispatch. Zero value =
+	// both off: no provider boots, /metrics is byte-identical.
+	Observability Observability `json:"observability" koanf:"observability"`
 	// RetentionDays bounds how long stored content lives: 0 (default)
 	// keeps everything forever; a positive value makes the daily sweep
 	// delete messages (with attachments), fax jobs (with documents) and
@@ -907,7 +911,58 @@ func envKeyToPath(key string) string {
 	return strings.ReplaceAll(lowered, "__", ".")
 }
 
+// OTel modes: the zero value, "off" and "stdout" are the legal set.
+const (
+	OtelModeOff    = "off"
+	OtelModeStdout = "stdout"
+)
+
+// Observability configures the OPTIONAL OpenTelemetry seam. Zero value
+// = disabled.
+type Observability struct {
+	// Otel selects where CQRS spans go: "off" (default) boots no
+	// provider; "stdout" exports every command, event and query span to
+	// stderr (the local and single-host mode). An OTLP endpoint is not
+	// wired at this version and refuses the boot by name.
+	Otel Otel `json:"otel" koanf:"otel"`
+	// Prometheus enables the CQRS duration and count families on the
+	// existing /metrics scrape (by message kind, type and status; never
+	// a stream id or an owner).
+	Prometheus Prometheus `json:"prometheus" koanf:"prometheus"`
+}
+
+// Otel is the span-export mode.
+type Otel struct {
+	Mode string `json:"mode" koanf:"mode"`
+}
+
+// Prometheus is the CQRS metrics flag.
+type Prometheus struct {
+	Enable bool `json:"enable" koanf:"enable"`
+}
+
+// TracingOn reports whether a span exporter is configured.
+func (o Observability) TracingOn() bool { return o.Otel.Mode == OtelModeStdout }
+
+// MetricsOn reports whether the CQRS Prometheus families render.
+func (o Observability) MetricsOn() bool { return o.Prometheus.Enable }
+
+// On reports whether any provider boots.
+func (o Observability) On() bool { return o.TracingOn() || o.MetricsOn() }
+
+func validateObservability(cfg Observability) error {
+	switch cfg.Otel.Mode {
+	case "", OtelModeOff, OtelModeStdout:
+	default:
+		return errorfamily.Newf(errorfamily.Rejection, "config.observability.otel.mode", "observability.otel.mode %q is not one of off|stdout (an OTLP endpoint is not wired at this version)", cfg.Otel.Mode)
+	}
+	return nil
+}
+
 func validate(cfg Config) error {
+	if err := validateObservability(cfg.Observability); err != nil {
+		return err
+	}
 	switch cfg.Gateway.Mode {
 	case GatewayLoopback, GatewayWebhook:
 	case "":

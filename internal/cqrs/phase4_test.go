@@ -34,15 +34,7 @@ func bootDomainSystem(t *testing.T, dir string, decl system.DomainConfig) *syste
 	ctx := context.Background()
 	decl.ProjectionHostOptions = append(decl.ProjectionHostOptions,
 		projectionhost.WithBackoff(time.Millisecond, 5*time.Millisecond))
-	sys, err := system.New(ctx, decl, system.DeploymentConfig{
-		Engines: map[string]system.EngineConfig{
-			"db": {Driver: "sqlite", DSN: dir + "/system.db", Pragmas: []string{"wal"}},
-		},
-		Instances: []system.InstanceConfig{
-			{Role: system.RoleSourceOfTruth, Engine: "db", Durability: system.DurabilityNormal},
-			{Role: system.RoleProjections, Engine: "db", Durability: system.DurabilityNormal},
-		},
-	})
+	sys, err := system.New(ctx, decl, SQLiteDeployment(dir+"/system.db"))
 	if err != nil {
 		t.Fatalf("system.New: %v", err)
 	}

@@ -136,15 +136,7 @@ func NewThreadsSystem(ctx context.Context, dsn string) (*system.System, error) {
 	decl := Domain(ThreadsDomainDecl())
 	decl.ProjectionHostOptions = append(decl.ProjectionHostOptions,
 		projectionhost.WithBackoff(time.Millisecond, 5*time.Millisecond))
-	sys, err := system.New(ctx, decl, system.DeploymentConfig{
-		Engines: map[string]system.EngineConfig{
-			"db": {Driver: "sqlite", DSN: dsn, Pragmas: []string{"wal"}},
-		},
-		Instances: []system.InstanceConfig{
-			{Role: system.RoleSourceOfTruth, Engine: "db", Durability: system.DurabilityNormal},
-			{Role: system.RoleProjections, Engine: "db", Durability: system.DurabilityNormal},
-		},
-	})
+	sys, err := system.New(ctx, decl, SQLiteDeployment(dsn))
 	if err != nil {
 		return nil, errorfamily.WrapInfrastructuref(err, "cqrs.threads_boot", "boot thread system at %s", dsn)
 	}
@@ -164,15 +156,7 @@ func NewCoreSystem(ctx context.Context, dsn string) (*system.System, error) {
 	decl := Domain(ThreadsDomainDecl(), FaxesDomainDecl(), TranscriptsDomainDecl(), NotesDomainDecl(), ReviewsDomainDecl(), ContactsDomainDecl(), SnippetsDomainDecl(), DialDomainDecl(), PushDevicesDomainDecl(), AgentAuditDomainDecl())
 	decl.ProjectionHostOptions = append(decl.ProjectionHostOptions,
 		projectionhost.WithBackoff(time.Millisecond, 5*time.Millisecond))
-	sys, err := system.New(ctx, decl, system.DeploymentConfig{
-		Engines: map[string]system.EngineConfig{
-			"db": {Driver: "sqlite", DSN: dsn, Pragmas: []string{"wal"}},
-		},
-		Instances: []system.InstanceConfig{
-			{Role: system.RoleSourceOfTruth, Engine: "db", Durability: system.DurabilityNormal},
-			{Role: system.RoleProjections, Engine: "db", Durability: system.DurabilityNormal},
-		},
-	})
+	sys, err := system.New(ctx, decl, SQLiteDeployment(dsn))
 	if err != nil {
 		return nil, errorfamily.WrapInfrastructuref(err, "cqrs.core_boot", "boot core system at %s", dsn)
 	}

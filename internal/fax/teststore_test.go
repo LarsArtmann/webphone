@@ -22,15 +22,7 @@ func newTestFaxes(t *testing.T) *cqrs.Faxes {
 	decl := cqrs.FaxesDomainDecl()
 	decl.ProjectionHostOptions = append(decl.ProjectionHostOptions,
 		projectionhost.WithBackoff(time.Millisecond, 5*time.Millisecond))
-	sys, err := system.New(ctx, decl, system.DeploymentConfig{
-		Engines: map[string]system.EngineConfig{
-			"db": {Driver: "sqlite", DSN: filepath.Join(t.TempDir(), "system.db"), Pragmas: []string{"wal"}},
-		},
-		Instances: []system.InstanceConfig{
-			{Role: system.RoleSourceOfTruth, Engine: "db", Durability: system.DurabilityNormal},
-			{Role: system.RoleProjections, Engine: "db", Durability: system.DurabilityNormal},
-		},
-	})
+	sys, err := system.New(ctx, decl, cqrs.SQLiteDeployment(filepath.Join(t.TempDir(), "system.db")))
 	if err != nil {
 		t.Fatalf("system.New: %v", err)
 	}

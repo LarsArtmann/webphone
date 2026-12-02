@@ -88,19 +88,7 @@ type CqrsService struct {
 // since Phase 2 (SUPERB): commands, decider, and the journal
 // projections the gate reads.
 func NewCqrs(cfg config.Config, log *slog.Logger) (*CqrsService, error) {
-	decl := cqrsdomain.Domain(
-		cqrsdomain.DialDomainDecl(),
-		cqrsdomain.SnippetsDomainDecl(),
-		cqrsdomain.EnrollDomainDecl(),
-		cqrsdomain.AgentAuditDomainDecl(),
-		cqrsdomain.PushDevicesDomainDecl(),
-		cqrsdomain.ThreadsDomainDecl(),
-		cqrsdomain.FaxesDomainDecl(),
-		cqrsdomain.ContactsDomainDecl(),
-		cqrsdomain.TranscriptsDomainDecl(),
-		cqrsdomain.NotesDomainDecl(),
-		cqrsdomain.ReviewsDomainDecl(),
-	)
+	decl := cqrsdomain.FullDomain()
 	return newCqrs(cfg, log, decl)
 }
 
@@ -207,19 +195,7 @@ func newCqrs(cfg config.Config, log *slog.Logger, domain system.DomainConfig) (*
 		return nil, errorfamily.WrapInfrastructuref(err, "cqrs.dlq", "bootstrap dead-letter store")
 	}
 
-	deployment := system.DeploymentConfig{
-		Engines: map[string]system.EngineConfig{
-			"db": {
-				Driver:  "sqlite",
-				DSN:     dsn,
-				Pragmas: []string{"wal"},
-			},
-		},
-		Instances: []system.InstanceConfig{
-			{Role: system.RoleSourceOfTruth, Engine: "db", Durability: system.DurabilityNormal},
-			{Role: system.RoleProjections, Engine: "db", Durability: system.DurabilityNormal},
-		},
-	}
+	deployment := cqrsdomain.SQLiteDeployment(dsn)
 
 	domain.ProjectionHostOptions = append(domain.ProjectionHostOptions,
 		// The host writes through the logging decorator (poison landings
@@ -233,6 +209,10 @@ func newCqrs(cfg config.Config, log *slog.Logger, domain system.DomainConfig) (*
 	if err != nil {
 		_ = dlqDB.Close() //cqrs-lint:ignore(C023) deliberate cleanup idiom: best-effort close; the primary error/drain owns reporting
 		return nil, errorfamily.WrapInfrastructuref(err, "cqrs.open", "compose system over %s", dsn)
+	}
+	if err := hardenDispatch(sys, log); err != nil {
+		_ = dlqDB.Close() //cqrs-lint:ignore(C023) deliberate cleanup idiom: best-effort close; the primary error/drain owns reporting
+		return nil, errorfamily.WrapInfrastructuref(err, "cqrs.dispatch_middleware", "install the command resilience chain")
 	}
 	if domain.Commands == nil && len(domain.Projections) == 0 {
 		log.Warn("cqrs hollow root", "reason", "phase 1 plumbing — first aggregate lands in phase 2")

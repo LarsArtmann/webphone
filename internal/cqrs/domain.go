@@ -79,3 +79,31 @@ func Domain(decls ...system.DomainConfig) system.DomainConfig {
 	merged.Schema = nil
 	return merged
 }
+
+// SQLiteDeployment is the ONE journal boot recipe: ONE sqlite engine, TWO
+// instances on it (source-of-truth + projections — journal, projections,
+// dedup, checkpoints, snapshots and DLQ all in the one file), WAL pragmas
+// matching webphone's sqlite posture. Every composer (production and
+// test) boots through it.
+func SQLiteDeployment(dsn string) system.DeploymentConfig {
+	return system.DeploymentConfig{
+		Engines: map[string]system.EngineConfig{
+			"db": {Driver: "sqlite", DSN: dsn, Pragmas: []string{"wal"}},
+		},
+		Instances: []system.InstanceConfig{
+			{Role: system.RoleSourceOfTruth, Engine: "db", Durability: system.DurabilityNormal},
+			{Role: system.RoleProjections, Engine: "db", Durability: system.DurabilityNormal},
+		},
+	}
+}
+
+// FullDomain is the production aggregate family: every decl, once, in
+// ONE list — what the composition root boots and what the seam tests
+// assert against.
+func FullDomain() system.DomainConfig {
+	return Domain(
+		DialDomainDecl(), SnippetsDomainDecl(), EnrollDomainDecl(), AgentAuditDomainDecl(),
+		PushDevicesDomainDecl(), ThreadsDomainDecl(), FaxesDomainDecl(), ContactsDomainDecl(),
+		TranscriptsDomainDecl(), NotesDomainDecl(), ReviewsDomainDecl(),
+	)
+}

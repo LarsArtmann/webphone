@@ -292,15 +292,7 @@ func NewFaxesSystem(ctx context.Context, dsn string) (*system.System, error) {
 	decl := FaxesDomainDecl()
 	decl.ProjectionHostOptions = append(decl.ProjectionHostOptions,
 		projectionhost.WithBackoff(time.Millisecond, 5*time.Millisecond))
-	sys, err := system.New(ctx, decl, system.DeploymentConfig{
-		Engines: map[string]system.EngineConfig{
-			"db": {Driver: "sqlite", DSN: dsn, Pragmas: []string{"wal"}},
-		},
-		Instances: []system.InstanceConfig{
-			{Role: system.RoleSourceOfTruth, Engine: "db", Durability: system.DurabilityNormal},
-			{Role: system.RoleProjections, Engine: "db", Durability: system.DurabilityNormal},
-		},
-	})
+	sys, err := system.New(ctx, decl, SQLiteDeployment(dsn))
 	if err != nil {
 		return nil, errorfamily.WrapInfrastructuref(err, "cqrs.fax_boot", "boot fax system at %s", dsn)
 	}

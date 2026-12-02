@@ -71,13 +71,23 @@ func sweepOnce(ctx context.Context, log *slog.Logger, window hooks.DedupWindow, 
 			log.Error("dedup sweep PANIC recovered; tick skipped, sweeper survives", "panic", rec, "collection", hooks.DedupCollection)
 		}
 	}()
-	removed, err := window.Sweep(ctx, hooks.DedupCollection, now)
+	for _, collection := range dedupCollections {
+		sweepCollection(ctx, log, window, now, collection)
+	}
+}
+
+// dedupCollections are every dedup namespace on the system's CAS home;
+// one tick reclaims them all.
+var dedupCollections = []string{hooks.DedupCollection, commandIdemCollection}
+
+func sweepCollection(ctx context.Context, log *slog.Logger, window hooks.DedupWindow, now time.Time, collection string) {
+	removed, err := window.Sweep(ctx, collection, now)
 	if err != nil {
-		log.Warn("dedup sweep failed", "error", err, "collection", hooks.DedupCollection)
+		log.Warn("dedup sweep failed", "error", err, "collection", collection)
 		return
 	}
 	if removed > 0 {
-		log.Info("dedup sweep", "collection", hooks.DedupCollection, "expired_removed", removed)
+		log.Info("dedup sweep", "collection", collection, "expired_removed", removed)
 	}
 }
 
