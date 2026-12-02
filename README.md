@@ -790,6 +790,29 @@ fires at every boot while entries remain (they survive restarts). See the
 `projection_dead_letters` table for the full entries; entries carry the
 original event for replay once the handler is fixed.
 
+### Troubleshooting: a command that keeps failing, and the CQRS metrics
+
+Every dispatched command rides three guards in this order: a recovery
+wrapper (a panicking handler is a failed dispatch, never a dead worker), a
+retry ladder for TRANSIENT failures only, and a durable idempotency guard.
+When a command exhausts its retries it is dead-lettered with one line:
+
+```console
+WARN command dispatch exhausted its retries command=snippet.save stream=... error=...
+```
+
+Read `error` first: a `[rejection]` was never retried (the decision said
+no — fix the input), an `[infrastructure]` was retried and kept failing
+(the engine or a peer is down — `journalctl` around the line names it).
+Under NixOS, `services.webphone.observability.metrics.enable = true` adds
+the CQRS families to `/metrics` (`cqrs_operation_duration_milliseconds`
+and `cqrs_operation_count`, labeled by operation kind, type and status —
+aggregates only, no owner or stream id), so a scraping Prometheus can
+alert on a rising `status="failure"` count per command type.
+`observability.tracing.enable = true` additionally writes one OTLP-JSON
+span per command, event and publish to the unit's journal (stderr); grep
+`"Name":"command.handle"` to follow one dispatch end to end.
+
 ### Troubleshooting: 403 logins behind a TLS proxy
 
 **Symptom:** every browser login (and every form POST) returns 403 once the
