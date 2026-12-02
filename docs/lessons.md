@@ -1438,3 +1438,37 @@ session's 2026-11-15 pass. Two classes:
 - **`FileNotFoundError` on a file read two minutes earlier is the
   signal, not an I/O flake.** It means another session moved it; stop
   and re-read the tree instead of retrying the path.
+
+## A declared schema silences the trim arm, and the lint pins follow adoption (2026-12-02, library leverage train)
+
+- **The trap.** T03 armed `Schema` on the composition to declare every
+  journal event's payload contract. The schema suite went green and
+  nothing else changed — until the retention suite ran: `System.trimBackend`
+  type-asserts the raw engine adapter, the `Schema` decorator hides it, and
+  every trim answers `ErrTrimUnavailable`. The GDPR erasure arm had gone
+  dark behind a passing test.
+- **Why it hid.** The schema tests assert declarations; the retention tests
+  assert trims; no test asserts the pair. A decorator that is correct in
+  isolation can remove a capability its consumer never declares.
+- **The ruling.** Schemas are declared and VALIDATED at every composition
+  (`cqrs.Domain` runs `schema.Declare` and then clears `merged.Schema`).
+  Arming waits on the upstream trim fix (the first T26 ask). The pair is
+  pinned: `TestDomainValidatesSchemasBeforeClearing`.
+- **The lint corollary.** cqrs-lint's locked rules F003 (OTel), F004
+  (Prometheus) and F007 (dispatcher idempotency) sat in the keep-visible set
+  as "declined". Adopting the library features took all three to ZERO
+  findings without touching the rule — a keep-visible entry is a statement
+  about the tree, so it leaves the set the day the tree changes; re-measure
+  both analyzers (embedded vs standalone) before trusting the count.
+- **Labels are verified, never assumed.** The seam test was written against
+  a `kind/type/status` label vocabulary read from a summary; the real
+  families carry `cqrs_message_kind`, `cqrs_command_type`, `cqrs_status`,
+  the OTel scope and `target_info`. A leak pin built on an assumed
+  vocabulary pins nothing. Print the exposition, then write the allowlist.
+- **Typed NixOS fronts: `mkIf` per leaf still grows the block.** Three
+  attempts (per-key `mkIf`, `optionalAttrs`, `optionalAttrs` wrapped in
+  `mkIf`) — only the last renders NOTHING when both switches are off; the
+  first two leave an empty `settings.observability = {}` that the zero-config
+  module-check case caught. And an eval cannot tell a typed lane's own output
+  from a raw block, so a typed/raw "one home" assertion fires on itself —
+  the leaf-value eval conflict is the only honest guard.
