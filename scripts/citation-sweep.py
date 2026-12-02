@@ -277,7 +277,10 @@ def self_test() -> int:
         expect("OK counted (report 7 + clean 2)", got.get("OK") == 9)
         expect("OUT-OF-RANGE fires (repo, lib, bare)", got.get("OUT-OF-RANGE") == 3)
         expect("MISSING fires (slash path, no file)", got.get("MISSING") == 1)
-        expect("AMBIGUOUS fires (basename only; the worktree twin resolved)", got.get("AMBIGUOUS") == 1)
+        expect(
+            "AMBIGUOUS fires (basename only; the worktree twin resolved)",
+            got.get("AMBIGUOUS") == 1,
+        )
         expect("UNKNOWN fires (basename matches none)", got.get("UNKNOWN") == 1)
         expect(
             "bad cite reported as <file>:<line>: <cite> -> <class>",
