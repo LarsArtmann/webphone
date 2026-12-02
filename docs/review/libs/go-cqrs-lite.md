@@ -85,4 +85,6 @@ rg -n "catalogopenapi.NewExporter|asyncapi.NewExporter|eventcatalog.NewExporter"
 
 ### From the index verdict cell (go-cqrs-lite)
 
+2026-12-02 leverage train: the direct set grew 11 → 16 modules (middleware v4.7.2, otel v4.5.5, prometheus/v4 v4.3.5, commandlifecycle v4.3.2, schema v4.7.2 now direct; system v4.19.1, metaengine v4.26.1, sqliteengine v4.9.2). Adopted: the dispatcher resilience chain (recovery, transient-only retry, durable keyed idempotency over the existing dedup CAS), schema-declared payloads, and the opt-in OTel + Prometheus seam behind `observability.*`. Declined with evidence (plan §7): the `httperr`-class hand-off, `ProjectionStatusHandler`, and schema-decorated trimming (upstream ask go-cqrs-lite#170). The 96 is carried unchanged from 2026-11-09; the re-score after this adoption is an open TODO row.
+
 11+ decider aggregates on the system composition root, snapshots (D8), TrimStream retention, WithCapPerGroup declarative caps; the 2026-11-20 engine wave (system v4.19.0, metaengine v4.26.0, sqliteengine v4.9.1) closed the catalog holdout — every module at remote latest; upstream [Unreleased] carries the core/v5 pre-tag finalization (the next structural migration, now the live forward item)
