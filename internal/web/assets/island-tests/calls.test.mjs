@@ -23,15 +23,45 @@ const { initDialHint, initDialWarm, renderCalls, sanitizeDialable, sendDtmf } =
   await import("../island/app/calls.js");
 const { t } = await import("../island/app/i18n.js");
 
-const stateText = { textContent: "" };
-const makeCard = () => ({
-  dataset: {},
-  classList: { toggle() {} },
-  querySelector(selector) {
-    if (selector === ".call-state-text") return stateText;
-    return { textContent: "" };
-  },
-});
+// A REAL stub-element card mirroring the 2026-12-02 card shape (the
+// parts renderCalls and the ended-card morph read: wp-call-state >
+// .call-state-text, the wp-call-controls keys, the volume foot). Bare
+// hand-built objects crash on the wp-call-key wiring — relabelKey/
+// setPressed need setAttribute/classList/querySelector.
+const makeCard = () => {
+  const card = doc.createElement("div");
+  card.className = "call-card";
+  const state = doc.createElement("div");
+  state.className = "wp-call-state";
+  const stateText = doc.createElement("span");
+  stateText.className = "call-state-text";
+  state.append(stateText);
+  const controls = doc.createElement("div");
+  controls.className = "wp-call-controls";
+  for (const cls of [
+    "mute-btn",
+    "keypad-btn",
+    "transfer-btn",
+    "hold-btn",
+    "hangup-btn wp-call-end",
+  ]) {
+    const key = doc.createElement("button");
+    key.className = `wp-call-key ${cls}`;
+    const face = doc.createElement("span");
+    face.className = "wp-call-key-face";
+    const label = doc.createElement("span");
+    label.className = "wp-call-key-label";
+    key.append(face, label);
+    controls.append(key);
+  }
+  const foot = doc.createElement("div");
+  foot.className = "wp-call-foot";
+  const slider = doc.createElement("input");
+  slider.className = "volume-slider";
+  foot.append(slider);
+  card.append(state, controls, foot);
+  return card;
+};
 
 const lastToast = () => doc.getElementById("toasts").children.at(-1);
 
@@ -44,6 +74,11 @@ test("the call card's data-state drives the chip and only transitions announce",
     held: false,
     muted: false,
     startedAt: Date.now(),
+    // The 2026-12-02 setup split: an Establishing call without
+    // onProgress is honestly "calling"; this leg proves the RINGING
+    // transition announce, so the fixture carries the real onProgress
+    // field calls.js sets (calls.js:1662) like a far end that rang.
+    progress: true,
   };
   sessions.set("c1", entry);
 
