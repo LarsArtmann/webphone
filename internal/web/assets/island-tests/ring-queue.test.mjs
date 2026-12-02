@@ -152,9 +152,14 @@ test("two concurrent invites queue; the banner stack shows both", async () => {
   const rows = doc.getElementById("incoming-queue").children;
   assert.equal(rows.length, 1, "slots 2..N render one row each");
   assert.match(
-    rows[0].children[0].textContent,
+    rows[0].querySelector(".incoming-slot-from").textContent,
     /\+493022222222/,
     "the extra row names its own caller",
+  );
+  assert.equal(
+    rows[0].children[0].textContent,
+    "22",
+    "the avatar carries the last-two-digits label",
   );
 
   // Remote cancel mid-queue removes exactly its own slot.
@@ -214,8 +219,12 @@ test("the per-slot buttons answer/reject exactly their own caller", async () => 
 
   // The extra row's reject button routes the SECOND invite (its own).
   const row = doc.getElementById("incoming-queue").children[0];
-  const rejectBtn = row.children[1].children[1];
-  assert.equal(rejectBtn.className, "danger");
+  const rejectBtn = row.querySelector(".wp-call-reject");
+  assert.equal(
+    rejectBtn.className,
+    "wp-call-key wp-call-reject",
+    "the row's reject is its own wp-call-reject key",
+  );
   rejectBtn.click();
   assert.equal(second.rejectCalls, 1, "the row rejects its own caller");
   assert.equal(first.rejectCalls, 0);

@@ -128,11 +128,12 @@ export function takeWarmMic() {
  * @returns {Promise<MediaStream>}
  */
 export function micMediaStreamFactory(constraints) {
-  if (constraints && !constraints.audio && !constraints.video) {
+  const asked = constraints ?? {};
+  if (constraints && !asked.audio && !asked.video) {
     return Promise.resolve(new MediaStream());
   }
-  const wantAudio = Boolean(constraints && constraints.audio);
-  const warm = wantAudio && !constraints.video ? takeWarmMic() : null;
+  const wantAudio = Boolean(asked.audio);
+  const warm = wantAudio && !asked.video ? takeWarmMic() : null;
   if (warm) return Promise.resolve(warm);
   const mediaDevices = navigator.mediaDevices;
   if (!mediaDevices || !mediaDevices.getUserMedia) {
@@ -140,9 +141,16 @@ export function micMediaStreamFactory(constraints) {
       new Error("Media devices not available in insecure contexts."),
     );
   }
-  // An audio ask without its own device pin takes the owner's pick (the
-  // warm-up's constraints, so both paths always agree on the device).
-  if (wantAudio && constraints.audio === true)
-    return mediaDevices.getUserMedia(micConstraints());
-  return mediaDevices.getUserMedia(constraints);
+  // An audio ask without its own device pin takes the owner's pick —
+  // but ONLY the audio half: every other key the caller handed (video,
+  // advanced, …) passes through untouched, and with no pick stored the
+  // caller's own constraints go to the browser as-is.
+  const deviceId = chosenMic();
+  if (wantAudio && asked.audio === true && deviceId) {
+    return mediaDevices.getUserMedia({
+      ...asked,
+      audio: { deviceId: { exact: deviceId } },
+    });
+  }
+  return mediaDevices.getUserMedia(asked);
 }

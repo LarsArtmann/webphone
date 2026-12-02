@@ -310,3 +310,83 @@ test("a stale dial-warm timer never kills a later warm", async () => {
     "the identity guard held",
   );
 });
+
+// --- the microphone pick (audioout.js writes wp-mic, mic.js reads it) -----
+
+test("micConstraints pins no device without a stored pick", async () => {
+  const mic = await loadMic("constraints-no-pick");
+  globalThis.localStorage.removeItem("wp-mic");
+  try {
+    assert.deepEqual(mic.micConstraints(), { audio: true, video: false });
+  } finally {
+    globalThis.localStorage.removeItem("wp-mic");
+  }
+});
+
+test("micConstraints pins the stored device exactly", async () => {
+  const mic = await loadMic("constraints-stored");
+  try {
+    globalThis.localStorage.setItem("wp-mic", "dev-9");
+    assert.deepEqual(mic.micConstraints(), {
+      audio: { deviceId: { exact: "dev-9" } },
+      video: false,
+    });
+  } finally {
+    globalThis.localStorage.removeItem("wp-mic");
+  }
+});
+
+test("a stored pick rides the warm-up acquisition", async () => {
+  const mic = await loadMic("warm-stored-device");
+  const gum = recorder();
+  setMediaDevices(gum.fn);
+  try {
+    globalThis.localStorage.setItem("wp-mic", "dev-9");
+    mic.warmMic();
+    await flushes();
+    assert.deepEqual(
+      gum[0],
+      { audio: { deviceId: { exact: "dev-9" } }, video: false },
+      "the warm-up opens the chosen device, audio-only as always",
+    );
+  } finally {
+    mic.releaseWarmMic();
+    globalThis.localStorage.removeItem("wp-mic");
+  }
+});
+
+test("the factory passes the stored device and leaves video untouched", async () => {
+  const mic = await loadMic("factory-stored-device");
+  const gum = recorder();
+  setMediaDevices(gum.fn);
+  try {
+    globalThis.localStorage.setItem("wp-mic", "dev-9");
+    const handed = await mic.micMediaStreamFactory({
+      audio: true,
+      video: true,
+    });
+    assert.equal(handed, gum.streams[0], "no warm exists, so getUserMedia ran");
+    assert.deepEqual(
+      gum[0],
+      { audio: { deviceId: { exact: "dev-9" } }, video: true },
+      "the pick replaces ONLY the audio half; the caller's video passes through",
+    );
+  } finally {
+    globalThis.localStorage.removeItem("wp-mic");
+  }
+});
+
+test("without a stored pick the factory forwards the caller's constraints as-is", async () => {
+  const mic = await loadMic("factory-no-pick-passthrough");
+  const gum = recorder();
+  setMediaDevices(gum.fn);
+
+  const constraints = { audio: true, video: true };
+  const handed = await mic.micMediaStreamFactory(constraints);
+  assert.equal(handed, gum.streams[0]);
+  assert.deepEqual(
+    gum[0],
+    constraints,
+    "no pick, no rewrite: the ask reaches the browser untouched",
+  );
+});
