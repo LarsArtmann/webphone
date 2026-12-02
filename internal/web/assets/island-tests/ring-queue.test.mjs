@@ -152,7 +152,7 @@ test("two concurrent invites queue; the banner stack shows both", async () => {
   const rows = doc.getElementById("incoming-queue").children;
   assert.equal(rows.length, 1, "slots 2..N render one row each");
   assert.match(
-    rows[0].querySelector(".incoming-slot-from").textContent,
+    rows[0].querySelector(".wp-incoming-slot-from").textContent,
     /\+493022222222/,
     "the extra row names its own caller",
   );

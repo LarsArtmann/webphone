@@ -3857,7 +3857,7 @@ html.wp-incoming-focus #wp-sse-live {
 
 /* Toasts stay clear of the banner while it owns the top of the page. */
 html.wp-incoming-focus #toasts {
-  top: 200px;
+  top: 290px;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -5102,7 +5102,7 @@ html.wp-incoming-focus #toasts {
   font-size: 0.64rem;
 }
 
-.island .incoming-slot-from {
+.island .wp-incoming-slot-from {
   flex: 1 1 auto;
   min-width: 0;
   overflow-wrap: anywhere;

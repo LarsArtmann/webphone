@@ -46,6 +46,7 @@ require (
 	github.com/larsartmann/go-sse v0.7.0
 	github.com/larsartmann/go-sse/ssetest v0.5.0
 	github.com/larsartmann/httputil v1.9.0
+	github.com/larsartmann/httputil/endpoints v0.2.0
 	github.com/larsartmann/httputil/server_timing v1.0.3
 	github.com/larsartmann/templ-components v1.27.2
 	github.com/larsartmann/templ-components/icons v1.27.2

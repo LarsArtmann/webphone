@@ -25,6 +25,7 @@ import (
 	etag "github.com/larsartmann/go-etag/server"
 	"github.com/larsartmann/go-health"
 	"github.com/larsartmann/httputil"
+	"github.com/larsartmann/httputil/endpoints"
 	servertiming "github.com/larsartmann/httputil/server_timing"
 
 	"github.com/larsartmann/webphone/internal/admin"
@@ -502,7 +503,8 @@ func New(deps Deps) http.Handler {
 	// every surface greppable and its gate visible at the site. Do not
 	// "fix" them into a loop over a data table — the table would just
 	// move the same rows one indirection away.
-	protected := http.NewServeMux()
+	routes := endpoints.NewRegistry()
+	protected := newRouteTable(routes)
 	protected.HandleFunc("GET /{$}", h.page)
 	protected.HandleFunc("GET /messages", h.tabPage)
 	protected.HandleFunc("GET /messages/{id}", h.tabPage)
@@ -699,7 +701,7 @@ func New(deps Deps) http.Handler {
 	// response shape matches every other full page.
 	protected.HandleFunc("/", h.notFoundPage)
 
-	open := http.NewServeMux()
+	open := newRouteTable(routes)
 	open.Handle("/htmx.min.js", htmx.ScriptHandler())
 	// One request serves both extensions (htmx.ExtensionsHandler
 	// concatenates sse + idiomorph with per-extension version comments and a
@@ -891,7 +893,7 @@ func New(deps Deps) http.Handler {
 	open.Handle("GET /internal/flightrecorder",
 		h.traceLimiter.Middleware()(http.HandlerFunc(platformHub.TraceSnapshot)))
 
-	root := http.NewServeMux()
+	root := newRouteTable(routes)
 	root.Handle("/", session.Attach(h.deps.Sessions, csrf(protected), lifetime, cookies))
 	root.Handle("/htmx.min.js", open)
 	root.Handle("/htmx-ext.js", open)
@@ -913,6 +915,12 @@ func New(deps Deps) http.Handler {
 	root.Handle("/favicon.ico", open)
 	root.Handle("/manifest.webmanifest", open)
 	root.Handle("/metrics", open)
+	// The route listing: every registration above, mounted and recorded by
+	// one declaration each (routeTable); loopback-only like the other
+	// machine surfaces, and routed from the root dispatch like its peers.
+	open.Describe("GET /endpoints", platformHub.Endpoints(routes.Handler()),
+		"Route listing: every registered pattern (loopback-only)")
+	root.Handle("/endpoints", open)
 
 	security := httputil.SecurityHeaders(securityHeadersConfig())
 

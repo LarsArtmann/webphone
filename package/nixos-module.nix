@@ -147,6 +147,7 @@ in
     ./oauth2.nix
     ./crm.nix
     ./textagent.nix
+    ./observability.nix
     ./passkey.nix
   ];
 

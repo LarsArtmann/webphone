@@ -281,7 +281,7 @@ export function renderIncomingSlots() {
     active &&
     typeof (/** @type {Element} */ (active).closest) === "function"
   ) {
-    const slotRow = /** @type {Element} */ (active).closest(".incoming-slot");
+    const slotRow = /** @type {Element} */ (active).closest(".wp-incoming-slot");
     if (slotRow) heldSlotId = slotRow.id || "";
   }
   focusAfterReplace(
@@ -299,10 +299,10 @@ export function renderIncomingSlots() {
       for (let i = 1; i < queue.length; i += 1) {
         const entry = queue[i];
         const row = document.createElement("div");
-        row.className = "incoming-slot";
+        row.className = "wp-incoming-slot";
         row.id = `wp-incoming-slot-${i}`;
         const label = document.createElement("span");
-        label.className = "incoming-slot-from";
+        label.className = "wp-incoming-slot-from";
         label.textContent = callerDisplay(entry.from);
         const answer = callKey({
           icon: "phone",

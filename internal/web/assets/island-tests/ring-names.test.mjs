@@ -2,8 +2,8 @@
 // slots and the config-level resolver speak the contact name with the
 // digits beside it, personal contacts win over shared, and unknown
 // callers stay raw digits. Slot structure (2026-12-02 rebuild): each
-// extra slot is div.incoming-slot with a callerAvatar span (the
-// two-character label), a span.incoming-slot-from (the "Name (digits)"
+// extra slot is div.wp-incoming-slot with a callerAvatar span (the
+// two-character label), a span.wp-incoming-slot-from (the "Name (digits)"
 // text) and the slot's own accept/reject call keys.
 import test from "node:test";
 import assert from "node:assert/strict";
@@ -33,7 +33,7 @@ test("the banner and slots carry name (digits)", () => {
     );
     const rows = doc.getElementById("incoming-queue").children;
     assert.match(
-      rows[0].querySelector(".incoming-slot-from").textContent,
+      rows[0].querySelector(".wp-incoming-slot-from").textContent,
       /Bob Personal \(030 999 888\)/,
       "the extra slot resolves its own caller",
     );
