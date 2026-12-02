@@ -15,8 +15,8 @@ import (
 	errorfamily "github.com/larsartmann/go-error-family"
 	idempotency "github.com/larsartmann/go-idempotency"
 	cqrsdomain "github.com/larsartmann/webphone/internal/cqrs"
-
 	"github.com/larsartmann/webphone/internal/config"
+	"github.com/larsartmann/webphone/internal/domain"
 )
 
 func quietLog() *slog.Logger {
@@ -189,6 +189,40 @@ func TestCommandIdempotencySurvivesRestart(t *testing.T) {
 	err = dedupIdempotencyStore{store: dedup}.CheckAndRecord(ctx, "restart-key", commandIdempotencyTTL)
 	if !errors.Is(err, idempotency.ErrDuplicate) {
 		t.Fatalf("after restart = %v, want ErrDuplicate", err)
+	}
+}
+
+// TestHardenedSystemAnswersDuplicateForKeyedReplay closes the T07 trap
+// end to end: a keyed command dispatched through the BOOTED system's
+// hardened dispatcher is refused as a duplicate on replay, and the
+// sentinel survives the resilience chain's error wrapping (the HTTP
+// lane reads IsDuplicateCommand, never a 502-shaped infrastructure
+// error).
+func TestHardenedSystemAnswersDuplicateForKeyedReplay(t *testing.T) {
+	ctx := context.Background()
+	cqrs, err := newCqrs(config.Config{DataDir: t.TempDir()}, quietLog(), testDomainForDispatch())
+	if err != nil {
+		t.Fatalf("boot: %v", err)
+	}
+	defer cqrs.Shutdown()
+
+	owner := id.NewStreamID()
+	keyed := func() *cqrsdomain.SaveSnippet {
+		base, err := command.New(command.Type("snippet.save"), owner,
+			command.WithCustomMetadata(string(clientKeyMetadata), "replay-key"))
+		if err != nil {
+			t.Fatalf("build command: %v", err)
+		}
+		return &cqrsdomain.SaveSnippet{BasicCommand: base, Snippet: domain.Snippet{
+			ID: domain.MustSnippetID("000000000000000000001"), Owner: domain.MustParseExtension("1001"), Body: "hello", CreatedAt: time.Now(),
+		}}
+	}
+	if err := cqrs.Sys.CommandDispatcher().Dispatch(ctx, keyed()); err != nil {
+		t.Fatalf("first keyed dispatch: %v", err)
+	}
+	err = cqrs.Sys.CommandDispatcher().Dispatch(ctx, keyed())
+	if !IsDuplicateCommand(err) {
+		t.Fatalf("replay through the hardened system = %v, want ErrDuplicate", err)
 	}
 }
 
