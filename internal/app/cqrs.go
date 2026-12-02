@@ -88,7 +88,7 @@ type CqrsService struct {
 // since Phase 2 (SUPERB): commands, decider, and the journal
 // projections the gate reads.
 func NewCqrs(cfg config.Config, log *slog.Logger) (*CqrsService, error) {
-	return newCqrs(cfg, log, cqrsdomain.Domain(
+	decl := cqrsdomain.Domain(
 		cqrsdomain.DialDomainDecl(),
 		cqrsdomain.SnippetsDomainDecl(),
 		cqrsdomain.EnrollDomainDecl(),
@@ -100,7 +100,12 @@ func NewCqrs(cfg config.Config, log *slog.Logger) (*CqrsService, error) {
 		cqrsdomain.TranscriptsDomainDecl(),
 		cqrsdomain.NotesDomainDecl(),
 		cqrsdomain.ReviewsDomainDecl(),
-	))
+	)
+	// Production stamps every declared event with its schema fingerprint
+	// (write-path metadata only): rows written before a declaration
+	// change stay distinguishable from rows written after it.
+	decl.StampSchemaFingerprints = true
+	return newCqrs(cfg, log, decl)
 }
 
 // Dials builds (once) the dispatch-backed dial-gate service — the SAME
