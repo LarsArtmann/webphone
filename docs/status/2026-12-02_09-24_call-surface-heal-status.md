@@ -92,22 +92,34 @@ typeahead; RFC 2833 investigation; Track A1-A4; go-appkit re-rule.
 
 ## f) Next (ordered)
 
-1. Fix `/tmp/call-surface-shot.py` incoming step; shoot desktop+mobile,
-   light+dark; LOOK at the four PNGs; move the driver into
+1. ~~Fix `/tmp/call-surface-shot.py` incoming step; shoot desktop+mobile,
+   light+dark; LOOK at the four PNGs;~~ → done 2026-12-02 17:40 — four
+   viewports/themes shot with the real `callui.js` builders; the shots
+   caught three defects (JS `incoming-slot` vs CSS `wp-incoming-slot`,
+   a dock row that stretched the island to 470px on mobile, truncated key
+   labels), all fixed. Still open: move the driver into
    `scripts/ui-capture.py` as real surfaces (ringing, established, devices).
-2. Re-pin the 17 specs (calls, calls-title, dock, calls-transcribe,
+2. ~~Re-pin the 17 specs (calls, calls-title, dock, calls-transcribe,
    transfer-row): rebuild fake-card fixtures on the helpers' real element
-   factory; labels via `.wp-call-key-label`; hold via `aria-pressed`.
-3. Write `callui.test.mjs` (hash/label parity with `views/helpers_test.go`).
-4. `nix fmt`; `nix develop -c tsc -p . --noEmit`; full island suite green.
-5. Re-run `go test ./...` once the foreign `cqrs.Domain` panic is healed;
-   if it still stands, file the tracker issue per fix-forward.
+   factory; labels via `.wp-call-key-label`; hold via `aria-pressed`.~~ →
+   done 2026-12-02 — `helpers.mjs` `makeCallCard` is the one fixture;
+   island suite 386/386.
+3. ~~Write `callui.test.mjs` (hash/label parity with `views/helpers_test.go`).~~ →
+   done 2026-12-02 — `callui.test.mjs`, 8 specs (hue vectors worked from
+   helpers.go's arithmetic, label rules, key structure, pressed, relabel,
+   the blank-sheet fallback).
+4. ~~`nix fmt`; `nix develop -c tsc -p . --noEmit`; full island suite green.~~ →
+   done 2026-12-02 — fmt canonical, tsc clean, 386/386.
+5. ~~Re-run `go test ./...` once the foreign `cqrs.Domain` panic is healed;
+   if it still stands, file the tracker issue per fix-forward.~~ → done
+   2026-12-02 — the concurrent train healed it; `go test ./...` rc=0.
 6. `scripts/whitespace-drift.sh`; push; `scripts/ci-verdict.sh <sha>` to green.
 7. Smoke (`scripts/webphone-smoke.py --bin /tmp/webphone-bin`).
 8. Stack browser E2E on the new markup (pin sites grepped: none in Go/py for
    the renamed classes; `ui-capture.py:302` `#incoming-call` unchanged).
-9. AGENTS.md: update the island bullets to the `wp-call-*` vocabulary, the
-   icon sheet, the Popover panel, and the real dim rule.
+9. ~~AGENTS.md: update the island bullets to the `wp-call-*` vocabulary, the
+   icon sheet, the Popover panel, and the real dim rule.~~ → done
+   2026-12-02 — the "call surface speaks the shell's grammar" bullet.
 10. B7: composed ended card (duration, reason, disposition chips, note,
     Summarize, Close in one summary block).
 11. B8: mobile pass at 390x844 (thumbs, island above the bottom bar).
@@ -115,7 +127,8 @@ typeahead; RFC 2833 investigation; Track A1-A4; go-appkit re-rule.
 13. RFC 2833 `telephone-event` investigation against the stack's FreeSWITCH.
 14. Upstream ask: templ-components icons lacks play/pause/hangup/keypad.
 15. Upstream ask: cqrs-lint/other? no. Keep to the icons ask.
-16. Kill the dev binary on :18102 (background shell `692`).
+16. ~~Kill the dev binary on :18102 (background shell `692`).~~ → done
+    2026-12-02 — killed after the last shot.
 17. TODO_LIST rows for B7/B8/Track A with `docs-gates --pre-flight`.
 18. Docs: mark plan §5 answers once the owner rules.
 19. Track A1: `numbers` config, `authmap.LineByDID`, refusals, deprecation WARN.

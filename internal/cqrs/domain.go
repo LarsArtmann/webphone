@@ -74,11 +74,24 @@ func Domain(decls ...system.DomainConfig) system.DomainConfig {
 	// accept the raw engine adapter. Upstream ask: trimBackend must resolve
 	// through the decorator. Until it ships, Domain clears Schema, and a
 	// composition sets it only when it never trims the journal.
-	for _, declare := range journalSchemas {
-		merged.Schema = append(merged.Schema, declare()...)
+	set := system.Schemas()
+	for _, add := range journalSchemaAdders {
+		set = add(set)
 	}
+	built, err := set.Build()
+	if err != nil {
+		panic("cqrs: build event schema declarations: " + err.Error()) //cqrs-lint:ignore(C009) boot-time fail-fast on a composition miswire (DO-1; the decl comment owns the why)
+	}
+	merged.Schema = built.Declarations()
 	if _, err := schema.Declare(merged.Schema...); err != nil {
 		panic("cqrs: event schema declarations: " + err.Error()) //cqrs-lint:ignore(C009) boot-time fail-fast on a composition miswire (DO-1; the decl comment owns the why)
+	}
+	// The projection decoder is the FREE half of the same declarations: it
+	// decodes payloads by declared Go type instead of reflection-free
+	// generic JSON, and it does not decorate the event store (only Schema
+	// does), so the trim arm stays reachable.
+	if merged.ProjectionTypeDecoder == nil {
+		merged.ProjectionTypeDecoder = built.TypeDecoder()
 	}
 	merged.Schema = nil
 	return merged
