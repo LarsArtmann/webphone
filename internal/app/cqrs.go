@@ -101,10 +101,6 @@ func NewCqrs(cfg config.Config, log *slog.Logger) (*CqrsService, error) {
 		cqrsdomain.NotesDomainDecl(),
 		cqrsdomain.ReviewsDomainDecl(),
 	)
-	// Production stamps every declared event with its schema fingerprint
-	// (write-path metadata only): rows written before a declaration
-	// change stay distinguishable from rows written after it.
-	decl.StampSchemaFingerprints = true
 	return newCqrs(cfg, log, decl)
 }
 

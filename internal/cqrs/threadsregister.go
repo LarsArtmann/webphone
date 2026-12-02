@@ -133,7 +133,7 @@ func dispatchThreadCommand[C command.Command](ctx context.Context, sys *system.S
 // dsn — the batteries' boot and the seam tests' composition helper
 // (production composes through internal/app's named provider).
 func NewThreadsSystem(ctx context.Context, dsn string) (*system.System, error) {
-	decl := ThreadsDomainDecl()
+	decl := Domain(ThreadsDomainDecl())
 	decl.ProjectionHostOptions = append(decl.ProjectionHostOptions,
 		projectionhost.WithBackoff(time.Millisecond, 5*time.Millisecond))
 	sys, err := system.New(ctx, decl, system.DeploymentConfig{

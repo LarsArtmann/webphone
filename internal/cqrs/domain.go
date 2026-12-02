@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"reflect"
 
+	"github.com/larsartmann/go-cqrs-lite/schema/v4"
 	"github.com/larsartmann/go-cqrs-lite/system/v4"
 )
 
@@ -61,6 +62,19 @@ func Domain(decls ...system.DomainConfig) system.DomainConfig {
 			}
 			target.Set(incoming)
 		}
+	}
+	// The schema declarations are VALIDATED at composition (boot-time
+	// contract, rule E021) but not handed to system.New: at system v4.19 a
+	// declared Schema decorates the event store, and the trim surfaces
+	// (TrimStream, the GDPR erasure arm) only accept the raw engine
+	// adapter. Upstream ask: trimBackend must resolve through the
+	// decorator. Until it ships, Schema is cleared here and set on a
+	// DomainConfig only by compositions that never trim the journal.
+	if len(merged.Schema) > 0 {
+		if _, err := schema.Declare(merged.Schema...); err != nil {
+			panic("cqrs: event schema declarations: " + err.Error()) //cqrs-lint:ignore(C009) boot-time fail-fast on a composition miswire (DO-1; the decl comment owns the why)
+		}
+		merged.Schema = nil
 	}
 	return merged
 }

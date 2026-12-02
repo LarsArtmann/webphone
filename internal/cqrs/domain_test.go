@@ -58,7 +58,14 @@ func TestDomainMergeCarriesEveryField(t *testing.T) {
 	value := reflect.ValueOf(merged)
 	for i := 0; i < typ.NumField(); i++ {
 		field := typ.Field(i)
-		if field.Name == "ProjectionHostOptions" || field.Name == "ProjectionTypeDecoder" || field.Name == "CheckpointStore" {
+		switch field.Name {
+		case "ProjectionHostOptions", "ProjectionTypeDecoder", "CheckpointStore":
+			continue
+		case "Schema":
+			if value.Field(i).IsZero() {
+				continue
+			}
+			t.Error("DomainConfig.Schema must be validated, not armed (the trim surfaces need the raw store)")
 			continue
 		}
 		if value.Field(i).IsZero() {
@@ -211,4 +218,24 @@ func TestJournalSchemaUpcastsOlderPayloads(t *testing.T) {
 	if payload := string(loaded[0].Payload()); !strings.Contains(payload, `"Body":"hello"`) || strings.Contains(payload, `"body"`) {
 		t.Fatalf("payload = %s, want the v1 field renamed to Body", payload)
 	}
+}
+
+// TestDomainValidatesSchemasBeforeClearing pins the composition contract:
+// the declarations reach the library's own validator (a malformed set is a
+// composition miswire) and the merged config stays free of the decorator.
+func TestDomainValidatesSchemasBeforeClearing(t *testing.T) {
+	if len(Domain(ThreadsDomainDecl()).Schema) != 0 {
+		t.Error("Domain must clear Schema (trim surfaces need the raw engine adapter)")
+	}
+	if _, err := schema.Declare(threadSchema()...); err != nil {
+		t.Fatalf("thread schema declarations: %v", err)
+	}
+
+	defer func() {
+		if recover() == nil {
+			t.Error("a malformed declaration set must panic at composition")
+		}
+	}()
+	duplicate := system.DomainConfig{Schema: []schema.EventSchema{schema.Event("dup.a", 1), schema.Event("dup.a", 2)}}
+	_ = Domain(duplicate)
 }
