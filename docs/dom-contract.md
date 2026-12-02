@@ -67,6 +67,12 @@ toasts
 remote-audio
 audio-out-wrap
 audio-output
+wp-devices-btn
+wp-devices
+wp-mic-wrap
+wp-mic-input
+wp-devices-note
+wp-call-icons
 lang
 wp-live
 wp-tab-skeleton
@@ -325,6 +331,33 @@ sessions:
 - `wp-incoming-slot-<n>` — ringing-queue slots 2..N inside
   `#incoming-queue` (slot 1 IS the pinned `#incoming-from` /
   `#accept-btn` / `#reject-btn` markup above)
+- `wp-devices-btn` / `wp-devices` — the audio-devices trigger and its
+  popover (`popover="auto"`, native Popover API; `popovertarget` is the
+  implicit anchor). Inside: `audio-output` (speaker), `wp-mic-input`
+  (microphone; `wp-mic-wrap` stays hidden until a physical input exists),
+  `wp-devices-note` (the pick-applies-next-call note, shown only during a
+  call) and `wp-devtest-btn`
+- `wp-call-icons` — the hidden, server-rendered icon sheet the island's
+  JS-built controls clone from (`span[data-icon=phone|mic|close|forward|
+  keypad|speaker|play|pause]` > `svg.wp-icon`; templ-components icons)
+
+### Call-surface class vocabulary (2026-12-02 rebuild)
+
+The island's call card, the incoming takeover and the device popover
+share ONE grammar (`callui.js` builds it, the PHONE ISLAND section of
+`app.css` styles it): `.wp-call-head` > avatar (`.wp-avatar.wp-call-avatar`)
++ `.wp-call-ident` (`.wp-call-name`, `.wp-call-number.wp-call-target`) +
+`.wp-call-dir`; `.wp-call-state > .call-state-text`; `.wp-call-controls`
+holding `button.wp-call-key[.mute-btn|.keypad-btn|.transfer-btn|.hold-btn|
+.hangup-btn.wp-call-end]` (each `> .wp-call-key-face > svg` +
+`.wp-call-key-label`; the settled toggle state is `wp-on` + `aria-pressed`);
+`.wp-call-sheet` (one tool at a time: `#keypad` moved in, or
+`.transfer-row`); `.wp-call-foot` (volume). The takeover is
+`#incoming-call.wp-incoming` (fixed, document-level) and the shell dims
+under it through `html.wp-incoming-focus`. Renamed 2026-12-02, class only:
+`controls` → `wp-call-controls`, `call-state` → `wp-call-state`, `target` →
+`wp-call-target`, `incoming` → `wp-incoming`. `.call-card`, its
+`data-state` values and every id are unchanged.
 
 ### Greppable SSE row classes on the templ-components v1.20.1 tree (2026-10-06)
 

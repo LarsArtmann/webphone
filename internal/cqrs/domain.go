@@ -43,7 +43,7 @@ func Domain(decls ...system.DomainConfig) system.DomainConfig {
 		}
 		for _, name := range domainAppendFields {
 			field := reflect.ValueOf(&merged).Elem().FieldByName(name)
-			field.Set(reflect.Append(field, reflect.ValueOf(d).FieldByName(name)))
+			field.Set(reflect.AppendSlice(field, reflect.ValueOf(d).FieldByName(name)))
 		}
 		for _, name := range domainFlagFields {
 			if reflect.ValueOf(d).FieldByName(name).Bool() {

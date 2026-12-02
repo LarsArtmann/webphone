@@ -51,6 +51,12 @@ interface IslandDomIds {
   "wp-devtest-btn": HTMLButtonElement;
   "audio-out-wrap": HTMLElement;
   "audio-output": HTMLSelectElement;
+  "wp-devices-btn": HTMLButtonElement;
+  "wp-devices": HTMLElement;
+  "wp-mic-wrap": HTMLElement;
+  "wp-mic-input": HTMLSelectElement;
+  "wp-devices-note": HTMLElement;
+  "wp-call-icons": HTMLElement;
 }
 
 /** The island's four feedback kinds (ui.js owns the vocabulary). */
