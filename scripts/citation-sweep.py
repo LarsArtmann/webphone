@@ -90,8 +90,13 @@ class Sweeper:
     def lib_dirs(self) -> list[str]:
         if self._lib_dirs is None:
             try:
+                # A linked worktree (a sibling checkout whose `.git` is a
+                # FILE) is a working copy of another repo, not a fleet repo:
+                # counting it turns every shared path into a false AMBIGUOUS.
                 self._lib_dirs = sorted(
-                    e.name for e in os.scandir(self.libs_root) if e.is_dir()
+                    e.name
+                    for e in os.scandir(self.libs_root)
+                    if e.is_dir() and not os.path.isfile(os.path.join(e.path, ".git"))
                 )
             except OSError:
                 self._lib_dirs = []
@@ -240,6 +245,10 @@ def self_test() -> int:
         put(os.path.join(libs, "go-other/nested/only.go"), 50, "suffix")
         put(os.path.join(libs, "go-other/nested/twin.go"), 50, "twinA")
         put(os.path.join(libs, "go-clone/nested/twin.go"), 50, "twinB")
+        # go-clone is a linked WORKTREE of go-other (.git is a file): the
+        # fleet-suffix scan must skip it, so twin.go resolves to go-other.
+        with open(os.path.join(libs, "go-clone/.git"), "w", encoding="utf-8") as f:
+            f.write("gitdir: ../go-other/.git/worktrees/clone\n")
 
         report = os.path.join(root, "docs/review/libs/report.md")
         with open(report, "w", encoding="utf-8") as f:
@@ -249,7 +258,7 @@ def self_test() -> int:
                 "en-dash range `internal/server/a.go:10–20`\n"  # OK
                 "lib-qualified `go-fixture/store.go:42` and lib-stale `go-fixture/store.go:999`\n"
                 "fleet suffix unique `nested/only.go:3`\n"  # OK
-                "fleet suffix twin `nested/twin.go:3` — two repos carry it\n"  # AMBIGUOUS
+                "fleet suffix twin `nested/twin.go:3` — the twin lives only in a linked worktree\n"  # OK (worktree skipped)
                 "bare unique `a.go:100` ok but `a.go:101` off by one\n"  # OK, OUT-OF-RANGE
                 "bare ambiguous `dup.go:5`\n"  # AMBIGUOUS
                 "bare unknown `nowhere.go:7`\n"  # UNKNOWN
@@ -262,12 +271,13 @@ def self_test() -> int:
         files = sorted(glob.glob(os.path.join(root, "docs/review/libs/*.md")))
         findings, counts = run(files, root, libs)
         got = dict(counts)
-        # report.md: OK 6 (a.go:50, a.go:100 boundary, en-dash range,
-        # store.go:42, only.go:3, a.go:100 bare) + clean.md's 2 OK cites.
-        expect("OK counted (report 6 + clean 2)", got.get("OK") == 8)
+        # report.md: OK 7 (a.go:50, a.go:100 boundary, en-dash range,
+        # store.go:42, only.go:3, twin.go:3 through the worktree skip,
+        # a.go:100 bare) + clean.md's 2 OK cites.
+        expect("OK counted (report 7 + clean 2)", got.get("OK") == 9)
         expect("OUT-OF-RANGE fires (repo, lib, bare)", got.get("OUT-OF-RANGE") == 3)
         expect("MISSING fires (slash path, no file)", got.get("MISSING") == 1)
-        expect("AMBIGUOUS fires (basename + fleet suffix)", got.get("AMBIGUOUS") == 2)
+        expect("AMBIGUOUS fires (basename only; the worktree twin resolved)", got.get("AMBIGUOUS") == 1)
         expect("UNKNOWN fires (basename matches none)", got.get("UNKNOWN") == 1)
         expect(
             "bad cite reported as <file>:<line>: <cite> -> <class>",
