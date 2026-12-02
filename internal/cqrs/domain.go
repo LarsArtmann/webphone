@@ -80,10 +80,8 @@ func Domain(decls ...system.DomainConfig) system.DomainConfig {
 	if _, err := schema.Declare(merged.Schema...); err != nil {
 		panic("cqrs: event schema declarations: " + err.Error()) //cqrs-lint:ignore(C009) boot-time fail-fast on a composition miswire (DO-1; the decl comment owns the why)
 	}
-	// ProjectionTypeDecoder is deliberately NOT derived from the same
-	// declarations (T04 pilot, 2026-12-02): the derived decoder hands every
-	// fold an EventWithID[T], and this package's folds take the raw payload
-	// type — the pilot poisoned every projection collection at boot.
+	// No ProjectionTypeDecoder here (T04 declined 2026-12-02): the derived one
+	// hands folds EventWithID[T], not the raw payload — it poisoned every fold.
 	merged.Schema = nil
 	return merged
 }

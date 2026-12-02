@@ -29,8 +29,11 @@ import (
 var depthBudgetNames = map[string]depthCeiling{
 	// The journal world: deciders + projections + machine tables. ONE
 	// home by ratified ruling (the single go.mod + ONE journal world);
-	// its size is the product of that ruling, not neglect.
-	"cqrs": {loc: 6000, exports: 100},
+	// its size is the product of that ruling, not neglect. 6000 -> 6010
+	// on 2026-12-02: the journal event schema declarations (30 event
+	// types across 11 aggregates, the leverage train's T02+T03) are
+	// composition-owned metadata and ride with their aggregates.
+	"cqrs": {loc: 6010, exports: 100},
 	// The domain vocabulary: exported types ARE the product here (every
 	// branded id, event and machine table lives in this package).
 	"domain": {loc: 2500, exports: 180},
