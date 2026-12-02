@@ -187,7 +187,7 @@
                 ];
               };
 
-              vendorHash = "sha256-jB95sn+5N9rdg3TPMqHDUK/iMhH1ojcqE+s7QsovsfM=";
+              vendorHash = "sha256-xnqvc4RZAkeeST5mSpqHCI5j5gkTRCn9Y3K+2Ec32pM=";
 
               proxyVendor = true;
 
