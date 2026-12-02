@@ -59,7 +59,7 @@ func TestObservabilityRecordsCommands(t *testing.T) {
 		t.Fatalf("append: %v", err)
 	}
 	page := b.String()
-	if !strings.Contains(page, "cqrs_operation_count") || !strings.Contains(page, `kind="command"`) {
+	if !strings.Contains(page, "cqrs_operation_count") || !strings.Contains(page, `cqrs_message_kind="command"`) {
 		t.Fatalf("command operation not recorded:\n%s", page)
 	}
 	for _, leak := range []string{"1001", "secret-owner-text"} {
@@ -67,11 +67,14 @@ func TestObservabilityRecordsCommands(t *testing.T) {
 			t.Errorf("cqrs metrics leak %q:\n%s", leak, page)
 		}
 	}
+	// The vocabulary is the library's own, pinned here so a future pin
+	// bump cannot smuggle a stream-id label onto /metrics unnoticed.
 	for _, label := range regexp.MustCompile(`([a-z_]+)="`).FindAllStringSubmatch(page, -1) {
 		switch label[1] {
-		case "kind", "type", "status":
+		case "cqrs_message_kind", "cqrs_command_type", "cqrs_event_type", "cqrs_query_type", "cqrs_status",
+			"otel_scope_name", "otel_scope_schema_url", "otel_scope_version", "le":
 		default:
-			t.Errorf("unexpected cqrs metric label %q (the leak-pin vocabulary is kind/type/status):\n%s", label[1], page)
+			t.Errorf("unexpected cqrs metric label %q (the pinned vocabulary is kind/type/status + otel scope + bucket le):\n%s", label[1], page)
 		}
 	}
 }

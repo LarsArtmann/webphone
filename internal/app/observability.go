@@ -100,8 +100,10 @@ func (o *observabilitySeam) install(sys *system.System) error {
 
 // AppendMetrics appends the CQRS families to the /metrics exposition in
 // Prometheus text format; it is the platform.MetricsAppender contract.
-// The seam's families carry message kind,
-// type and status labels only — never a stream id, an owner or a path.
+// The seam's families carry the
+// operation's kind, command/event/query TYPE and status labels only
+// (plus the OTel scope and bucket le) — never a stream id, an owner or
+// a path; the app test pins that vocabulary.
 func (o *observabilitySeam) AppendMetrics(w io.Writer) error {
 	if o == nil || o.registry == nil {
 		return nil
