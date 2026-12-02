@@ -15,12 +15,14 @@ front matter does not carry their history (one home per fact, per the rule above
 
 ## Open tasks
 
-### 2026-12-02 samber/do + health review harvest (docs/architecture-understanding/2026-12-02_17-50_samber-do-health-architecture.md)
+### 2026-12-02 samber/do + health review harvest (review: docs/architecture-understanding/2026-12-02_17-50_samber-do-health-architecture.md; plan: docs/planning/2026-12-02_20-10_SUPERB-samber-do-health-honest-probes-pareto-plan.md)
 
-- [ ] **P0 journal gates no probe**: add a `cqrs` readiness leg + `WithCriticalServices`; delete the stale advisory comment (app.go) — the promotion gate in the cqrs composition contract § 6 fired 2026-11-09.
-- [ ] **P0 zero-config `readyz` is warn**: register the CRM pair only when the seam is on; pin overall `pass`.
-- [ ] **P1 injector-path health**: per-service probe timeout in `newInjector`; `Shutdown` on the `app.New` error path; close `sys` in `newCqrs` failures.
-- [ ] **P1 arm the samber-linter health baseline** (7/19 probed) and rule each unprobed service; **P2** loops under a `Shutdowner` + probe leg, readiness-endpoint limiter, drop the dead `*push.Fanout` provider, fix the `App.Shutdown` comment.
+- [ ] **P0 journal gates no probe**: add a `cqrs` readiness leg + `WithCriticalServices`; delete the stale advisory comment (app.go) — the promotion gate in the cqrs composition contract § 6 fired 2026-11-09. ENGINE + `WorkerFailed` ONLY: the lag clause is idle-blind (`WorkerState.Lag` = time since the last processed event) and would 503 every quiet phone; execute via plan T01 + T05.
+- [ ] **P0 zero-config `readyz` is warn**: register the CRM pair only when the seam is on; pin overall `pass` (plan T03 + T04).
+- [ ] **P1 injector-path health**: per-service probe timeout in `newInjector` (plan T02); `Shutdown` on the `app.New` error path; close `sys` in `newCqrs` failures (plan T09 + T10).
+- ~~**P1 arm the samber-linter health baseline** (7/19 probed) and rule each unprobed service~~ → DECLINED 2026-12-02: its floor counts resource-less services, so it can only be held by fake probes or re-baselining (plan §2.3); **P2** loops under a `Shutdowner` + probe leg (DEFERRED: app depth pin), drop the dead `*push.Fanout` provider (plan T03), fix the `App.Shutdown` comment (plan T11); ~~readiness-endpoint limiter~~ → DECLINED 2026-12-02: an app limiter shares one bucket with the loopback scraper behind the proxy (plan §2.3).
+- [ ] **P1 CRM probe cadence + recorder (plan T07, T08)**: the dashboard probes the CRM three times per second today; success memo 10 s and one row; DI audit plugin as go-health recorder.
+- [ ] **P2 cross-repo + upstream (plan T12, T13)**: the stack's nginx serves the probes publicly — `limit_req` + 503-body scrub or a loopback fence (owner call); go-cqrs-lite ask draft: backlog-aware projection staleness.
 
 ### 2026-12-02 leverage train owner rulings (harvested from the 19-09 execution status §f)
 
