@@ -31,7 +31,7 @@ func TestEndpointsListingRecordsTheMux(t *testing.T) {
 	}
 
 	html := httptest.NewRecorder()
-	html.Header().Set("Accept", "text/html")
+	loopback.Header.Set("Accept", "text/html")
 	loopback.RemoteAddr = "127.0.0.1:4001"
 	handler.ServeHTTP(html, loopback)
 	if html.Code != http.StatusOK || !strings.HasPrefix(html.Header().Get("Content-Type"), "text/html") {

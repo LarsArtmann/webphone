@@ -41,6 +41,7 @@ require (
 	github.com/larsartmann/go-health v0.10.0
 	github.com/larsartmann/go-health-dashboard v0.13.3
 	github.com/larsartmann/go-idempotency v0.6.0
+	github.com/larsartmann/go-idempotency/idemtest v0.1.1
 	github.com/larsartmann/go-paperless v0.5.3
 	github.com/larsartmann/go-retry v0.9.0
 	github.com/larsartmann/go-sse v0.7.0

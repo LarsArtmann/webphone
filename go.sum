@@ -275,6 +275,8 @@ github.com/larsartmann/go-health-dashboard v0.13.3 h1:igZnuoLTTOw6NU0s0Xa7PWtpfl
 github.com/larsartmann/go-health-dashboard v0.13.3/go.mod h1:AiARf5vrY3ngYh53fV5koQ3EkfiMUtEZ5P6thSc/ED0=
 github.com/larsartmann/go-idempotency v0.6.0 h1:rtE05TWr1J3Joai2oZprTWZGal3WlAni1bYFBr3UciU=
 github.com/larsartmann/go-idempotency v0.6.0/go.mod h1:NdfAPx6bvxolNgNeb+yjqBoqbazupNIl3eCLbUqJOh0=
+github.com/larsartmann/go-idempotency/idemtest v0.1.1 h1:qyPbWYeREoeSGxVmcFo56KGsiQV2tC6mH4G1G48TuLs=
+github.com/larsartmann/go-idempotency/idemtest v0.1.1/go.mod h1:BbDc21RzjjAx1Lcgp5PdFiR8V+41NgcSgT1pj4kreZo=
 github.com/larsartmann/go-paperless v0.5.3 h1:IRQ1MjbHsLo3NyVNp5isJkeHE8uCP0YVQQb2xX2e+gs=
 github.com/larsartmann/go-paperless v0.5.3/go.mod h1:nUGsfjh98Vi9JjsXcO77epZqpoNo0KUEfi57iWTwqE8=
 github.com/larsartmann/go-retry v0.9.0 h1:/JXHkKjzx5io0kMvHWQuhW1pCVC0vohFAT5zqDdRKes=
