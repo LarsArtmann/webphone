@@ -29,6 +29,7 @@ front matter does not carry their history (one home per fact, per the rule above
 - [ ] **T17 derived catalog**: owner rules whether `systemcatalog.DeriveInto` renders a second, internal EventCatalog export; until then one derived catalog ships.
 - [ ] **OTLP exporter**: owner rules the `otel/otlp` module + `observability.otel.endpoint` config key; stdout tracing is the only wired mode.
 - [ ] **T22 authz route-posture suite**: `authztest.Suite` needs a route-posture registry first; pair with the `DispatchGate` audit-only row.
+- [ ] **Owner-stream reload cost per command** (status §f next-25 root cause, measured 2026-12-02): the call-notes aggregate declares no snapshot, so every `note.save` reloads and JSON-decodes the WHOLE owner stream before deciding — 2 000 dispatches took 94 s plain and over 10 min under `-race`; check transcripts and dial windows for the same shape; fix is a snapshot strategy (T24).
 
 ### 2026-12-01 cqrs-lint owner-policy alignment (status report docs/status/2026-12-01_16-57_scoped-cqrs-lint-triage.md; rulings in `.cqrs-lint.json` + `.buildflow.yml`)
 
