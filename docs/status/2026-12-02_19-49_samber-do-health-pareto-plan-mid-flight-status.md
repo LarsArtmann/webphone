@@ -112,7 +112,7 @@ three recommendations of my own 17:50 review, one of them dangerous.
 22. Cross-repo hand-off to the stack: public probes at the nginx vhost (`limit_req` + body scrub, or fence) — owner call (§g Q2).
 23. Runbook sync: "a failed projection worker now pages" into the stack's webphone error-contract section.
 24. Clean my `/tmp` leftovers once the plan is in the repo.
-25. Re-measure the docs gates after this report lands: it adds one unarchived report (69 → 70 against a pin of 69) and its open §f items count until they are bound to TODO rows.
+25. Docs gates, MEASURED with this report in the tree (19:52): cadence 72 unarchived against a pin of 69 (71 before this report), audit-all 84 against 83, freshness red on exactly ONE unharvested item of mine (§f 3, "Render or lint the mermaid block"). Harvest that item into TODO_LIST or fold it into item 4; the cadence excess predates this report.
 26. If the cadence pin trips: archive READY reports through the ritual (gates-first), never raise the pin silently.
 27. Owner decision on a patch release after wave 1 or 3 (T01 alone is worth shipping).
 
@@ -120,4 +120,4 @@ three recommendations of my own 17:50 review, one of them dangerous.
 
 1. **Land the plan now?** As drafted (after the three fixes in §f 2–3), with commit and push — or do you want the Pareto cut changed first (e.g. drop T07 CRM memo or T08 recorder, add the loops health leg despite the depth pin)?
 2. **Public probes.** `/healthz`, `/livez`, `/startupz` are internet-reachable through the stack's nginx. (a) keep public, add `limit_req` and scrub 503 bodies for non-loopback clients (keeps `verify-live.sh`'s off-host switchover proof), or (b) fence them loopback-only like `/metrics` and `/health`?
-3. **Docs gates.** This report pushes the unarchived count to 70 against a pin of 69, and its open items raise the audit-all count until harvested. May I run the archive ritual and harvest the plan's rows into TODO_LIST to bring both back under their pins, or do the pins stand as they are for you to decide?
+3. **Docs gates.** This report adds one unarchived report (72 against a pin of 69; it was 71 before) and one unharvested item (audit-all 84 against 83). May I run the archive ritual and harvest the plan's rows into TODO_LIST to bring both back under their pins, or do the pins stand as they are for you to decide?
