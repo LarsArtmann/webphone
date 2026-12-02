@@ -4,14 +4,14 @@
 
 ## Snapshot
 
-| Item                                   | State                                                                                          |
-| -------------------------------------- | ---------------------------------------------------------------------------------------------- |
-| cqrs-lint config (2026-12-01 train)    | Owner-policy compliant; 16 findings on standalone and HEAD, 17 on BuildFlow embedded v4.21.0   |
-| B032 tracing metadata                 | Fixed in code, test-pinned, cqrs/arch/app tests green                                           |
-| "To the max" research                  | 3 subagents dispatched (read-only, glm-5.3-flash): 1 of 3 reported, 2 still running after 36 min |
-| Adoption code                          | Nothing written yet; blocked on the two open reports                                            |
-| CI verdict                             | NOT verified for any commit of this session (network to GitHub failed earlier; not retried)   |
-| Full gates (buildflow, flake check, docs-gates battery) | NOT run since the cqrs-lint train                                             |
+| Item                                                    | State                                                                                            |
+| ------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| cqrs-lint config (2026-12-01 train)                     | Owner-policy compliant; 16 findings on standalone and HEAD, 17 on BuildFlow embedded v4.21.0     |
+| B032 tracing metadata                                   | Fixed in code, test-pinned, cqrs/arch/app tests green                                            |
+| "To the max" research                                   | 3 subagents dispatched (read-only, glm-5.3-flash): 1 of 3 reported, 2 still running after 36 min |
+| Adoption code                                           | Nothing written yet; blocked on the two open reports                                             |
+| CI verdict                                              | NOT verified for any commit of this session (network to GitHub failed earlier; not retried)      |
+| Full gates (buildflow, flake check, docs-gates battery) | NOT run since the cqrs-lint train                                                                |
 
 ## a) Fully done (cqrs-lint train, 2026-12-01)
 

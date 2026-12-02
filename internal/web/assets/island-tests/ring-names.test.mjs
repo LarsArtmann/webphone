@@ -37,11 +37,7 @@ test("the banner and slots carry name (digits)", () => {
       /Bob Personal \(030 999 888\)/,
       "the extra slot resolves its own caller",
     );
-    assert.equal(
-      rows[0].children[0].textContent,
-      "BP",
-      "the avatar carries the two-initial label",
-    );
+    assert.equal(rows[0].children[0].textContent, "BP", "the avatar carries the two-initial label");
   } finally {
     queue.length = 0;
   }

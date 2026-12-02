@@ -4,14 +4,14 @@
 
 ## Snapshot
 
-| Area                      | State                                                                                         |
-| ------------------------- | --------------------------------------------------------------------------------------------- |
-| Standalone cqrs-lint      | 16 visible findings, 43 suppressed, `--fail-on-stale-suppressions` exits 0, no owner-policy error |
-| HEAD cqrs-lint (built from `~/projects/go-cqrs-lite` f8708f2c5) | Same 16 findings, exit 0 (the OLD config exited 1 on it)                 |
-| BuildFlow embedded v4.21.0 | 17 findings (the 16 plus an embedded-only F005), step exit 0                                  |
-| Scorecard                 | 11/25 relevant (44%), Grade Fair, Modern; was 11/36 (30%), Sparse; 12 recorded waivers      |
-| Go tests                  | `internal/cqrs`, `internal/arch`, `internal/app` green; `gofmt`, `nix fmt`, `dprint check` clean |
-| CI verdict                | NOT verified (network to api.github.com failed earlier in the session; not retried)         |
+| Area                                                            | State                                                                                             |
+| --------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| Standalone cqrs-lint                                            | 16 visible findings, 43 suppressed, `--fail-on-stale-suppressions` exits 0, no owner-policy error |
+| HEAD cqrs-lint (built from `~/projects/go-cqrs-lite` f8708f2c5) | Same 16 findings, exit 0 (the OLD config exited 1 on it)                                          |
+| BuildFlow embedded v4.21.0                                      | 17 findings (the 16 plus an embedded-only F005), step exit 0                                      |
+| Scorecard                                                       | 11/25 relevant (44%), Grade Fair, Modern; was 11/36 (30%), Sparse; 12 recorded waivers            |
+| Go tests                                                        | `internal/cqrs`, `internal/arch`, `internal/app` green; `gofmt`, `nix fmt`, `dprint check` clean  |
+| CI verdict                                                      | NOT verified (network to api.github.com failed earlier in the session; not retried)               |
 
 ## a) Fully done
 

@@ -43,7 +43,8 @@ Object.defineProperty(globalThis, "navigator", {
   configurable: true,
 });
 
-const { initAudioOutput, initMicrophoneInput, physicalOutputs } = await import("../island/app/audioout.js");
+const { initAudioOutput, initMicrophoneInput, physicalOutputs } =
+  await import("../island/app/audioout.js");
 initAudioOutput();
 await flush();
 
@@ -134,10 +135,7 @@ test("the default pick is APPLIED to the call audio, not skipped", () => {
 // init against the shared enumerateDevices stub (`outputs`).
 
 test("physical inputs unhide the microphone picker", async () => {
-  outputs = [
-    device("audioinput", "mic-1", "Studio mic"),
-    device("audioinput", "mic-2", "Headset"),
-  ];
+  outputs = [device("audioinput", "mic-1", "Studio mic"), device("audioinput", "mic-2", "Headset")];
   globalThis.localStorage.removeItem("wp-mic");
   initMicrophoneInput();
   await flush();
@@ -157,11 +155,7 @@ test("choosing a microphone persists wp-mic and preselects it next time", async 
   const micSelect = doc.getElementById("wp-mic-input");
   micSelect.value = "mic-9";
   micSelect.listeners.change.at(-1)({ target: micSelect });
-  assert.equal(
-    globalThis.localStorage.getItem("wp-mic"),
-    "mic-9",
-    "the pick persists",
-  );
+  assert.equal(globalThis.localStorage.getItem("wp-mic"), "mic-9", "the pick persists");
 
   // A fresh boot (the page-reload analog) restores the pick.
   initMicrophoneInput();
@@ -174,9 +168,5 @@ test("zero physical inputs keep the microphone picker hidden", async () => {
   outputs = [device("audiooutput", "spk-1", "Speakers")];
   initMicrophoneInput();
   await flush();
-  assert.equal(
-    doc.getElementById("wp-mic-wrap").hidden,
-    true,
-    "no inputs, no picker",
-  );
+  assert.equal(doc.getElementById("wp-mic-wrap").hidden, true, "no inputs, no picker");
 });

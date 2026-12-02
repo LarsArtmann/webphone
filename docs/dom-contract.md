@@ -346,18 +346,19 @@ sessions:
 The island's call card, the incoming takeover and the device popover
 share ONE grammar (`callui.js` builds it, the PHONE ISLAND section of
 `app.css` styles it): `.wp-call-head` > avatar (`.wp-avatar.wp-call-avatar`)
-+ `.wp-call-ident` (`.wp-call-name`, `.wp-call-number.wp-call-target`) +
-`.wp-call-dir`; `.wp-call-state > .call-state-text`; `.wp-call-controls`
-holding `button.wp-call-key[.mute-btn|.keypad-btn|.transfer-btn|.hold-btn|
+
+- `.wp-call-ident` (`.wp-call-name`, `.wp-call-number.wp-call-target`) +
+  `.wp-call-dir`; `.wp-call-state > .call-state-text`; `.wp-call-controls`
+  holding `button.wp-call-key[.mute-btn|.keypad-btn|.transfer-btn|.hold-btn|
 .hangup-btn.wp-call-end]` (each `> .wp-call-key-face > svg` +
-`.wp-call-key-label`; the settled toggle state is `wp-on` + `aria-pressed`);
-`.wp-call-sheet` (one tool at a time: `#keypad` moved in, or
-`.transfer-row`); `.wp-call-foot` (volume). The takeover is
-`#incoming-call.wp-incoming` (fixed, document-level) and the shell dims
-under it through `html.wp-incoming-focus`. Renamed 2026-12-02, class only:
-`controls` → `wp-call-controls`, `call-state` → `wp-call-state`, `target` →
-`wp-call-target`, `incoming` → `wp-incoming`. `.call-card`, its
-`data-state` values and every id are unchanged.
+  `.wp-call-key-label`; the settled toggle state is `wp-on` + `aria-pressed`);
+  `.wp-call-sheet` (one tool at a time: `#keypad` moved in, or
+  `.transfer-row`); `.wp-call-foot` (volume). The takeover is
+  `#incoming-call.wp-incoming` (fixed, document-level) and the shell dims
+  under it through `html.wp-incoming-focus`. Renamed 2026-12-02, class only:
+  `controls` → `wp-call-controls`, `call-state` → `wp-call-state`, `target` →
+  `wp-call-target`, `incoming` → `wp-incoming`. `.call-card`, its
+  `data-state` values and every id are unchanged.
 
 ### Greppable SSE row classes on the templ-components v1.20.1 tree (2026-10-06)
 
