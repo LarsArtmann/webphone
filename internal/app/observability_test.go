@@ -2,7 +2,9 @@ package app
 
 import (
 	"context"
+	"io"
 	"log/slog"
+	"os"
 	"regexp"
 	"strings"
 	"testing"
@@ -91,7 +93,23 @@ func TestObservabilityTracingBoots(t *testing.T) {
 	cfg.Observability.Otel.Mode = config.OtelModeStdout
 	var logs strings.Builder
 	log := slog.New(slog.NewTextHandler(&logs, nil))
+	// The exporter binds os.Stderr at boot; redirect it around the boot
+	// so the spans land where the test can read them (the package runs
+	// no parallel tests, so the swap is private to this test).
+	spanReader, spanWriter, err := os.Pipe()
+	if err != nil {
+		t.Fatalf("pipe: %v", err)
+	}
+	var spans strings.Builder
+	drained := make(chan struct{})
+	go func() {
+		_, _ = io.Copy(&spans, spanReader)
+		close(drained)
+	}()
+	stderr := os.Stderr
+	os.Stderr = spanWriter
 	svc, err := newCqrs(cfg, log, testDomainForDispatch())
+	os.Stderr = stderr
 	if err != nil {
 		t.Fatalf("boot: %v", err)
 	}
@@ -108,5 +126,14 @@ func TestObservabilityTracingBoots(t *testing.T) {
 	}
 	if err := svc.Shutdown(); err != nil {
 		t.Fatalf("shutdown: %v", err)
+	}
+	if err := spanWriter.Close(); err != nil {
+		t.Fatalf("close span pipe: %v", err)
+	}
+	<-drained
+	for _, span := range []string{`"Name": "command.handle"`, `"Name": "event.publish"`} {
+		if !strings.Contains(spans.String(), span) {
+			t.Errorf("span %s was not exported:\n%s", span, spans.String())
+		}
 	}
 }
