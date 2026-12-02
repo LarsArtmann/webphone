@@ -350,47 +350,37 @@ func TestNoteDeleteFreesTheCapSlot(t *testing.T) {
 	awaitNote(t, s, owner, "call-a")
 }
 
-// TestNoteDeleteFreesCapPressure pins the cap interplay end to end:
-// with the owner one slot from the cap, the delete of another slot
-// makes room where the save alone would answer the 409 Conflict.
+// TestNoteDeleteFreesCapPressure pins the 2000-cap pressure contract at
+// the DECISION (2000 dispatches through the backend would re-fold the
+// owner stream per command, minutes under -race; the backend lane is
+// TestNoteDeleteFreesTheCapSlot): a NEW call past a full cap refuses,
+// the delete decision frees exactly its slot, and the next NEW call is
+// admitted again.
 func TestNoteDeleteFreesCapPressure(t *testing.T) {
-	s := bootNotes(t, t.TempDir())
-	ctx := context.Background()
-	owner := mustExt(t, "1001")
+	full := notesState{Slots: make(map[string]noteSlot, notesMaxPerOwner)}
+	for i := range notesMaxPerOwner {
+		full.Slots[fmt.Sprintf("call-%05d", i)] = noteSlot{Body: "note"}
+	}
+	late := SaveCallNote{BasicCommand: basicCommand(t, "note.save", "1001"), Owner: "1001", CallID: "call-late", Body: "one past the cap"}
+	if _, err := decideSaveNote(full, event.Version(notesMaxPerOwner), late); !errors.Is(err, readmodels.ErrNoteListFull) {
+		t.Fatalf("a full cap must refuse a NEW call: %v", err)
+	}
 
-	// Fill straight through the dispatcher: the cap assertion only needs
-	// the 2000 slots FOLDED, and the service seam's per-command read-your-
-	// writes wait (D7) costs ~50 ms each here, minutes under -race. The
-	// lane under test is the cap, so the fill rides the journal and one
-	// wait for the last slot lands the whole batch (per-stream order).
-	streamID, err := id.ParseStreamID(owner.String())
+	events, err := decideDeleteNote(full, event.Version(notesMaxPerOwner), DeleteCallNote{BasicCommand: basicCommand(t, "note.delete", "1001"), Owner: "1001", CallID: "call-00042"})
+	if err != nil || len(events) != 1 {
+		t.Fatalf("delete at the cap: %v (%d events)", err, len(events))
+	}
+	freed, err := applyNotesState(full, events[0])
 	if err != nil {
-		t.Fatalf("owner stream: %v", err)
+		t.Fatalf("fold the delete: %v", err)
 	}
-	for i := range readmodels.NotesMaxPerExtension {
-		base, err := command.New(command.Type("note.save"), streamID)
-		if err != nil {
-			t.Fatalf("build %d: %v", i, err)
-		}
-		err = s.sys.CommandDispatcher().Dispatch(ctx, &SaveCallNote{
-			BasicCommand: base, Owner: owner.String(), CallID: fmt.Sprintf("call-%03d", i), Body: "filler", At: time.Now(),
-		})
-		if err != nil {
-			t.Fatalf("fill %d: %v", i, err)
-		}
+	if _, still := freed.Slots["call-00042"]; still || len(freed.Slots) != notesMaxPerOwner-1 {
+		t.Fatalf("the delete must free exactly its slot: %d slots", len(freed.Slots))
 	}
-	awaitNoteWithin(t, s, owner, fmt.Sprintf("call-%03d", readmodels.NotesMaxPerExtension-1), time.Minute)
-	if _, err := s.Set(ctx, owner, "call-new", "one past the cap"); !errors.Is(err, readmodels.ErrNoteListFull) {
-		t.Fatalf("cap: %v, want ErrNoteListFull", err)
+
+	if _, err := decideSaveNote(freed, event.Version(notesMaxPerOwner+1), late); err != nil {
+		t.Fatalf("the freed slot must admit the late call: %v", err)
 	}
-	if err := s.Delete(ctx, owner, "call-000"); err != nil {
-		t.Fatalf("free a slot: %v", err)
-	}
-	awaitNoteGone(t, s, owner, "call-000")
-	if _, err := s.Set(ctx, owner, "call-new", "one past the cap"); err != nil {
-		t.Fatalf("the freed slot must admit the new note: %v", err)
-	}
-	awaitNote(t, s, owner, "call-new")
 }
 
 // TestNoteSearchBodiesJoinsNoteProseIntoTheCorpus pins the History
