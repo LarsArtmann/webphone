@@ -116,7 +116,7 @@ func TestCallIconSheetCoversEveryRequestedIcon(t *testing.T) {
 				names = append(names, []string{m[1]}, []string{m[2]})
 			}
 			for _, m := range names {
-				requested[m[1]] = true
+				requested[m[len(m)-1]] = true
 			}
 		}
 	}
