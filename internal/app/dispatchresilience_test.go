@@ -175,7 +175,7 @@ func TestCommandIdempotencySurvivesRestart(t *testing.T) {
 	if err := store.CheckAndRecord(ctx, "restart-key", commandIdempotencyTTL); err != nil {
 		t.Fatalf("record: %v", err)
 	}
-	first.Shutdown()
+	_ = first.Shutdown()
 
 	second, err := newCqrs(cfg, quietLog(), testDomainForDispatch())
 	if err != nil {

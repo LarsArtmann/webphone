@@ -54,7 +54,7 @@ func TestDomainMergeCarriesEveryField(t *testing.T) {
 
 	merged := Domain(first, second)
 
-	typ := reflect.TypeOf(system.DomainConfig{})
+	typ := reflect.TypeFor[system.DomainConfig]()
 	value := reflect.ValueOf(merged)
 	for i := 0; i < typ.NumField(); i++ {
 		field := typ.Field(i)

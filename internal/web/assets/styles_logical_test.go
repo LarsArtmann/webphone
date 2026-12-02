@@ -113,7 +113,7 @@ func TestCallIconSheetCoversEveryRequestedIcon(t *testing.T) {
 		if err != nil {
 			t.Fatalf("read %s: %v", file, err)
 		}
-		for _, line := range strings.Split(string(body), "\n") {
+		for line := range strings.SplitSeq(string(body), "\n") {
 			if !strings.Contains(line, "callIcon(") && !strings.Contains(line, "icon: ") && !strings.Contains(line, `? "play" : "pause"`) && !strings.Contains(line, `? "pause" : "play"`) {
 				continue
 			}

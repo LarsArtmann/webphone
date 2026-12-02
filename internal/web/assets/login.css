@@ -2219,6 +2219,7 @@ h3 {
 .wp-brand-h1 {
   margin: 0;
   font: inherit;
+  flex-shrink: 0;
 }
 .wp-brand {
   display: inline-flex;
@@ -2248,6 +2249,10 @@ h3 {
   border-radius: 999px;
   padding: 3px 12px;
   background: var(--surface-2);
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .wp-signed-in-did {
   color: var(--text);
@@ -2257,6 +2262,7 @@ h3 {
   display: inline-flex;
   align-items: center;
   gap: var(--row-gap);
+  min-width: 0;
 }
 .wp-theme-toggle {
   border: 1px solid var(--border);
@@ -2274,6 +2280,15 @@ h3 {
 .wp-theme-toggle:hover {
   color: var(--text);
   border-color: var(--accent);
+}
+@media (max-width: 700px) {
+  .wp-header {
+    gap: 8px;
+    padding-inline: 12px;
+  }
+  .wp-header-actions {
+    gap: 6px;
+  }
 }
 .wp-palette-open {
   display: none;

@@ -432,6 +432,20 @@ h3 {
   border-color: var(--accent);
 }
 
+/* A phone-width header is crowded by brand + call badge + identity +
+ * theme toggle: tighter padding and gaps buy the identity pill enough
+ * room to stay legible instead of collapsing to an ellipsis. */
+@media (max-width: 700px) {
+  .wp-header {
+    gap: 8px;
+    padding-inline: 12px;
+  }
+
+  .wp-header-actions {
+    gap: 6px;
+  }
+}
+
 /* The command palette's coarse-pointer entry (F12): the keyboard owns
    Ctrl/Cmd+K on a desktop, so the button exists only where a keyboard
    cannot — touch. Hidden by default, revealed by pointer capability,
