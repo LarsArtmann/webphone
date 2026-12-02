@@ -192,7 +192,10 @@ func New(cfg config.Config, log *slog.Logger) (*App, error) {
 		log.Info("timezone applied", "zone", cfg.Timezone)
 	}
 
-	injector := do.New()
+	injector, err := newInjector(log)
+	if err != nil {
+		return nil, err
+	}
 
 	// --- infrastructure ------------------------------------------------
 	// The critical pair carries the check names the probe classifies by

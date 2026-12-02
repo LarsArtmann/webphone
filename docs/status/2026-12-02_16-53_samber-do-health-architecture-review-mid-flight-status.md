@@ -289,3 +289,77 @@ NOT been harvested (the owner asked for a status report and then a wait).
    TODO row) an allowed outcome of this review, or is the review
    report-only on the fleet frame with upstream asks instead of new private
    dependencies?
+
+## Addendum (written 17:05, after measuring the docs battery)
+
+- **HEAD moved again** while this report was being written: `788ea6f7`
+  ("Add typed NixOS switches for CQRS tracing and metrics", a foreign train).
+  Still foreign-owned and uncommitted at 17:05: `go.mod` and `go.sum`
+  (modified AGAIN after that commit, so a second dependency bump is in
+  flight), `AGENTS.md` (another session is editing the memory file; any
+  AGENTS.md update from this review must re-read it first),
+  `internal/server/endpoints_test.go`, untracked
+  `internal/app/dispatchresilience_idemtest_test.go`. My two files (this
+  report, the regenerated `docs/status/INDEX.md`) were still uncommitted at
+  17:05.
+- **Docs battery measured, A/B.** `nix develop -c bash scripts/docs-gates.sh
+  --check` on the working tree answered FAIL (rc=1). To attribute, the
+  working tree was copied twice with `rsync` to `/tmp` (once without this
+  report) and `docs-gates run .` was run in each copy:
+
+  | Gate      | Without this report                       | With this report                   |
+  | --------- | ----------------------------------------- | ---------------------------------- |
+  | freshness | FAIL                                      | PASS (0 unharvested open §f items) |
+  | audit-all | FAIL, 83 unharvested vs pin 72            | FAIL, 83 (identical count)         |
+  | cadence   | FAIL, 67 unarchived reports vs maximum 66 | FAIL, 68                           |
+  | annotate  | PASS                                      | PASS (255 findings vs pin 260)     |
+  | routing   | PASS                                      | PASS                               |
+
+  Conclusion: both red gates PREDATE this report. This report heals
+  `freshness`, adds nothing to `audit-all`, and worsens `cadence` by exactly
+  one. The CI docs-gates battery is red on the tree as the other sessions
+  left it, independent of this session. Remedies (not executed, owner asked
+  for a wait): for cadence, the archive ritual for at least two of the 11
+  READY reports the pre-drain lane names (gates first: `check-rows --strict`
+  plus `bare-rows`); for audit-all, harvest or annotate the 83 unharvested
+  archived §f items, then re-pin.
+- **Doc drift noticed:** `.docs-gates.json` carries `audit_max: 72` while
+  AGENTS.md states it was raised to 74 on 2026-11-22.
+- **Baseline attempt that failed** (recorded so nobody repeats it): a
+  detached `git worktree` cannot run the wrapper (`docs-gates: FATAL: no .git
+  under <dir>`, a worktree's `.git` is a file). The scratch-copy A/B above is
+  the working method.
+
+Three more next tasks (continuing the numbering of section f):
+
+| #  | Group | Task                                                                                                                                                      | Impact | Effort | Category      |
+| -- | ----- | --------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ | ------ | ------------- |
+| 41 | D     | Drain the cadence gate: archive at least two of the 11 READY reports through the docs-health ritual (gates first), then `status-index.py` and the battery | High   | S      | Cleanup       |
+| 42 | D     | Bring `audit-all` back under its pin: harvest or annotate the 83 unharvested archived §f items, then lower the pin                                        | Medium | M      | Documentation |
+| 43 | D     | Reconcile the `audit_max` drift between `.docs-gates.json` (72) and AGENTS.md (74)                                                                        | Low    | S      | Documentation |
+
+### Addendum 2 (17:06): the subject under review is being changed by a sibling train
+
+- **Observed at 17:06 (uncommitted, foreign):** `internal/app/app.go` replaces
+  `injector := do.New()` with `injector, err := newInjector(log)`, and a new
+  `internal/app/auditlog.go` adopts `github.com/larsartmann/samber-do-auditlog`
+  (plugin OFF unless `DO_AUDITLOG_ENABLED`, in-memory event cap 4096, events
+  logged through slog). In one move the library-leverage train closes the
+  "no `InjectorOpts`, no hooks" gap this review had on its list, and it makes
+  `app.go` foreign-owned again: every code fix in section B is now blocked on
+  that train, not only the `server.go` ones.
+- **Consequence for this review:** the natural merge point for two of my
+  findings is that same seam. `newInjector` is where
+  `do.InjectorOpts{HealthCheckTimeout: ..., HealthCheckParallelism: ...}`
+  belongs (findings D5/D6, next task 19), and the plugin's `HealthRecorder`
+  shape is where go-health's `WithHealthRecorder` would plug in. The review
+  must re-read `app.go` + `auditlog.go` after that train lands before it
+  scores the container; line numbers cited above for app.go will shift by
+  three from line 195 on.
+- **Correction to question 3:** the samber-do-auditlog half is being answered
+  by the sibling train in practice. What remains for the owner is only
+  whether `appkit/flightrecorderhealth` (go-health `WithHealthRecorder`, auto
+  trace snapshot on a failed health batch) should ride the same train.
+- **Index note:** the daemon committed the first 291 lines of this report and
+  the regenerated `docs/status/INDEX.md` (`70bd8aaa`); both addenda were still
+  uncommitted at 17:06.
