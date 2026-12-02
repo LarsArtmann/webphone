@@ -86,13 +86,10 @@ func Domain(decls ...system.DomainConfig) system.DomainConfig {
 	if _, err := schema.Declare(merged.Schema...); err != nil {
 		panic("cqrs: event schema declarations: " + err.Error()) //cqrs-lint:ignore(C009) boot-time fail-fast on a composition miswire (DO-1; the decl comment owns the why)
 	}
-	// The projection decoder is the FREE half of the same declarations: it
-	// decodes payloads by declared Go type instead of reflection-free
-	// generic JSON, and it does not decorate the event store (only Schema
-	// does), so the trim arm stays reachable.
-	if merged.ProjectionTypeDecoder == nil {
-		merged.ProjectionTypeDecoder = built.TypeDecoder()
-	}
+	// ProjectionTypeDecoder is deliberately NOT derived from the same set
+	// (T04 pilot, 2026-12-02): the derived decoder hands every fold an
+	// EventWithID[T], and this package's folds take the raw payload type —
+	// the pilot poisoned every projection collection at boot.
 	merged.Schema = nil
 	return merged
 }

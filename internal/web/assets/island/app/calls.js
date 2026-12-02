@@ -732,7 +732,7 @@ function addCallCard(id, target) {
       icon: "keypad",
       cls: "keypad-btn",
       label: t("keypad"),
-      onClick: () => toggleKeypad(card, id),
+      onClick: () => toggleKeypad(card),
     }),
     callKey({
       icon: "forward",
@@ -838,8 +838,8 @@ function addCallCard(id, target) {
 
 // The keypad opens as a sheet inside its own card (one tool at a time:
 // opening it closes a transfer row on the same card).
-/** @param {HTMLElement} card @param {string} id */
-function toggleKeypad(card, id) {
+/** @param {HTMLElement} card */
+function toggleKeypad(card) {
   const row = card.querySelector(".transfer-row");
   if (row) row.remove();
   keypadOpen = !keypadOpen;
