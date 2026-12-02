@@ -194,6 +194,17 @@ export const I18N = {
     captionsRemote: "audio sent to the configured provider",
     ended: "Ended",
     close: "Close",
+    // The call surface (2026-12-02 rebuild): the icon keys, the two
+    // setup states and the device popover.
+    keypad: "Keypad",
+    devicesLabel: "Audio devices",
+    microphone: "Microphone",
+    callDialing: "Calling",
+    callProgress: "Ringing",
+    directionOut: "Outgoing call",
+    directionIn: "Incoming call",
+    micAppliesNext:
+      "A microphone picked during a call is used from the next call on.",
     summarizeDraft: "Summarize → draft SMS",
     summarizing: "Summarizing…",
     summarizeReady: "Follow-up draft ready in Messages.",
@@ -413,6 +424,15 @@ export const I18N = {
     captionsRemote: "Audio geht an den konfigurierten Anbieter",
     ended: "Beendet",
     close: "Schließen",
+    keypad: "Tastatur",
+    devicesLabel: "Audiogeräte",
+    microphone: "Mikrofon",
+    callDialing: "Wird gewählt",
+    callProgress: "Klingelt",
+    directionOut: "Ausgehender Anruf",
+    directionIn: "Eingehender Anruf",
+    micAppliesNext:
+      "Ein während eines Anrufs gewähltes Mikrofon gilt ab dem nächsten Anruf.",
     summarizeDraft: "Zusammenfassen → SMS-Entwurf",
     summarizing: "Fasse zusammen…",
     summarizeReady: "Folge-Entwurf in Nachrichten bereit.",
