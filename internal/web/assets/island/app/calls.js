@@ -647,7 +647,14 @@ function announceCallState(entry, dataState) {
   }
 }
 
-/** @param {string} id @param {string} target @returns {HTMLDivElement} */
+/**
+ * The call card (2026-12-02 rebuild): a header that says WHO (the
+ * shell's avatar grammar, the contact name over the number, the
+ * direction glyph), one state line, icon keys with labels, a sheet slot
+ * for the in-call tools, and a quiet footer for the per-call volume.
+ * Every hook class the tests and the ended-card morph read is kept.
+ * @param {string} id @param {string} target @returns {HTMLDivElement}
+ */
 function addCallCard(id, target) {
   const card = document.createElement("div");
   card.className = "call-card";
@@ -657,18 +664,41 @@ function addCallCard(id, target) {
   // fail, and a data attribute is the one channel both sides share
   // without importing each other.
   card.dataset.remote = target;
+  const { name, number } = callerIdentity(target);
+
   const head = document.createElement("div");
-  head.className = "call-state";
-  const targetEl = document.createElement("span");
-  targetEl.className = "target";
-  targetEl.textContent = target;
+  head.className = "wp-call-head";
+  head.append(callerAvatar(target));
+  const ident = document.createElement("div");
+  ident.className = "wp-call-ident";
+  const nameEl = document.createElement("span");
+  nameEl.className = "wp-call-name";
+  nameEl.textContent = name || number;
+  ident.append(nameEl);
+  if (name) {
+    const numberEl = document.createElement("span");
+    numberEl.className = "wp-call-number wp-call-target";
+    numberEl.textContent = number;
+    ident.append(numberEl);
+  } else {
+    nameEl.classList.add("wp-call-target");
+  }
+  const direction = document.createElement("span");
+  direction.className = "wp-call-dir";
+  direction.append(callIcon("phone"));
+  head.append(ident, direction);
+
+  const state = document.createElement("div");
+  state.className = "wp-call-state";
   const stateEl = document.createElement("span");
   stateEl.className = "call-state-text";
   stateEl.textContent = t("calling");
-  head.append(stateEl, targetEl);
+  state.append(stateEl);
+
   const controls = document.createElement("div");
-  controls.className = "controls";
+  controls.className = "wp-call-controls";
   /**
+   * A text-only key (the transcript tools): no glyph, the shell's mini.
    * @param {string} label
    * @param {string} cls
    * @param {(event: MouseEvent) => void} onClick
@@ -676,35 +706,66 @@ function addCallCard(id, target) {
    */
   const mkBtn = (label, cls, onClick) => {
     const b = document.createElement("button");
+    b.type = "button";
     b.textContent = label;
-    if (cls) b.className = cls;
+    b.className = `wp-mini ${cls}`;
     b.addEventListener("click", onClick);
     return b;
   };
   controls.append(
-    mkBtn(t("focus"), "ghost focus-btn", () => focusSession(id)),
-    mkBtn(t("mute"), "mute-btn", () => {
-      const entry = sessions.get(id);
-      if (!entry) return;
-      entry.muted = !entry.muted;
-      setTracks(entry, { send: !entry.held && !entry.muted });
-      // M22: the settled mute state announces — the button label swap
-      // is silent by design (announceCallState owns transitions).
-      announce(t(entry.muted ? "mutedAnnounce" : "unmutedAnnounce"), "info");
-      renderCalls();
+    callKey({
+      icon: "mic",
+      cls: "mute-btn",
+      label: t("mute"),
+      onClick: () => {
+        const entry = sessions.get(id);
+        if (!entry) return;
+        entry.muted = !entry.muted;
+        setTracks(entry, { send: !entry.held && !entry.muted });
+        // M22: the settled mute state announces — the button label swap
+        // is silent by design (announceCallState owns transitions).
+        announce(t(entry.muted ? "mutedAnnounce" : "unmutedAnnounce"), "info");
+        renderCalls();
+      },
     }),
-    mkBtn(t("hold"), "hold-btn", () => {
-      const entry = sessions.get(id);
-      if (entry) holdSession(id, !entry.held);
+    callKey({
+      icon: "keypad",
+      cls: "keypad-btn",
+      label: t("keypad"),
+      onClick: () => toggleKeypad(card, id),
     }),
-    mkBtn(t("transfer"), "ghost transfer-btn", () =>
-      toggleTransferRow(card, id),
-    ),
-    mkBtn(t("end"), "danger hangup-btn", () => hangup(id)),
+    callKey({
+      icon: "forward",
+      cls: "transfer-btn",
+      label: t("transfer"),
+      onClick: () => toggleTransferRow(card, id),
+    }),
+    callKey({
+      icon: "pause",
+      cls: "hold-btn",
+      label: t("hold"),
+      onClick: () => {
+        const entry = sessions.get(id);
+        if (entry) holdSession(id, !entry.held);
+      },
+    }),
+    callKey({
+      icon: "phone",
+      iconClass: "wp-call-ic-hangup",
+      cls: "hangup-btn wp-call-end",
+      label: t("end"),
+      onClick: () => hangup(id),
+    }),
   );
+  const sheet = document.createElement("div");
+  sheet.className = "wp-call-sheet";
   // Per-call volume (multi-call train): the focused call's slider
   // drives the shared remote-audio element directly and is remembered
-  // per entry, so switching back to a call restores its level.
+  // per entry, so switching back to a call restores its level. It sits
+  // in the quiet footer, not among the keys.
+  const foot = document.createElement("div");
+  foot.className = "wp-call-foot";
+  foot.append(callIcon("speaker"));
   const volume = document.createElement("input");
   volume.type = "range";
   volume.className = "volume-slider";
@@ -718,7 +779,7 @@ function addCallCard(id, target) {
     entry.volume = Number(volume.value) / 100;
     els.remoteAudio.volume = entry.volume;
   });
-  controls.append(volume);
+  foot.append(volume);
   // Live captions (only when the ASR seam is configured): the strip is
   // the line-based reading surface under the card (last CAPTION_LINE_CAP
   // segments, aria-hidden — the polite announce path already speaks each
@@ -728,6 +789,7 @@ function addCallCard(id, target) {
   const transcript = document.createElement("div");
   transcript.className = "call-transcript";
   transcript.id = `call-transcript-${id}`;
+  card.append(head, state, controls, sheet, foot);
   if (asrEnabled) {
     const strip = document.createElement("div");
     strip.className = "wp-captions";
@@ -748,21 +810,21 @@ function addCallCard(id, target) {
       captionsHead.append(locality);
     }
     strip.append(captionsHead, transcript);
-    card.append(head, controls, strip);
+    card.append(strip);
     for (const line of callSegments(id)) appendTranscript(transcript, line);
     controls.append(
-      mkBtn(t("transcribe"), "ghost transcribe-btn", () =>
+      mkBtn(t("transcribe"), "transcribe-btn", () =>
         toggleTranscription(id, transcript),
       ),
-      mkBtn(t("copyTranscript"), "ghost copy-transcript-btn", () =>
+      mkBtn(t("copyTranscript"), "copy-transcript-btn", () =>
         copyCardTranscript(transcript),
       ),
-      mkBtn(t("clearTranscript"), "ghost clear-transcript-btn", () =>
+      mkBtn(t("clearTranscript"), "clear-transcript-btn", () =>
         clearCardTranscript(transcript),
       ),
     );
   } else {
-    card.append(head, controls, transcript);
+    card.append(transcript);
   }
   if (asrEnabled) {
     const saved = document.createElement("div");
@@ -772,6 +834,16 @@ function addCallCard(id, target) {
   }
   els.calls.append(card);
   return card;
+}
+
+// The keypad opens as a sheet inside its own card (one tool at a time:
+// opening it closes a transfer row on the same card).
+/** @param {HTMLElement} card @param {string} id */
+function toggleKeypad(card, id) {
+  const row = card.querySelector(".transfer-row");
+  if (row) row.remove();
+  keypadOpen = !keypadOpen;
+  renderCalls();
 }
 
 // toggleTranscription starts or stops live-call transcription for one
@@ -998,15 +1070,24 @@ export function toggleTransferRow(card, id) {
   }
   const row = document.createElement("div");
   row.className = "transfer-row";
+  keypadOpen = false;
+  const label = document.createElement("label");
+  label.className = "wp-transfer-label";
+  label.textContent = t("transferPrompt");
   const input = document.createElement("input");
+  input.type = "tel";
   input.inputMode = "tel";
   input.placeholder = t("transferPrompt");
   input.className = "transfer-dest";
+  input.setAttribute("aria-label", t("transferPrompt"));
+  label.append(input);
   const blind = document.createElement("button");
-  blind.className = "ghost small";
+  blind.type = "button";
+  blind.className = "wp-mini wp-primary transfer-blind";
   blind.textContent = t("transferBlind");
   const attended = document.createElement("button");
-  attended.className = "ghost small";
+  attended.type = "button";
+  attended.className = "wp-mini transfer-attended";
   attended.textContent = t("transferAttended");
   blind.addEventListener("click", () => {
     const dest = input.value.trim();
@@ -1022,8 +1103,9 @@ export function toggleTransferRow(card, id) {
   input.addEventListener("keydown", (event) => {
     if (event.key === "Escape") row.remove();
   });
-  row.append(input, blind, attended);
-  card.append(row);
+  row.append(label, blind, attended);
+  sheetOf(card).append(row);
+  renderCalls();
   input.focus();
   return row;
 }
@@ -1160,10 +1242,12 @@ export function bindSession(newSession, target, options = {}) {
     holdQueued: undefined,
     muted: false,
     established: false,
+    direction: newSession instanceof SIP.Inviter ? "out" : "in",
     startedAt: Date.now(),
     timer: null,
     dom: addCallCard(id, target),
   };
+  entry.dom.dataset.dir = entry.direction;
   // The outbound dial path carries the dial-press t0 (the measure-first
   // latency design); inbound calls get no interval — ring routing forks
   // the inbound shape and is out of the note's scope.
@@ -1570,6 +1654,14 @@ export async function placeCall(raw, { force = false, latencyT0 } = {}) {
     // the user WHY the call failed (ONE mapping, failureReasonOf).
     await inviter.invite({
       requestDelegate: {
+        // 180 Ringing back from the far end: the card's state line moves
+        // from "Calling" to "Ringing" the moment their phone rings.
+        onProgress: () => {
+          const entry = sessions.get(inviter.id);
+          if (!entry || entry.progress) return;
+          entry.progress = true;
+          renderCalls();
+        },
         onReject: (
           /** @type {{statusCode?: number, message?: {getHeader?: (name: string) => string | undefined}} | null | undefined} */ res,
         ) => {

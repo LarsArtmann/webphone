@@ -3,6 +3,7 @@
 // contract — external E2E harnesses drive this page through them (see
 // AGENTS.md before renaming anything).
 
+import { callKey, callerAvatar, callerIdentity } from "./callui.js";
 import { callerDisplay, sipDomain } from "./config.js";
 import { t } from "./i18n.js";
 import { state } from "./state.js";
@@ -272,6 +273,7 @@ export function renderIncomingSlots() {
   els.incoming.hidden = false;
   setIncomingFocusMode(true);
   els.incomingFrom.textContent = callerDisplay(queue[0].from);
+  renderIncomingAvatar(queue[0].from);
   if (!els.incomingQueue) return;
   let heldSlotId = "";
   const active = document.activeElement;
@@ -301,27 +303,48 @@ export function renderIncomingSlots() {
         row.id = `wp-incoming-slot-${i}`;
         const label = document.createElement("span");
         label.className = "incoming-slot-from";
-        label.textContent = `${t("incoming")} ${callerDisplay(entry.from)}`;
-        const controls = document.createElement("div");
-        controls.className = "controls";
-        const answer = document.createElement("button");
-        answer.className = "primary";
-        answer.textContent = t("accept");
-        answer.addEventListener("click", () => {
-          if (slotActions) slotActions.answer(i);
+        label.textContent = callerDisplay(entry.from);
+        const answer = callKey({
+          icon: "phone",
+          cls: "wp-call-accept",
+          label: t("accept"),
+          onClick: () => {
+            if (slotActions) slotActions.answer(i);
+          },
         });
-        const reject = document.createElement("button");
-        reject.className = "danger";
-        reject.textContent = t("reject");
-        reject.addEventListener("click", () => {
-          if (slotActions) slotActions.reject(i);
+        const reject = callKey({
+          icon: "phone",
+          iconClass: "wp-call-ic-hangup",
+          cls: "wp-call-reject",
+          label: t("reject"),
+          onClick: () => {
+            if (slotActions) slotActions.reject(i);
+          },
         });
-        controls.append(answer, reject);
-        row.append(label, controls);
+        row.append(callerAvatar(entry.from), label, answer, reject);
         els.incomingQueue.append(row);
       }
     },
   );
+}
+
+// renderIncomingAvatar fills the takeover's avatar with the caller's
+// identity: the shell's hue class and the same label rule as the thread
+// list, so the ring names the person the way Messages does.
+/** @param {string} from */
+function renderIncomingAvatar(from) {
+  const avatar = /** @type {HTMLElement | null} */ (
+    els.incoming.querySelector(".wp-incoming-avatar")
+  );
+  if (!avatar) return;
+  const { seed } = callerIdentity(from);
+  const source = callerAvatar(from);
+  avatar.className = `wp-avatar wp-incoming-avatar ${source.classList.contains("x") ? "" : ""}`.trim();
+  for (const cls of Array.from(source.classList)) {
+    if (cls.startsWith("wp-av-h")) avatar.classList.add(cls);
+  }
+  avatar.textContent = source.textContent;
+  void seed;
 }
 
 export function hideIncomingBanner() {
@@ -330,7 +353,7 @@ export function hideIncomingBanner() {
     () => {
       const live = /** @type {HTMLElement | null} */ (
         document.querySelector(
-          ".call-card:not(.wp-ended-card) .controls button",
+          ".call-card:not(.wp-ended-card) .wp-call-controls button",
         )
       );
       return live || els.dest;
