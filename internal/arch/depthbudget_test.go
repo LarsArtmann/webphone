@@ -45,7 +45,9 @@ var depthBudgetNames = map[string]depthCeiling{
 	// shared transcriptReviewFields helper) rides in panels.go with its
 	// feature; the number rides WITH the feature, not as silent drift —
 	// direction stays DOWN (the T06 runway note owns the next split).
-	"server": {loc: 5300, exports: 60},
+	// 5300 -> 5330 on 2026-12-02: the CQRSMetrics Deps field (the
+	// observability seam's exposition door) rides with its feature.
+	"server": {loc: 5330, exports: 60},
 	// The carved island JSON surface: fixture-heavy (wire DTOs + fuzz
 	// corpora) but the ceiling still pins today's shape.
 	"server/api": {loc: 1900, exports: 60},
@@ -58,8 +60,14 @@ var depthBudgetNames = map[string]depthCeiling{
 	// 2026-11-20 with the projection-DLQ observability decorator
 	// (dlq.go, TC): the dead-letter seam is composition-root-owned by
 	// doctrine; the store package's messages.go deletion the same day
-	// did NOT credit app. Direction stays DOWN.
-	"app": {loc: 1700, exports: 40},
+	// did NOT credit app. 1700 -> 1960 on 2026-12-02 with the library
+	// leverage train's composition-root-owned seams (dispatchresilience.go
+	// + observability.go, T05-T10): both are adapters over
+	// system.UseCommandMiddleware / Bus.Use, which is composition-root
+	// doctrine (the same reason dlq.go lives here); the next downward
+	// step is folding the one-shot adapters behind a single
+	// cqrs-composition file, not a package split.
+	"app": {loc: 1960, exports: 40},
 	// One struct, one loader, per-section validation: every optional
 	// seam adds its section + its validator (asr, push, chat, dial,
 	// lens…). Named pin 2026-11-21 at the lens seam (1532 measured),

@@ -459,9 +459,8 @@ test("the transcribe button label follows the capture state across renders", asy
   const entry = sessions.get("call-label");
   assert.ok(entry, "the call entry exists");
 
-  const btn = { textContent: "" };
-  entry.dom.querySelector = (selector) =>
-    selector === ".transcribe-btn" ? btn : { textContent: "" };
+  // The ASR-gated card carries the text-only transcript tools itself.
+  const btn = entry.dom.querySelector(".transcribe-btn");
 
   renderCalls();
   assert.equal(btn.textContent, t("transcribe"), "idle capture renders the start label");

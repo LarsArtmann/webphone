@@ -72,9 +72,10 @@ func TestObservabilityRecordsCommands(t *testing.T) {
 	for _, label := range regexp.MustCompile(`([a-z_]+)="`).FindAllStringSubmatch(page, -1) {
 		switch label[1] {
 		case "cqrs_message_kind", "cqrs_command_type", "cqrs_event_type", "cqrs_query_type", "cqrs_status",
-			"otel_scope_name", "otel_scope_schema_url", "otel_scope_version", "le":
+			"otel_scope_name", "otel_scope_schema_url", "otel_scope_version", "le",
+			"service_name", "telemetry_sdk_language", "telemetry_sdk_name", "telemetry_sdk_version":
 		default:
-			t.Errorf("unexpected cqrs metric label %q (the pinned vocabulary is kind/type/status + otel scope + bucket le):\n%s", label[1], page)
+			t.Errorf("unexpected cqrs metric label %q (the pinned vocabulary is kind/type/status + OTel scope/target + bucket le):\n%s", label[1], page)
 		}
 	}
 }
