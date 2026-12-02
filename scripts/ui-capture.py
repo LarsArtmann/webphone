@@ -34,6 +34,24 @@ voicemail rows — PBX-owned — so the attachment variant is the
 deterministic stand-in; the island's LIVE call shapes ride the
 call-state surfaces below).
 
+Call-state surfaces (2026-12-02, the call-surface rebuild): a fixture
+boot has no PBX and no INVITE, so the harness drives the island's OWN
+module builders in the page (a dynamic import of the served
+`island/app/*.js` — the same module instances main.js booted, never a
+second copy) through the public seams: `bindSession` with a stub
+session (the calling card, the established card, the keypad sheet, the
+transfer row, the two-call dock), `settleEndedCall` (the ended card),
+and the ringing queue + `renderIncomingSlots` (the incoming takeover,
+with and without a queued second caller). No private function is
+reached and no DOM is hand-built, so a shot is the real renderer's
+output. LOCAL-ONLY by construction: a remote --base-url run never
+fabricates a call on a live deployment, and each surface reloads `/`
+first and clears the session table after its shot (the island's
+beforeunload guard would otherwise hold the navigation). These shots
+are VIEWPORT shots even in a full-page pass: the takeover is
+document-level `position: fixed`, which captureBeyondViewport paints
+at the wrong place.
+
 CRM extension (2026-10-29): `--crm` boots a fake Kith machine API beside
 the app and turns the seam on (url + token + a `contact_url` template),
 so the CRM surfaces become EVIDENCE instead of claims: the `crm-context`
@@ -283,9 +301,20 @@ window.__wpStep = { done: false, error: null };
       const session = outbound
         ? Object.create(window.SIP.Inviter.prototype)
         : {};
-      session.id = id;
-      session.state = callState;
-      session.stateChange = { addListener() {} };
+      // defineProperty, not assignment: sip.js declares some of these
+      // as prototype accessors, and a plain write onto an Inviter
+      // instance silently disappears.
+      for (const [key, value] of [
+        ["id", id],
+        ["state", callState],
+        ["stateChange", { addListener() {} }],
+      ]) {
+        Object.defineProperty(session, key, {
+          value,
+          configurable: true,
+          writable: true,
+        });
+      }
       return session;
     };
     /*__BODY__*/
@@ -297,9 +326,10 @@ window.__wpStep = { done: false, error: null };
 """
 CALL_KNOWN = "+441632960961"  # the seeded contact's number (name resolves when the boot carries shared contacts)
 CALL_SECOND = "+493012345678"  # an unknown caller: the bare-number shape
-_CALL_BIND = """
-    calls.bindSession(fake("cap-live", CALL_KNOWN, established), CALL_KNOWN);
-""".replace("CALL_KNOWN", CALL_KNOWN)
+_CALL_BIND = (
+    'calls.bindSession(fake("cap-live", "%s", established), "%s");'
+    % (CALL_KNOWN, CALL_KNOWN)
+)
 CALL_STEPS: dict[str, str] = {
     "call-ringing": (
         'calls.bindSession(fake("cap-ring", "%s", "Establishing", true), "%s");'
@@ -315,12 +345,12 @@ CALL_STEPS: dict[str, str] = {
     % (CALL_SECOND, CALL_SECOND),
     "call-ended": _CALL_BIND + 'calls.settleEndedCall("cap-live");',
     "incoming": (
-        "stateMod.incomingSessions.push("
+        "stateMod.state.incomingSessions.push("
         '{ invitation: { id: "cap-in", reject() {} }, from: "%s" });'
         "ui.renderIncomingSlots();" % CALL_KNOWN
     ),
     "incoming-queue": (
-        "stateMod.incomingSessions.push("
+        "stateMod.state.incomingSessions.push("
         '{ invitation: { id: "cap-in", reject() {} }, from: "%s" },'
         '{ invitation: { id: "cap-in-2", reject() {} }, from: "%s" });'
         "ui.renderIncomingSlots();" % (CALL_KNOWN, CALL_SECOND)
@@ -332,7 +362,7 @@ CALL_STEPS: dict[str, str] = {
 CALL_CLEANUP = """
     stateMod.sessions.clear();
     stateMod.state.focusedId = null;
-    stateMod.incomingSessions.length = 0;
+    stateMod.state.incomingSessions.length = 0;
     ui.hideIncomingBanner();
     document.querySelectorAll(".call-card").forEach((card) => card.remove());
 """
@@ -391,6 +421,31 @@ SURFACE_ABSENT_MARKERS: dict[str, tuple[str, ...]] = {}
 # the ring guard re-shoots the affected cell once instead of archiving
 # a banner shot as a clean matrix cell.
 RINGING_SELECTOR = "#incoming-call:not([hidden])"
+
+
+def run_island_step(driver, body: str, timeout: float = 10.0) -> None:
+    """Run one island step (`body` spliced into CALL_STEP_TEMPLATE) and
+    fail loudly on its error: a swallowed exception would leave the
+    previous DOM in place and the marker check would then pass or fail
+    for the wrong reason. The step reports through `window.__wpStep`
+    because the strict CSP forbids eval-shaped plumbing and selenium's
+    async callback cannot carry a thrown module error."""
+    from selenium.common.exceptions import TimeoutException
+    from selenium.webdriver.support.ui import WebDriverWait
+
+    driver.set_script_timeout(timeout)
+    driver.execute_script(CALL_STEP_TEMPLATE.replace("/*__BODY__*/", body))
+    try:
+        WebDriverWait(driver, timeout).until(
+            lambda d: d.execute_script("return window.__wpStep && window.__wpStep.done")
+        )
+    except TimeoutException as exc:
+        raise AssertionError(
+            f"island step did not settle within {timeout}s: {body.strip()[:120]}"
+        ) from exc
+    error = driver.execute_script("return window.__wpStep.error")
+    if error:
+        raise AssertionError(f"island step failed: {error} — body: {body.strip()}")
 
 
 def ringing_detected(driver) -> bool:
@@ -1609,6 +1664,10 @@ def capture(
                         )
                     )
                     time.sleep(0.4)  # settle: relative times, panels
+                    is_call_surface = name in CALL_STEPS
+                    if is_call_surface:
+                        run_island_step(driver, CALL_STEPS[name])
+                        time.sleep(0.3)  # settle: the transfer row focuses its input, the takeover fades in
                     if name == "history-transcript":
                         # Transcript groups ship as collapsed <details>; open
                         # them so the shot carries the text, not just rows.
@@ -1660,8 +1719,15 @@ def capture(
                         hover_by_surface.get(name, hover),
                         name,
                     )
-                    shoot(driver, target, full_page)
-                    ring_guard_reshoot(driver, shoot, target, full_page)
+                    try:
+                        shoot(driver, target, full_page and not is_call_surface)
+                        # The incoming surfaces ARE the banner the ring
+                        # guard exists to keep out of idle cells.
+                        if not is_call_surface:
+                            ring_guard_reshoot(driver, shoot, target, full_page)
+                    finally:
+                        if is_call_surface:
+                            run_island_step(driver, CALL_CLEANUP)
                     ledger.append(
                         {
                             "key": shot_key(target),
@@ -2097,6 +2163,38 @@ def self_test() -> int:
     )
     check("transcript probe word", word == "Quarterly", repr(word))
     check("transcript probe absent", transcript_probe_word("<p>nothing</p>") is None)
+
+    # Call-state surfaces: every step must be splice-able, must carry a
+    # marker (a step without a pin would shoot an unverified DOM), and must
+    # never smuggle eval-shaped plumbing past the strict CSP.
+    check(
+        "call step template has ONE splice point",
+        CALL_STEP_TEMPLATE.count("/*__BODY__*/") == 1,
+    )
+    check(
+        "call steps all splice clean",
+        all(
+            "/*__BODY__*/" not in body and body.strip()
+            for body in (*CALL_STEPS.values(), CALL_CLEANUP)
+        ),
+    )
+    check(
+        "call steps each carry a marker",
+        set(CALL_STEPS) <= set(SURFACE_MARKERS),
+        repr(sorted(set(CALL_STEPS) - set(SURFACE_MARKERS))),
+    )
+    check(
+        "call surfaces all land on the island's page",
+        {path for _, path in CALL_SURFACES} == {"/"},
+    )
+    check(
+        "call step template is CSP-honest",
+        "eval(" not in CALL_STEP_TEMPLATE and "Function(" not in CALL_STEP_TEMPLATE,
+    )
+    check(
+        "call cleanup empties the beforeunload guard's table",
+        "sessions.clear()" in CALL_CLEANUP,
+    )
 
     with tempfile.TemporaryDirectory() as td:
         prev = os.path.join(td, "20260101T000000Z")
@@ -2638,10 +2736,18 @@ def main() -> int:
                 elif name == "media-transcribe":
                     path = attach_thread_path
                 surfaces.append((name, path))
+            # The call-state surfaces are LOCAL-ONLY (see the module
+            # docstring): the remote branch builds its own list and never
+            # reaches this line.
+            surfaces.extend(CALL_SURFACES)
             if only is not None:
                 # A typo must fail loudly: a filtered run that matches nothing
                 # would print "0 shots" and look like a clean pass.
-                known = {name for name, _ in TABS} | {name for name, _ in anonymous}
+                known = (
+                    {name for name, _ in TABS}
+                    | {name for name, _ in anonymous}
+                    | {name for name, _ in CALL_SURFACES}
+                )
                 if "crm-context" in only and not args.crm:
                     print(
                         "surface 'crm-context' needs --crm: without the fake CRM the "
