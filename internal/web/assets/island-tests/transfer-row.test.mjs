@@ -4,7 +4,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 
-import { installBrowserGlobals } from "./helpers.mjs";
+import { installBrowserGlobals, makeCallCard } from "./helpers.mjs";
 
 const doc = installBrowserGlobals();
 globalThis.SIP = {
@@ -36,10 +36,13 @@ test("an empty transfer destination announces and keeps the row", () => {
 });
 
 test("Escape closes the transfer row", () => {
-  const card = doc.createElement();
-  card.className = "call-card";
+  const card = makeCallCard(doc);
   const row = toggleTransferRow(card, "transfer-x2");
-  const input = row.children[0];
+  assert.ok(
+    card.querySelector(".wp-call-sheet").children.includes(row),
+    "the row lands in the card's sheet slot",
+  );
+  const input = row.querySelector(".transfer-dest");
 
   input.listeners.keydown.forEach((fn) => fn({ key: "Escape" }));
   assert.ok(!card.children.includes(row), "the row is gone");

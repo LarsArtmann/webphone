@@ -109,6 +109,12 @@ func (p *Hub) Metrics(w http.ResponseWriter, r *http.Request) {
 	if p.deps.TraceMetrics != nil {
 		p.deps.TraceMetrics.writePrometheus(&b)
 	}
+	if p.deps.CQRSMetrics != nil {
+		if err := p.deps.CQRSMetrics.AppendMetrics(&b); err != nil {
+			http.Error(w, "cqrs metrics unavailable", http.StatusInternalServerError)
+			return
+		}
+	}
 
 	w.Header().Set("Content-Type", "text/plain; version=0.0.4; charset=utf-8")
 	_, _ = w.Write([]byte(b.String())) //nolint:erraudit // best-effort body write; nothing left to do on failure

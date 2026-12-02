@@ -98,10 +98,11 @@ func (o *observabilitySeam) install(sys *system.System) error {
 	return nil
 }
 
-// WritePrometheus appends the CQRS families to the /metrics exposition in
-// the Prometheus text format. The seam's families carry message kind,
+// AppendMetrics appends the CQRS families to the /metrics exposition in
+// Prometheus text format; it is the platform.MetricsAppender contract.
+// The seam's families carry message kind,
 // type and status labels only — never a stream id, an owner or a path.
-func (o *observabilitySeam) WritePrometheus(w io.Writer) error {
+func (o *observabilitySeam) AppendMetrics(w io.Writer) error {
 	if o == nil || o.registry == nil {
 		return nil
 	}

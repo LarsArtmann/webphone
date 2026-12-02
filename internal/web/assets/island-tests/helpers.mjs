@@ -9,6 +9,42 @@
 // HTMLElement always answers both, so `if (el.closest)` reads as dead code
 // to the type checker while remaining load-bearing here. If a stub gains
 // every method, the guard's tests stop proving anything.
+// makeCallCard mirrors the card calls.js addCallCard builds (2026-12-02
+// vocabulary): head, state line, the five wp-call-key controls (each a
+// face + label pair, the hook classes the specs and the ended-card morph
+// read), the sheet slot, the volume foot and the transcript node. Specs
+// plant it as an entry's `dom`; bare object literals crash the key
+// wiring (relabelKey/setPressed need setAttribute/classList).
+export function makeCallCard(doc) {
+  const el = (tag, cls, parent) => {
+    const node = doc.createElement(tag);
+    node.className = cls;
+    if (parent) parent.append(node);
+    return node;
+  };
+  const card = el("div", "call-card");
+  const head = el("div", "wp-call-head", card);
+  el("span", "wp-call-name wp-call-target", el("div", "wp-call-ident", head));
+  el("div", "wp-call-state", card).append(el("span", "call-state-text"));
+  const controls = el("div", "wp-call-controls", card);
+  for (const cls of [
+    "mute-btn",
+    "keypad-btn",
+    "transfer-btn",
+    "hold-btn",
+    "hangup-btn wp-call-end",
+  ]) {
+    const key = el("button", `wp-call-key ${cls}`, controls);
+    key.setAttribute("aria-pressed", "false");
+    el("span", "wp-call-key-face", key);
+    el("span", "wp-call-key-label", key);
+  }
+  el("div", "wp-call-sheet", card);
+  el("div", "wp-call-foot", card).append(el("input", "volume-slider"));
+  el("div", "call-transcript", card);
+  return card;
+}
+
 export function installBrowserGlobals() {
   const registry = new Map();
   const docListeners = new Map();

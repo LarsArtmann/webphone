@@ -5,7 +5,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 
-import { installBrowserGlobals } from "./helpers.mjs";
+import { installBrowserGlobals, makeCallCard } from "./helpers.mjs";
 
 const doc = installBrowserGlobals();
 // notify.js captures the idle title at import — a real page has one.
@@ -24,22 +24,12 @@ const { sessions } = await import("../island/app/state.js");
 const { renderCalls } = await import("../island/app/calls.js");
 const { t } = await import("../island/app/i18n.js");
 
-const stateText = { textContent: "" };
-const makeDom = () => ({
-  dataset: {},
-  classList: { toggle() {} },
-  querySelector(selector) {
-    if (selector === ".call-state-text") return stateText;
-    return { textContent: "" };
-  },
-});
-
 const establishedEntry = (id, ageMs) => {
   const entry = {
     session: new globalThis.SIP.Inviter(),
     target: "+493012345678",
     startedAt: Date.now() - ageMs,
-    dom: makeDom(),
+    dom: makeCallCard(doc),
   };
   entry.session.state = globalThis.SIP.SessionState.Established;
   sessions.set(id, entry);

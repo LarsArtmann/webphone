@@ -490,6 +490,7 @@ func New(cfg config.Config, log *slog.Logger) (*App, error) {
 			PhoneAPI:    do.MustInvoke[*pbx.Client](i),
 			Hubs:        do.MustInvoke[*server.ExtensionHubs](i),
 			Notifier:    do.MustInvoke[*server.Notifier](i),
+			CQRSMetrics: do.MustInvokeNamed[*CqrsService](i, cqrsProviderName).CQRSMetrics(), //nolint:branching-flow // composition-root resolution (AGENTS.md): the named cqrs service's observability seam
 			Shared:      cfg.Contacts,
 			CRM:         do.MustInvoke[*crm.Resolver](i),
 			ASR:         do.MustInvoke[asr.Provider](i),

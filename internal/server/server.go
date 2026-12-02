@@ -319,6 +319,9 @@ type Deps struct {
 	// exposition renders; non-nil exactly when Trace is (the adapter
 	// owns both halves), nil-safe at the exposition.
 	TraceMetrics *platform.TraceSnapshotMetrics
+	// CQRSMetrics renders the optional CQRS operation families on
+	// /metrics (nil when observability is off).
+	CQRSMetrics platform.MetricsAppender
 	// Push is the OPTIONAL push fanout behind ring-while-closed (the
 	// /hooks/ring lane and the /api/push-devices registry). Nil or
 	// disabled: the device API answers 404 and the ring hook
@@ -487,6 +490,7 @@ func New(deps Deps) http.Handler {
 		ASRLocality:  deps.ASRLocality,
 		Trace:        deps.Trace,
 		TraceMetrics: deps.TraceMetrics,
+		CQRSMetrics:  deps.CQRSMetrics,
 		Latency:      h.latency,
 		Island:       h.island,
 	}, h)

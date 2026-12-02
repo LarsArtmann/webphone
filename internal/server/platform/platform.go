@@ -11,6 +11,7 @@ package platform
 
 import (
 	"database/sql"
+	"io"
 	"net/http"
 
 	"github.com/larsartmann/webphone/internal/asr"
@@ -22,6 +23,14 @@ import (
 	"github.com/larsartmann/webphone/internal/session"
 	"github.com/larsartmann/webphone/internal/textagent"
 )
+
+// MetricsAppender appends one optional metric family group to the
+// /metrics exposition (the composition root's CQRS seam). Nil-safe at
+// the exposition; an error fails the scrape rather than publishing a
+// partial page.
+type MetricsAppender interface {
+	AppendMetrics(w io.Writer) error
+}
 
 // Deps is the platform surfaces' narrowed dependency view: exactly what
 // the asset tree, the metrics exposition, the proxy and the export read.
@@ -56,6 +65,9 @@ type Deps struct {
 	// snapshot writes; non-nil exactly when Trace is (the adapter owns
 	// both halves), nil-safe at the exposition.
 	TraceMetrics *TraceSnapshotMetrics
+	// CQRSMetrics renders the optional CQRS operation families (nil or
+	// metrics-off: absent, a byte-identical exposition).
+	CQRSMetrics MetricsAppender
 	// Latency and Island are the /metrics recorders (built by the server
 	// wiring: the middleware writes the latency one, the beacon intake
 	// writes the island one).

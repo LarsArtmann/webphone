@@ -6,7 +6,7 @@
 package domain
 
 import (
-	"encoding/json"
+	"encoding/json/v2"
 	"strings"
 
 	id "github.com/larsartmann/go-branded-id"

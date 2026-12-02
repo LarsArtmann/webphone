@@ -6,7 +6,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 
-import { installBrowserGlobals } from "./helpers.mjs";
+import { installBrowserGlobals, makeCallCard } from "./helpers.mjs";
 
 const doc = installBrowserGlobals();
 globalThis.Element = class Element {};
@@ -25,22 +25,6 @@ const { bindSession, cycleFocus, focusSession, renderCalls } =
   await import("../island/app/calls.js");
 const { t } = await import("../island/app/i18n.js");
 
-const makeCard = () => ({
-  dataset: {},
-  hidden: false,
-  className: "",
-  classList: {
-    toggle() {},
-  },
-  querySelector(selector) {
-    if (selector === ".call-state-text") return stateText;
-    if (selector === ".volume-slider") return this.slider;
-    return { textContent: "" };
-  },
-  slider: null,
-});
-const stateText = { textContent: "" };
-
 let seq = 0;
 function addEstablished(target, { held = false } = {}) {
   const id = `call-${++seq}`;
@@ -55,7 +39,7 @@ function addEstablished(target, { held = false } = {}) {
     holdQueued: undefined,
     muted: false,
     startedAt: Date.now(),
-    dom: makeCard(),
+    dom: makeCallCard(doc),
   };
   sessions.set(id, entry);
   return id;
@@ -191,7 +175,7 @@ test("[ ] cycles established calls and announces the party; rings are skipped", 
     holdPending: null,
     muted: false,
     startedAt: Date.now(),
-    dom: makeCard(),
+    dom: makeCallCard(doc),
   };
   sessions.set("call-ring", ringing);
   state.focusedId = a;

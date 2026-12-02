@@ -1,6 +1,8 @@
 package server
 
 import (
+	"errors"
+	"io"
 	"net/http"
 	"strings"
 	"testing"
@@ -35,5 +37,24 @@ func TestLatencyMetricsCarryNoPathsOrIdentifiers(t *testing.T) {
 		if strings.Contains(page, leak) {
 			t.Errorf("latency metrics leak %q — aggregates only:\n%s", leak, page)
 		}
+	}
+}
+
+// brokenAppender is the composition seam's failure arm.
+type brokenAppender struct{}
+
+func (brokenAppender) AppendMetrics(io.Writer) error { return errors.New("gather exploded") }
+
+// TestMetricsFailsClosedWhenTheCqrsAppenderFails pins the exposition
+// contract: a failing CQRS appender answers 500 instead of publishing a
+// partial page that reads as "no operations".
+func TestMetricsFailsClosedWhenTheCqrsAppenderFails(t *testing.T) {
+	srv := newTestServerWithPhoneAPI(t, "", func(d *Deps) {
+		d.CQRSMetrics = brokenAppender{}
+	})
+	c := signIn(t, srv)
+	resp, body := c.do(http.MethodGet, "/metrics", nil, "")
+	if resp.StatusCode != http.StatusInternalServerError {
+		t.Fatalf("metrics: %d, want 500 (body %q)", resp.StatusCode, body)
 	}
 }
