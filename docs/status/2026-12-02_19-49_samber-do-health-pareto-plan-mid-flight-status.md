@@ -88,13 +88,13 @@ three recommendations of my own 17:50 review, one of them dangerous.
 
 ## f) Next (ranked)
 
-1. SAFETY: amend the TODO row "P0 journal gates no probe" to "status-based ONLY (engine + `WorkerFailed`); never gate on the lag clause" — or land the plan, which carries the corrected design.
-2. Fix the draft's three known defects (two graph labels, the funnel sentence).
-3. Render or lint the mermaid block.
-4. Land the plan: `docs/planning/2026-12-02_<HH-MM>_SUPERB-samber-do-health-honest-probes-pareto-plan.md`, `dprint fmt`, `docs-gates freshness . --pre-flight`, commit with a detailed message, push.
-5. Strike the TODO row "P1 arm the samber-linter health baseline" as DECLINED with the reason (pre-flight the line first).
-6. Review report: errata block at the top (R1, R3, R7, R9, R10 + the §5 oracle sentence).
-7. AGENTS.md: add the idle-blind warning to my sentence; correct the two stale fence sentences; stay ≤ 377 lines.
+1. ~~SAFETY: amend the TODO row "P0 journal gates no probe" to "status-based ONLY (engine + `WorkerFailed`); never gate on the lag clause" — or land the plan, which carries the corrected design.~~ → done 2026-12-02 20:10 — the TODO row carries the status-only constraint and plan T01 + T05 hold the design
+2. ~~Fix the draft's three known defects (two graph labels, the funnel sentence).~~ → done 2026-12-02 20:10 — graph labels 35 / +20 and the funnel sentence corrected in the landed plan
+3. ~~Render or lint the mermaid block.~~ → done 2026-12-02 20:10 — `mmdc` render rc 0
+4. ~~Land the plan: `docs/planning/2026-12-02_<HH-MM>_SUPERB-samber-do-health-honest-probes-pareto-plan.md`, `dprint fmt`, `docs-gates freshness . --pre-flight`, commit with a detailed message, push.~~ → done 2026-12-02 20:10 — docs/planning/2026-12-02_20-10_SUPERB-samber-do-health-honest-probes-pareto-plan.md
+5. ~~Strike the TODO row "P1 arm the samber-linter health baseline" as DECLINED with the reason (pre-flight the line first).~~ → done 2026-12-02 20:10 — TODO_LIST row struck DECLINED with its reason
+6. ~~Review report: errata block at the top (R1, R3, R7, R9, R10 + the §5 oracle sentence).~~ → done 2026-12-02 20:10 — errata block above the review's verdict
+7. ~~AGENTS.md: add the idle-blind warning to my sentence; correct the two stale fence sentences; stay ≤ 377 lines.~~ → done 2026-12-02 20:10 — AGENTS.md: idle-blind warning added, both stale fence sentences corrected
 8. T01 fix the journal verdict: drop the lag clause, triage = `WorkerFailed`, registry regen, live idle proof (40 min).
 9. T05 journal leg: `Deps.CQRSHealth`, `/healthz` leg, fallback parity, critical at both sites (50 min).
 10. T06 journal leg tests: server 503 names `cqrs`, fallback, real boot, smoke assertion (45 min).
@@ -121,3 +121,11 @@ three recommendations of my own 17:50 review, one of them dangerous.
 1. **Land the plan now?** As drafted (after the three fixes in §f 2–3), with commit and push — or do you want the Pareto cut changed first (e.g. drop T07 CRM memo or T08 recorder, add the loops health leg despite the depth pin)?
 2. **Public probes.** `/healthz`, `/livez`, `/startupz` are internet-reachable through the stack's nginx. (a) keep public, add `limit_req` and scrub 503 bodies for non-loopback clients (keeps `verify-live.sh`'s off-host switchover proof), or (b) fence them loopback-only like `/metrics` and `/health`?
 3. **Docs gates.** This report adds one unarchived report (72 against a pin of 69; it was 71 before) and one unharvested item (audit-all 84 against 83). May I run the archive ritual and harvest the plan's rows into TODO_LIST to bring both back under their pins, or do the pins stand as they are for you to decide?
+
+## Addendum (20:10)
+
+Plan landed as `docs/planning/2026-12-02_20-10_SUPERB-samber-do-health-honest-probes-pareto-plan.md` (commit `8aeefd08`): twelve verified
+facts, seven errata to the 17:50 review, fourteen work packages (615 minutes),
+76 steps of at most 12 minutes, the mermaid graph rendered with `mmdc` (rc 0).
+The task list points at it; the review and AGENTS.md carry the corrections.
+Everything after §f item 7 is still open. The `/tmp` leftovers are cleaned.

@@ -12,6 +12,20 @@
 >   § 6 (the `cqrs` leg promotion gate) and
 >   [health-probes-fleet-options](2026-09-19_20-59_health-probes-fleet-options.md).
 
+> **ERRATA 2026-12-02 20:10 (from the planning research; evidence in the
+> [Pareto plan](../planning/2026-12-02_20-10_SUPERB-samber-do-health-honest-probes-pareto-plan.md))**. (1) The P0 below, executed as written, is UNSAFE:
+> `CqrsService.HealthCheck` fails any worker whose `Lag` exceeds 30 s and `Lag` is
+> the time since the LAST processed event, so promoting it would 503 `/healthz` on
+> every phone that is quiet for 30 s (proven live). Gate on engine health +
+> `WorkerFailed` only. (2) The P1 "arm the linter ratchet" is DECLINED: the
+> floor's denominator counts resource-less services, so it can only be held by
+> fake checks. (3) R7's premise "fenced at the proxy" is wrong: the stack's nginx
+> serves the probes publicly; the fix home is the stack's nginx, not an app
+> limiter (one shared bucket with the loopback scraper). (4) R9 (`MarkShuttingDown`)
+> is declined and R6 (loops) deferred. (5) §5's sentence about BuildFlow's scoped
+> oracle was written without seeing its output line; only the standalone run is
+> a verified reading.
+
 ## 1. Verdict
 
 **The composition is sound and idiomatic; the self-health picture is honest
