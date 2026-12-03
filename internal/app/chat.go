@@ -3,7 +3,11 @@ package app
 import (
 	"context"
 	"database/sql"
+	"errors"
+	"fmt"
 	"log/slog"
+	"strings"
+	"sync"
 	"time"
 
 	"github.com/larsartmann/go-error-family"
@@ -33,8 +37,8 @@ const chatBootTimeout = 10 * time.Second
 // retries with backoff.
 func wireChatNetworks(
 	cfg config.Config, injector *do.RootScope, db *sql.DB, log *slog.Logger,
-) ([]func(context.Context) error, error) {
-	var loops []func(context.Context) error
+) ([]chatLane, error) {
+	var loops []chatLane
 	//nolint:branching-flow // MustInvoke in the composition root is doctrine (DO-1 fail-fast miswires); arch-test pins it to internal/app
 	messagingSvc := do.MustInvoke[*messaging.Service](injector)
 
@@ -55,7 +59,7 @@ func wireChatNetworks(
 			return nil, wrapf("matrix: %w", err)
 		}
 		receiver := matrix.NewReceiver(client, owner, messagingSvc, appFlagCursor{db: db, key: "matrix.sync_cursor"}, log)
-		loops = append(loops, receiver.Run)
+		loops = append(loops, chatLane{name: "matrix", run: receiver.Run})
 		log.Info("matrix lane wired", "homeserver", cfg.Matrix.Homeserver, "user", cfg.Matrix.UserID, "owner", cfg.Matrix.Owner.String())
 	}
 
@@ -69,7 +73,7 @@ func wireChatNetworks(
 		// ordering); the receiver's ping loop reconnects with backoff,
 		// so the boot check would only duplicate it. Wiring is enough.
 		receiver := signal.NewReceiver(client, owner, messagingSvc, messagingSvc, cfg.Signal.AttachmentsDir, log)
-		loops = append(loops, receiver.Run)
+		loops = append(loops, chatLane{name: "signal", run: receiver.Run})
 		log.Info("signal lane wired", "socket", cfg.Signal.SocketPath, "account", cfg.Signal.Account, "owner", cfg.Signal.Owner.String(), "attachments_dir", cfg.Signal.AttachmentsDir)
 	}
 
@@ -90,4 +94,98 @@ func (c appFlagCursor) Load(ctx context.Context) (string, error) {
 
 func (c appFlagCursor) Save(ctx context.Context, token string) error {
 	return store.SetFlag(ctx, c.db, c.key, token)
+}
+
+// chatLane is one started receiver: the name rides the supervisor's
+// exit line and its health leg, so the operator reads WHICH intake died.
+type chatLane struct {
+	name string
+	run  func(context.Context) error
+}
+
+// chatLoopDrain bounds how long a Shutdown waits for the receiver loops
+// to observe their cancellation; the loops are ctx-bound and poll with
+// chatloop.Sleep, so they return well inside this on a healthy exit.
+const chatLoopDrain = 5 * time.Second
+
+// chatLoops supervises the chat-network receiver loops: ONE Shutdowner
+// the container's cascade waits on (the loops used to be bare
+// goroutines ctx-bound only), and ONE health leg — a receiver that
+// EXITS while the app lives is a dead intake lane, so the leg fails
+// readiness until restart instead of living on as one Error line.
+type chatLoops struct {
+	log *slog.Logger
+
+	mu     sync.Mutex
+	ctx    context.Context
+	cancel context.CancelFunc
+	wg     sync.WaitGroup
+	exited []string
+}
+
+func newChatLoops(log *slog.Logger) *chatLoops {
+	return &chatLoops{log: log}
+}
+
+// Arm binds the loops' lifetime to the app context (called by
+// App.Start); a loop started before Arm runs under a canceled context
+// and exits at once — Start cannot be reached without it.
+func (l *chatLoops) Arm(ctx context.Context) {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	l.ctx, l.cancel = context.WithCancel(ctx)
+}
+
+// Go runs one receiver loop under the supervisor.
+func (l *chatLoops) Go(name string, run func(context.Context) error) {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	if l.ctx == nil {
+		return
+	}
+	l.wg.Add(1)
+	go func() {
+		defer l.wg.Done()
+		err := run(l.ctx)
+		if err == nil || l.ctx.Err() != nil {
+			return
+		}
+		l.log.Error("chat receiver loop exited", "lane", name, "error", err)
+		l.mu.Lock()
+		l.exited = append(l.exited, name)
+		l.mu.Unlock()
+	}()
+}
+
+// HealthCheck fails while any lane has died; the name rides the error
+// because the probe reports one service ("chat-loops"), not per lane.
+func (l *chatLoops) HealthCheck(context.Context) error {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	if len(l.exited) == 0 {
+		return nil
+	}
+	return fmt.Errorf("chat receiver loop exited: %s", strings.Join(l.exited, ", "))
+}
+
+// Shutdown cancels the loops and waits for them, bounded.
+func (l *chatLoops) Shutdown() error {
+	l.mu.Lock()
+	cancel := l.cancel
+	l.mu.Unlock()
+	if cancel == nil {
+		return nil
+	}
+	cancel()
+	done := make(chan struct{})
+	go func() {
+		l.wg.Wait()
+		close(done)
+	}()
+	select {
+	case <-done:
+		return nil
+	case <-time.After(chatLoopDrain):
+		return errors.New("chat receiver loops did not stop within " + chatLoopDrain.String())
+	}
 }

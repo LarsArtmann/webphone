@@ -3,14 +3,18 @@ package app
 import (
 	"context"
 	"encoding/json/v2"
+	"errors"
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"sync/atomic"
 	"testing"
 	"time"
 
+	"github.com/larsartmann/go-health"
 	"github.com/larsartmann/webphone/internal/config"
 	"github.com/larsartmann/webphone/internal/domain"
+	"github.com/samber/do/v2"
 )
 
 // TestAppStartRunsChatReceiverLoops pins the wiring the chat-network
@@ -19,17 +23,18 @@ import (
 // wireChatNetworks returns). A fake homeserver answers the boot whoami
 // and the first sync; the assertion is the sync actually arriving —
 // before the fix the loops existed only as uncalled closures.
-func TestAppStartRunsChatReceiverLoops(t *testing.T) {
-	var syncs atomic.Int64
+// startMatrixApp boots an app whose matrix lane talks to a fake
+// homeserver (whoami + one immediate sync, then long-polls until the
+// request dies) and starts it; the sync counter is the proof the loop
+// ran. The returned cancel is the app context's.
+func startMatrixApp(t *testing.T, syncs *atomic.Int64) (*App, context.CancelFunc) {
+	t.Helper()
 
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /_matrix/client/v3/account/whoami", func(w http.ResponseWriter, _ *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		_ = json.MarshalWrite(w, map[string]string{"user_id": "@webphone:example.org"})
 	})
-	// The initial sync (empty since) answers immediately with a batch
-	// token; every later long-poll blocks until the request context dies,
-	// so the loop goes quiet after the round this test waits for.
 	mux.HandleFunc("GET /_matrix/client/v3/sync", func(w http.ResponseWriter, r *http.Request) {
 		syncs.Add(1)
 		if syncs.Load() > 1 {
@@ -51,28 +56,98 @@ func TestAppStartRunsChatReceiverLoops(t *testing.T) {
 		AccessToken: "test-token",
 		Owner:       domain.MustParseExtension("100"),
 	}
-
 	application, err := New(cfg, discardLogger())
 	if err != nil {
 		t.Fatalf("New: %v", err)
 	}
 	ctx, cancel := context.WithCancel(context.Background())
+	if err := application.Start(ctx); err != nil {
+		cancel()
+		_ = application.Shutdown()
+		t.Fatalf("Start: %v", err)
+	}
 	t.Cleanup(func() {
 		cancel()
 		if err := application.Shutdown(); err != nil {
 			t.Errorf("Shutdown: %v", err)
 		}
 	})
-	if err := application.Start(ctx); err != nil {
-		t.Fatalf("Start: %v", err)
-	}
-
 	deadline := time.Now().Add(5 * time.Second)
 	for time.Now().Before(deadline) {
 		if syncs.Load() > 0 {
-			return
+			return application, cancel
 		}
 		time.Sleep(10 * time.Millisecond)
 	}
 	t.Fatal("receiver never synced: the chat loop did not start with the app")
+	return nil, nil
+}
+
+func TestAppStartRunsChatReceiverLoops(t *testing.T) {
+	var syncs atomic.Int64
+	startMatrixApp(t, &syncs)
+}
+
+// TestShutdownStopsTheChatLoopsWithoutTheAppContext pins R6's Shutdowner
+// half: the START-failure and listen-failure paths call Shutdown with
+// the app context still live, so the supervisor must own the loops'
+// cancellation itself — the receiver stops when Shutdown returns, not
+// when some caller remembers to cancel.
+func TestShutdownStopsTheChatLoopsWithoutTheAppContext(t *testing.T) {
+	var syncs atomic.Int64
+	application, _ := startMatrixApp(t, &syncs)
+	if err := application.Shutdown(); err != nil {
+		t.Fatalf("Shutdown: %v", err)
+	}
+	before := syncs.Load()
+	time.Sleep(300 * time.Millisecond)
+	if after := syncs.Load(); after != before {
+		t.Fatalf("the matrix receiver kept syncing after Shutdown: %d -> %d", before, after)
+	}
+}
+
+// TestChatLoopsAreOneHealthLeg pins R6's health half at the PROBE shape:
+// a receiver that exits while the app lives fails the "chat-loops"
+// check by name, and a live supervisor passes it.
+func TestChatLoopsAreOneHealthLeg(t *testing.T) {
+	for _, dies := range []bool{false, true} {
+		injector, _, err := newInjector(discardLogger())
+		if err != nil {
+			t.Fatalf("newInjector: %v", err)
+		}
+		t.Cleanup(func() { _ = injector.Shutdown() })
+		do.ProvideNamed(injector, "chat-loops", func(do.Injector) (*chatLoops, error) {
+			return newChatLoops(discardLogger()), nil
+		})
+		//nolint:branching-flow // test-side resolution of the named supervisor
+		chats := do.MustInvokeNamed[*chatLoops](injector, "chat-loops")
+		chats.Arm(context.Background())
+		chats.Go("matrix", func(ctx context.Context) error {
+			if dies {
+				return errors.New("token revoked")
+			}
+			<-ctx.Done()
+			return nil
+		})
+		if dies {
+			deadline := time.Now().Add(5 * time.Second)
+			for chats.HealthCheck(context.Background()) == nil && time.Now().Before(deadline) {
+				time.Sleep(10 * time.Millisecond)
+			}
+		}
+		probe := health.New(injector, health.WithCriticalServices("sqlite", "blob-dir", cqrsProviderName))
+		response := probe.Evaluate(context.Background())
+		failed := ""
+		for name, check := range response.Checks {
+			if check.Status == health.StatusFail || check.Status == health.StatusWarn {
+				failed += name + ": " + check.Error + ";"
+			}
+		}
+		if dies && !strings.Contains(failed, "chat-loops: chat receiver loop exited: matrix") {
+			t.Fatalf("a dead lane must fail the chat-loops leg, got %q", failed)
+		}
+		if !dies && strings.Contains(failed, "chat-loops") {
+			t.Fatalf("a live lane must pass the chat-loops leg, got %q", failed)
+		}
+	}
 }

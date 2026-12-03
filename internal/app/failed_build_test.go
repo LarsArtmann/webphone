@@ -11,8 +11,8 @@ import (
 	"testing"
 
 	"github.com/larsartmann/go-cqrs-lite/system/v4"
-	"github.com/larsartmann/webphone/internal/config"
 	"github.com/larsartmann/go-health"
+	"github.com/larsartmann/webphone/internal/config"
 	"github.com/samber/do/v2"
 )
 

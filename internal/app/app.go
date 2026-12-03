@@ -74,6 +74,7 @@ var (
 	_ do.ShutdownerWithError      = (*userauth.Service)(nil)
 	_ do.ShutdownerWithError      = (*CqrsService)(nil)
 	_ do.Shutdowner               = (*dashboard.Dashboard)(nil)
+	_ do.ShutdownerWithError      = (*chatLoops)(nil)
 	_ do.Shutdowner               = (*server.ExtensionHubs)(nil)
 )
 
@@ -411,6 +412,16 @@ func New(cfg config.Config, log *slog.Logger) (*App, error) {
 		), nil
 	})
 
+	// The chat-network supervisor is registered BEFORE the probe so the
+	// leg is part of the probe's injector path from the first batch; it
+	// holds no loop until App.Start arms it.
+	//samber-linter:allow hw-4 eagerly resolved via MustInvokeNamed in New
+	do.ProvideNamed(injector, "chat-loops", func(i do.Injector) (*chatLoops, error) {
+		return newChatLoops(log), nil
+	})
+	//nolint:branching-flow // MustInvoke in the composition root is doctrine (DO-1 fail-fast miswires); arch-test pins it to internal/app
+	do.MustInvokeNamed[*chatLoops](injector, "chat-loops")
+
 	// --- probe + HTTP layer ---------------------------------------------
 	// One probe instance, built once and threaded to both consumers
 	// (server.Deps for /livez + /startupz, the dashboard for its cards)
@@ -633,18 +644,19 @@ func (a *App) Start(ctx context.Context) error {
 	}, time.Duration(a.cfg.RetentionDays)*24*time.Hour)
 	startDedupSweeper(ctx, a.log, engineDedupWindow{store: systemDedup(a.injector)})
 	// The chat-network lanes wire here (config-gated; absent config wires
-	// nothing) and run under the same ctx bound: a lane exiting while the
-	// app lives is a loud Error, not silent intake death.
+	// nothing) and run under the chat-loops supervisor: a lane exiting
+	// while the app lives is a loud Error AND a failed health leg.
 	loops, err := wireChatNetworks(a.cfg, a.injector, db.SQL(), a.log)
 	if err != nil {
 		return wrapf("wire chat networks: %w", err)
 	}
-	for _, loop := range loops {
-		go func(run func(context.Context) error) {
-			if err := run(ctx); err != nil && ctx.Err() == nil {
-				a.log.Error("chat receiver loop exited", "error", err)
-			}
-		}(loop)
+	chats, err := do.InvokeNamed[*chatLoops](a.injector, "chat-loops") //nolint:branching-flow // composition-root resolution (AGENTS.md): the chat-loop supervisor
+	if err != nil {
+		return wrapf("resolve chat loops: %w", err)
+	}
+	chats.Arm(ctx)
+	for _, lane := range loops {
+		chats.Go(lane.name, lane.run)
 	}
 	return nil
 }

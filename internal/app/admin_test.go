@@ -5,8 +5,8 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/larsartmann/webphone/internal/config"
 	"github.com/larsartmann/webphone/internal/authwiring"
+	"github.com/larsartmann/webphone/internal/config"
 	"github.com/larsartmann/webphone/internal/domain"
 )
 
