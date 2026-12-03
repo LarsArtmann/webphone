@@ -1,5 +1,7 @@
 # Status — pareto wave resumed solo-serial: T16 CLOSED cross-repo, T20/T21/T05/T09–T15/T27 landed, two CI reds found and half-fixed
 
+> ARCHIVED 2026-12-03 (docs-health v10 sweep): pre-drain verified (check-rows --strict + bare-rows green), drained for cadence
+
 **Snapshot:** 2026-11-28 00:30 CET · **webphone local = remote = `a0c89506`** (CI GREEN on `303f2e2c` + `a0c89506`) · **android `d53a808`** (fix run in flight; `097d58a` GREEN) · **stack `f40ffca`** (fix run in flight; the landed suite itself is GREEN in CI — `✅ telephony-webphone-dashboard` — the red is two OTHER jobs, one mine one not) · Mode: solo-serial, all provider lanes dead all night, zero spend.
 
 ---

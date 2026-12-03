@@ -1,5 +1,7 @@
 # Pareto execution: T08 deps train LANDED, T16 fixtures in flight — solo-serial continues
 
+> ARCHIVED 2026-12-03 (docs-health v10 sweep): pre-drain verified (check-rows --strict + bare-rows green), drained for cadence
+
 > Claims verified as of 16:59 CET 2026-11-27 (host clock; the session spans 11-25 → 11-27 across interrupts).
 > Solo-serial mode (all four subagent provider lanes dead per the 07-23 handoff; nothing changed that premise — everything below landed solo).
 > Resumed from `docs/status/2026-11-24_07-23_pareto-resume-solo-mode-status.md`; owner's three §g questions THERE remain open (provider budget, T22/T23 GO, capture creds) — carried in §f/§g here.

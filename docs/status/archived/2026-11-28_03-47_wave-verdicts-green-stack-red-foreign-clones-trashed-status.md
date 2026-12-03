@@ -1,5 +1,7 @@
 # Status — wave verdicts confirmed green; stack red is foreign; clones trashed; owner questions open
 
+> ARCHIVED 2026-12-03 (docs-health v10 sweep): pre-drain verified (check-rows --strict + bare-rows green), drained for cadence
+
 **Snapshot:** 2026-11-28 03:47 CET · claims verified as of 03:47 · **webphone local = remote = `4d14e453`** (one daemon commit past the session's `70d91cb7`; CI on `70d91cb7` GREEN, `4d14e453`'s own run still PENDING at report time) · **android local = remote tip = `19d3405`** (`d53a808` GREEN, tip run GREEN) · **stack remote tip = `f40ffca`** (my three CI legs GREEN; the run red on the FOREIGN bridge suite; one unpushed local daemon commit `caf5a70`) · Mode: solo-serial; this half-session is a verdict-collection + hygiene turn — no code changed by me.
 
 **Verified here** (command + artifact for each):

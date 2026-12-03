@@ -174,7 +174,7 @@ lanes: `internal/server`, `internal/server/api`, `internal/server/hooks`,
 
 **Red-main recovery (do first):**
 
-1. Register the 3 error codes (`-update`), review generated rows.
+1. ~~Register the 3 error codes (`-update`), review generated rows.~~ → done 2026-12-03 — registry regenerated; `TestErrorCodeRegistryIsFresh` is the standing pin and is green on main
 2. `nix develop -c go test -count=1 ./...` green.
 3. ~~`nix fmt`; `bash scripts/whitespace-drift.sh` after staging.~~ done — both are standing AGENTS commands; whitespace-drift is pre-commit GATE 1
 4. One-call commit; push (manual bar applies: red with verified fix);

@@ -1,5 +1,7 @@
 # Status — full CSS review landed (island selectors scoped, dead rules gone); visual proof missing; push stalled
 
+> ARCHIVED 2026-12-03 (docs-health v10 sweep): pre-drain verified (check-rows --strict + bare-rows green), drained for cadence
+
 **Snapshot:** 2026-12-01 07:01 CET · claims verified as of 07:01 · **webphone local = `5d130c3c`, remote = `91ba5c7d`** (the session's three commits are UNPUSHED; oldest unpushed `b14bed29` at 05:31, 90 min past the 60-min manual-push anchor at snapshot time — not pushed, awaiting the owner's word) · **CI on `91ba5c7d` is RED on the pre-existing `docs-gates audit-all` gate** (run `46226485943`, 2026-11-29); no CI run exists yet for the session's commits · Mode: solo-serial; one task ("Review ALL CSS").
 
 **Verified here** (command + artifact for each):

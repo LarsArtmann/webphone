@@ -1,5 +1,7 @@
 # Status — dedup sweep session (pinned-gate verdict, fax `faxCopyKeys` extraction)
 
+> ARCHIVED 2026-12-03 (docs-health v10 sweep): pre-drain verified (check-rows --strict + bare-rows green), drained for cadence
+
 > Scope (claims verified as of 06:50, 2026-11-24, HEAD `d8773273` — HEAD moves as the
 > daemon lands the fmt-repair): VERIFIED by command this session — CI-pinned art-dupl
 > v0.7.2 `check . -t 1 --baseline-path .art-dupl-baseline.json` = **0 new vs 114**

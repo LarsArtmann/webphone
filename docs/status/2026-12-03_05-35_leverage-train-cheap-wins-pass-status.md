@@ -102,9 +102,9 @@ its 20:10 status report); none of mine.
 30. ProjectionStatusProvider adapter upstream ask (T19 reopen trigger) instead of declining forever.
 31. Decide and write down whether a failed observability flush should surface on `/healthz` (current: WARN only).
 32. Re-run `scripts/audit-verify.sh` over all reports after the next file move.
-33. CHANGELOG: confirm nothing in this pass needs a line (all test/docs/tooling; the sweep fix is a script, no product code path).
+33. ~~CHANGELOG: confirm nothing in this pass needs a line (all test/docs/tooling; the sweep fix is a script, no product code path).~~ → done 2026-12-03 — confirmed: test/docs/tooling only, no product code path; the registry, FEATURES and README rows landed in their own commits
 34. Stack browser E2E obligation: confirm the other session's island edits got theirs.
-35. Status index regen after this report lands.
+35. ~~Status index regen after this report lands.~~ → done 2026-12-03 — INDEX regenerated (`python3 scripts/status-index.py`, 67 reports after the 2026-12-03 archive drain)
 36. README: the T18 decline is in the dedup registry; link it from the plan §7 so both homes agree.
 37. `cqrs-lint` EXPECTED SCOPED COUNTS note: re-check after the decision-level test rewrite (no new directives, should be unchanged).
 38. Add the "exit code through a pipe" rule to AGENTS.md § Concurrent sessions (one sentence).

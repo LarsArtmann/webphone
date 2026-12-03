@@ -228,7 +228,7 @@ points (recorded in §b and §d).
 2. Mint a `TODO_LIST.md` row: "pbx-lens merge/extraction — ruled keep-separate; reopen on named triggers".
 3. Add that ruling to the fleet reopen-trigger registry with explicit triggers.
 4. Record a one-line ruling + pointer in `AGENTS.md` once the owner ratifies.
-5. Archive or drain one live status report to restore `max_unarchived: 65`.
+5. ~~Archive or drain one live status report to restore `max_unarchived: 65`.~~ → done 2026-12-03 — drained 2026-12-03: seven READY reports archived gates-first, cadence 66/69
 6. Run the docs battery (`nix develop -c bash scripts/docs-gates.sh --check`) before pushing this file.
 7. Link each repo's AGENTS to the other's ruling (webphone ↔ lens).
 8. If the owner wants a formal record, write an ADR under `docs/planning/`.

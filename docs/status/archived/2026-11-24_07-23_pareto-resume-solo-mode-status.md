@@ -1,5 +1,7 @@
 # Pareto execution — solo-mode resume status
 
+> ARCHIVED 2026-12-03 (docs-health v10 sweep): pre-drain verified (check-rows --strict + bare-rows green), drained for cadence
+
 > Claims verified as of **07:23 CET 2026-11-24** (push/CI statements rot fastest).
 > Session: the owner's "WHOLE TODO LIST" order, resumed after the 04-06
 > wave-1 handoff. Six interrupted agents were unresumable (every provider

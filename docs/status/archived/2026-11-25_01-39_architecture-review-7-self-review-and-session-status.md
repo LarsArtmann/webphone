@@ -1,5 +1,7 @@
 # Architecture review #7 — self-review and session status
 
+> ARCHIVED 2026-12-03 (docs-health v10 sweep): pre-drain verified (check-rows --strict + bare-rows green), drained for cadence
+
 > Claims verified as of **03:20 CET 2026-11-25** (push/CI statements rot
 > fastest). Session: the architecture-review sitting (series #7, 2026-11-24)
 > and the two status reports written after it. This is the second report of
