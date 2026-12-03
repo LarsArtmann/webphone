@@ -175,9 +175,7 @@ templ AdminPanel(props AdminPanelProps) {
 					for _, line := range user.Lines {
 						@adminLineChip(line)
 					}
-					if user.Admin {
-						<span class="wp-admin-chip">{ T(props.Lang, "admin.users.admin") }</span>
-					}
+					@statusChip("wp-admin-chip", T(props.Lang, "admin.users.admin"), user.Admin)
 					if user.LiveSessions > 0 {
 						<span class="wp-muted">{ " · " + fmtInt(user.LiveSessions) + T(props.Lang, "admin.users.live") }</span>
 					}
@@ -209,10 +207,9 @@ templ AdminPanel(props AdminPanelProps) {
 					<tbody>
 						for _, row := range props.FSLines {
 							<tr class="wp-admin-fs-line" id={ "wp-admin-fs-" + row.Extension }>
-								@fsCell("wp-admin-fs-number", row.Number)
-								@fsCell("wp-admin-fs-extension", row.Extension)
-								<td class="wp-admin-fs-owners">{ fsOwners(row, props.Lang) }</td>
-								<td class="wp-admin-fs-password">{ fsPassword(row, props.Lang) }</td>
+								for _, cell := range fsCells(row, props.Lang) {
+									@fsCell(cell.Class, cell.Text)
+								}
 							</tr>
 						}
 					</tbody>
@@ -396,19 +393,38 @@ templ fsCell(class, text string) {
 	<td class={ class }>{ text }</td>
 }
 
-// fsOwners names a line's owners, or says nobody is mapped to it.
-func fsOwners(row AdminFSLineRow, lang Lang) string {
-	if len(row.Owners) == 0 {
-		return T(lang, "admin.fs.unowned")
-	}
-	return strings.Join(row.Owners, ", ")
+// fsCellModel is one FreeSWITCH table cell: its semantic class and text.
+type fsCellModel struct {
+	Class string
+	Text  string
 }
 
-// fsPassword says whether the line's SIP password file is provisioned
-// and, when it is, where it lives (a path, never the secret).
-func fsPassword(row AdminFSLineRow, lang Lang) string {
-	if !row.HasPasswordFile {
-		return T(lang, "admin.fs.passwordNo")
+// fsCells lays out one line's four cells in column order: the number,
+// the PBX extension, the owners (or the unowned marker), and whether
+// the SIP password file is provisioned (with its path — never the
+// secret).
+func fsCells(row AdminFSLineRow, lang Lang) []fsCellModel {
+	owners := T(lang, "admin.fs.unowned")
+	if len(row.Owners) > 0 {
+		owners = strings.Join(row.Owners, ", ")
 	}
-	return T(lang, "admin.fs.passwordYes") + " (" + row.PasswordFileHint + ")"
+	password := T(lang, "admin.fs.passwordNo")
+	if row.HasPasswordFile {
+		password = T(lang, "admin.fs.passwordYes") + " (" + row.PasswordFileHint + ")"
+	}
+	return []fsCellModel{
+		{Class: "wp-admin-fs-number", Text: row.Number},
+		{Class: "wp-admin-fs-extension", Text: row.Extension},
+		{Class: "wp-admin-fs-owners", Text: owners},
+		{Class: "wp-admin-fs-password", Text: password},
+	}
+}
+
+// statusChip renders a status chip only when its fact is true; the
+// chip class is the caller's (the admin badge and the active-line
+// marker share the shape, not the vocabulary).
+templ statusChip(class, text string, show bool) {
+	if show {
+		<span class={ class }>{ text }</span>
+	}
 }
