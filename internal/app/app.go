@@ -198,11 +198,11 @@ func New(cfg config.Config, log *slog.Logger) (*App, error) {
 	}
 
 	// --- infrastructure ------------------------------------------------
-	// The critical pair carries the check names the probe classifies by
-	// (health.WithCriticalServices below) — the names are contract. Both
-	// members ARE constructed during New (the service providers and the
-	// handler below MustInvokeNamed them), so HW-4's lazy-registration
-	// warning cannot apply — the linter cannot see transitive resolution.
+	// The critical resources carry the check names the probe classifies by
+	// (health.WithCriticalServices below) — the names are contract. All
+	// are constructed during New (the service providers and the handler
+	// below MustInvokeNamed them), so HW-4's lazy-registration warning
+	// cannot apply — the linter cannot see transitive resolution.
 	//samber-linter:allow hw-4 eagerly resolved via MustInvokeNamed in New
 	do.ProvideNamed(injector, "sqlite", func(i do.Injector) (*store.Database, error) {
 		return store.OpenDatabase(filepath.Join(cfg.DataDir, "webphone.db"))
@@ -214,8 +214,8 @@ func New(cfg config.Config, log *slog.Logger) (*App, error) {
 	// The system composition root (SUPERB plan): the command/event
 	// journal rides its OWN system.db beside the read-model engine —
 	// engine DDL never meets the hand ladder, and the container sees
-	// one more named eager service with probe-discoverable health
-	// (optional non-critical leg while only advisory features ride it).
+	// one more named eager service whose health is a CRITICAL probe
+	// leg (core threads ride the journal).
 	registerCqrs(injector, cfg, log)
 	do.Provide(injector, func(i do.Injector) (*pbx.Client, error) {
 		return pbx.NewClient(cfg.PhoneAPIURL)
@@ -404,7 +404,7 @@ func New(cfg config.Config, log *slog.Logger) (*App, error) {
 	// (server.Deps for /livez + /startupz, the dashboard for its cards)
 	// — rebuilding it per consumer would fork the readiness truth.
 	probe := health.New(injector,
-		health.WithCriticalServices("sqlite", "blob-dir"),
+		health.WithCriticalServices("sqlite", "blob-dir", cqrsProviderName),
 		health.WithRefreshInterval(probeRefreshIf(cfg.Dashboard.Enable)),
 	)
 
@@ -494,6 +494,7 @@ func New(cfg config.Config, log *slog.Logger) (*App, error) {
 			Hubs:        do.MustInvoke[*server.ExtensionHubs](i),
 			Notifier:    do.MustInvoke[*server.Notifier](i),
 			CQRSMetrics: do.MustInvokeNamed[*CqrsService](i, cqrsProviderName).CQRSMetrics(), //nolint:branching-flow // composition-root resolution (AGENTS.md): the named cqrs service's observability seam
+			CQRSHealth:  do.MustInvokeNamed[*CqrsService](i, cqrsProviderName).HealthCheck,
 			Shared:      cfg.Contacts,
 			CRM:         do.MustInvoke[*crm.Resolver](i),
 			ASR:         do.MustInvoke[asr.Provider](i),
@@ -523,7 +524,7 @@ func New(cfg config.Config, log *slog.Logger) (*App, error) {
 	})
 
 	// Eager instantiation, fail fast with named errors. The critical
-	// pair must exist before any probe batch runs (a never-invoked lazy
+	// trio must exist before any probe batch runs (a never-invoked lazy
 	// service health-checks as silently passing); the handler pulls the
 	// whole service graph, so its invocation surfaces every remaining
 	// constructor failure here instead of at first request.

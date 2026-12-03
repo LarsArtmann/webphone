@@ -323,6 +323,8 @@ type Deps struct {
 	// CQRSMetrics renders the optional CQRS operation families on
 	// /metrics (nil when observability is off).
 	CQRSMetrics platform.MetricsAppender
+	// CQRSHealth is the journal's CRITICAL readiness leg; nil: no "cqrs" leg.
+	CQRSHealth func(context.Context) error
 	// Push is the OPTIONAL push fanout behind ring-while-closed (the
 	// /hooks/ring lane and the /api/push-devices registry). Nil or
 	// disabled: the device API answers 404 and the ring hook
@@ -738,24 +740,19 @@ func New(deps Deps) http.Handler {
 	// (60/min burst 60) — generous for real tabs, bounded for churn.
 	open.Handle("GET /events",
 		h.eventsLimiter.Middleware()(session.Require(h.deps.Sessions, http.HandlerFunc(h.events), lifetime, cookies)))
-	// readiness replaces the old constant-"ok" healthz: the endpoint now
-	// tells the truth about the backing resources the app needs. Each
-	// check is bounded (see boundedCheck) so a hung resource degrades the
-	// probe to 503 within the budget instead of hanging the prober.
-	// Per-check timeouts ride the library (v4.11.0's NamedCheck.Timeout):
-	// an overdue check is reported failed with "<name>: timed out after
-	// <n>" and the probe answers 503 instead of hanging the prober — the
-	// same contract the local boundedCheck guard used to provide (F1 of
-	// the DI/health review, now upstream).
+	// readiness answers the truth about the backing resources the app
+	// needs. Per-check timeouts ride the library (NamedCheck.Timeout): an
+	// overdue check is reported failed with "<name>: timed out after <n>"
+	// and the probe answers 503 instead of hanging the prober.
 	//
-	// The passkey identity layer joins ONLY when it is wired: a
-	// deployment that never enabled the mode keeps probing exactly the
-	// two resources it has, and one that did gets an honest 503 naming
-	// "userauth" when usermgmt.db breaks (instead of unexplained passkey
-	// 503s with a green healthz).
+	// The passkey identity layer joins ONLY when it is wired: a broken
+	// usermgmt.db is an honest 503 naming "userauth", never a green healthz.
 	checks := []cqrshtmx.NamedCheck{
 		{Name: "sqlite", Check: deps.DB.Ping, Timeout: checkTimeout},
 		{Name: "blob-dir", Check: func() error { return blob.ProbeWrite(deps.BlobRoot) }, Timeout: checkTimeout},
+	}
+	if deps.CQRSHealth != nil {
+		checks = append(checks, cqrshtmx.NamedCheck{Name: "cqrs", Check: func() error { return deps.CQRSHealth(context.Background()) }, Timeout: checkTimeout})
 	}
 	if deps.CRM != nil && deps.CRM.Enabled() {
 		// The CRM leg (issue #9): an AUTHENTICATED probe, so a revoked
@@ -802,9 +799,8 @@ func New(deps Deps) http.Handler {
 	// The composition root passes the container-built probe in Deps.Probe;
 	// the nil fallback (tests) builds the equivalent NewChecks probe over
 	// the same backing checks — same truth, different construction.
-	// JSON only: no scripts, CSP-neutral. GET-open like /healthz: probers
-	// need no session and the bodies carry check names/statuses only,
-	// never secrets.
+	// JSON only, GET-open: probers need no session, and the bodies carry
+	// check names and statuses only, never secrets.
 	selfHealth := deps.Probe
 	if selfHealth == nil {
 		healthChecks := map[string]health.CheckFunc{
@@ -839,8 +835,13 @@ func New(deps Deps) http.Handler {
 			// token. Same conditional shape as readiness above.
 			healthChecks["crm"] = deps.CRM.HealthCheck
 		}
+		critical := []string{"sqlite", "blob-dir"}
+		if deps.CQRSHealth != nil {
+			healthChecks["cqrs"] = deps.CQRSHealth
+			critical = append(critical, "cqrs")
+		}
 		selfHealth = health.NewChecks(healthChecks,
-			health.WithCriticalServices("sqlite", "blob-dir"), health.WithRefreshInterval(0))
+			health.WithCriticalServices(critical...), health.WithRefreshInterval(0))
 	}
 	open.Handle("GET /livez", selfHealth.LivenessHandler())
 	open.Handle("GET /startupz", selfHealth.StartupHandler())

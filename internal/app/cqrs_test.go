@@ -82,11 +82,13 @@ func TestCqrsHealthPassesOnHollowRoot(t *testing.T) {
 }
 
 // TestCqrsWorkerTriageNamesTheWorker pins the /healthz failure shape:
-// a dead or lagging worker is named in the leg's error — the operator's
-// path from a 503 body to the wedged component.
+// a failed worker is named in the leg's error — the operator's path
+// from a 503 body to the wedged component — while an IDLE system
+// passes: WorkerState.Lag is the time since the last processed event,
+// so a quiet phone must never read as a stale journal.
 func TestCqrsWorkerTriageNamesTheWorker(t *testing.T) {
-	healthy := []projectionhost.WorkerState{{Name: "projections", Status: projectionhost.WorkerLive}}
-	if err := cqrsWorkerTriage(healthy); err != nil {
+	live := []projectionhost.WorkerState{{Name: "projections", Status: projectionhost.WorkerLive}}
+	if err := cqrsWorkerTriage(live); err != nil {
 		t.Fatalf("healthy workers must pass: %v", err)
 	}
 
@@ -96,14 +98,16 @@ func TestCqrsWorkerTriageNamesTheWorker(t *testing.T) {
 		t.Fatalf("failed worker must be named with its last error, got: %v", err)
 	}
 
-	lagging := []projectionhost.WorkerState{{
-		Name:   "projections",
-		Status: projectionhost.WorkerLive,
-		Lag:    cqrsWorkerLagBound + time.Second,
-	}}
-	err = cqrsWorkerTriage(lagging)
-	if err == nil || !strings.Contains(err.Error(), `"projections"`) || !strings.Contains(err.Error(), "lag") {
-		t.Fatalf("lagging worker must be named, got: %v", err)
+	// The idle-blind lesson (2026-12-02): every non-terminal status, each
+	// with a five-minute "lag", passes — only the terminal failure pages.
+	for _, status := range []projectionhost.WorkerStatus{
+		projectionhost.WorkerIdle, projectionhost.WorkerRunning, projectionhost.WorkerLive,
+		projectionhost.WorkerBackoff, projectionhost.WorkerDraining, projectionhost.WorkerStopped,
+	} {
+		idle := []projectionhost.WorkerState{{Name: "projections", Status: status, Lag: 5 * time.Minute}}
+		if err := cqrsWorkerTriage(idle); err != nil {
+			t.Fatalf("an idle worker in %q must pass, got: %v", status, err)
+		}
 	}
 }
 

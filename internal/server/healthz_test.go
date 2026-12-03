@@ -1,7 +1,9 @@
 package server
 
 import (
+	"context"
 	"encoding/json/v2"
+	"errors"
 	"net/http"
 	"os"
 	"path/filepath"
@@ -240,6 +242,53 @@ func TestHealthzNamesAFailedIdentityProjection(t *testing.T) {
 		}
 		if !strings.Contains(string(body), `"projections"`) {
 			t.Errorf("healthz body does not carry the projections check: %s", body)
+		}
+	})
+}
+
+// TestHealthzProbesTheJournal pins the journal leg: a failing journal
+// verdict is a 503 naming "cqrs" on /healthz, and the nil-fallback probe
+// grades the same leg CRITICAL — /startupz stays 503 while the journal is
+// broken (as for sqlite and blob-dir), because core threads ride it.
+func TestHealthzProbesTheJournal(t *testing.T) {
+	t.Run("failing verdict", func(t *testing.T) {
+		verdict := errors.New(`[infrastructure:cqrs.worker_failed] projection worker "projections" failed (last error: boom)`)
+		server := newTestServerWithPhoneAPI(t, "", func(d *Deps) {
+			d.CQRSHealth = func(context.Context) error { return verdict }
+		})
+		c := clientFor(t, server)
+
+		resp, body := c.do(http.MethodGet, "/healthz", nil, "")
+		if resp.StatusCode != http.StatusServiceUnavailable {
+			t.Fatalf("healthz status %d, want 503 (body %s)", resp.StatusCode, body)
+		}
+		for _, want := range []string{`"cqrs":{"status":"fail"`, "projections"} {
+			if !strings.Contains(string(body), want) {
+				t.Errorf("503 body missing %s: %s", want, body)
+			}
+		}
+
+		resp, body = c.do(http.MethodGet, "/startupz", nil, "")
+		if resp.StatusCode != http.StatusServiceUnavailable {
+			t.Fatalf("startupz status %d, want 503 while the journal is broken (body %s)", resp.StatusCode, body)
+		}
+		if !strings.Contains(string(body), `"cqrs"`) {
+			t.Errorf("startupz 503 body does not name the cqrs check: %s", body)
+		}
+	})
+
+	t.Run("healthy verdict", func(t *testing.T) {
+		server := newTestServerWithPhoneAPI(t, "", func(d *Deps) {
+			d.CQRSHealth = func(context.Context) error { return nil }
+		})
+		c := clientFor(t, server)
+
+		resp, body := c.do(http.MethodGet, "/healthz", nil, "")
+		if resp.StatusCode != http.StatusOK || !strings.Contains(string(body), `"cqrs":{"status":"ok"}`) {
+			t.Fatalf("healthz status %d, want 200 with an ok cqrs check (body %s)", resp.StatusCode, body)
+		}
+		if resp, body := c.do(http.MethodGet, "/startupz", nil, ""); resp.StatusCode != http.StatusOK {
+			t.Fatalf("startupz status %d, want 200 with a healthy journal (body %s)", resp.StatusCode, body)
 		}
 	})
 }

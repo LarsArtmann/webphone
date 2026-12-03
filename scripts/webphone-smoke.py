@@ -1351,6 +1351,13 @@ def run_checks(
         status == 200 and b'"ok"' in body.lower(),
         f"{status} {body[:80]!r}",
     )
+    # 2a. the journal is a readiness leg (core threads ride it): the
+    # body must carry the cqrs check beside the storage pair.
+    c.ok(
+        "healthz carries the journal leg",
+        status == 200 and b'"cqrs"' in body,
+        f"{status} {body[:80]!r}",
+    )
 
     # 2b. the go-health probe pair: liveness is fetch-free and answers
     # pass; startup latches to pass once the backing checks first ran

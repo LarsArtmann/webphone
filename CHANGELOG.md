@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **The journal gates readiness**: `/healthz` carries a `cqrs` leg and
+  `/startupz` holds until the journal's engine answers, so a broken
+  journal is a 503 the stack's health timer reports instead of a green
+  probe over a phone that cannot send, receive or note.
 - **Call notes snapshot their owner stream**: the call-notes aggregate
   now declares the thread aggregate's snapshot strategy, so a note save folds
   a snapshot plus a short tail instead of re-decoding every note event the
@@ -243,6 +247,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   admin re-validation are deleted. Wire and stored bytes unchanged.
 
 ### Fixed
+
+- **The journal health verdict no longer fails on a quiet phone**: the
+  leg read a projection worker's "lag" — the time since its last
+  processed event — as staleness, so any system idle for 30 seconds was
+  one promotion away from a false alarm. The verdict now fails only on a
+  worker that exhausted its restart budget or a broken engine (pinned
+  against every other worker status).
 
 - **The light theme dims overlays with its own scrim**: `--scrim` had one
   (dark) value, so the palette, the lightbox and the dialog backdrop on

@@ -512,7 +512,6 @@ a deliberate code change, regenerate:
 | cqrs.transcript_sweep                        | Infrastructure             | internal/cqrs/transcriptsstore.go   |
 | cqrs.transcript_tail                         | Infrastructure             | internal/cqrs/transcriptsstore.go   |
 | cqrs.worker_failed                           | Infrastructure             | internal/app/cqrs.go                |
-| cqrs.worker_lag                              | Infrastructure             | internal/app/cqrs.go                |
 | crm.ca_file                                  | Rejection                  | internal/crm/transport.go           |
 | crm.call_log.failed                          | Transient                  | internal/crm/client.go              |
 | crm.call_log.rejected                        | Rejection                  | internal/crm/client.go              |

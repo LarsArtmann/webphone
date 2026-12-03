@@ -51,34 +51,66 @@ func startApp(t testing.TB, dashboard bool) *App {
 	return application
 }
 
+// getProbe fetches one probe path off a live app and answers its status
+// code with the whole body (the assertion surface of the probe tests).
+func getProbe(t testing.TB, baseURL, path string) (int, string) {
+	t.Helper()
+	resp, err := http.Get(baseURL + path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = resp.Body.Close() }()
+	body, _ := io.ReadAll(resp.Body)
+	return resp.StatusCode, string(body)
+}
+
 // TestAppServesProbeTriple pins the container-built probe's wire
-// behavior: /healthz stays the cqrshtmx readiness JSON with both named
-// checks, /livez is fetch-free pass, /startupz latches on the critical
-// pair served from the injector's named services.
+// behavior: /healthz stays the cqrshtmx readiness JSON with the three
+// named checks, /livez is fetch-free pass, /startupz latches on the
+// critical services served from the injector's named services.
 func TestAppServesProbeTriple(t *testing.T) {
 	application := startApp(t, false)
 	server := httptest.NewServer(application.Handler)
 	t.Cleanup(server.Close)
+	get := func(path string) (int, string) { return getProbe(t, server.URL, path) }
 
-	get := func(path string) (int, string) {
-		t.Helper()
-		resp, err := http.Get(server.URL + path)
-		if err != nil {
-			t.Fatal(err)
-		}
-		defer func() { _ = resp.Body.Close() }()
-		body, _ := io.ReadAll(resp.Body)
-		return resp.StatusCode, string(body)
-	}
-
-	if code, body := get("/healthz"); code != http.StatusOK || !strings.Contains(body, `"sqlite"`) || !strings.Contains(body, `"blob-dir"`) {
+	if code, body := get("/healthz"); code != http.StatusOK || !strings.Contains(body, `"sqlite"`) || !strings.Contains(body, `"blob-dir"`) || !strings.Contains(body, `"cqrs":{"status":"ok"}`) {
 		t.Fatalf("healthz: code %d body %s", code, body)
 	}
 	if code, body := get("/livez"); code != http.StatusOK || !strings.Contains(body, `"pass"`) {
 		t.Fatalf("livez: code %d body %s", code, body)
 	}
 	if code, body := get("/startupz"); code != http.StatusOK {
-		t.Fatalf("startupz: code %d body %s — the critical pair is healthy, the latch must pass", code, body)
+		t.Fatalf("startupz: code %d body %s — the critical services are healthy, the latch must pass", code, body)
+	}
+}
+
+// TestAppJournalLegGatesReadinessAndStartup pins the journal as a
+// CRITICAL leg end to end: with the journal system stopped, /healthz
+// answers 503 naming "cqrs" and /startupz holds its latch on the same
+// name, while /livez stays 200 (liveness is fetch-free). Live mode
+// (dashboard off) on purpose: the cached probe would answer the last
+// refresh for up to a second.
+func TestAppJournalLegGatesReadinessAndStartup(t *testing.T) {
+	application := startApp(t, false)
+	svc, err := do.InvokeNamed[*CqrsService](application.injector, cqrsProviderName)
+	if err != nil {
+		t.Fatalf("resolve cqrs: %v", err)
+	}
+	if err := svc.Shutdown(); err != nil {
+		t.Fatalf("stop the journal system: %v", err)
+	}
+	server := httptest.NewServer(application.Handler)
+	t.Cleanup(server.Close)
+
+	if code, body := getProbe(t, server.URL, "/healthz"); code != http.StatusServiceUnavailable || !strings.Contains(body, `"cqrs":{"status":"fail"`) {
+		t.Fatalf("healthz: code %d body %s", code, body)
+	}
+	if code, body := getProbe(t, server.URL, "/startupz"); code != http.StatusServiceUnavailable || !strings.Contains(body, `"cqrs":{"status":"fail"`) {
+		t.Fatalf("startupz: code %d body %s", code, body)
+	}
+	if code, body := getProbe(t, server.URL, "/livez"); code != http.StatusOK {
+		t.Fatalf("livez: code %d body %s", code, body)
 	}
 }
 
@@ -167,7 +199,7 @@ func TestAppDashboardMountsHealthSubtree(t *testing.T) {
 	jsonResp := get("/health", "application/json")
 	defer func() { _ = jsonResp.Body.Close() }()
 	jsonBody, _ := io.ReadAll(jsonResp.Body)
-	for _, check := range []string{"sqlite", "blob-dir", "dashboard"} {
+	for _, check := range []string{"sqlite", "blob-dir", "cqrs", "dashboard"} {
 		if !strings.Contains(string(jsonBody), `"`+check+`"`) {
 			t.Errorf("/health JSON missing check %q: %s", check, jsonBody)
 		}

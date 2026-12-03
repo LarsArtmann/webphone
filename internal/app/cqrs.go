@@ -32,11 +32,6 @@ import (
 // only guards a wedged projection worker from stretching restarts.
 const cqrsGracefulCloseBound = 10 * time.Second
 
-// cqrsWorkerLagBound is the projection-lag ceiling the health leg
-// tolerates before failing /healthz naming the worker (contract §6:
-// start at 30s, tighten with evidence once real projections ride).
-const cqrsWorkerLagBound = 30 * time.Second
-
 // cqrsDLQThreshold is the per-event failure count before a poison
 // event is dead-lettered and the checkpoint advances past it.
 const cqrsDLQThreshold = 3
@@ -287,29 +282,30 @@ func (s *CqrsService) Shutdown() error {
 	return err
 }
 
-// HealthCheck is the optional non-critical probe leg: engine health
-// plus worker triage. A failed worker or a projection lag beyond the
-// bound fails the leg NAMING the worker — the same shape the
-// cqrs-htmx projections leg uses on /healthz.
+// HealthCheck is the journal's verdict: a FAILED projection worker
+// (terminal), then the system's own health. Deliberately nothing about
+// "lag": WorkerState.Lag is the time since the last processed event, so
+// a quiet system would read as stale.
 func (s *CqrsService) HealthCheck(ctx context.Context) error {
+	if err := cqrsWorkerTriage(s.Sys.WorkerStatus()); err != nil {
+		return err
+	}
 	if err := s.Sys.HealthCheck(ctx); err != nil {
 		return errorfamily.WrapInfrastructuref(err, "cqrs.engine", "system engine health")
 	}
-	return cqrsWorkerTriage(s.Sys.WorkerStatus())
+	return nil
 }
 
-// cqrsWorkerTriage fails on a dead or too-far-behind projection worker,
-// naming the worker in the message — the operator's way from a 503 body
-// to the exact wedged component.
+// cqrsWorkerTriage names a worker that exhausted its restart budget —
+// the operator's way from a 503 body to the wedged component. It runs
+// first so the alarm carries this package's code and message; every
+// other status (idle, running, live, backoff, draining, stopped) is a
+// phase or a transient a 60 s alarm must not page on.
 func cqrsWorkerTriage(workers []projectionhost.WorkerState) error {
 	for _, w := range workers {
 		if w.Status == projectionhost.WorkerFailed {
 			return errorfamily.Newf(errorfamily.Infrastructure, "cqrs.worker_failed",
 				"projection worker %q failed (last error: %s)", w.Name, w.LastError)
-		}
-		if w.Lag > cqrsWorkerLagBound {
-			return errorfamily.Newf(errorfamily.Infrastructure, "cqrs.worker_lag",
-				"projection worker %q lag %s beyond the %s bound", w.Name, w.Lag, cqrsWorkerLagBound)
 		}
 	}
 	return nil
