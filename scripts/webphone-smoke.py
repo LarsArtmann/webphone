@@ -2732,7 +2732,7 @@ def numberlogin_scenario(binary: str, workdir: str) -> int:
             if m:
                 s.csrf = m.group(1)
 
-        def login(typed: str) -> tuple[bool, str]:
+        def login(typed: str) -> tuple[bool, str, Smoke]:
             s = Smoke(base)
             anonymous_csrf(s)
             status, body, _ = s.request(
@@ -2742,8 +2742,8 @@ def numberlogin_scenario(binary: str, workdir: str) -> int:
                 "application/json",
             )
             if status != 201:
-                return False, f"status {status}"
-            return s.adopt_csrf(), body.decode("utf-8", "replace")
+                return False, f"status {status}", s
+            return s.adopt_csrf(), body.decode("utf-8", "replace"), s
 
         for typed, want in (
             ("+49 30 12345678", "1001"),
@@ -2752,7 +2752,7 @@ def numberlogin_scenario(binary: str, workdir: str) -> int:
             ("+49 30 87654321", "1002"),
             ("1002", "1002"),
         ):
-            ok, detail = login(typed)
+            ok, detail, _ = login(typed)
             c.ok(f"numberlogin: {typed} signs in", ok, detail)
             if ok:
                 bound = json.loads(detail).get("extension")
@@ -2767,8 +2767,7 @@ def numberlogin_scenario(binary: str, workdir: str) -> int:
             "login by extension refused",
         )
 
-        login("+49 30 12345678")
-        s = Smoke(base)
+        _, _, s = login("+49 30 12345678")
         status, page, _ = s.request("GET", "/")
         c.ok(
             "numberlogin: header shows the number alone",
