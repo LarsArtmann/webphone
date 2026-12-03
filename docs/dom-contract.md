@@ -421,7 +421,7 @@ only behind capability checks.
   login (display name + email, admin chip) or renders bare for the
   classic extension login; the rows (`wp-row wp-account-line`) list the
   session's owned lines by their numbers (number-first, 2026-12-02;
-the bare extension only for a line without one) with the session's active
+  the bare extension only for a line without one) with the session's active
   line marked — the one place that answers "which numbers are mine".
   The island's line switcher stays JS-created (`#wp-ext-switch`, see
   the conditional notes) and now labels its options from the same

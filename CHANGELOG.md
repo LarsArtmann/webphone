@@ -27,6 +27,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   alone; the Admin tab gains the "FreeSWITCH lines" table — the one
   place a PBX extension is shown (number, extension, owner, password
   file provisioned). One number on two extensions refuses the boot.
+- **Login by number is a tested journey**: the smoke's `numberlogin`
+  scenario signs in by formatted, unspaced and plus-less number and
+  proves a duplicate number refuses the boot; the workflow E2E logs the
+  browser in by number through `/login`; a server test renders every
+  signed-in surface and refuses a visible extension for a number-bearing
+  line. The login door's number index is built once at boot.
 - **Call-state surfaces in the visual harness**: `ui-capture.py` shoots
   eight live call states (ringing, established, keypad, transfer, dock,
   ended, incoming, incoming queue) through the booted island itself, and
