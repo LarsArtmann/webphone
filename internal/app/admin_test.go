@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"github.com/larsartmann/webphone/internal/config"
+	"github.com/larsartmann/webphone/internal/authwiring"
 	"github.com/larsartmann/webphone/internal/domain"
 )
 
@@ -39,7 +40,7 @@ func TestAdminServiceResolvesTheSharedMapping(t *testing.T) {
 		},
 		Identities: map[domain.Extension]string{domain.MustParseExtension("1001"): "+49301111"},
 	}
-	service, err := AdminService(cfg)
+	service, err := authwiring.AdminService(cfg)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -60,7 +61,7 @@ func TestAdminServiceResolvesTheSharedMapping(t *testing.T) {
 }
 
 func TestAdminServiceEmptyConfigIsHarmless(t *testing.T) {
-	service, err := AdminService(config.Config{})
+	service, err := authwiring.AdminService(config.Config{})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -82,7 +83,7 @@ func TestAdminServiceDegradesBrokenMappingWithoutAdmin(t *testing.T) {
 			ExtensionPasswordFiles: map[string]string{},
 		},
 	}
-	service, err := AdminService(cfg)
+	service, err := authwiring.AdminService(cfg)
 	if err != nil {
 		t.Fatalf("no admin configured: the broken mapping must degrade to a nil service, got %v", err)
 	}
@@ -98,7 +99,7 @@ func TestAdminServiceFailsLoudlyForAdminOnBrokenMapping(t *testing.T) {
 			ExtensionPasswordFiles: map[string]string{},
 		},
 	}
-	if service, err := AdminService(cfg); err == nil || service != nil {
+	if service, err := authwiring.AdminService(cfg); err == nil || service != nil {
 		t.Fatal("an admin configured on a mapping that cannot source credentials must fail the boot loudly")
 	}
 }

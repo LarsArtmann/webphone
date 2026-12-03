@@ -17,6 +17,7 @@ import (
 	"github.com/larsartmann/httputil"
 
 	"github.com/larsartmann/webphone/internal/app"
+	"github.com/larsartmann/webphone/internal/authwiring"
 	"github.com/larsartmann/webphone/internal/config"
 	"github.com/larsartmann/webphone/internal/cqrs"
 	"github.com/larsartmann/webphone/internal/userauth"
@@ -93,7 +94,7 @@ func enrollPasskey(email string) error {
 			slog.Warn("enroll system shutdown failed after enrollment", "error", err)
 		}
 	}()
-	svc, err := userauth.New(ctx, app.PasskeyRuntime(cfg.Auth.Passkey, cfg.Identities), cfg.DataDir, cqrs.NewEnrollTokens(sys), slog.Default())
+	svc, err := userauth.New(ctx, authwiring.PasskeyRuntime(cfg.Auth.Passkey, cfg.Identities), cfg.DataDir, cqrs.NewEnrollTokens(sys), slog.Default())
 	if err != nil {
 		return propagatef("open identity store: %w", err)
 	}
