@@ -81,8 +81,9 @@ var (
 // probeRefresh runs the probe's background cache loop while the
 // dashboard is enabled: its pusher reads CachedResponse on every tick,
 // which in live mode (interval 0) would forever hold the boot snapshot.
-// Two local checks per second are noise. Disabled dashboard → interval
-// 0, exactly the pre-container live-mode behavior.
+// A batch of local pings per second is noise (the one remote row, crm,
+// memoizes its success). Disabled dashboard → interval 0, exactly the
+// pre-container live-mode behavior.
 const probeRefresh = time.Second
 
 // userauthBootTimeout bounds the usermgmt startup drain (projection
@@ -220,14 +221,22 @@ func New(cfg config.Config, log *slog.Logger) (*App, error) {
 	do.Provide(injector, func(i do.Injector) (*pbx.Client, error) {
 		return pbx.NewClient(cfg.PhoneAPIURL)
 	})
-	//samber-linter:allow hw-4 resolved eagerly via the named "crm" alias below when the seam is on; off = no crm leg anywhere
-	do.Provide(injector, func(i do.Injector) (*crm.Client, error) {
-		return crm.NewClient(cfg.CRM.URL, cfg.CRM.Token, cfg.CRM.CAFile)
-	})
-	//samber-linter:allow hw-4 resolved eagerly via the named "crm" alias below when the seam is on (probe discovery)
-	do.Provide(injector, func(i do.Injector) (*crm.Resolver, error) {
-		return crm.NewResolver(do.MustInvoke[*crm.Client](i), cfg.CRM.ContactURL, log), nil
-	})
+	// The CRM seam is built as plain values, never as type-keyed
+	// providers: one resolver, ONE probe row. It joins the go-health
+	// discovery NAMED, and only when the seam is on — a disabled
+	// client's HealthCheck answers ErrDisabled, so registering it
+	// would paint a CRM-less dashboard warn (zero config = no crm leg
+	// anywhere). The authenticated check is NON-critical by the
+	// seam's own doctrine (a dead CRM costs toasts and raw names,
+	// never call flow).
+	crmClient, err := crm.NewClient(cfg.CRM.URL, cfg.CRM.Token, cfg.CRM.CAFile)
+	if err != nil {
+		return nil, wrapf("open crm client: %w", err)
+	}
+	crmResolver := crm.NewResolver(crmClient, cfg.CRM.ContactURL, log)
+	if cfg.CRM.URL != "" {
+		do.ProvideNamedValue(injector, "crm", crmResolver)
+	}
 	// Optional speech-to-text seam (live transcription of every audio
 	// stream). Config-absent → a disabled provider (Enabled() false):
 	// /api/transcribe 404s and the island hides its affordances. The
@@ -257,22 +266,9 @@ func New(cfg config.Config, log *slog.Logger) (*App, error) {
 	if err != nil {
 		return nil, wrapf("open asr provider: %w", err)
 	}
-	do.Provide(injector, func(i do.Injector) (asr.Provider, error) { return asrProvider, nil })
 	if cfg.ASR.Enabled() {
 		//samber-linter:allow hw-4 eagerly invoked below for probe discovery
 		do.ProvideNamed(injector, "asr", func(i do.Injector) (asr.Provider, error) { return asrProvider, nil })
-	}
-	if cfg.CRM.URL != "" {
-		// The CRM resolver joins the go-health probe discovery the same
-		// way asr does: NAMED registration only when the seam is on, so
-		// a CRM-less deployment carries no crm leg anywhere (zero
-		// config = byte-identical probes). The authenticated
-		// HealthCheck is NON-critical by the seam's own doctrine (a
-		// dead CRM costs toasts and raw names, never call flow).
-		//samber-linter:allow hw-4 eagerly invoked below for probe discovery
-		do.ProvideNamed(injector, "crm", func(i do.Injector) (*crm.Resolver, error) {
-			return do.MustInvoke[*crm.Resolver](i), nil
-		})
 	}
 
 	// Optional push seam (ring-while-closed): each transport is an
@@ -303,7 +299,6 @@ func New(cfg config.Config, log *slog.Logger) (*App, error) {
 	if err != nil {
 		return nil, wrapf("open push senders: %w", err)
 	}
-	do.Provide(injector, func(i do.Injector) (*push.Fanout, error) { return pushFanout, nil })
 
 	// Optional passkey identity layer (embedded usermgmt): config-absent
 	// → the service is never registered and Deps.UserAuth stays nil
@@ -368,7 +363,7 @@ func New(cfg config.Config, log *slog.Logger) (*App, error) {
 			do.MustInvokeNamed[*CqrsService](i, cqrsProviderName).ThreadsSvc(),
 			do.MustInvokeNamed[*CqrsService](i, cqrsProviderName).FaxesSvc(), //nolint:branching-flow // composition-root resolution (AGENTS.md): the named cqrs service's fax backend (SUPERB Phase 6)
 			do.MustInvokeNamed[*CqrsService](i, cqrsProviderName).ContactsSvc(),
-			do.MustInvoke[*crm.Resolver](i),
+			crmResolver,
 			cfg.ASR.Enabled(),
 			views.FaxCapability{Send: cfg.Fax.SendEnabled(), Receive: cfg.Fax.ReceiveEnabled()},
 		), nil
@@ -496,8 +491,8 @@ func New(cfg config.Config, log *slog.Logger) (*App, error) {
 			CQRSMetrics: do.MustInvokeNamed[*CqrsService](i, cqrsProviderName).CQRSMetrics(), //nolint:branching-flow // composition-root resolution (AGENTS.md): the named cqrs service's observability seam
 			CQRSHealth:  do.MustInvokeNamed[*CqrsService](i, cqrsProviderName).HealthCheck,
 			Shared:      cfg.Contacts,
-			CRM:         do.MustInvoke[*crm.Resolver](i),
-			ASR:         do.MustInvoke[asr.Provider](i),
+			CRM:         crmResolver,
+			ASR:         asrProvider,
 			ASRLocality: asrLocality(cfg),
 			TextAgent:   agent,
 			DB:          db.SQL(),

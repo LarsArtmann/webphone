@@ -248,6 +248,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **A phone without a CRM reads green, and a phone with one probes it
+  once**: the CRM client, its resolver and the named alias were all
+  registered as separate probe rows, so a zero-config deployment showed two
+  `crm not configured` warnings on a healthy system and a configured one
+  hit the CRM three times per probe batch. The seam is now one row named
+  `crm`, present only when configured, costing one authenticated request
+  per batch; the never-read push-fanout and unnamed speech-to-text rows
+  are gone with it.
 - **The journal health verdict no longer fails on a quiet phone**: the
   leg read a projection worker's "lag" — the time since its last
   processed event — as staleness, so any system idle for 30 seconds was
