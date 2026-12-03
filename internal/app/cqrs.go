@@ -179,6 +179,10 @@ func (s *CqrsService) CQRSMetrics() platform.MetricsAppender {
 	return s.obs
 }
 
+// afterSystemComposed lets a test fail a build right after the System
+// composed — the last step no config can make fail deterministically.
+var afterSystemComposed func(*system.System) error
+
 // newCqrs is the construction seam tests (and, from Phase 2 on, the
 // real domain registration) ride: same deployment shape, swappable
 // domain config.
@@ -217,20 +221,29 @@ func newCqrs(cfg config.Config, log *slog.Logger, domain system.DomainConfig) (*
 		_ = dlqDB.Close() //cqrs-lint:ignore(C023) deliberate cleanup idiom: best-effort close; the primary error/drain owns reporting
 		return nil, errorfamily.WrapInfrastructuref(err, "cqrs.open", "compose system over %s", dsn)
 	}
+	// The container cannot clean up a provider that errored, so every
+	// later failure closes the composed System and its handle here.
+	fail := func(err error) error {
+		_ = sys.GracefulClose(ctx) //cqrs-lint:ignore(C023) deliberate cleanup idiom: best-effort close; the primary error owns reporting
+		_ = dlqDB.Close()          //cqrs-lint:ignore(C023) deliberate cleanup idiom: best-effort close; the primary error owns reporting
+		return err
+	}
 	if err := hardenDispatch(sys, log); err != nil {
-		_ = dlqDB.Close() //cqrs-lint:ignore(C023) deliberate cleanup idiom: best-effort close; the primary error/drain owns reporting
-		return nil, errorfamily.WrapInfrastructuref(err, "cqrs.dispatch_middleware", "install the command resilience chain")
+		return nil, fail(errorfamily.WrapInfrastructuref(err, "cqrs.dispatch_middleware", "install the command resilience chain"))
 	}
 	obs, err := buildObservability(cfg.Observability, log)
 	if err != nil {
-		_ = dlqDB.Close() //cqrs-lint:ignore(C023) deliberate cleanup idiom: best-effort close; the primary error owns reporting
-		return nil, err
+		return nil, fail(err)
 	}
 	if obs != nil {
 		if err := obs.install(sys); err != nil {
-			_ = dlqDB.Close() //cqrs-lint:ignore(C023) deliberate cleanup idiom: best-effort close; the primary error owns reporting
 			_ = obs.Shutdown(ctx)
-			return nil, err
+			return nil, fail(err)
+		}
+	}
+	if afterSystemComposed != nil {
+		if err := afterSystemComposed(sys); err != nil {
+			return nil, fail(err)
 		}
 	}
 	if domain.Commands == nil && len(domain.Projections) == 0 {

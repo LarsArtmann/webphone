@@ -193,10 +193,21 @@ func New(cfg config.Config, log *slog.Logger) (*App, error) {
 		log.Info("timezone applied", "zone", cfg.Timezone)
 	}
 
-	injector, err := newInjector(log)
+	injector, diAudit, err := newInjector(log)
 	if err != nil {
 		return nil, err
 	}
+	// A failed build releases what it opened (DO-2 for construction):
+	// the cascade runs over every service registered so far.
+	built := false
+	defer func() {
+		if built {
+			return
+		}
+		if report := injector.Shutdown(); report != nil && !report.Succeed {
+			log.Warn("failed build: container shutdown reported errors", "errors", report.Errors)
+		}
+	}()
 
 	// --- infrastructure ------------------------------------------------
 	// The critical resources carry the check names the probe classifies by
@@ -242,11 +253,7 @@ func New(cfg config.Config, log *slog.Logger) (*App, error) {
 	// /api/transcribe 404s and the island hides its affordances. The
 	// provider kind is a config decision: the OpenAI-compatible wire
 	// (Speaches, whisper.cpp, …) or Google Cloud Speech-to-Text V2. The
-	// SAME instance is additionally registered NAMED "asr" when the
-	// seam is on: the go-health probe then discovers its
-	// outcomes-based HealthCheck as an OPTIONAL NON-CRITICAL leg
-	// (#22) — never probed, never gating livez/startupz, visible on the
-	// dashboard.
+	// SAME instance is the probe's optional, non-gating "asr" leg.
 	asrProvider, err := func() (asr.Provider, error) {
 		if cfg.ASR.Google() {
 			return asr.NewGoogleClient(asr.GoogleConfig{
@@ -400,6 +407,7 @@ func New(cfg config.Config, log *slog.Logger) (*App, error) {
 	// — rebuilding it per consumer would fork the readiness truth.
 	probe := health.New(injector,
 		health.WithCriticalServices("sqlite", "blob-dir", cqrsProviderName),
+		health.WithHealthRecorder(diAudit),
 		health.WithRefreshInterval(probeRefreshIf(cfg.Dashboard.Enable)),
 	)
 
@@ -424,12 +432,10 @@ func New(cfg config.Config, log *slog.Logger) (*App, error) {
 	var dashboardHandler http.Handler
 	if cfg.Dashboard.Enable {
 		dashboardHandler = newDashboard(injector, probe, cfg)
-		// The dashboard ships no app-side authentication BY DECISION
-		// (docs/planning/2026-11-04_23-45_dashboard-fence-decision.md):
-		// behind any proxy the app cannot see the client address, and a
-		// header gate would duplicate the module's fence mode as a
-		// second config home. The fence is the reverse proxy's; say so
-		// where the operator is looking.
+		// No app-side authentication BY DECISION (one home:
+		// docs/planning/2026-11-04_23-45_dashboard-fence-decision.md):
+		// a header gate would duplicate the module's fence mode. The
+		// fence is the reverse proxy's; say so where the operator looks.
 		log.Warn("health dashboard mounted WITHOUT app-side authentication; the fence is your reverse proxy (module default: SSO gate in forwardAuth mode, loopback-only otherwise)")
 	}
 
@@ -441,13 +447,9 @@ func New(cfg config.Config, log *slog.Logger) (*App, error) {
 			auth = do.MustInvokeNamed[*userauth.Service](i, "userauth")
 		}
 		// SSO keeps a TRUE nil interface when the mode is off: a typed
-		// nil *sso.Client assigned into the SSOClient interface reads
-		// as non-nil to `deps.SSO != nil` — the routes would register,
-		// the login card would render the SSO block (hiding the
-		// extension form behind a closed disclosure), and the first
-		// begin would panic on the nil receiver (the 2026-10-23
-		// browser-suite M11 break, proven against the config-less
-		// binary).
+		// nil *sso.Client in the SSOClient interface reads as non-nil,
+		// which registers the routes and panics the first begin on the
+		// nil receiver (the 2026-10-23 browser-suite M11 break).
 		var ssoClient serverauth.SSOClient
 		if cfg.Auth.OAuth2.Enabled() {
 			ssoClient = do.MustInvokeNamed[*sso.Client](i, "sso")
@@ -532,10 +534,6 @@ func New(cfg config.Config, log *slog.Logger) (*App, error) {
 	if _, err := do.InvokeNamed[*CqrsService](injector, cqrsProviderName); err != nil {
 		return nil, wrapf("open cqrs system: %w", err)
 	}
-	// The read-model engine and its one-time importers are GONE (A43):
-	// every seam answers from system.db, and readmodels.db stopped opening
-	// at boot. Upgrades ride the v2.10.0/v2.11.0 import trains first (the
-	// retirement plan doc names the boundary).
 
 	if cfg.Auth.Passkey.Enabled() {
 		if _, err := do.InvokeNamed[*userauth.Service](injector, "userauth"); err != nil {
@@ -558,6 +556,7 @@ func New(cfg config.Config, log *slog.Logger) (*App, error) {
 	}
 
 	//nolint:branching-flow // MustInvoke in the composition root is doctrine (DO-1 fail-fast miswires); arch-test pins it to internal/app
+	built = true
 	return &App{injector: injector, cfg: cfg, log: log, Probe: probe, Trace: trace, Handler: handler, Hubs: do.MustInvoke[*server.ExtensionHubs](injector), Push: pushFanout}, nil
 }
 
@@ -581,11 +580,6 @@ func asrLocality(cfg config.Config) asr.Locality {
 	return asr.LocalityOf(cfg.ASR.URL)
 }
 
-// passkeyRuntime adapts the validated config into the userauth runtime
-// shape (the line join happens once, at boot — config validation has
-// already rejected unparseable extensions, so the parse failures here
-// are impossible by construction and panic honestly on a broken
-// invariant).
 // PasskeyRuntime is the config→runtime adapter for the embedded
 // identity layer (the arch invariant keeps userauth config-free, so
 // THIS package owns the translation). Exported for the CLI enrollment
@@ -653,14 +647,10 @@ func SSOConfig(a config.Auth, identities map[domain.Extension]string) sso.Config
 
 // AdminService is the config→runtime adapter for the admin surface: it
 // builds the SAME shared mapping the login modes read (auth.users, with
-// the historical passkey.users fallback) into the admin service's own
-// authmap, plus the identities feed. Boot-compatibility doctrine: a
-// mapping that cannot mint logins (a mapped extension without a
-// password file) was already invalid for every login MODE — but with
-// both modes off such a config historically booted, so it still does:
-// the service degrades to nil unless an ADMIN is configured on the
-// broken mapping (then the boot fails loudly; an admin that cannot
-// exist is worse than a failed start).
+// the historical passkey.users fallback) into the admin authmap. A
+// mapping that cannot mint logins (extension without a password file)
+// still boots when both login modes are off: the service degrades to
+// nil unless an ADMIN sits on the broken mapping (then boot fails).
 func AdminService(cfg config.Config) (*admin.Service, error) {
 	users := cfg.Auth.Users
 	if len(users) == 0 {
@@ -746,11 +736,11 @@ func (a *App) Start(ctx context.Context) error {
 	return nil
 }
 
-// Shutdown drains the application: the probe marks itself shutting
-// down first (readiness flips while the HTTP drain may still be
-// serving), then the container cascade closes every Shutdowner —
-// the dashboard's pusher and the SQLite handle among them. Idempotent
-// per service; a second call is inert.
+// Shutdown drains the application: the HTTP drain happens first
+// (cmd/webphone), then the probe flags itself shutting down (readiness
+// flips), then the container cascade closes every Shutdowner (the
+// dashboard's pusher, the SQLite handle among them), and the flight
+// recorder is drained last. Idempotent; a second call is inert.
 func (a *App) Shutdown() error {
 	a.Probe.Shutdown()
 	report := a.injector.Shutdown()
@@ -773,10 +763,8 @@ func (a *App) Shutdown() error {
 }
 
 // ShutdownError aggregates the container's per-service shutdown
-// failures. The aggregate stays family-neutral — every wrapped cause
-// carries its own code and family — and it traverses like errors.Join's
-// product (Unwrap() []error, one line per cause), so sentinel matching
-// and family classification see every half.
+// failures, family-neutral, and traverses like errors.Join's product
+// (Unwrap() []error) so sentinel matching sees every half.
 type ShutdownError struct {
 	errs []error
 }

@@ -20,13 +20,11 @@ const healthCheckTimeout = 2 * time.Second
 
 // newInjector builds the composition root's container with the DI audit
 // plugin hooked in. The plugin is OFF unless DO_AUDITLOG_ENABLED says
-// otherwise (its zero-value contract): off, its hooks are no-ops and
-// nothing is recorded; on, every container registration, invocation and
-// shutdown lands in the journal as a debug line, and a failed one as a
-// warning. Health checks run on the injector path (the dashboard's
-// batches, /livez, /startupz) are bounded per service; /healthz bounds
-// its own named checks separately.
-func newInjector(log *slog.Logger) (*do.RootScope, error) {
+// otherwise (its zero-value contract): off, its hooks are no-ops; on,
+// every container registration, invocation, health check and shutdown
+// lands in the journal as a debug line, a failed one as a warning. The
+// returned plugin is the probe's health recorder (WithHealthRecorder).
+func newInjector(log *slog.Logger) (*do.RootScope, *auditlog.Plugin, error) {
 	plugin, err := auditlog.New(auditlog.Config{
 		ContainerID: "webphone",
 		MaxEvents:   auditEventCap,
@@ -50,9 +48,12 @@ func newInjector(log *slog.Logger) (*do.RootScope, error) {
 		},
 	})
 	if err != nil {
-		return nil, wrapf("build di audit plugin: %w", err)
+		return nil, nil, wrapf("build di audit plugin: %w", err)
 	}
 	opts := plugin.Opts()
 	opts.HealthCheckTimeout = healthCheckTimeout
-	return do.NewWithOpts(opts), nil
+	injector := do.NewWithOpts(opts)
+	// The plugin doubles as the probe's health recorder: on, every
+	// health batch lands in the DI audit journal; off, pass-through.
+	return injector, plugin, nil
 }

@@ -9,6 +9,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **A failed boot releases what it opened**: when the composition
+  root dies mid-build (a half-constructed container, a journal that
+  composed and then failed), every service and handle opened so far is
+  shut down on the way out, so a restart loop never accumulates file
+  descriptors.
+- **The DI audit journal records health batches**: with
+  `DO_AUDITLOG_ENABLED=1`, every container health check (the dashboard's
+  batches, `/livez`, `/startupz`) lands as a `health_check` debug line;
+  off, nothing is written.
 - **A stuck health check cannot park a probe batch**: services whose
   health check ignores its context are abandoned after 2 s on the
   injector path (the dashboard's batches, `/livez`, `/startupz`), a

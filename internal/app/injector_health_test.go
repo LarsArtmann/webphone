@@ -32,7 +32,7 @@ func (h hangingChecker) HealthCheck(ctx context.Context) error {
 // cards, /livez, /startupz) — the container answers the timeout error
 // within healthCheckTimeout and the batch moves on.
 func TestInjectorHealthIsBounded(t *testing.T) {
-	injector, err := newInjector(discardLogger())
+	injector, _, err := newInjector(discardLogger())
 	if err != nil {
 		t.Fatalf("newInjector: %v", err)
 	}
