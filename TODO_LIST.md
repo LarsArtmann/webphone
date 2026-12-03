@@ -15,6 +15,12 @@ front matter does not carry their history (one home per fact, per the rule above
 
 ## Open tasks
 
+### 2026-12-03 fix-all-errors residue (status: docs/status/2026-12-03_17-45_fix-all-errors-red-main-healed-to-one-red-job-status.md)
+
+- [ ] **File the BuildFlow nix-hash-fix placeholder-hash defect upstream**: `1cda9405` wrote `sha256-AAAA…` into `nix/packages.nix`, its repair pasted a foreign hash.
+- [ ] **Find the formatter that re-indents `docs/contracts/**`** (11 files; dprint excludes the dir) and pin or exclude it.
+- [ ] **Owner: go-appkit re-rule** once a tag contains `7adc8f3` (asks #59/#60/#61 closed 2026-11-29, untagged).
+
 ### 2026-12-02 samber/do + health review harvest (review: docs/architecture-understanding/2026-12-02_17-50_samber-do-health-architecture.md; plan: docs/planning/2026-12-02_20-10_SUPERB-samber-do-health-honest-probes-pareto-plan.md)
 
 - ~~**P0 journal gates no probe**: add a `cqrs` readiness leg + `WithCriticalServices`; delete the stale advisory comment (app.go) — the promotion gate in the cqrs composition contract § 6 fired 2026-11-09. ENGINE + `WorkerFailed` ONLY: the lag clause is idle-blind (`WorkerState.Lag` = time since the last processed event) and would 503 every quiet phone; execute via plan T01 + T05.~~ → done 2026-12-03 — `c498e15e` (lag clause gone, engine + `WorkerFailed` only, `cqrs` CRITICAL leg on `/healthz`; plan T01 + T05 + T06)

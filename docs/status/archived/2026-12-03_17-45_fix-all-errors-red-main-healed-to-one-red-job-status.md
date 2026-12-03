@@ -2,6 +2,8 @@
 
 # Fix-all-errors-and-warnings train: red main healed to one red job (2026-12-03 17:45)
 
+> ARCHIVED 2026-12-03 (docs-health v10 sweep): every row closed or harvested (TODO_LIST.md § 2026-12-03 fix-all-errors residue); superseded by the 22:00 report.
+
 Order: "fix all errors and warnings", executed with flash subagents for fan-out. This
 report covers ONLY this session's run. It stops mid-train on the owner's "WAIT HERE".
 
@@ -17,19 +19,19 @@ report covers ONLY this session's run. It stops mid-train on the owner's "WAIT H
 
 ## a) Fully done
 
-| #  | Item                                                                                                                                                                                                                                                                                                 | Evidence                                                                                    |
-| -- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
-| 1  | Root cause of the red main: daemon commit `1cda9405` wrote placeholder hashes into `nix/packages.nix`; its "repair" `9107ccb5` pasted the webphone module hash into the templ vendor hash                                                                                                            | `c659478d` restores `SI3Y…`; `nix build .#templ` exit 0                                     |
-| 2  | Generated wire contracts had been re-indented by a formatter pass (daemon `25b74476`); `contracts-fresh` was red                                                                                                                                                                                     | regenerated; `nix build .#checks.x86_64-linux.contracts-fresh` exit 0 (`f6114098`)          |
-| 3  | Full `nix flake check --keep-going` in a clean worktree                                                                                                                                                                                                                                              | exit 0 at `1701b09f`, 16 checks incl. the three KVM VM tests                                |
-| 4  | `scripts/audit-red-watch.sh` crashed under `set -e` when `grep` found no `report:` markers (a format the harness never prints); its per-report issue lane was dead                                                                                                                                   | `failing_report_names` reads the harness's real FAIL list; self-test 5 → 7 checks, 0 failed |
-| 5  | `scripts/audit-verify.sh`: a command naming an ABSENT sibling checkout now SKIPs (counted), never FAILs (CI has no `../go-appkit`)                                                                                                                                                                   | tally line gained a `skipped` count                                                         |
-| 6  | Three fleet-audit reports whose facts the tree overtook: go-appkit (v0.13.1 tagged, go floor wall gone, asks #59/#60/#61 CLOSED on master `7adc8f3` but in NO tag), go-idempotency (one production import: the `Store` interface type), go-output (12 `// indirect` requires via samber-do-auditlog) | replay `go-appkit/go-idempotency/go-output`: 22 passed, 0 failed (`70f6dbb4`)               |
-| 7  | Whole audit replay through the real watcher path                                                                                                                                                                                                                                                     | `audit-red-watch.sh --dry-run` exit 0, all claims hold                                      |
-| 8  | ruff: 5× UP031 in `scripts/ui-capture.py`, 1× RUF059 in `scripts/webphone-smoke.py`                                                                                                                                                                                                                  | `be108f27`; 8 step strings proven byte-identical; `ruff check` clean                        |
-| 9  | md-go-validator: 12 illustrative Go blocks marked `// skip-validate`                                                                                                                                                                                                                                 | validator 0 findings; dprint clean                                                          |
-| 10 | binary-check error on the vendored `sip.js-0.21.2.tgz`                                                                                                                                                                                                                                               | accepted in `.buildflow-baseline.json` + rationale in `.buildflow.yml` (`99d7efcc`)         |
-| 11 | Cadence drain: five finished status reports archived, gates first, banner + INDEX regen                                                                                                                                                                                                              | `34a2e0c7` + `d68883c6`; unarchived 72 → 67 (pin 69)                                        |
+| # | Item |
+| --- | --- | --- |
+| ~~1~~ | ~~Root cause of the red main: daemon commit `1cda9405` wrote placeholder hashes into `nix/packages.nix`; its "repair" `9107ccb5` pasted the webphone module hash into the templ vendor hash~~ done 2026-12-03 |
+| ~~2~~ | ~~Generated wire contracts had been re-indented by a formatter pass (daemon `25b74476`); `contracts-fresh` was red~~ done 2026-12-03 |
+| ~~3~~ | ~~Full `nix flake check --keep-going` in a clean worktree~~ done 2026-12-03 |
+| ~~4~~ | ~~`scripts/audit-red-watch.sh` crashed under `set -e` when `grep` found no `report:` markers (a format the harness never prints); its per-report issue lane was dead~~ done 2026-12-03 |
+| ~~5~~ | ~~`scripts/audit-verify.sh`: a command naming an ABSENT sibling checkout now SKIPs (counted), never FAILs (CI has no `../go-appkit`)~~ done 2026-12-03 |
+| ~~6~~ | ~~Three fleet-audit reports whose facts the tree overtook: go-appkit (v0.13.1 tagged, go floor wall gone, asks #59/#60/#61 CLOSED on master `7adc8f3` but in NO tag), go-idempotency (one production import: the `Store` interface type), go-output (12 `// indirect` requires via samber-do-auditlog)~~ done 2026-12-03 |
+| ~~7~~ | ~~Whole audit replay through the real watcher path~~ done 2026-12-03 |
+| ~~8~~ | ~~ruff: 5× UP031 in `scripts/ui-capture.py`, 1× RUF059 in `scripts/webphone-smoke.py`~~ done 2026-12-03 |
+| ~~9~~ | ~~md-go-validator: 12 illustrative Go blocks marked `// skip-validate`~~ done 2026-12-03 |
+| ~~10~~ | ~~binary-check error on the vendored `sip.js-0.21.2.tgz`~~ done 2026-12-03 |
+| ~~11~~ | ~~Cadence drain: five finished status reports archived, gates first, banner + INDEX regen~~ done 2026-12-03 |
 
 ## b) Partially done
 
@@ -158,8 +160,8 @@ report covers ONLY this session's run. It stops mid-train on the owner's "WAIT H
 | 3  | ~~Full `buildflow --fix` re-measure after the hash fix~~                                          | done 2026-12-03 — 2026-12-03: 79/85 steps, the one error finding fixed, seven lint findings cleared (`0911e9a8`) |
 | 4  | ~~`AGENTS.md` under the 220-line cap (move content to docs/)~~                                    | done 2026-12-03 — 219 lines (`a0862ff8`, `263f528f`)                                                             |
 | 5  | ~~Stale appkit sentence in `AGENTS.md` (asks shipped on master, floor lowered)~~                  | done 2026-12-03 — updated in `a0862ff8` (v0.13.1, asks closed on untagged `7adc8f3`)                             |
-| 6  | File upstream: nix-hash-fix placeholder/atomic-write defect                                       | TODO                                                                                                             |
+| 6  | ~~File upstream: nix-hash-fix placeholder/atomic-write defect~~                                   | done 2026-12-03 — harvested into TODO_LIST.md § 2026-12-03 fix-all-errors residue                                |
 | 7  | ~~CHANGELOG `[Unreleased]` lines for the script code-path changes~~                               | done 2026-12-03 — `d0e1fea1`                                                                                     |
-| 8  | Owner: go-appkit re-rule once a tag contains `7adc8f3`                                            | TODO                                                                                                             |
-| 9  | Find and exclude the formatter that reflows `docs/contracts/**`                                   | TODO                                                                                                             |
+| 8  | ~~Owner: go-appkit re-rule once a tag contains `7adc8f3`~~                                        | done 2026-12-03 — harvested into TODO_LIST.md § 2026-12-03 fix-all-errors residue                                |
+| 9  | ~~Find and exclude the formatter that reflows `docs/contracts/**`~~                               | done 2026-12-03 — harvested into TODO_LIST.md § 2026-12-03 fix-all-errors residue                                |
 | 10 | ~~Remove `/tmp/wp-head` worktree~~                                                                | done 2026-12-03 — worktree removed 2026-12-03                                                                    |
