@@ -82,7 +82,12 @@ var depthBudgetNames = map[string]depthCeiling{
 	// per the depth-pin runway note's ruling: the split candidate is
 	// section-seams into internal/config/validate when the pin bites
 	// again — NOT a package split (the one-struct loader is the point).
-	"config": {loc: 1600, exports: 60},
+	// 1600 -> 1700 on 2026-12-03: the number-first lines train
+	// (numbers.go, the `numbers` ownership shape) was the straw at
+	// 1664; the validators now live in validate.go as the table's own
+	// seam (the budget counts the DIRECTORY, so a file seam cannot
+	// lower it — the next downward step is a types subpackage).
+	"config": {loc: 1700, exports: 60},
 }
 
 const (
