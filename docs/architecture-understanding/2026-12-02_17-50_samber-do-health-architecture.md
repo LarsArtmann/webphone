@@ -26,6 +26,16 @@
 > oracle was written without seeing its output line; only the standalone run is
 > a verified reading.
 
+> **EXECUTION 2026-12-03 (the plan's § 10 log is the ledger)**. Every code
+> finding is landed on `main` in three commits: `c498e15e` (the lag clause
+> gone, the `cqrs` leg promoted as CRITICAL), `7e188b83` (zero-config `readyz`
+> reads `pass`, the CRM seam is one row), `ffe10c80` + `e6e04fae` (bounded
+> injector-path checks, the 10 s CRM success memo, failed builds release what
+> they opened, the DI audit plugin as health recorder). One detection cost is
+> deliberate and written at every consumer: a revoked CRM token now surfaces
+> within 10 s instead of instantly. R6 (loops under a `Shutdowner`) stays
+> deferred on the app depth pin; R7 and R10 are the stack's and upstream's.
+
 ## 1. Verdict
 
 **The composition is sound and idiomatic; the self-health picture is honest

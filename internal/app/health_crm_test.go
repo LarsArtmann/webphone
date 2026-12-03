@@ -24,7 +24,8 @@ import (
 //   - It is the only surface that reports a REVOKED CRM token when the health
 //     dashboard is off (the check is authenticated on purpose, issue #9). The
 //     alternative — dropping the leg — silently loses a detection lane, which
-//     this repo treats as a bug, not a simplification.
+//     this repo treats as a bug, not a simplification. A revoked token
+//     surfaces at the first read after the 10 s success memo expires.
 //   - Nothing routes traffic on `/healthz`: the unit is `Type=simple` and the
 //     consuming stack fences the probes with `remote_ip` matchers, so a 503 is
 //     an ALARM read by an operator, never a traffic decision.

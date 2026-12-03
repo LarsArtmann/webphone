@@ -69,13 +69,17 @@ gateway mode: messages and faxes are accepted instantly and marked
 sent/transmitted, so the whole product is explorable without a PBX.
 
 ```console
-curl -fsS http://127.0.0.1:8080/healthz   # readiness -> {"status":"ok",...} (sqlite ping + blob-dir write probe)
+curl -fsS http://127.0.0.1:8080/healthz   # readiness -> {"status":"ok",...} (sqlite ping + blob-dir write probe + the cqrs journal leg)
 curl -fsS http://127.0.0.1:8080/livez     # liveness  -> 200 while the process serves (no checks run)
 curl -fsS http://127.0.0.1:8080/startupz  # startup   -> 503 until the backing resources first pass, then latched 200
 ```
 
 All three are session-free GETs whose bodies name checks and statuses
-only. Readiness stays `/healthz` alone; `/livez` deliberately runs no
+only. The journal leg fails on a broken engine or a projection worker that
+GAVE UP (never on idle time), so a failed worker pages through the stack's
+health check. With the CRM seam on, a healthy CRM is asked at most once per
+10 s (its answer is remembered that long; a failure is re-probed on the very
+next read). Readiness stays `/healthz` alone; `/livez` deliberately runs no
 checks so a prober can tell "wedged process" from "degraded
 dependencies".
 
@@ -106,8 +110,8 @@ to a build without the seam.
 Set `WEBPHONE_DASHBOARD__ENABLE=true` (or `dashboard.enable` in the
 config file) and `/health` serves a live operator dashboard — check
 cards over SSE (go-health-dashboard), the container's health checks
-(sqlite, blob-dir, plus the dashboard's own pusher staleness as a
-non-critical warn), a status trend, and JSON on `Accept:
+(sqlite, blob-dir, the `cqrs` journal, `crm` only when the seam is on,
+plus the dashboard's own pusher staleness as a non-critical warn), a status trend, and JSON on `Accept:
 application/json`. The page is CSP-strict: per-request nonces, no
 `unsafe-eval` anywhere, and the Datastar SDK + its stylesheet served
 same-origin from the binary (the SDK compiles its expressions from the
@@ -945,7 +949,8 @@ Module options beyond `enable`/`package`/`settings`:
 (process liveness) and `/startupz` (startup completion) ride the same
 reverse proxy as the app. All three are session-free GETs whose bodies
 name checks and statuses only, never secrets — safe to expose or
-scrape. Fence a fleet health hub the Caddy way with a `remote_ip`
+scrape. They are session-free: fence them at the vhost (the stack's
+choice between `limit_req` and a loopback fence is an open owner call). Fence a fleet health hub the Caddy way with a `remote_ip`
 matcher in the vhost's `extraConfig` instead of per-location blocks;
 `/metrics` (Prometheus text: stored-object counts, request-duration
 histogram and status-class counter — aggregates only, never per-extension
@@ -954,8 +959,8 @@ data or request paths) fences the same way.
 **Readiness vs systemd:** the service unit stays `Type=simple` by
 DELIBERATE decision — the module does NOT wire `Type=notify`.
 sd_notify would fire when the listener binds, which is a WEAKER
-readiness signal than `/startupz` (503 until sqlite ping + blob-dir
-write both first-pass, then latched 200), and a systemd watchdog
+readiness signal than `/startupz` (503 until sqlite ping, blob-dir
+write and the cqrs journal's engine all first-pass, then latched 200), and a systemd watchdog
 restart would kill live calls on a transient stall. Consumers that
 need ordered startup should poll `/startupz` (or front it with a
 one-shot `ExecStart=curl --retry` wait unit and `After=` ordering);

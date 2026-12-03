@@ -1472,3 +1472,29 @@ session's 2026-11-15 pass. Two classes:
   module-check case caught. And an eval cannot tell a typed lane's own output
   from a raw block, so a typed/raw "one home" assertion fires on itself —
   the leaf-value eval conflict is the only honest guard.
+
+## Lag is idle time: prove a health verdict against an IDLE system before promoting it (2026-12-03, samber/do + health plan)
+
+- **What happened.** The journal's health check failed a projection worker
+  whose `Lag` exceeded 30 s. `WorkerState.Lag` in go-cqrs-lite
+  projectionhost v4.7.2 is `time.Since(lastProcessedAt)`: the time since the
+  LAST processed event, not a backlog. The check had only ever been read as a
+  non-critical dashboard row, where the false warn was noise.
+- **Why it hid.** Every test that exercised the check dispatched an event
+  first. The verdict was true on a BUSY system and false on a quiet one, and
+  a phone is quiet most of the time.
+- **The near miss.** The review's P0 was to promote the existing check to
+  `/healthz` as critical. The stack's `telephony-health` job pages on that
+  503, so the promotion as written would have paged every phone that was
+  quiet for 30 s. One live boot, one inbound message and a 32 s wait read
+  `cqrs warn [infrastructure:cqrs.worker_lag] ... lag 32.2s` on a healthy
+  system and stopped it.
+- **The ruling.** A staleness signal must compare the worker's position with
+  the journal's tail (a backlog), never with the clock alone. Until the
+  library offers one, the leg gates on engine health plus `WorkerFailed`
+  only. Prove every health verdict on an idle system, not only after
+  activity; and read a metric's DEFINITION before thresholding it.
+- **The related trim.** A probe cadence is load. The dashboard's batches
+  turned a 1 s readiness check into one authenticated request per second
+  against a third-party CRM; a healthy answer is now remembered for 10 s and
+  failures never are, so the alarm costs at most 10 s of delay.
