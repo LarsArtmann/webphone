@@ -114,7 +114,7 @@ typeahead; RFC 2833 investigation; Track A1-A4; go-appkit re-rule.
    if it still stands, file the tracker issue per fix-forward.~~ → done
    2026-12-02 — the concurrent train healed it; `go test ./...` rc=0.
 6. `scripts/whitespace-drift.sh`; push; `scripts/ci-verdict.sh <sha>` to green.
-7. Smoke (`scripts/webphone-smoke.py --bin /tmp/webphone-bin`).
+7. ~~Smoke (`scripts/webphone-smoke.py --bin /tmp/webphone-bin`).~~ → done 2026-12-03 — `scripts/webphone-smoke.py`: 92 passed, 0 failed, every scenario green.
 8. Stack browser E2E on the new markup (pin sites grepped: none in Go/py for
    the renamed classes; `ui-capture.py:302` `#incoming-call` unchanged).
 9. ~~AGENTS.md: update the island bullets to the `wp-call-*` vocabulary, the
@@ -122,7 +122,7 @@ typeahead; RFC 2833 investigation; Track A1-A4; go-appkit re-rule.
    2026-12-02 — the "call surface speaks the shell's grammar" bullet.
 10. B7: composed ended card (duration, reason, disposition chips, note,
     Summarize, Close in one summary block).
-11. B8: mobile pass at 390x844 (thumbs, island above the bottom bar).
+11. ~~B8: mobile pass at 390x844 (thumbs, island above the bottom bar).~~ → done 2026-12-03 for the layout half (all call-state surfaces shot at 390x844, header overflow fixed); the typeahead and RFC 2833 halves stay open as rows 12 and 13.
 12. Transfer destination typeahead on `.transfer-dest`.
 13. RFC 2833 `telephone-event` investigation against the stack's FreeSWITCH.
 14. Upstream ask: templ-components icons lacks play/pause/hangup/keypad.
@@ -131,20 +131,20 @@ typeahead; RFC 2833 investigation; Track A1-A4; go-appkit re-rule.
     2026-12-02 — killed after the last shot.
 17. TODO_LIST rows for B7/B8/Track A with `docs-gates --pre-flight`.
 18. Docs: mark plan §5 answers once the owner rules.
-19. Track A1: `numbers` config, `authmap.LineByDID`, refusals, deprecation WARN.
-20. Track A1: NixOS typed fronts (`passkey.nix`, `oauth2.nix`) iterate numbers.
-21. Track A2: whoami/Settings/switcher/admin/login label/dial placeholder/i18n.
-22. Track A2: regen openapi golden + wire fixtures (`webphone contracts`).
-23. Track A3: admin "FreeSWITCH lines" table.
+19. ~~Track A1: `numbers` config, `authmap.LineByDID`, refusals, deprecation WARN.~~ → done 2026-12-03 — `domain.NumberIndex` + `config.resolveUserNumbers` (commits 2a05921c and later); the reverse index lives in domain because the classic login lane runs with the identity layer off.
+20. ~~Track A1: NixOS typed fronts (`passkey.nix`, `oauth2.nix`) iterate numbers.~~ → done 2026-12-03 — `package/lib.nix` `lineExtensions`; the module check case `passkey-numbers-resolve` pins it (mutation-proven).
+21. ~~Track A2: whoami/Settings/switcher/admin/login label/dial placeholder/i18n.~~ → done 2026-12-03 — commits dcc4add6 and bc5515a1; `TestLoginAcceptsTheLineNumber` and `TestSettingsAccount…` pin it.
+22. ~~Track A2: regen openapi golden + wire fixtures (`webphone contracts`).~~ → done 2026-12-03 — openapi golden regenerated for the login request description; the hooks contract is unchanged, so no wire fixture moved.
+23. ~~Track A3: admin "FreeSWITCH lines" table.~~ → done 2026-12-03 — `wp-admin-fs-lines` table, pinned in `TestAdminUserRowsLabelOwnedLines`.
 24. Track A4: pbx-artmann migration + gates-contract pin.
 25. go-appkit re-rule (`v0.13.1` lowered the go floor; #59-#61 closed).
 26. audit-red-watch filing defect (plan §6).
-27. Consider making `TestIslandGenericSelectorsAreScoped` also assert the
+27. ~~Consider making `TestIslandGenericSelectorsAreScoped` also assert the~~ → done 2026-12-03 — the icon-sheet test pins every name `calls.js` asks for.
     icon sheet carries every name `calls.js` asks for (today `play`/`pause`
     were missing and nothing caught it).
-28. `island-lint` run inside `nix flake check` (not yet executed).
-29. Dark-theme contrast check for `.wp-call-key-face` in both themes.
-30. Verify `.wp-incoming` z-order against the palette (`z-index: 200`) and
+28. ~~`island-lint` run inside `nix flake check` (not yet executed).~~ → done 2026-12-03 — `nix build .#checks.x86_64-linux.island-lint` rc 0.
+29. ~~Dark-theme contrast check for `.wp-call-key-face` in both themes.~~ → done 2026-12-03 — both themes shot and inspected (call-keypad, light and dark).
+30. ~~Verify `.wp-incoming` z-order against the palette (`z-index: 200`) and~~ → done 2026-12-03 — the 390x844 incoming shot shows the takeover above the bottom bar.
     the bottom bar (90) on a real 390px shot.
 31. Stop the dock chip from carrying a 22px avatar with two-letter label at
     AA (the old comment warned); measure.

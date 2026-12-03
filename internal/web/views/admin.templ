@@ -204,33 +204,15 @@ templ AdminPanel(props AdminPanelProps) {
 			<div class="wp-table-wrap">
 				<table class="wp-table wp-admin-fs-table">
 					<thead>
-						<tr>
-							<th scope="col">{ T(props.Lang, "admin.fs.number") }</th>
-							<th scope="col">{ T(props.Lang, "admin.fs.extension") }</th>
-							<th scope="col">{ T(props.Lang, "admin.fs.owner") }</th>
-							<th scope="col">{ T(props.Lang, "admin.fs.password") }</th>
-						</tr>
+						@fsHead(props.Lang, "admin.fs.number", "admin.fs.extension", "admin.fs.owner", "admin.fs.password")
 					</thead>
 					<tbody>
 						for _, row := range props.FSLines {
 							<tr class="wp-admin-fs-line" id={ "wp-admin-fs-" + row.Extension }>
-								<td class="wp-admin-fs-number">{ row.Number }</td>
-								<td class="wp-admin-fs-extension">{ row.Extension }</td>
-								<td class="wp-admin-fs-owners">
-									if len(row.Owners) == 0 {
-										<span class="wp-muted">{ T(props.Lang, "admin.fs.unowned") }</span>
-									} else {
-										{ strings.Join(row.Owners, ", ") }
-									}
-								</td>
-								<td class="wp-admin-fs-password">
-									if row.HasPasswordFile {
-										{ T(props.Lang, "admin.fs.passwordYes") }
-										<span class="wp-muted">{ " " + row.PasswordFileHint }</span>
-									} else {
-										<span class="wp-muted">{ T(props.Lang, "admin.fs.passwordNo") }</span>
-									}
-								</td>
+								@fsCell("wp-admin-fs-number", row.Number)
+								@fsCell("wp-admin-fs-extension", row.Extension)
+								<td class="wp-admin-fs-owners">{ fsOwners(row, props.Lang) }</td>
+								<td class="wp-admin-fs-password">{ fsPassword(row, props.Lang) }</td>
 							</tr>
 						}
 					</tbody>
@@ -398,4 +380,35 @@ func previewText(body string) string {
 		return string(runes[:60]) + "…"
 	}
 	return flat
+}
+
+// fsHead renders the FreeSWITCH table's header row from its column keys.
+templ fsHead(lang Lang, keys ...string) {
+	<tr>
+		for _, key := range keys {
+			<th scope="col">{ T(lang, key) }</th>
+		}
+	</tr>
+}
+
+// fsCell renders one plain mapping cell.
+templ fsCell(class, text string) {
+	<td class={ class }>{ text }</td>
+}
+
+// fsOwners names a line's owners, or says nobody is mapped to it.
+func fsOwners(row AdminFSLineRow, lang Lang) string {
+	if len(row.Owners) == 0 {
+		return T(lang, "admin.fs.unowned")
+	}
+	return strings.Join(row.Owners, ", ")
+}
+
+// fsPassword says whether the line's SIP password file is provisioned
+// and, when it is, where it lives (a path, never the secret).
+func fsPassword(row AdminFSLineRow, lang Lang) string {
+	if !row.HasPasswordFile {
+		return T(lang, "admin.fs.passwordNo")
+	}
+	return T(lang, "admin.fs.passwordYes") + " (" + row.PasswordFileHint + ")"
 }

@@ -32,21 +32,23 @@ const (
 	snapshotReadPressureThreshold = 50
 )
 
-// threadSnapshotStrategy is the resolved D8 strategy: EveryNEvents OR
-// read-pressure, whichever fires first (miswires — non-positive N or a
-// bad threshold — panic loudly at boot).
-var threadSnapshotStrategy = func() snapshot.SnapshotStrategy {
-	every, err := snapshot.EveryNEvents(snapshotEveryNEvents)
+// boundedSnapshotStrategy is the shared shape: EveryNEvents OR
+// read-pressure, whichever fires first (a non-positive N or a bad
+// threshold panics loudly at boot).
+func boundedSnapshotStrategy(aggregate string, everyN, readPressure int) snapshot.SnapshotStrategy {
+	every, err := snapshot.EveryNEvents(everyN)
 	if err != nil {
-		panic(fmt.Sprintf("cqrs: thread snapshot strategy: %v", err))
+		panic(fmt.Sprintf("cqrs: %s snapshot strategy: %v", aggregate, err))
 	}
-	rp, err := snapshot.NewReadPressure(snapshotReadPressureThreshold,
-		snapshot.WithInnerStrategy(every))
+	rp, err := snapshot.NewReadPressure(readPressure, snapshot.WithInnerStrategy(every))
 	if err != nil {
-		panic(fmt.Sprintf("cqrs: thread snapshot strategy: %v", err))
+		panic(fmt.Sprintf("cqrs: %s snapshot strategy: %v", aggregate, err))
 	}
 	return rp
-}()
+}
+
+// threadSnapshotStrategy is the resolved D8 strategy (the A38 perf numbers above).
+var threadSnapshotStrategy = boundedSnapshotStrategy("thread", snapshotEveryNEvents, snapshotReadPressureThreshold)
 
 // RegisterThreads wires the thread aggregate into a System (D8: the
 // conservative snapshot strategy bounds the id-list fold cost of

@@ -10,6 +10,7 @@ import (
 	errorfamilytest "github.com/larsartmann/go-error-family/errorfamilytest"
 
 	"github.com/larsartmann/go-cqrs-lite/event/v4"
+	"github.com/larsartmann/go-cqrs-lite/id/v4"
 
 	"github.com/larsartmann/go-error-family"
 
@@ -447,5 +448,38 @@ func TestNoteSearchBodiesDeleteRemovesFromCorpus(t *testing.T) {
 	}
 	if len(hits) != 0 {
 		t.Fatalf("deleted slot must leave the search corpus: %+v", hits)
+	}
+}
+
+// TestNoteStreamSnapshotsBoundTheFold pins the call-notes snapshot
+// strategy on a REAL system: once an owner's stream passes the
+// EveryNEvents bound the snapshot store holds the owner stream, so a
+// later save folds the snapshot plus a short tail instead of decoding
+// every event the owner ever wrote.
+func TestNoteStreamSnapshotsBoundTheFold(t *testing.T) {
+	sys := bootDomainSystem(t, t.TempDir(), NotesDomainDecl())
+	notes := NewNotes(sys)
+	ctx := context.Background()
+	owner := mustExt(t, "1001")
+	streamID, err := id.ParseStreamID("1001")
+	if err != nil {
+		t.Fatalf("parse stream id: %v", err)
+	}
+	ref := id.NewStreamRef(NotesStreamType, streamID)
+
+	if snap, err := sys.SnapshotStore().Load(ctx, ref); err != nil || snap != nil {
+		t.Fatalf("a fresh owner stream must carry no snapshot: %v %+v", err, snap)
+	}
+	for i := range 201 {
+		if _, err := notes.Set(ctx, owner, fmt.Sprintf("call-%03d", i), "note"); err != nil {
+			t.Fatalf("Set note %d: %v", i, err)
+		}
+	}
+	snap, err := sys.SnapshotStore().Load(ctx, ref)
+	if err != nil || snap == nil {
+		t.Fatalf("an owner stream past the bound must hold a snapshot: %v %+v", err, snap)
+	}
+	if snap.Version < 200 {
+		t.Fatalf("the snapshot must cover at least the first 200 events, got version %d", snap.Version)
 	}
 }

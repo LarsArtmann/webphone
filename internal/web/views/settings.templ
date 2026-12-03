@@ -140,16 +140,16 @@ templ SettingsPanel(props SettingsPanelProps) {
 					<span class="wp-admin-chip">{ T(props.Lang, "admin.users.admin") }</span>
 				}
 			</p>
-			for _, line := range props.Account.Lines {
-				<div class="wp-row wp-account-line">
-					<span class="wp-thread-text">
-						{ line.Name }
-					</span>
-					if line.Active {
-						<span class="wp-muted">{ " · " + T(props.Lang, "settings.account.active") }</span>
-					}
-				</div>
-			}
+			<ul class="wp-account-lines">
+				for _, line := range props.Account.Lines {
+					<li class="wp-account-line">
+						<span class="wp-thread-text">{ line.Name }</span>
+						if line.Active {
+							<span class="wp-chip wp-account-active">{ T(props.Lang, "settings.account.active") }</span>
+						}
+					</li>
+				}
+			</ul>
 		</div>
 		<h3 class="wp-settings-head">{ T(props.Lang, "settings.group.prefs") }</h3>
 		@SnippetsSection(props.Snippets, props.Lang)

@@ -939,8 +939,8 @@ def journey_line_switcher(driver, base: str, c: Check) -> None:
     options = select.find_elements("css selector", "option")
     labels = [opt.text.strip() for opt in options]
     c.ok(
-        "J-switch renders one option per owned line (DID · extension)",
-        len(options) == 2 and all("·" in label for label in labels),
+        "J-switch renders one option per owned line, labelled by number only",
+        len(options) == 2 and all(label.startswith("+") for label in labels),
         f"labels={labels}",
     )
     current = select.get_attribute("value")

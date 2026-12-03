@@ -81,6 +81,10 @@ type noteSlot struct {
 	UpdatedAt   int64 // unix seconds — the view's numeric order
 }
 
+// notesSnapshotStrategy bounds the owner-stream fold (every note.save re-decoded
+// the WHOLE owner stream: 94.6 s per 2 000 dispatches); 200 is the thread bound.
+var notesSnapshotStrategy = boundedSnapshotStrategy("call-notes", 200, snapshotReadPressureThreshold)
+
 // notesState is the owner's note slots keyed by call id.
 type notesState struct {
 	Slots map[string]noteSlot
@@ -209,7 +213,7 @@ func RegisterNotes(sys *system.System) error {
 	if err := system.RegisterDecider[notesState](sys, NotesStreamType, decider.Decider[notesState]{
 		Initial: notesState{}.initial(),
 		Apply:   decider.StrictApply(applyNotesState, notesStreamEventTypes),
-	}); err != nil {
+	}, system.WithSnapshotStrategy(notesSnapshotStrategy)); err != nil {
 		return errorfamily.WrapInfrastructuref(err, "cqrs.note_register", "register notes decider")
 	}
 	if err := system.RegisterCommand[*SaveCallNote, notesState](sys, "note.save",

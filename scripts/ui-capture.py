@@ -401,6 +401,10 @@ JS_CALLOUT_KEYS_VISIBLE = """
 return (() => {
   const out = [];
   for (const key of document.querySelectorAll(".call-card .wp-call-controls button")) {
+    // A control the state hides on purpose (Mute, Keypad, Transfer,
+    // Hold while the call is still being set up) is not starved; only
+    // a RENDERED control owes the thumb-sized box.
+    if (key.hidden || getComputedStyle(key).display === "none") continue;
     const r = key.getBoundingClientRect();
     if (r.width < 24 || r.height < 24) out.push(`control ${key.getAttribute("aria-label") || key.className} is ${Math.round(r.width)}x${Math.round(r.height)}px`);
   }
