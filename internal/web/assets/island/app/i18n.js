@@ -371,10 +371,8 @@ export const I18N = {
         ? "Zu viele Anfragen"
         : `Zu viele Anfragen — erneuter Versuch in ${seconds}s`,
     lineSwitchLabel: "Linie",
-    switchBlockedByCall:
-      "Anruf beenden, bevor die Linie gewechselt wird.",
-    switchFailed: (status) =>
-      `Linien-Wechsel fehlgeschlagen (HTTP ${status}).`,
+    switchBlockedByCall: "Anruf beenden, bevor die Linie gewechselt wird.",
+    switchFailed: (status) => `Linien-Wechsel fehlgeschlagen (HTTP ${status}).`,
     switchDone: (line) => `Auf Linie ${line} gewechselt.`,
     cooldownNotice: (lastAgo, left) =>
       lastAgo === "now"
