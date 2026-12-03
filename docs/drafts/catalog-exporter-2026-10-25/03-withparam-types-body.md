@@ -7,6 +7,7 @@ go-cqrs-lite catalog/v4 v4.9.0, consumer LarsArtmann/webphone (2026-10-24 train)
 `message_config.go:153` (v4.9.0):
 
 ```go
+// skip-validate
 func WithParam(name, location, description string, required bool) MessageOption {
 ```
 

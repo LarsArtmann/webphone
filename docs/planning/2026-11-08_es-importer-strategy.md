@@ -26,6 +26,7 @@ Folds must order by PAYLOAD stamps (`created_at`, `last_activity_at`, `At`), nev
 ## 3. The importer shape (one per aggregate phase, `internal/migrate`)
 
 ```go
+// skip-validate
 // RunDialImport: reads readmodels.db rows (OLD engine, read-only), tail-syncs
 // synthetic events into system.db, awaits projection catch-up, diffs, flags.
 func RunDialImport(ctx, old *readmodels.Engine, sys *system.System, flags FlagSink, log) error

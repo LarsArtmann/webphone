@@ -27,6 +27,7 @@ Source at `fbd3b1a8`:
   or the queue; there is no final drain:
 
   ```go
+  // skip-validate
   // pma-daemon/batch.go, batchLoop
   case <-s.ctx.Done():
       return

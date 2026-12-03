@@ -13,6 +13,7 @@ commit today.
 flagged, but the same closure opens with the guard:
 
 ```go
+// skip-validate
 flush := func() {
     if current == nil {
         return

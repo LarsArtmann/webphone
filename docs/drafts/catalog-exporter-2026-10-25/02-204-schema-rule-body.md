@@ -7,6 +7,7 @@ go-cqrs-lite catalog/v4 v4.9.0, consumer LarsArtmann/webphone (2026-10-24 train)
 `validate.go:170-176` (v4.9.0):
 
 ```go
+// skip-validate
 for _, resp := range msg.Responses {
 	if len(resp.StatusCode) == 3 && resp.StatusCode[0] == '2' && resp.Schema == nil {
 		violations = append(violations, Violation{ ... "2xx response has no body schema" })

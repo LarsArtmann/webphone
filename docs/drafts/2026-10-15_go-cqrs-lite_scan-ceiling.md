@@ -10,6 +10,7 @@
 `metaengine/v4@v4.19.0`, `typed_reader_scan.go:16`:
 
 ```go
+// skip-validate
 func (r *TypedReader[V]) Scan(ctx context.Context, opts ...ScanOption) ([]V, error) {
 ```
 

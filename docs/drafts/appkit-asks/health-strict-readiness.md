@@ -17,6 +17,7 @@ That is the right default, but some deployments need a SECOND, stricter readines
 An option to expose a strict readiness route beside the graded surfaces, e.g.:
 
 ```go
+// skip-validate
 appkithealth.New(probe,
     appkithealth.WithProbeRoutes(...),
     appkithealth.WithStrictReadiness("/healthz"), // 503 on ANY failure; graded view unchanged

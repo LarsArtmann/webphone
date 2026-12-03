@@ -50,6 +50,7 @@ The 40ms sleeps guard 20-40ms TTLs: a loaded CI runner that delays the test goro
 One field, defaulted in the constructor, keeps every existing call site working:
 
 ```go
+// skip-validate
 type MemoryStore struct {
     // ...
     now func() time.Time

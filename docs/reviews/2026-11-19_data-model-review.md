@@ -222,6 +222,7 @@ Two positional bools at the auth front door's only consumer section — the exac
 transposed call compiles and swaps which sign-in method is the disclosure's primary.
 
 ```go
+// skip-validate
 type LoginExtra struct { Primary, SSO bool }
 templ LoginPageExtra(x LoginExtra)
 // call site: views.LoginPageExtra(views.LoginExtra{Primary: !passkeyOn, SSO: deps.SSO != nil})
@@ -269,6 +270,7 @@ package, where the repo's own pattern (parse once at the door, carry the brand) 
 make it structural:
 
 ```go
+// skip-validate
 // config.Load mints, the join consumes brands:
 identities      map[domain.Extension]string // DID verbatim (11-18 ruling: display-verbatim)
 passwordFiles   map[domain.Extension]string
@@ -292,6 +294,7 @@ compiles and journals wrong (language is rendered as a label). Under the 11-11 r
 payload value object mirroring the domain fact it becomes:
 
 ```go
+// skip-validate
 type ReviewDraft struct {
     State      domain.ReviewState
     DraftID    string // foreign (agent-side id) — stays raw, BD003 class
