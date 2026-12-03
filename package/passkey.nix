@@ -37,11 +37,14 @@ let
     (cfg.settings.auth.extension_password_files or { })
     // (cfg.settings.auth.passkey.extension_password_files or { });
   passkeyMappedExtensions = lib.unique (
-    lib.concatMap (user: user.extensions or [ ]) (lib.attrValues passkeyUsers)
+    lib.concatMap (lib.lineExtensions (cfg.settings.identities or { })) (lib.attrValues passkeyUsers)
   );
   passkeyMissingPasswordFiles = lib.filter (
     ext: (passkeyPasswordFiles.${ext} or "") == ""
   ) passkeyMappedExtensions;
+  passkeyUnresolvedNumbers = lib.concatMap (lib.unresolvedNumbers (cfg.settings.identities or { })) (
+    lib.attrValues passkeyUsers
+  );
 in
 {
   options.services.webphone.passkey = {
@@ -82,6 +85,15 @@ in
           settings.auth.passkey.rp_id and rp_origins must resolve. Enable
           caddy to derive them from caddy.hostName, or set both explicitly
           behind an external front.
+        '';
+      }
+      {
+        assertion = passkeyUnresolvedNumbers == [ ];
+        message = ''
+          services.webphone.passkey: every number in settings.auth.users must
+          be presented by an identity (settings.identities) — (unknown:
+          ${lib.concatStringsSep ", " passkeyUnresolvedNumbers}). The app
+          refuses to boot on it.
         '';
       }
       {

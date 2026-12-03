@@ -19,7 +19,7 @@
 let
   cfg = config.services.webphone;
 
-  inherit (import ./lib.nix { inherit lib; }) bareHTTPS;
+  inherit (import ./lib.nix { inherit lib; }) bareHTTPS lineExtensions unresolvedNumbers;
 
   # The secret is handed to systemd as a credential; systemd exposes
   # credentials at $CREDENTIALS_DIRECTORY, which is the unit's
@@ -47,11 +47,14 @@ let
     (cfg.settings.auth.extension_password_files or { })
     // (cfg.settings.auth.passkey.extension_password_files or { });
   oauth2MappedExtensions = lib.unique (
-    lib.concatMap (user: user.extensions or [ ]) (lib.attrValues oauth2Users)
+    lib.concatMap (lib.lineExtensions (cfg.settings.identities or { })) (lib.attrValues oauth2Users)
   );
   oauth2MissingPasswordFiles = lib.filter (
     ext: (oauth2PasswordFiles.${ext} or "") == ""
   ) oauth2MappedExtensions;
+  oauth2UnresolvedNumbers = lib.concatMap (lib.unresolvedNumbers (cfg.settings.identities or { })) (
+    lib.attrValues oauth2Users
+  );
 
   # A typed OIDC config derives passkey mode in the app (the shared
   # users map feeds both modes), which then DEMANDS rp_id/rp_origins.
@@ -232,6 +235,15 @@ in
             which the app derives passkey mode from — settings.auth.passkey.rp_id
             and rp_origins must resolve. Enable caddy to derive them from
             caddy.hostName, or set both explicitly behind an external front.
+          '';
+        }
+        {
+          assertion = oauth2UnresolvedNumbers == [ ];
+          message = ''
+            services.webphone.oauth2: every number in settings.auth.users must
+            be presented by an identity (settings.identities) — (unknown:
+            ${lib.concatStringsSep ", " oauth2UnresolvedNumbers}). The app
+            refuses to boot on it.
           '';
         }
         {
