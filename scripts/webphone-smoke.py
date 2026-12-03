@@ -2676,6 +2676,115 @@ class _FakeAgentHandler(http.server.BaseHTTPRequestHandler):
         pass
 
 
+def numberlogin_scenario(binary: str, workdir: str) -> int:
+    """Login by LINE NUMBER end to end (number-first lines, owner ruling
+    2026-12-02): the break-glass form's number resolves through the
+    identities map to the extension that registers it, the shell shows
+    the number alone, and a config presenting one number on two lines
+    refuses the boot (a login by number could not say which line binds).
+    """
+    c = Check()
+
+    def write_config(name: str, identities: dict[str, str]) -> tuple[str, int]:
+        port = free_port()
+        cfg = {
+            "addr": f"127.0.0.1:{port}",
+            "data_dir": f"{workdir}/data-{name}",
+            "gateway": {"webhook_secret": "test-secret"},  # nosec B105 - fixture secret for the self-booted smoke server
+            "identities": identities,
+        }
+        cfg_path = f"{workdir}/config-{name}.json"
+        with open(cfg_path, "w", encoding="utf-8") as fh:
+            json.dump(cfg, fh)
+        return cfg_path, port
+
+    def boot_env(cfg_path: str) -> dict[str, str]:
+        env = dict(os.environ)
+        env["WEBPHONE_CONFIG"] = cfg_path
+        return env
+
+    cfg_path, port = write_config(
+        "numberlogin", {"1001": "+49 30 12345678", "1002": "+49 30 87654321"}
+    )
+    srv = subprocess.Popen(  # nosec B603 - argv-list (no shell) launch of the local binary under test
+        [binary], env=boot_env(cfg_path), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL
+    )
+    base = f"http://127.0.0.1:{port}"
+    try:
+        deadline = time.monotonic() + TIMEOUT
+        while time.monotonic() < deadline:
+            try:
+                urllib.request.urlopen(base + "/healthz", timeout=1).read()  # nosec B310 - readiness probe of the local server under test
+                break
+            except OSError:
+                time.sleep(0.1)
+        else:
+            raise RuntimeError("numberlogin scenario: server did not become ready")
+
+        def login(typed: str) -> tuple[bool, str]:
+            s = Smoke(base)
+            status, body, _ = s.request(
+                "POST",
+                "/api/session",
+                json.dumps({"extension": typed, "password": "pw"}).encode(),  # nosec B106 - fixture password for the loopback server
+                "application/json",
+            )
+            if status != 201:
+                return False, f"status {status}"
+            return s.adopt_csrf(), body.decode("utf-8", "replace")
+
+        for typed, want in (
+            ("+49 30 12345678", "1001"),
+            ("+493012345678", "1001"),
+            ("4930 12345678", "1001"),
+            ("+49 30 87654321", "1002"),
+            ("1002", "1002"),
+        ):
+            ok, detail = login(typed)
+            c.ok(f"numberlogin: {typed} signs in", ok, detail)
+            if ok:
+                bound = json.loads(detail).get("extension")
+                c.ok(f"numberlogin: {typed} binds {want}", bound == want, f"bound {bound}")
+        c.ok("numberlogin: bare digits of a line stay the extension door", login("1001")[0], "login by extension refused")
+
+        ok, detail = login("+49 30 12345678")
+        s = Smoke(base)
+        s.adopt_csrf()
+        status, page, _ = s.request("GET", "/")
+        c.ok(
+            "numberlogin: header shows the number alone",
+            status == 200 and b'wp-signed-in-did">+49 30 12345678<' in page,
+            page[:200].decode("utf-8", "replace") if status != 200 else "signed-in pill lacks the number",
+        )
+        c.ok(
+            "numberlogin: unknown number is refused",
+            not login("+49 30 00000000")[0],
+            "an unknown number minted a session",
+        )
+    finally:
+        srv.terminate()
+        try:
+            srv.wait(timeout=5)
+        except subprocess.TimeoutExpired:
+            srv.kill()
+
+    dup_path, dup_port = write_config(
+        "numberlogin-dup", {"1001": "+49 30 12345678", "1002": "+49 30 12345678"}
+    )
+    dup = subprocess.run(  # nosec B603 - argv-list (no shell) run of the boot-failure probe under test
+        [binary], env=boot_env(dup_path), capture_output=True, text=True, check=False, timeout=30
+    )
+    c.ok(
+        "numberlogin: one number on two lines refuses the boot",
+        dup.returncode == 1 and "12345678" in dup.stderr + dup.stdout,
+        f"rc {dup.returncode}: {(dup.stderr + dup.stdout).strip()[:200]}",
+    )
+    print(f"numberlogin scenario: {c.passed} passed, {len(c.failures)} failed")
+    for failure in c.failures:
+        print(f"  FAILED: {failure}")
+    return 1 if c.failures else 0
+
+
 def _start_fake_agent() -> tuple[str, Callable[[], None]]:
     _FakeAgentHandler.hits = []
     _FakeAgentHandler.counter = 0
@@ -3163,6 +3272,7 @@ def main() -> int:
         rc = max(rc, boot_failure_scenario(binary, workdir, free_port()))
         rc = max(rc, asr_scenario(binary, workdir))
         rc = max(rc, dialgate_scenario(binary, workdir))
+        rc = max(rc, numberlogin_scenario(binary, workdir))
         rc = max(rc, agent_scenario(binary, workdir))
         rc = max(rc, faxcap_scenario(binary, workdir))
         rc = max(rc, metrics_scenario(binary, workdir))
