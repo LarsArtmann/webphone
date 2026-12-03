@@ -24,6 +24,13 @@ front matter does not carry their history (one home per fact, per the rule above
 - [ ] **P1 CRM probe cadence + recorder (plan T07, T08)**: the dashboard probes the CRM three times per second today; success memo 10 s and one row; DI audit plugin as go-health recorder.
 - [ ] **P2 cross-repo + upstream (plan T12, T13)**: the stack's nginx serves the probes publicly — `limit_req` + 503-body scrub or a loopback fence (owner call); go-cqrs-lite ask draft: backlog-aware projection staleness.
 
+### 2026-12-03 number-first lines residue (status: docs/status/2026-12-03_06-50_number-first-lines-landed-ci-green-status.md)
+
+- [ ] **A4 pbx-artmann `numbers` migration**: prepare the `hosts/pbx/default.nix` edit + gates-contract pin; deploy only on owner go.
+- [ ] **Stack browser E2E** on the number-first markup (served-markup obligation).
+- [ ] **Deprecation clock for `auth.users.extensions`**: owner names the release that starts rejecting it and whether the boot WARN names that version.
+- [ ] **Track B leftovers**: transfer typeahead, RFC 2833 investigation, dock chip contrast measure.
+
 ### 2026-12-02 leverage train owner rulings (harvested from the 19-09 execution status §f)
 
 - [ ] **T17 derived catalog**: owner rules whether `systemcatalog.DeriveInto` renders a second, internal EventCatalog export; until then one derived catalog ships.
