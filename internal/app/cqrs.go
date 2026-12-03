@@ -237,7 +237,9 @@ func newCqrs(cfg config.Config, log *slog.Logger, domain system.DomainConfig) (*
 	}
 	if obs != nil {
 		if err := obs.install(sys); err != nil {
-			_ = obs.Shutdown(ctx)
+			if shutdownErr := obs.Shutdown(ctx); shutdownErr != nil {
+				log.Warn("observability shutdown after a failed install", "error", shutdownErr)
+			}
 			return nil, fail(err)
 		}
 	}

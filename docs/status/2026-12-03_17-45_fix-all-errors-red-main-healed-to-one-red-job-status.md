@@ -151,15 +151,15 @@ report covers ONLY this session's run. It stops mid-train on the owner's "WAIT H
 
 <!-- check-rows:ledger -->
 
-| #  | Row                                                                                           | Verdict |
-| -- | --------------------------------------------------------------------------------------------- | ------- |
-| 1  | Strike six live status rows with this session's evidence (watch run 46672137634, flake check) | TODO    |
-| 2  | Push `34a2e0c7`/`d68883c6` + strikes; CI to green via `scripts/ci-verdict.sh`                 | TODO    |
-| 3  | Full `buildflow --fix` re-measure after the hash fix                                          | TODO    |
-| 4  | `AGENTS.md` under the 220-line cap (move content to docs/)                                    | TODO    |
-| 5  | Stale appkit sentence in `AGENTS.md` (asks shipped on master, floor lowered)                  | TODO    |
-| 6  | File upstream: nix-hash-fix placeholder/atomic-write defect                                   | TODO    |
-| 7  | CHANGELOG `[Unreleased]` lines for the script code-path changes                               | TODO    |
-| 8  | Owner: go-appkit re-rule once a tag contains `7adc8f3`                                        | TODO    |
-| 9  | Find and exclude the formatter that reflows `docs/contracts/**`                               | TODO    |
-| 10 | Remove `/tmp/wp-head` worktree                                                                | TODO    |
+| #  | Row                                                                                               | Verdict                                                                                                          |
+| -- | ------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| 1  | ~~Strike six live status rows with this session's evidence (watch run 46672137634, flake check)~~ | done 2026-12-03 — struck 2026-12-03 (daemon commit `ead9358f`); audit-all 85 → 80                                |
+| 2  | ~~Push `34a2e0c7`/`d68883c6` + strikes; CI to green via `scripts/ci-verdict.sh`~~                 | done 2026-12-03 — pushed `b0f08bbd`; `scripts/ci-verdict.sh` GREEN                                               |
+| 3  | ~~Full `buildflow --fix` re-measure after the hash fix~~                                          | done 2026-12-03 — 2026-12-03: 79/85 steps, the one error finding fixed, seven lint findings cleared (`0911e9a8`) |
+| 4  | ~~`AGENTS.md` under the 220-line cap (move content to docs/)~~                                    | done 2026-12-03 — 219 lines (`a0862ff8`, `263f528f`)                                                             |
+| 5  | ~~Stale appkit sentence in `AGENTS.md` (asks shipped on master, floor lowered)~~                  | done 2026-12-03 — updated in `a0862ff8` (v0.13.1, asks closed on untagged `7adc8f3`)                             |
+| 6  | File upstream: nix-hash-fix placeholder/atomic-write defect                                       | TODO                                                                                                             |
+| 7  | ~~CHANGELOG `[Unreleased]` lines for the script code-path changes~~                               | done 2026-12-03 — `d0e1fea1`                                                                                     |
+| 8  | Owner: go-appkit re-rule once a tag contains `7adc8f3`                                            | TODO                                                                                                             |
+| 9  | Find and exclude the formatter that reflows `docs/contracts/**`                                   | TODO                                                                                                             |
+| 10 | ~~Remove `/tmp/wp-head` worktree~~                                                                | done 2026-12-03 — worktree removed 2026-12-03                                                                    |

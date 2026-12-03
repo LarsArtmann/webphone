@@ -152,7 +152,7 @@ landed, for a reason that is not this train's.
 | 26 | Trash the `/tmp` leftovers (`wp-train`, `w3keep`, helper scripts, logs)                                                                      | last step              |
 | 27 | Owner: public-probe decision (limit_req + scrub vs loopback fence)                                                                           | §g question 1          |
 | 28 | Owner: revocation blind window acceptance or memo-only-on-dashboard                                                                          | §g question 2          |
-| 29 | Owner: file the upstream asks or keep drafts                                                                                                 | §g question 3          |
+| ~~29~~ | ~~Owner: file the upstream asks or keep drafts~~ → owner call, open — the two drafts live in `docs/drafts/cqrs-lite-asks/` (backlog-aware projection staleness, 2026-12-03) and are tracked by TODO_LIST; filing stays the owner's | §g question 3          |
 | 30 | Foreign: the 06-50 number-first-lines report is dprint-unformatted with 1 unharvested §f item (audit-all 83 > 82)                            | fix-forward, untouched |
 
 ## g) Questions I cannot answer from the repo

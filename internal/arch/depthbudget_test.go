@@ -74,8 +74,12 @@ var depthBudgetNames = map[string]depthCeiling{
 	// cqrs-composition file, not a package split. 1960 -> 2010 on
 	// 2026-12-02: auditlog.go (the DI audit plugin's injector
 	// constructor; the injector lives ONLY here, so the hook cannot
-	// live anywhere else) rides with its feature.
-	"app": {loc: 2010, exports: 40},
+	// live anywhere else) rides with its feature. 2010 -> 1920 on
+	// 2026-12-03: the identity config→runtime adapters (passkey, SSO,
+	// admin; the ONE auth.users join) moved OUT to the leaf package
+	// authwiring — they are pure config translation, need no injector,
+	// and cmd/webphone calls them too. Measured 1911.
+	"app": {loc: 1920, exports: 40},
 	// One struct, one loader, per-section validation: every optional
 	// seam adds its section + its validator (asr, push, chat, dial,
 	// lens…). Named pin 2026-11-21 at the lens seam (1532 measured),
