@@ -2707,7 +2707,10 @@ def numberlogin_scenario(binary: str, workdir: str) -> int:
         "numberlogin", {"1001": "+49 30 12345678", "1002": "+49 30 87654321"}
     )
     srv = subprocess.Popen(  # nosec B603 - argv-list (no shell) launch of the local binary under test
-        [binary], env=boot_env(cfg_path), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL
+        [binary],
+        env=boot_env(cfg_path),
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
     )
     base = f"http://127.0.0.1:{port}"
     try:
@@ -2744,8 +2747,16 @@ def numberlogin_scenario(binary: str, workdir: str) -> int:
             c.ok(f"numberlogin: {typed} signs in", ok, detail)
             if ok:
                 bound = json.loads(detail).get("extension")
-                c.ok(f"numberlogin: {typed} binds {want}", bound == want, f"bound {bound}")
-        c.ok("numberlogin: the bare extension still signs in", login("1001")[0], "login by extension refused")
+                c.ok(
+                    f"numberlogin: {typed} binds {want}",
+                    bound == want,
+                    f"bound {bound}",
+                )
+        c.ok(
+            "numberlogin: the bare extension still signs in",
+            login("1001")[0],
+            "login by extension refused",
+        )
 
         ok, detail = login("+49 30 12345678")
         s = Smoke(base)
@@ -2754,7 +2765,9 @@ def numberlogin_scenario(binary: str, workdir: str) -> int:
         c.ok(
             "numberlogin: header shows the number alone",
             status == 200 and b'wp-signed-in-did">+49 30 12345678<' in page,
-            page[:200].decode("utf-8", "replace") if status != 200 else "signed-in pill lacks the number",
+            page[:200].decode("utf-8", "replace")
+            if status != 200
+            else "signed-in pill lacks the number",
         )
         c.ok(
             "numberlogin: unknown number is refused",
@@ -2772,7 +2785,12 @@ def numberlogin_scenario(binary: str, workdir: str) -> int:
         "numberlogin-dup", {"1001": "+49 30 12345678", "1002": "+49 30 12345678"}
     )
     dup = subprocess.run(  # nosec B603 - argv-list (no shell) run of the boot-failure probe under test
-        [binary], env=boot_env(dup_path), capture_output=True, text=True, check=False, timeout=30
+        [binary],
+        env=boot_env(dup_path),
+        capture_output=True,
+        text=True,
+        check=False,
+        timeout=30,
     )
     c.ok(
         "numberlogin: one number on two lines refuses the boot",
