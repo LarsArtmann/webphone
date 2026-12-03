@@ -21,6 +21,11 @@ type AdminPanelProps struct {
 	// Numbers is the line inventory: the union of the identities feed
 	// and the mapped extensions.
 	Numbers []AdminNumberRow
+	// FSLines is the ONE place the product shows a PBX extension beside
+	// its number: the FreeSWITCH mapping table (number-first, owner
+	// ruling 2026-12-02 — everywhere else the extension is an opaque
+	// handle).
+	FSLines []AdminFSLineRow
 	// Threads is the cross-owner conversation inventory, newest first
 	// (archived threads included, badged).
 	Threads []readmodels.ThreadSummary
@@ -62,9 +67,9 @@ type AdminUserRow struct {
 
 // AdminLine is one owned line rendered as a labeled chip: Name is the
 // line's human-facing name (DID when declared, the bare extension
-// otherwise — authmap.Line.Display, the ONE fallback rule), Extension
-// rides as the secondary label only when the name is not already it,
-// so a DID-less line never repeats itself.
+// otherwise — authmap.Line.Display, the ONE fallback rule). Extension
+// is the opaque handle the FreeSWITCH table maps; the chips render the
+// number alone.
 type AdminLine struct {
 	Name      string
 	Extension string
@@ -97,12 +102,18 @@ func adminNumberMeta(number AdminNumberRow, lang Lang) string {
 // adminLineChip is the ONE chip rendering both inventories share —
 // a line reads as its number everywhere it is named.
 templ adminLineChip(line AdminLine) {
-	<span class="wp-admin-line">
-		{ line.Name }
-		if line.Extension != line.Name {
-			<span class="wp-muted">{ " · " + line.Extension }</span>
-		}
-	</span>
+	<span class="wp-admin-line">{ line.Name }</span>
+}
+
+// AdminFSLineRow is one row of the FreeSWITCH mapping table: the
+// number, the PBX extension that registers it, who owns it, and
+// whether the operator provisioned a SIP password file for it.
+type AdminFSLineRow struct {
+	Number           string
+	Extension        string
+	Owners           []string
+	HasPasswordFile  bool
+	PasswordFileHint string
 }
 
 // AdminCallRow is one transcribed call across owners: the TranscriptGroup
@@ -183,6 +194,47 @@ templ AdminPanel(props AdminPanelProps) {
 				if meta := adminNumberMeta(number, props.Lang); meta != "" {
 					<span class="wp-thread-text"><span class="wp-muted">{ meta }</span></span>
 				}
+			</div>
+		}
+		<h3 class="wp-settings-head" id="wp-admin-fs-lines">{ T(props.Lang, "admin.fs.title") }</h3>
+		<p class="wp-muted">{ T(props.Lang, "admin.fs.subtitle") }</p>
+		if len(props.FSLines) == 0 {
+			<p class="wp-empty">{ T(props.Lang, "admin.numbers.empty") }</p>
+		} else {
+			<div class="wp-table-wrap">
+				<table class="wp-table wp-admin-fs-table">
+					<thead>
+						<tr>
+							<th scope="col">{ T(props.Lang, "admin.fs.number") }</th>
+							<th scope="col">{ T(props.Lang, "admin.fs.extension") }</th>
+							<th scope="col">{ T(props.Lang, "admin.fs.owner") }</th>
+							<th scope="col">{ T(props.Lang, "admin.fs.password") }</th>
+						</tr>
+					</thead>
+					<tbody>
+						for _, row := range props.FSLines {
+							<tr class="wp-admin-fs-line" id={ "wp-admin-fs-" + row.Extension }>
+								<td class="wp-admin-fs-number">{ row.Number }</td>
+								<td class="wp-admin-fs-extension">{ row.Extension }</td>
+								<td class="wp-admin-fs-owners">
+									if len(row.Owners) == 0 {
+										<span class="wp-muted">{ T(props.Lang, "admin.fs.unowned") }</span>
+									} else {
+										{ strings.Join(row.Owners, ", ") }
+									}
+								</td>
+								<td class="wp-admin-fs-password">
+									if row.HasPasswordFile {
+										{ T(props.Lang, "admin.fs.passwordYes") }
+										<span class="wp-muted">{ " " + row.PasswordFileHint }</span>
+									} else {
+										<span class="wp-muted">{ T(props.Lang, "admin.fs.passwordNo") }</span>
+									}
+								</td>
+							</tr>
+						}
+					</tbody>
+				</table>
 			</div>
 		}
 		<h3 class="wp-settings-head" id="wp-admin-threads">{ T(props.Lang, "admin.threads.title") }</h3>

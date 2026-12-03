@@ -242,6 +242,14 @@ func (h *handlers) fillAdminIdentity(r *http.Request, props *views.AdminPanelPro
 			DID:   number.DID,
 			Users: number.Users,
 		})
+		passwordFile, hasPasswordFile := h.deps.Admin.PasswordFile(number.Extension)
+		props.FSLines = append(props.FSLines, views.AdminFSLineRow{
+			Number:           line.Display(),
+			Extension:        number.Extension.String(),
+			Owners:           number.Users,
+			HasPasswordFile:  hasPasswordFile && passwordFile != "",
+			PasswordFileHint: passwordFile,
+		})
 	}
 }
 

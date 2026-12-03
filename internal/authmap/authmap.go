@@ -191,6 +191,18 @@ func (m *Ownership) Users() []User {
 	return out
 }
 
+// PasswordFile names the operator-managed file a line's directory
+// password is read from; false when the line has none (an identity
+// nobody is mapped to). Presence only — the admin mapping table shows
+// THAT a password is provisioned, never the secret.
+func (m *Ownership) PasswordFile(extension domain.Extension) (string, bool) {
+	if m == nil {
+		return "", false
+	}
+	file, ok := m.passwordFiles[extension.String()]
+	return file, ok && file != ""
+}
+
 // SIPPassword reads the line's directory password from its
 // operator-managed file — at login time, never cached, so rotation via
 // the secrets pipeline takes effect on the next login. Empty or

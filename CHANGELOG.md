@@ -9,6 +9,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Lines are phone numbers (Track A)**: `auth.users` accounts declare
+  their lines by NUMBER (`numbers: ["+49 …"]`, resolved through
+  `identities` at load; `extensions` is deprecated with a boot warning
+  and the two keys never mix on one account); the break-glass login takes
+  the number as well as the extension; the header, Settings' "My
+  account", the island line switcher and the admin chips show the number
+  alone; the Admin tab gains the "FreeSWITCH lines" table — the one
+  place a PBX extension is shown (number, extension, owner, password
+  file provisioned). One number on two extensions refuses the boot.
+- **Call-state surfaces in the visual harness**: `ui-capture.py` shoots
+  eight live call states (ringing, established, keypad, transfer, dock,
+  ended, incoming, incoming queue) through the booted island itself, and
+  every strict run now pins geometry (no horizontal overflow; call keys
+  and controls sized), which caught the ASR transcript tools starving
+  the call card's icon keys and the mobile header overflowing at 390px.
 - **Route listing**: `GET /endpoints` answers every pattern the mux
   serves (JSON or an HTML table by `Accept`). Each registration now
   mounts and records itself through one declaration (`routeTable` over

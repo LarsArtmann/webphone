@@ -138,7 +138,7 @@ next request). Every other session, anonymous included, gets the styled
 
 - `admin-panel` — the Admin tab's panel (`GET /admin`,
   `GET /partials/admin`): read-only cross-line inventory
-- `wp-admin-users`, `wp-admin-numbers`, `wp-admin-threads`,
+- `wp-admin-users`, `wp-admin-numbers`, `wp-admin-fs-lines` (the "FreeSWITCH lines" table; rows `wp-admin-fs-<extension>`), `wp-admin-threads`,
   `wp-admin-faxes`, `wp-admin-calls`, `wp-admin-transcripts` — the five
   section heads (accounts with live-session counts, the numbers
   inventory, every line's conversations, faxes, merged per-line CDRs

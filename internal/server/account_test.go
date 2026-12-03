@@ -103,13 +103,27 @@ func TestAdminUserRowsLabelOwnedLines(t *testing.T) {
 	admin := mintedClient(t, server, sessions, "1001", "boss@example.com")
 	_, body := admin.do(http.MethodGet, "/partials/admin", nil, "")
 	page := string(body)
-	for _, want := range []string{`class="wp-admin-line"`, "+49301111", " · 1001", "+49302222", " · 1002", "1003"} {
+	for _, want := range []string{`class="wp-admin-line"`, "+49301111", "+49302222", "1003"} {
 		if !strings.Contains(page, want) {
 			t.Errorf("admin rows must label lines with their numbers (missing %q):\n%s", want, page)
 		}
 	}
 	if strings.Contains(page, "1003 · 1003") {
 		t.Errorf("a DID-less line must not repeat its extension as its own secondary label:\n%s", page)
+	}
+	// Number-first: the chips never print the PBX extension; the
+	// FreeSWITCH table below is the ONE place it renders.
+	for _, handle := range []string{" · 1001", " · 1002"} {
+		if strings.Contains(page, handle) {
+			t.Errorf("admin chips render the extension handle %q:\n%s", handle, page)
+		}
+	}
+	fs := page[strings.Index(page, "wp-admin-fs-lines"):]
+	fs = fs[:strings.Index(fs, "wp-admin-threads")]
+	for _, want := range []string{`id="wp-admin-fs-1001"`, "+49301111", `class="wp-admin-fs-extension">1001<`, "boss@example.com", "provisioned"} {
+		if !strings.Contains(fs, want) {
+			t.Errorf("the FreeSWITCH lines table must carry %q:\n%s", want, fs)
+		}
 	}
 	// The numbers inventory carries the same labeled chips plus the
 	// no-DID marker for intern's line.

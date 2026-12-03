@@ -383,6 +383,57 @@ SURFACE_MARKERS.update(
     }
 )
 
+# GEOMETRIC pins (2026-12-03): Selenium's .text reports visually-collapsed
+# text too, so a text pin passed while the call card's five icon keys sat
+# at 0px width (starved by the transcript tools in the same row). Each
+# value is JS returning a list of failure sentences; the "*" key runs on
+# every surface. Strict runs only — a remote deployment's own content
+# (a long thread name, real data) is not this harness's to fail.
+JS_NO_HORIZ_OVERFLOW = """
+return (() => {
+  const d = document.documentElement;
+  return d.scrollWidth > d.clientWidth
+    ? [`page overflows horizontally: scrollWidth ${d.scrollWidth} > clientWidth ${d.clientWidth}`]
+    : [];
+})()
+"""
+JS_CALLOUT_KEYS_VISIBLE = """
+return (() => {
+  const out = [];
+  for (const key of document.querySelectorAll(".call-card .wp-call-controls button")) {
+    const r = key.getBoundingClientRect();
+    if (r.width < 24 || r.height < 24) out.push(`control ${key.getAttribute("aria-label") || key.className} is ${Math.round(r.width)}x${Math.round(r.height)}px`);
+  }
+  return out;
+})()
+"""
+JS_KEYPAD_KEYS_SIZED = """
+return (() => {
+  const out = [];
+  const keys = document.querySelectorAll(".call-card .wp-call-key");
+  if (keys.length === 0) return ["keypad has no keys"];
+  for (const key of keys) {
+    const r = key.getBoundingClientRect();
+    if (r.width < 36 || r.height < 36) out.push(`keypad key ${key.textContent.trim()} is ${Math.round(r.width)}x${Math.round(r.height)}px (want >= 36)`);
+  }
+  return out;
+})()
+"""
+GEOMETRY_PINS: dict[str, tuple[str, ...]] = {
+    "*": (JS_NO_HORIZ_OVERFLOW,),
+    "call-ringing": (JS_CALLOUT_KEYS_VISIBLE,),
+    "call-established": (JS_CALLOUT_KEYS_VISIBLE,),
+    "call-transfer": (JS_CALLOUT_KEYS_VISIBLE,),
+    "call-ended": (JS_CALLOUT_KEYS_VISIBLE,),
+    "call-keypad": (JS_KEYPAD_KEYS_SIZED,),
+}
+
+
+def geometry_scripts(name: str) -> list[str]:
+    """The geometry probes a surface owes: its own plus the every-surface set."""
+    return list(GEOMETRY_PINS.get(name, ())) + list(GEOMETRY_PINS.get("*", ()))
+
+
 # F20 split Settings into My preferences / My data / a COLLAPSED server
 # section. The server facts (the ASR provider row among them) are in the
 # DOM but not visible until the details expands — Selenium's .text sees
@@ -1566,6 +1617,19 @@ def capture(
                 _marker_fail(name, path, marker, expected_text)
                 return
 
+    def _check_geometry(name: str, path: str) -> None:
+        # Strict runs only (see GEOMETRY_PINS): a collapsed control or a
+        # sideways-scrolling page is a defect this harness caught blind.
+        if lenient:
+            return
+        failures: list[str] = []
+        for script in geometry_scripts(name):
+            failures.extend(driver.execute_script(script) or [])
+        if failures:
+            raise AssertionError(
+                f"geometry pin failed for {name} at {path}: " + "; ".join(failures)
+            )
+
     def _is_styled_404() -> bool:
         return bool(driver.find_elements("css selector", ".wp-panel.wp-notfound"))
 
@@ -1629,6 +1693,7 @@ def capture(
                         )
                         continue
                     _check_pins(name, path, ANONYMOUS_MARKERS[name])
+                    _check_geometry(name, path)
                     target = _target(name, theme, vp)
                     shoot(driver, target, full_page)
                     ring_guard_reshoot(driver, shoot, target, full_page)
@@ -1703,6 +1768,7 @@ def capture(
                                     "arguments[0].click();", expandable[0]
                                 )
                     _check_pins(name, path, SURFACE_MARKERS.get(name, []))
+                    _check_geometry(name, path)
                     for absent in SURFACE_ABSENT_MARKERS.get(name, ()):
                         if driver.find_elements("css selector", absent):
                             message = (
@@ -2090,6 +2156,21 @@ def self_test() -> int:
     )
     check("viewport parse", _parse_viewport("390x844") == (390, 844))
     check("viewport parse caps", _parse_viewport("1280X900") == (1280, 900))
+    # Geometry pins: every surface owes the overflow probe, the keypad
+    # owes its key sizes on top, and a tab surface owes the overflow
+    # probe alone.
+    check(
+        "geometry pins: keypad owes key sizes + overflow",
+        geometry_scripts("call-keypad") == [JS_KEYPAD_KEYS_SIZED, JS_NO_HORIZ_OVERFLOW],
+    )
+    check(
+        "geometry pins: a tab owes the overflow probe only",
+        geometry_scripts("messages") == [JS_NO_HORIZ_OVERFLOW],
+    )
+    check(
+        "geometry pins: every probe is a returning script",
+        all("return" in script for scripts in GEOMETRY_PINS.values() for script in scripts),
+    )
     try:
         _parse_viewport("wide")
         check("viewport junk rejected", False, "no SystemExit")

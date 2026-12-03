@@ -125,6 +125,13 @@ func (s *Service) Numbers() []Number {
 // operator-managed file (read per call, never cached — the authmap
 // doctrine). The admin CDR loop uses it to fetch one page of call
 // records per line with that line's own credentials.
+func (s *Service) PasswordFile(extension domain.Extension) (string, bool) {
+	if s == nil {
+		return "", false
+	}
+	return s.users.PasswordFile(extension)
+}
+
 func (s *Service) SIPPassword(extension domain.Extension) (string, error) {
 	if s == nil {
 		return "", errorfamily.NewRejection("admin.password_file.missing",
