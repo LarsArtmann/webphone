@@ -20,7 +20,7 @@ const verifyTimeout = 5 * time.Second
 // its PBX directory password. Named (not inline) so the machine-API
 // contract derives its schema from this type (internal/server/apidocs.go).
 type LoginRequest struct {
-	Extension string `description:"The PBX extension to sign in, e.g. 1001." json:"extension"`
+	Extension string `description:"The line's phone number or the PBX extension to sign in, e.g. +49 30 12345678 or 1001." json:"extension"`
 	Password  string `description:"The extension's PBX directory password." json:"password"`
 }
 
@@ -37,7 +37,7 @@ func (a *Handlers) CreateSession(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "invalid request body", http.StatusBadRequest)
 		return
 	}
-	extension, err := domain.ParseExtension(body.Extension)
+	extension, err := loginExtension(body.Extension, a.deps.Config.Identities)
 	if err != nil {
 		http.Error(w, "invalid extension", http.StatusBadRequest)
 		return
@@ -60,6 +60,25 @@ func (a *Handlers) CreateSession(w http.ResponseWriter, r *http.Request) {
 	response := a.sessionAnswer(w, r.Context(), token, extension, "")
 	AuthAudit("login", "extension", extension.String(), "ok")
 	writeJSON(w, http.StatusCreated, response)
+}
+
+// loginExtension resolves the break-glass form's answer to the PBX
+// extension that registers it: the line's NUMBER when an identity
+// presents it (the number-first shape, owner ruling 2026-12-02), else
+// the extension itself. Number-first is deliberate: a typed number
+// sanitizes to a valid-looking extension string too, so the extension
+// parse could never tell the two apart.
+func loginExtension(typed string, identities map[domain.Extension]string) (domain.Extension, error) {
+	index, err := domain.IndexIdentities(identities)
+	if err != nil {
+		// The config was validated at boot; an unindexed map here can
+		// only mean no identities, so the extension door decides.
+		index = domain.NumberIndex{}
+	}
+	if extension, ok := index.ExtensionForNumber(typed); ok {
+		return extension, nil
+	}
+	return domain.ParseExtension(typed)
 }
 
 // GetSession resumes a live session for an island page load: the

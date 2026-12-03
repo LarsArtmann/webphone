@@ -12,6 +12,7 @@ import (
 	"testing"
 
 	"github.com/larsartmann/webphone/internal/config"
+	"github.com/larsartmann/webphone/internal/domain"
 	"github.com/larsartmann/webphone/internal/sipcred"
 )
 
@@ -160,4 +161,40 @@ func sessionTokenFromResponse(t *testing.T, resp *http.Response) string {
 	}
 	t.Fatal("login response carried no webphone_session cookie")
 	return ""
+}
+
+// TestLoginAcceptsTheLineNumber pins the number-first login lane: the
+// break-glass form takes the line's number OR its extension and both
+// land on the extension that registers the line. Config was validated
+// at boot, so the number resolves through the same identities map the
+// whoami line reads.
+func TestLoginAcceptsTheLineNumber(t *testing.T) {
+	ts := newTestServerWithConfig(t, "", func(cfg *config.Config) {
+		cfg.Identities = map[domain.Extension]string{
+			domain.MustParseExtension("1001"): "+49 30 12345678",
+			domain.MustParseExtension("1002"): "+49 30 87654321",
+		}
+	})
+	for _, typed := range []string{"+49 30 12345678", "+493012345678", "4930 12345678"} {
+		resp := clientFor(t, ts).loginRaw(typed, "pw")
+		if resp.StatusCode != http.StatusCreated {
+			t.Fatalf("login by %q: %d, want 201", typed, resp.StatusCode)
+		}
+		var got struct {
+			Extension string `json:"extension"`
+		}
+		if err := json.Unmarshal(readAll(t, resp), &got); err != nil {
+			t.Fatal(err)
+		}
+		if got.Extension != "1001" {
+			t.Fatalf("login by %q bound %q, want 1001", typed, got.Extension)
+		}
+	}
+	resp := clientFor(t, ts).loginRaw("1002", "pw")
+	if resp.StatusCode != http.StatusCreated {
+		t.Fatalf("the extension form still logs in: %d", resp.StatusCode)
+	}
+	if resp := clientFor(t, ts).loginRaw("+49 30 99999999", "pw"); resp.StatusCode != http.StatusCreated {
+		t.Fatalf("an unknown number falls through to the extension door (the directory verifies it): %d", resp.StatusCode)
+	}
 }
