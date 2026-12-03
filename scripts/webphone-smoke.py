@@ -2764,7 +2764,7 @@ def numberlogin_scenario(binary: str, workdir: str) -> int:
         c.ok(
             "numberlogin: the bare extension still signs in",
             login("1001")[0],
-            "login by extension refused",
+            f"login by extension refused: {login('1001')[1]}",
         )
 
         _, _, s = login("+49 30 12345678")
@@ -2772,7 +2772,7 @@ def numberlogin_scenario(binary: str, workdir: str) -> int:
         c.ok(
             "numberlogin: header shows the number alone",
             status == 200 and b'wp-signed-in-did">+49 30 12345678<' in page,
-            page[:200].decode("utf-8", "replace")
+            f"status {status} " + re.sub(rb"\s+", b" ", page[:0 if status != 200 else page.find(b'wp-header-actions'):][:0]) .decode("utf-8","replace") + page[page.find(b"wp-signed-in"):page.find(b"wp-signed-in")+120].decode("utf-8","replace")
             if status != 200
             else "signed-in pill lacks the number",
         )
