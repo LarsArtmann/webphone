@@ -3,8 +3,18 @@
 _Produced by B (subagents 3-5) of the 2026-11-22 full-fleet re-audit's fan-out (runbook step 7); every other line is the audit's own._
 
 **Verdict:** RE-RULED 2026-11-12 (open-mind re-review, owner-triggered): the FRAMEWORK layer stays NO-GO — but on sharper evidence than "re-wraps", because that claim stopped being true of the whole library: FIVE modules the 2026-10-23 ruling never saw now exist (`httpx`, `config`, `preset`, `flightrecorderhealth`, `testkit`), and one of them (`flightrecorderhealth`) is the first genuine MODULE-LEVEL adoption candidate webphone has ever had from this family — a new capability, zero framework coupling, both hard deps already pinned. **Adoption: framework n/a; `flightrecorderhealth` = live candidate (demand-gated, TODO_LIST row).**
-**Pin:** none (absent from go.mod; `go-flightrecorder` v0.2.1 is now a CONSUMED direct dep (webphone's own flight-recorder seam, 2026-11-13: limiter, boot log, snapshot metrics, disk floor) and `go-health` v0.10.0 is a direct pin — both of flightrecorderhealth's hard deps are in the graph, one now load-bearing) · **Latest (root tag):** v0.13.0 (2026-11-21 — swept at the 2026-11-22 re-verify; the 13 tagged satellites are ALL unmoved, flightrecorderhealth still v0.1.7) · **Status:** not a dependency
-**Audited:** 2026-11-12 · **2026-11-22 re-verify** (v0.13.0 adjudicated — NO-GO stands: asks unshipped + toolchain floor) · **Supersedes:** the 2026-11-04 re-verification — that pass had gone stale: this report's own refresh trigger ("any appkit module that stops re-wrapping and provides a unique capability") FIRED twice over (httpx, flightrecorderhealth), so this is a re-rule, not a re-affirm · **Authoritative prior:** [2026-10-23 deep-dive](../../research/2026-10-23_go-appkit-deep-dive.html) (score 77/100 over 14 rows; the per-module calls there are superseded by the table below where they conflict).
+**Pin:** none (absent from go.mod; `go-flightrecorder` v0.2.1 is now a CONSUMED direct dep (webphone's own flight-recorder seam, 2026-11-13: limiter, boot log, snapshot metrics, disk floor) and `go-health` v0.10.0 is a direct pin — both of flightrecorderhealth's hard deps are in the graph, one now load-bearing) · **Latest (root tag):** v0.13.1 (2026-11-24 — swept at the 2026-12-03 re-verify; the 13 tagged satellites are unmoved, flightrecorderhealth still v0.1.7) · **Status:** not a dependency
+**Audited:** 2026-11-12 · **2026-11-22 re-verify** (v0.13.0 adjudicated — NO-GO stands: asks unshipped + toolchain floor) · **2026-12-03 re-verify** (v0.13.1 adjudicated — NO-GO stands on a changed reason: asks shipped on master but in no tag) · **Supersedes:** the 2026-11-04 re-verification — that pass had gone stale: this report's own refresh trigger ("any appkit module that stops re-wrapping and provides a unique capability") FIRED twice over (httpx, flightrecorderhealth), so this is a re-rule, not a re-affirm · **Authoritative prior:** [2026-10-23 deep-dive](../../research/2026-10-23_go-appkit-deep-dive.html) (score 77/100 over 14 rows; the per-module calls there are superseded by the table below where they conflict).
+
+## 2026-12-03 re-verify — v0.13.1 adjudicated: NO-GO stands, on a changed reason
+
+The refresh trigger fired again ("an appkit tag beyond v0.12.0"): root `v0.13.1` (2026-11-24) is tagged and the ask ledger moved.
+
+- **The toolchain-floor wall is GONE.** v0.13.1 lowers the root `go` directive to `go 1.27` (its changelog: the published floor; satellites settle at their dependency-forced 1.27.2–1.27.4 until the family re-tags). The 11-22 "cannot build on webphone's floor" reason no longer applies to the root module.
+- **The three webphone asks are SHIPPED ON MASTER, IN NO TAG.** #59 (`health.WithStrictReadiness(path)`, 503 unless every check passes), #60 (`MetricsConfig.AggregatesOnly`, method/route labels dropped, `status_class` kept) and #61 (`httpx.WithStatus[T]` / `httpx.Status[T]`, non-2xx fails closed as `httpx.success_status_invalid`) all closed COMPLETED on 2026-11-29, fixed in master commit `7adc8f3`. That commit is contained by NO tag: `v0.13.1` predates it and the newest satellite tags (`health/v0.3.2`, `httpx/v0.2.0`) do not carry it.
+- **Satellites: all 13 unmoved** (`flightrecorderhealth` still v0.1.7), so the one live candidate row's demand gate is unchanged.
+
+**Adjudication: NO-GO stands, on ONE wall instead of two.** The remaining wall is a tag, not a design gap: webphone pins releases, never master pseudo-versions, and the three asks are the exact capabilities the fleet frame names as webphone's pre-migration conditions (per-surface health grading, label-free metrics, httpx success-status). **Next trigger sharpened:** the first tag that contains `7adc8f3` — then the per-surface grading vs `WithStrictReadiness` (strict-everything, where webphone grades per surface) is the adoption question to re-open, per the 11-12 fleet frame (webphone migrates LAST).
 
 ## 2026-11-22 re-verify — v0.13.0 adjudicated: NO-GO stands
 
@@ -75,11 +85,13 @@ All commands run from the **webphone checkout root** (repo-relative paths; `git 
 rg -n "go-appkit" go.mod | wc -l                          # expect 0
 rg -n "larsartmann/go-flightrecorder v" go.mod            # expect v0.2.1
 rg -n "larsartmann/go-health v" go.mod                    # expect v0.10.0
-git -C ../go-appkit tag --list 'v*' | sort -V | tail -1   # expect v0.13.0 (2026-11-21; satellites all unmoved at the 2026-11-22 sweep)
+git -C ../go-appkit tag --list 'v*' | sort -V | tail -1   # expect v0.13.1 (2026-11-24; satellites all unmoved at the 2026-12-03 sweep)
 git -C ../go-appkit tag --list 'flightrecorderhealth/*' | sort -V | tail -1  # expect v0.1.7
 git -C ../go-appkit tag --list | rg '/' | cut -d/ -f1 | sort -u | wc -l      # expect 13
-rg -c "^go 1\.27\.3$" go.mod                             # expect 1 (the fleet floor — appkit v0.13.0 cannot build on it)
+rg -c "^go 1\.27\.3$" go.mod                             # expect 1 (the fleet floor at the 2026-11-22 hold; v0.13.1 since lowered its own directive to go 1.27)
 git -C ../go-appkit show v0.13.0:go.mod | rg -c "^go 1\.27\.4$"   # expect 1 (the 2026-11-21 "appkit hold" reason, pinned at the tag)
+git -C ../go-appkit show v0.13.1:go.mod | rg -c "^go 1\.27$"     # expect 1 (the 2026-12-03 re-verify: the toolchain-floor wall is gone at the root)
+git -C ../go-appkit tag --contains 7adc8f3 | wc -l                 # expect 0 (the three asks' fix commit is on master and in NO tag yet)
 rg -n "NotFoundPanel" internal/web/views/error.templ      # the errorpages decline: the shell-integrated 404
 rg -c "errorfamily.HTTPStatus" ../go-appkit/httpx/errors.go                  # expect 2
 rg -c "func WithHealthRecorder" "$(go env GOMODCACHE)/github.com/larsartmann/go-health@v0.10.0/options.go"  # expect 1

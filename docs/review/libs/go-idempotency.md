@@ -3,15 +3,15 @@
 _Produced by E (subagents 14-17) of the 2026-11-22 full-fleet re-audit's fan-out (runbook step 7); every other line is the audit's own._
 
 **Verdict:** NO-GO for PROD semantics, reasoned and standing — webphone's idempotency semantics are deliberately different (check-first / record-on-success), and the runtime capability already lives in webphone's stack via metaengine's `DedupStore`. But the library is no longer absent: its **contract suite is a TEST-side consumer** since the T18 train — the 18-invariant suite audits the REAL journal-backed window, which is exactly the "residual value" this report first filed as optional. **Adoption: test-side contract pin (LANDED 2026-11-04); prod stays by-decision absent.**
-**Pin:** v0.6.0 (go.mod:39, **direct require since the T18 contract pin**; previously `// indirect`; walked v0.3.2 → v0.4.0 → v0.5.0 → v0.6.0 by the 2026-11-18 fleet treadmill) · **Latest:** v0.6.0 · **Currency:** current · **Status:** direct (test-only) — `internal/server/hooks/idempotency_contract_test.go` is the sole import; prod consumption stays transitive via cqrs-htmx (root + usermgmt) and go-cqrs-lite/middleware
+**Pin:** v0.6.0 (go.mod:39, **direct require since the T18 contract pin**; previously `// indirect`; walked v0.3.2 → v0.4.0 → v0.5.0 → v0.6.0 by the 2026-11-18 fleet treadmill) · **Latest:** v0.6.0 · **Currency:** current · **Status:** direct (one production import since 2026-12-02: the `Store` interface type for the command-idempotency middleware, `internal/app/dispatchresilience.go`; the library's runtime stays unused) — before that `internal/server/hooks/idempotency_contract_test.go` was the sole import; prod consumption stays transitive via cqrs-htmx (root + usermgmt) and go-cqrs-lite/middleware
 **Audited:** 2026-11-04 · **Updated:** 2026-11-13 (the T18 test-side adoption recorded — it landed 23:33 the same day this report was written and the body never learned it; prod verdict unchanged). · **Re-verified:** 2026-11-22 (v0.6.0 currency + premise re-audit — NO-GO unchanged, test-side value grew). · **Prior reports:** none (first audit).
 
 ## Status
 
-|             |                                                             |
-| ----------- | ----------------------------------------------------------- |
-| Module      | `github.com/larsartmann/go-idempotency`                     |
-| In webphone | direct require, test-side only; **zero production imports** |
+|             |                                                                                                                                                                   |
+| ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Module      | `github.com/larsartmann/go-idempotency`                                                                                                                           |
+| In webphone | direct require; the test-side contract pin since T18, plus ONE production import since 2026-12-02 (the `Store` interface type only, see the 2026-12-03 re-verify) |
 
 ## What the library offers
 
@@ -44,6 +44,10 @@ The original 2026-11-04 report filed this as "optional hardening, not scheduled"
 
 **Refresh trigger:** a client-facing `Idempotency-Key` contract on a public API; a second consumer needing generic key/ttl windows outside metaengine's reach.
 
+## 2026-12-03 re-verify — one production import, the semantic NO-GO stands
+
+The 2026-12-02 dispatch-hardening train (`internal/app/dispatchresilience.go`) imports this module in production, which retires this report's "zero production imports" fact. What it imports is narrow: the `idempotency.Store` interface and the `ErrDuplicate` sentinel. `dedupIdempotencyStore` implements that interface over the same engine dedup-store family the hooks and calls windows use (`system.db`, the `command_idem` namespace) and hands it to go-cqrs-lite's `CommandIdempotency` middleware. The library's own runtime (`MemoryStore`, `CheckAndRecord`, `middleware.HTTP`) is still not used, so none of the three "why not in prod" claims moved: keys stay server-derived, the durable window stays the one CAS home, and no second idempotency truth exists. **Verdict unchanged** (NO-GO for the library's runtime; its interface is consumed as a type). **Status corrected:** direct, one production import.
+
 ## 2026-11-22 re-verify
 
 Currency: pin v0.6.0 = remote latest (local checkout tag v0.6.0); `[Unreleased]` is idemtest-side only (`RequireAllowsAfterExpiryPinned` + the thread-safe `PinnedClock` double, shipped as `idemtest/v0.1.1`). The pin walked v0.3.2 → v0.4.0 → v0.5.0 → v0.6.0 during the 2026-11-18 fleet treadmill — three upstream releases, all dated 2026-11-17:
@@ -59,8 +63,8 @@ Currency: pin v0.6.0 = remote latest (local checkout tag v0.6.0); `[Unreleased]`
 All commands run from the **webphone checkout root** (repo-relative paths; `git -C` lines carry their own directory).
 
 ```console
-rg -n "go-idempotency" go.mod                            # expect v0.6.0 — direct pin since T18 (test-only consumer)
-rg -n "go-idempotency" --type go -g '!*_test.go' internal/ cmd/ | wc -l # expect 0 production imports (the T18 contract adapter is test-only)
+rg -n "go-idempotency" go.mod                            # expect v0.6.0 — direct pin since T18
+rg -n "go-idempotency" --type go -g '!*_test.go' internal/ cmd/ | wc -l # expect 1 production import (the Store interface type, since 2026-12-02 — see the 2026-12-03 re-verify)
 rg -n "RunTestsStrict" internal/server/hooks/idempotency_contract_test.go
 rg -n "type DedupWindow" internal/server/hooks/idempotency.go
 rg -n "DedupCheckAndRecord" internal/app/dedup.go | head -2
