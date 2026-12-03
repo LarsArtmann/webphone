@@ -2745,7 +2745,7 @@ def numberlogin_scenario(binary: str, workdir: str) -> int:
             if ok:
                 bound = json.loads(detail).get("extension")
                 c.ok(f"numberlogin: {typed} binds {want}", bound == want, f"bound {bound}")
-        c.ok("numberlogin: bare digits of a line stay the extension door", login("1001")[0], "login by extension refused")
+        c.ok("numberlogin: the bare extension still signs in", login("1001")[0], "login by extension refused")
 
         ok, detail = login("+49 30 12345678")
         s = Smoke(base)
