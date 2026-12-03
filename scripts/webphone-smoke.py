@@ -2745,15 +2745,24 @@ def numberlogin_scenario(binary: str, workdir: str) -> int:
                 return False, f"status {status}", s
             return s.adopt_csrf(), body.decode("utf-8", "replace"), s
 
-        for typed, want in (
-            ("+49 30 12345678", "1001"),
-            ("+493012345678", "1001"),
-            ("4930 12345678", "1001"),
-            ("+49 30 87654321", "1002"),
-            ("1002", "1002"),
+        # The login lane is rate limited per peer: keep this journey to
+        # four sign-ins (the limiter fence is its own scenario).
+        ok, detail, first = login("+49 30 12345678")
+        c.ok("numberlogin: +49 30 12345678 signs in", ok, detail)
+        if ok:
+            bound = json.loads(detail).get("extension")
+            c.ok(
+                "numberlogin: the formatted number binds 1001",
+                bound == "1001",
+                f"bound {bound}",
+            )
+        for typed, want, label in (
+            ("+493087654321", "1002", "the unspaced number binds 1002"),
+            ("4930 12345678", "1001", "a number typed without its plus binds 1001"),
+            ("1002", "1002", "the bare extension still signs in"),
         ):
             ok, detail, _ = login(typed)
-            c.ok(f"numberlogin: {typed} signs in", ok, detail)
+            c.ok(f"numberlogin: {label}", ok, detail)
             if ok:
                 bound = json.loads(detail).get("extension")
                 c.ok(
@@ -2761,25 +2770,17 @@ def numberlogin_scenario(binary: str, workdir: str) -> int:
                     bound == want,
                     f"bound {bound}",
                 )
-        c.ok(
-            "numberlogin: the bare extension still signs in",
-            login("1001")[0],
-            f"login by extension refused: {login('1001')[1]}",
-        )
 
-        _, _, s = login("+49 30 12345678")
-        status, page, _ = s.request("GET", "/")
+        status, page, _ = first.request("GET", "/")
         c.ok(
             "numberlogin: header shows the number alone",
-            status == 200 and b'wp-signed-in-did">+49 30 12345678<' in page,
-            f"status {status} " + re.sub(rb"\s+", b" ", page[:0 if status != 200 else page.find(b'wp-header-actions'):][:0]) .decode("utf-8","replace") + page[page.find(b"wp-signed-in"):page.find(b"wp-signed-in")+120].decode("utf-8","replace")
-            if status != 200
-            else "signed-in pill lacks the number",
-        )
-        c.ok(
-            "numberlogin: unknown number is refused",
-            not login("+49 30 00000000")[0],
-            "an unknown number minted a session",
+            status == 200
+            and b'wp-signed-in-did">+49 30 12345678<' in page
+            and b">1001<" not in page,
+            page[page.find(b"wp-signed-in") : page.find(b"wp-signed-in") + 120].decode(
+                "utf-8", "replace"
+            )
+            or page[:200].decode("utf-8", "replace"),
         )
     finally:
         srv.terminate()

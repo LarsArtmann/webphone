@@ -61,6 +61,15 @@ en/de UI strings' English anchors.
   line is a login's default. The switcher, whoami, Settings' "My
   account" group and the Admin inventory render from this one model —
   labeled "DID · extension", never bare PBX codes.
+- **number-first** — identity is DECLARED as a phone number
+  (owner ruling 2026-12-02): every human-facing surface names a line by
+  its number, and the extension is an opaque handle that only `/admin`
+  and the config surface show. **`domain.NumberIndex`** is the ONE
+  number→extension reverse (built once at boot from `identities`; keys
+  are the numbers' dialable form): the login door, the config validator
+  and the NixOS module all resolve a typed number to the extension that
+  registers it through it. A number two lines present is a split
+  identity and refuses the boot.
 - **extension** — the PBX phone identity ("1001"): the internal half
   of a line. No user table exists by design (split-brain refusal of
   the cqrs-htmx `setup` bundle — reinforced 2026-09-30 by the measured

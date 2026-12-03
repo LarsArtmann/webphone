@@ -39,7 +39,7 @@ Standing fences that bound both tracks: the green accent, the system type stack,
 4. **User-facing surfaces show the number.** Header whoami, Settings "My account", the island switcher, admin line chips, admin CDR owner cells and the cross-owner lists all render `Line.Display()` with the extension suffix removed; lines with no DID keep the ONE fallback (bare extension) because FreeSWITCH-only lines exist.
 5. **Login lane.** The break-glass form field becomes "Phone number" and accepts a number OR an extension, resolved through `LineByDID` before the directory check. The id stays `extension` (DOM contract + library pins), only the label and the resolver change.
 6. **Admin gets the one mapping table.** A small "FreeSWITCH lines" section on `/admin`: number, PBX extension, owner, password file present. Nothing else in the product names an extension.
-7. **Copy.** Dial placeholder "Number"; the three "for your extension" subtitles become "for your line"; export filename uses the number (slugged) with the extension fallback.
+7. **Copy.** Dial placeholder "Number"; the three "for your extension" subtitles become "for your line"; export filename uses the number (slugged) with the extension fallback. **Executed 2026-12-03 as N/A:** no served filename carries an extension (transcripts download by call id; verified by `rg` over the views and the island) — nothing to change, recorded here instead of a silent drop.
 8. **pbx-artmann** moves `hosts/pbx/default.nix` to `numbers` and the webphone NixOS module's typed fronts (`passkey.nix`, `oauth2.nix`) iterate `numbers` and resolve through the identities map at eval time; `tests/gates-contract.nix` pins the owner row by number.
 
 ### 2.2 Phases

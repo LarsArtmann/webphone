@@ -136,9 +136,10 @@ off — like the rest of the debug surfaces, it never exists in the
 browser. Leave it off unless you are chasing something: the runtime
 tracer costs CPU on every goroutine.
 
-Open the page, sign in on the phone panel (any extension format your PBX
-accepts; against nothing it will just fail to register), and the tabs
-unlock with the same login.
+Open the page and sign in on `/login` with the line's phone number (as
+`identities` declares it, with or without its spacing) or — for a line
+that presents no number — the PBX extension; the tabs unlock with the
+same login.
 
 For real use you want, in front of or around the binary:
 
@@ -408,17 +409,23 @@ documented as a demo).
 ### Signing in
 
 **`/login` is the front door in every mode.** An anonymous visit to the
-app root redirects there (303); the page carries the extension +
+app root redirects there (303); the page carries the number +
 password form in EVERY deployment — bare when the passkey identity
-layer is off (the primary method), one "Use extension and password
-instead" disclosure down when it is on (the break-glass lifeline: the
-phone never depends on the IdP or on a passkey being present) — plus a
-"Continue to Pocket ID" door when the OIDC seam is configured. The
-form POSTs `/api/session` (which directory-verifies before minting;
-loopback dev skips the verification) and lands back on the app, where
-the phone REGISTERs — the same resume path every sign-in method takes.
-The remembered extension (`remember extension on this device`) stores
-the extension under localStorage — never the password. A live session
+layer is off (the primary method), one "Sign in with a phone number
+and password instead" disclosure down when it is on (the break-glass
+lifeline: the phone never depends on the IdP or on a passkey being
+present) — plus a "Continue to Pocket ID" door when the OIDC seam is
+configured. The form POSTs `/api/session` (which directory-verifies
+before minting; loopback dev skips the verification) and lands back on
+the app, where the phone REGISTERs — the same resume path every
+sign-in method takes. **Login is number-first:** a typed value is
+resolved as the line's NUMBER first (the `identities` DID in any
+spacing, and an international number typed without its `+` still
+binds when only the `+` form is declared); whatever no identity
+presents falls through to the PBX extension door, so an
+extension-only line signs in exactly as before. The remembered sign-in
+(`remember this sign-in on this device`) stores what was typed under
+localStorage — never the password. A live session
 visiting `/login` bounces home (`303 /`). The page renders styled
 without the shell (its own Tailwind build, `/assets/login.css`) and is
 the single HTML surface with a per-request nonce CSP; everything else
