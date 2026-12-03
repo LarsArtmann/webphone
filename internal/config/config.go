@@ -7,6 +7,7 @@ import (
 	"net"
 	"net/url"
 	"os"
+	"slices"
 	"strings"
 	"time"
 
@@ -201,9 +202,13 @@ type Dashboard struct {
 // than FreeSWITCH and the webphone process itself); the passkey and
 // OIDC/SSO modes are strictly additive on top of it.
 type Auth struct {
-	// Users maps an account email to the extensions it may sign in as —
-	// shared by every passwordless mode (passkey and OIDC), so one
-	// operator edit governs both. auth.passkey.users stays supported as
+	// Users maps an account email to the lines it may sign in as,
+	// declared by NUMBER (`numbers`, the owner's ruling 2026-12-02) or by
+	// the deprecated PBX extension (`extensions`, accepted for one
+	// release with a boot WARN) — shared by every passwordless mode
+	// (passkey and OIDC), so one operator edit governs both. Load
+	// resolves numbers through identities, so the runtime always reads
+	// the extension form. auth.passkey.users stays supported as
 	// the historical home; the two must never disagree (Load rejects a
 	// divergent pair, and folds the shared map down into the passkey
 	// shape so exactly one mapping reaches the runtime).
@@ -289,7 +294,8 @@ func sameUserMap(a, b map[string]PasskeyUser) bool {
 	}
 	for email, user := range a {
 		other, ok := b[email]
-		if !ok || other.DisplayName != user.DisplayName || other.Admin != user.Admin || len(other.Extensions) != len(user.Extensions) {
+		if !ok || other.DisplayName != user.DisplayName || other.Admin != user.Admin || len(other.Extensions) != len(user.Extensions) ||
+			!slices.Equal(other.Numbers, user.Numbers) {
 			return false
 		}
 		for i, ext := range user.Extensions {
@@ -342,7 +348,12 @@ type Passkey struct {
 // branching-flow COMPOSITION_mixin (baselined): config mirror of
 // userauth.MappedUser (the Passkey-mirror class; see Passkey).
 type PasskeyUser struct {
-	Extensions  []string `json:"extensions" koanf:"extensions"`
+	Extensions []string `json:"extensions,omitempty" koanf:"extensions"`
+	// Numbers are the lines this account owns, declared as the presented
+	// phone number (the identities map names which extension registers
+	// it). Numbers and Extensions are alternatives: both is a config
+	// drift bug, neither is a user without a line.
+	Numbers     []string `json:"numbers,omitempty" koanf:"numbers"`
 	DisplayName string   `json:"display_name,omitempty" koanf:"display_name"`
 	// Admin grants the account read-only visibility across every line
 	// (the Admin tab: all messages, faxes, calls, users and numbers).
@@ -890,6 +901,9 @@ func Load() (Config, error) {
 	if err != nil {
 		return Config{}, &ConfigInvalidError{err: err}
 	}
+	if err := resolveUserNumbers(&auth, cfg.Identities); err != nil {
+		return Config{}, &ConfigInvalidError{err: err}
+	}
 	cfg.Auth = auth
 
 	if err := validate(cfg); err != nil {
@@ -1023,15 +1037,13 @@ func validate(cfg Config) error {
 			}
 		}
 	}
-	for ext, did := range cfg.Identities {
-		// The keys are domain.Extensions already: the strict
-		// parse-at-decode door (UnmarshalText) rejected every
-		// non-normalized spelling at LOAD, so the old normalized-key
-		// re-check here is dead weight. The DID stays display-verbatim
-		// but must carry dialable characters.
-		if _, err := domain.ParsePhone(did); err != nil {
-			return errorfamily.Newf(errorfamily.Rejection, "config.identities", "identities: DID for extension %q has no dialable characters", ext)
-		}
+	// The keys are domain.Extensions already: the strict parse-at-decode
+	// door (UnmarshalText) rejected every non-normalized spelling at
+	// LOAD. The DIDs stay display-verbatim but must carry dialable
+	// characters and be one-per-line: the number→extension reverse index
+	// (the ownership-by-number door) owns both rules.
+	if _, err := domain.IndexIdentities(cfg.Identities); err != nil {
+		return err
 	}
 	for _, contact := range cfg.Contacts {
 		if _, err := domain.ParsePhone(contact.Number); err != nil {
