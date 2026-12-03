@@ -1,5 +1,7 @@
 # Status — one stylesheet shipped and CI-green; a follow-up sweep unstyled the SSE dot (fixed); visual proof still missing
 
+> ARCHIVED 2026-12-03 (docs-health v10 sweep): pre-drain verified (check-rows --strict + bare-rows green), drained for cadence
+
 **Snapshot:** 2026-12-01 14:55 CET · claims verified as of 14:55 · **webphone remote = `b969a2bd` (CI GREEN, run `46654289006`), local = `cb07c311`** (2 unpushed daemon commits, 14 min old, under the 60-min bar; plus one uncommitted fix by me, see d) · Mode: concurrent — at least one other session ran a CSS follow-up sweep on top of my merge between 09:02 and 14:43 (commits `0e7e79d6`…`cb07c311`), plus a `scripts/workflow-e2e.py` train and a lessons/docs train.
 
 **Verified here** (command + artifact for each):

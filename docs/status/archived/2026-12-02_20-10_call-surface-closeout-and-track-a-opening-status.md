@@ -1,5 +1,7 @@
 # Call-surface closeout + Track A opening: status (snapshot 2026-12-02 20:10)
 
+> ARCHIVED 2026-12-03 (docs-health v10 sweep): pre-drain verified (check-rows --strict + bare-rows green), drained for cadence
+
 > Claims verified as of 20:10 local. HEAD `254277db` (auto-commit daemon);
 > working tree carries four UNCOMMITTED Track A files (see §c). Plan:
 > `docs/planning/2026-12-02_05-13_number-first-lines-and-call-surface-rebuild.md`.

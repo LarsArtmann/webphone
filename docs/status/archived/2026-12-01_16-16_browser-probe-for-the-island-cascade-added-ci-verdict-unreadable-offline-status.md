@@ -1,5 +1,7 @@
 # Status — island cascade now pinned in a browser probe; the dot fix is on remote; nothing of this train has been seen rendered
 
+> ARCHIVED 2026-12-03 (docs-health v10 sweep): pre-drain verified (check-rows --strict + bare-rows green), drained for cadence
+
 **Snapshot:** 2026-12-01 16:16 CET · claims verified as of 16:16 · local = remote = `6e4a1035` (`git log origin/main..HEAD` empty, `git status` clean) · supersedes the 14:55 report (its f1, f2, f3, f7, f18 are DONE below; its g3 is moot: the daemon pushed).
 
 **Verified here** (command + result):

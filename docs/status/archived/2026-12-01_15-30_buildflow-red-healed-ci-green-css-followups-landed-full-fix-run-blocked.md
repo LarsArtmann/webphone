@@ -1,5 +1,7 @@
 # Status — buildflow red healed and main CI-green; CSS follow-ups landed; full --fix run blocked by a BuildFlow repair race
 
+> ARCHIVED 2026-12-03 (docs-health v10 sweep): pre-drain verified (check-rows --strict + bare-rows green), drained for cadence
+
 **Snapshot:** 2026-12-01 15:30 CET · claims verified as of 15:30 · **webphone local = remote = `32b54a66`** · CI: `b969a2bd` verified GREEN via `scripts/ci-verdict.sh`; the four later daemon commits (`411a64ec`..`32b54a66`) are pushed and their run was not readable at snapshot time (GitHub API unreachable, `error connecting to api.github.com`) · machine load 141/173/170 (another session's heavy jobs run beside this one) · Mode: solo-serial inside one session, on a repo a second session was also editing.
 
 **Verified here** (command + artifact for each):
