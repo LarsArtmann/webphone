@@ -272,6 +272,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **The audit replay survives a CI checkout**: `scripts/audit-verify.sh`
+  now skips (and counts) verify commands that name a sibling checkout
+  CI does not have, instead of failing them; the tally line reads
+  `N passed, N failed, N skipped of N`.
+- **The audit watcher no longer crashes on a red replay**:
+  `scripts/audit-red-watch.sh` reads the failing report names from the
+  harness's own `=> FAIL` list, so a failing report files one issue
+  instead of dying under `set -eo pipefail`.
+- **The templ package hash is its own again**: a daemon repair had
+  pasted the webphone module hash into the templ package's `vendorHash`,
+  which reddened every build job.
 - **A phone without a CRM reads green, and a phone with one probes it
   once**: the CRM client, its resolver and the named alias were all
   registered as separate probe rows, so a zero-config deployment showed two
