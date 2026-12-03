@@ -10,13 +10,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - **Chat receiver loops are supervised**: the matrix and signal
-  receivers run under one `chatLoops` supervisor — the container's
+  receivers run under one `chatloop.Supervisor` — the container's
   shutdown waits for them (own cancellation, bounded) and the health
   probe carries a non-critical `chat-loops` leg that names a lane which
   exited while the app lived, instead of one Error line.
 - **Identity wiring lives in `internal/authwiring`**: the passkey, SSO
   and admin config adapters moved out of the composition root (same
-  behavior; the composition root's depth pin fell 2010 → 1920).
+  behavior; the composition root's depth pin fell 2010 → 1945 after R6).
 - **A failed boot releases what it opened**: when the composition
   root dies mid-build (a half-constructed container, a journal that
   composed and then failed), every service and handle opened so far is

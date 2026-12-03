@@ -78,8 +78,12 @@ var depthBudgetNames = map[string]depthCeiling{
 	// 2026-12-03: the identity config→runtime adapters (passkey, SSO,
 	// admin; the ONE auth.users join) moved OUT to the leaf package
 	// authwiring — they are pure config translation, need no injector,
-	// and cmd/webphone calls them too. Measured 1911.
-	"app": {loc: 1920, exports: 40},
+	// and cmd/webphone calls them too. Measured 1911. 1920 -> 1945 the
+	// same day with R6 (the chat-loops supervisor's composition: its
+	// named provider, the eager invoke, Start's resolve+Arm, and the
+	// failed-build defer releasing a built flight recorder); the
+	// supervisor itself lives in internal/chatloop. Measured 1938.
+	"app": {loc: 1945, exports: 40},
 	// One struct, one loader, per-section validation: every optional
 	// seam adds its section + its validator (asr, push, chat, dial,
 	// lens…). Named pin 2026-11-21 at the lens seam (1532 measured),

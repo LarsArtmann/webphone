@@ -12,6 +12,7 @@ import (
 	"time"
 
 	"github.com/larsartmann/go-health"
+	"github.com/larsartmann/webphone/internal/chatloop"
 	"github.com/larsartmann/webphone/internal/config"
 	"github.com/larsartmann/webphone/internal/domain"
 	"github.com/samber/do/v2"
@@ -116,11 +117,11 @@ func TestChatLoopsAreOneHealthLeg(t *testing.T) {
 			t.Fatalf("newInjector: %v", err)
 		}
 		t.Cleanup(func() { _ = injector.Shutdown() })
-		do.ProvideNamed(injector, "chat-loops", func(do.Injector) (*chatLoops, error) {
-			return newChatLoops(discardLogger()), nil
+		do.ProvideNamed(injector, "chat-loops", func(do.Injector) (*chatloop.Supervisor, error) {
+			return chatloop.NewSupervisor(discardLogger()), nil
 		})
 		//nolint:branching-flow // test-side resolution of the named supervisor
-		chats := do.MustInvokeNamed[*chatLoops](injector, "chat-loops")
+		chats := do.MustInvokeNamed[*chatloop.Supervisor](injector, "chat-loops")
 		chats.Arm(context.Background())
 		chats.Go("matrix", func(ctx context.Context) error {
 			if dies {
