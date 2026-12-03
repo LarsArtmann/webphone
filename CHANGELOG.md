@@ -9,6 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Call notes snapshot their owner stream**: the call-notes aggregate
+  now declares the thread aggregate's snapshot strategy, so a note save folds
+  a snapshot plus a short tail instead of re-decoding every note event the
+  owner ever wrote (measured 94.6 s per 2 000 saves before; the note suite
+  runs 201 saves in under a second now).
 - **Lines are phone numbers (Track A)**: `auth.users` accounts declare
   their lines by NUMBER (`numbers: ["+49 …"]`, resolved through
   `identities` at load; `extensions` is deprecated with a boot warning
