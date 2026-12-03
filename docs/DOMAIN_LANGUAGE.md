@@ -60,7 +60,8 @@ en/de UI strings' English anchors.
   on one line at a time (the **active line**), and the first owned
   line is a login's default. The switcher, whoami, Settings' "My
   account" group and the Admin inventory render from this one model —
-  labeled "DID · extension", never bare PBX codes.
+  labeled by the number alone (number-first, 2026-12-02); the
+  extension shows only in /admin and on a line that presents no number.
 - **number-first** — identity is DECLARED as a phone number
   (owner ruling 2026-12-02): every human-facing surface names a line by
   its number, and the extension is an opaque handle that only `/admin`
@@ -105,7 +106,7 @@ en/de UI strings' English anchors.
 
  surfaces (all render from the one model)
    whoami ………… active line's number, name when mapped
-   switcher …… every owned line, "DID · extension"
+   switcher …… every owned line, by its number
    Settings ……"My account": identity + owned lines, active first
    Admin ……… users inventory (line chips) + numbers inventory
    session wire  lines[{extension, did}] — typed, no parallel lists
