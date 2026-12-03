@@ -96,26 +96,26 @@ mine to do, and a depth budget with one line of headroom.
 
 <!-- check-rows:ledger -->
 
-| #  | Task                                                                                                 | Pred | Done |
-| -- | ---------------------------------------------------------------------------------------------------- | ---- | ---- |
-| 1  | Pin the recorder wire at the probe site (real `New`, plugin on, one `health_check` line)             | 15   |      |
-| 2  | Standalone `cqrs-lint` on `internal/app/cqrs.go`, diff against the embedded count, fix or directive  | 20   |      |
-| 3  | Standalone `samber-linter` on `internal/app` after the `newInjector` signature change                | 10   |      |
-| 4  | `AGENTS.md` under the 220-line cap: two lines of history moved to docs (owner of those rows)         | 10   |      |
-| 5  | Give app depth real headroom: carve or re-pin with evidence before the next app change               | 60   |      |
-| 6  | Write the private-`GOCACHE` rule into AGENTS.md (concurrent sessions section)                        | 5    |      |
-| 7  | Write "my commits only" into the manual-push bar                                                     | 5    |      |
-| 8  | `bash -n` on landing scripts; keep a created-paths list for cleanup                                  | 5    |      |
-| 9  | Strike §f 29 of the archived 15:33 report (the ask is drafted; filing is the owner's)                | 5    |      |
-| 10 | Stack runbook: a FAILED projection worker holds `/healthz` at 503, so `telephony-health` pages       | 10   |      |
-| 11 | Owner: public probes, `limit_req` + scrub or loopback fence                                          | call |      |
-| 12 | Owner: file the two cqrs-lite asks or keep the drafts                                                | call |      |
-| 13 | Owner: the 10 s CRM memo window, accept or shorten                                                   | call |      |
-| 14 | Owner: patch release for the lag false-alarm fix, or ride main                                       | call |      |
-| 15 | R6: chat loops under a `Shutdowner` + probe leg (after 5)                                            | 40   |      |
-| 16 | Close the T09 gap: close a built flight recorder in the failed-build defer, or write the site ruling | 10   |      |
-| 17 | `nix flake check` full (KVM backup test) before the next release                                     | 30   |      |
-| 18 | Release cut once 17 is green (release-runbook ritual)                                                | 60   |      |
+| #  | Task                                                                                                                                                                                                                                   | Pred | Done |
+| -- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---- | ---- |
+| 1  | Pin the recorder wire at the probe site (real `New`, plugin on, one `health_check` line)                                                                                                                                               | 15   |      |
+| 2  | Standalone `cqrs-lint` on `internal/app/cqrs.go`, diff against the embedded count, fix or directive                                                                                                                                    | 20   |      |
+| 3  | Standalone `samber-linter` on `internal/app` after the `newInjector` signature change                                                                                                                                                  | 10   |      |
+| 4  | ~~`AGENTS.md` under the 220-line cap: two lines of history moved to docs (owner of those rows)~~ → done 2026-12-03 — AGENTS.md is 219 lines (`a0862ff8`, `263f528f`): the stale 377-line cap sentence corrected, two line pairs merged | 10   |      |
+| 5  | Give app depth real headroom: carve or re-pin with evidence before the next app change                                                                                                                                                 | 60   |      |
+| 6  | Write the private-`GOCACHE` rule into AGENTS.md (concurrent sessions section)                                                                                                                                                          | 5    |      |
+| 7  | Write "my commits only" into the manual-push bar                                                                                                                                                                                       | 5    |      |
+| 8  | `bash -n` on landing scripts; keep a created-paths list for cleanup                                                                                                                                                                    | 5    |      |
+| 9  | Strike §f 29 of the archived 15:33 report (the ask is drafted; filing is the owner's)                                                                                                                                                  | 5    |      |
+| 10 | Stack runbook: a FAILED projection worker holds `/healthz` at 503, so `telephony-health` pages                                                                                                                                         | 10   |      |
+| 11 | Owner: public probes, `limit_req` + scrub or loopback fence                                                                                                                                                                            | call |      |
+| 12 | Owner: file the two cqrs-lite asks or keep the drafts                                                                                                                                                                                  | call |      |
+| 13 | Owner: the 10 s CRM memo window, accept or shorten                                                                                                                                                                                     | call |      |
+| 14 | Owner: patch release for the lag false-alarm fix, or ride main                                                                                                                                                                         | call |      |
+| 15 | R6: chat loops under a `Shutdowner` + probe leg (after 5)                                                                                                                                                                              | 40   |      |
+| 16 | Close the T09 gap: close a built flight recorder in the failed-build defer, or write the site ruling                                                                                                                                   | 10   |      |
+| 17 | ~~`nix flake check` full (KVM backup test) before the next release~~ → done 2026-12-03 — full `nix flake check --keep-going` exit 0 in a clean worktree at `1701b09f`; CI's own package + VM jobs green at `0911e9a8`                  | 30   |      |
+| 18 | Release cut once 17 is green (release-runbook ritual)                                                                                                                                                                                  | 60   |      |
 
 Nothing beyond 18 is this session's to name; longer lists belong to
 TODO_LIST.
