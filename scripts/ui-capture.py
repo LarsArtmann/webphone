@@ -326,34 +326,29 @@ window.__wpStep = { done: false, error: null };
 """
 CALL_KNOWN = "+441632960961"  # the seeded contact's number (name resolves when the boot carries shared contacts)
 CALL_SECOND = "+493012345678"  # an unknown caller: the bare-number shape
-_CALL_BIND = 'calls.bindSession(fake("cap-live", "%s", established), "%s");' % (
-    CALL_KNOWN,
-    CALL_KNOWN,
+_CALL_BIND = (
+    f'calls.bindSession(fake("cap-live", "{CALL_KNOWN}", established), "{CALL_KNOWN}");'
 )
 CALL_STEPS: dict[str, str] = {
-    "call-ringing": (
-        'calls.bindSession(fake("cap-ring", "%s", "Establishing", true), "%s");'
-        % (CALL_KNOWN, CALL_KNOWN)
-    ),
+    "call-ringing": f'calls.bindSession(fake("cap-ring", "{CALL_KNOWN}", "Establishing", true), "{CALL_KNOWN}");',
     "call-established": _CALL_BIND,
     "call-keypad": _CALL_BIND
     + 'document.querySelector(".call-card .keypad-btn").click();',
     "call-transfer": _CALL_BIND
     + 'document.querySelector(".call-card .transfer-btn").click();',
     "call-dock": _CALL_BIND
-    + 'calls.bindSession(fake("cap-wait", "%s", established), "%s");'
-    % (CALL_SECOND, CALL_SECOND),
+    + f'calls.bindSession(fake("cap-wait", "{CALL_SECOND}", established), "{CALL_SECOND}");',
     "call-ended": _CALL_BIND + 'calls.settleEndedCall("cap-live");',
     "incoming": (
-        "stateMod.state.incomingSessions.push("
-        '{ invitation: { id: "cap-in", reject() {} }, from: "%s" });'
-        "ui.renderIncomingSlots();" % CALL_KNOWN
+        f"stateMod.state.incomingSessions.push("
+        f'{{ invitation: {{ id: "cap-in", reject() {{}} }}, from: "{CALL_KNOWN}" }});'
+        "ui.renderIncomingSlots();"
     ),
     "incoming-queue": (
-        "stateMod.state.incomingSessions.push("
-        '{ invitation: { id: "cap-in", reject() {} }, from: "%s" },'
-        '{ invitation: { id: "cap-in-2", reject() {} }, from: "%s" });'
-        "ui.renderIncomingSlots();" % (CALL_KNOWN, CALL_SECOND)
+        f"stateMod.state.incomingSessions.push("
+        f'{{ invitation: {{ id: "cap-in", reject() {{}} }}, from: "{CALL_KNOWN}" }},'
+        f'{{ invitation: {{ id: "cap-in-2", reject() {{}} }}, from: "{CALL_SECOND}" }});'
+        "ui.renderIncomingSlots();"
     ),
 }
 # After the shot: empty the live tables so the island's beforeunload

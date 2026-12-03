@@ -2789,7 +2789,7 @@ def numberlogin_scenario(binary: str, workdir: str) -> int:
         except subprocess.TimeoutExpired:
             srv.kill()
 
-    dup_path, dup_port = write_config(
+    dup_path, _dup_port = write_config(
         "numberlogin-dup", {"1001": "+49 30 12345678", "1002": "+49 30 12345678"}
     )
     dup = subprocess.run(  # nosec B603 - argv-list (no shell) run of the boot-failure probe under test
