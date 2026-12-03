@@ -29,7 +29,7 @@ func TestCommandLifecycleSpikeMeasuresJournalGrowth(t *testing.T) {
 	if err != nil {
 		t.Fatalf("boot: %v", err)
 	}
-	defer svc.Shutdown()
+	defer func() { _ = svc.Shutdown() }()
 	lifecycle := system.WithCommandLifecycle(svc.Sys.EventStore())
 	svc.Sys.UseCommandMiddleware(lifecycle.OuterMiddleware, lifecycle.AttemptMiddleware)
 

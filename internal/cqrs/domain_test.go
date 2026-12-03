@@ -189,9 +189,8 @@ func TestJournalSchemaUpcastsOlderPayloads(t *testing.T) {
 	}
 	defer func() { _ = sys.Close() }()
 
-	ref := id.NewStreamRef("Thread", id.NewStreamID())
 	streamID := id.NewStreamID()
-	ref = id.NewStreamRef("Thread", streamID)
+	ref := id.NewStreamRef("Thread", streamID)
 	v1, err := event.NewEvent(eventType, streamID, "Thread", 1,
 		[]byte(`{"body":"hello"}`), event.WithSchemaVersion(1))
 	if err != nil {

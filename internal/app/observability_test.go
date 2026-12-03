@@ -30,7 +30,7 @@ func TestObservabilityOffExposesNoFamilies(t *testing.T) {
 	if err != nil {
 		t.Fatalf("boot: %v", err)
 	}
-	defer svc.Shutdown()
+	defer func() { _ = svc.Shutdown() }()
 	if svc.CQRSMetrics() != nil {
 		t.Fatal("observability off exposed a metrics appender")
 	}
@@ -46,7 +46,7 @@ func TestObservabilityRecordsCommands(t *testing.T) {
 	if err != nil {
 		t.Fatalf("boot: %v", err)
 	}
-	defer svc.Shutdown()
+	defer func() { _ = svc.Shutdown() }()
 	snippets := cqrsdomain.NewSnippets(svc.Sys)
 	owner, err := domain.ParseExtension("1001")
 	if err != nil {
@@ -113,7 +113,7 @@ func TestObservabilityTracingBoots(t *testing.T) {
 	if err != nil {
 		t.Fatalf("boot: %v", err)
 	}
-	defer svc.Shutdown()
+	defer func() { _ = svc.Shutdown() }()
 	if !strings.Contains(logs.String(), "cqrs tracing seam on") {
 		t.Errorf("boot did not announce the tracing seam:\n%s", logs.String())
 	}

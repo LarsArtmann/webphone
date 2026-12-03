@@ -14,14 +14,6 @@ import (
 // declaration and adds the upcast op from the prior version.
 const journalSchemaVersion event.SchemaVersion = 1
 
-// journalSchemaAdders is every aggregate's declarations as adders on ONE
-// set: Domain builds the set once, validates the declarations and derives
-// the projection type decoder from the same list.
-var journalSchemaAdders = []func(*system.SchemaSet) *system.SchemaSet{
-	addThreadSchema, addFaxSchema, addTranscriptSchema, addContactSchema, addDialSchema, addEnrollSchema,
-	addNoteSchema, addReviewSchema, addAgentAuditSchema, addSnippetSchema, addPushDeviceSchema,
-}
-
 // journalSchemas is every aggregate's declarations in one list — what
 // Domain validates at composition.
 var journalSchemas = []func() []schema.EventSchema{

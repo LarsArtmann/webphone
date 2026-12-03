@@ -181,7 +181,7 @@ func TestCommandIdempotencySurvivesRestart(t *testing.T) {
 	if err != nil {
 		t.Fatalf("second boot: %v", err)
 	}
-	defer second.Shutdown()
+	defer func() { _ = second.Shutdown() }()
 	dedup, err = second.Sys.Dedup()
 	if err != nil {
 		t.Fatalf("dedup: %v", err)
@@ -204,7 +204,7 @@ func TestHardenedSystemAnswersDuplicateForKeyedReplay(t *testing.T) {
 	if err != nil {
 		t.Fatalf("boot: %v", err)
 	}
-	defer cqrs.Shutdown()
+	defer func() { _ = cqrs.Shutdown() }()
 
 	owner := id.NewStreamID()
 	keyed := func() *cqrsdomain.SaveSnippet {
