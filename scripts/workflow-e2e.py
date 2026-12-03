@@ -272,10 +272,20 @@ def journey_login_front_door(driver, base: str, c: Check) -> None:
     disclosures = driver.find_elements("css selector", "details > summary")
     if disclosures:
         disclosures[0].click()
-    driver.find_element("css selector", "#ext").send_keys("1001")
+    # Number-first lines (owner ruling 2026-12-02): the form takes the
+    # line's NUMBER, the server resolves it to the registering extension
+    # and the shell shows the number alone.
+    driver.find_element("css selector", "#ext").send_keys("+49 30 1110001")
     driver.find_element("css selector", "#pass").send_keys("pw")
     driver.find_element("css selector", "#login-btn").click()
     wait(driver, lambda d: d.current_url.rstrip("/") == base)
+    pills = driver.find_elements("css selector", ".wp-signed-in-did")
+    pill = pills[0].text.strip() if pills else ""
+    c.ok(
+        "J1 login by number binds the line and the header shows the number",
+        pill == "+49 30 1110001",
+        f"pill={pill[:80]!r}",
+    )
     c.ok(
         "J1 login lands on the shell",
         bool(driver.find_elements("css selector", "#reg-status")),
