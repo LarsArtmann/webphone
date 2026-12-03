@@ -93,14 +93,14 @@ and one deferred finding (R6, app depth pin).
 
 ## f) Next (ordered)
 
-| #  | Task                                                                                         | Pred | Done |
-| -- | -------------------------------------------------------------------------------------------- | ---- | ---- |
-| 1  | Read the CI verdict for `a224728b` and `3c3a8d0a` once the daemon pushes (`scripts/ci-verdict.sh`) | 5    |      |
-| 2  | Owner: public probes at the stack's nginx, `limit_req` + scrub or a loopback fence            | call |      |
-| 3  | Owner: file the two cqrs-lite asks or keep the drafts                                         | call |      |
-| 4  | Stack runbook: a FAILED projection worker now holds `/healthz` at 503, so `telephony-health` pages | 10   |      |
-| 5  | R6 loops under a `Shutdowner`, after the `internal/server` carve frees app depth              | 40   |      |
-| 6  | Release: the lag false-alarm fix is worth a patch cut (plan § 9, question 4)                  | call |      |
+| # | Task                                                                                               | Pred | Done |
+| - | -------------------------------------------------------------------------------------------------- | ---- | ---- |
+| 1 | Read the CI verdict for `a224728b` and `3c3a8d0a` once the daemon pushes (`scripts/ci-verdict.sh`) | 5    |      |
+| 2 | Owner: public probes at the stack's nginx, `limit_req` + scrub or a loopback fence                 | call |      |
+| 3 | Owner: file the two cqrs-lite asks or keep the drafts                                              | call |      |
+| 4 | Stack runbook: a FAILED projection worker now holds `/healthz` at 503, so `telephony-health` pages | 10   |      |
+| 5 | R6 loops under a `Shutdowner`, after the `internal/server` carve frees app depth                   | 40   |      |
+| 6 | Release: the lag false-alarm fix is worth a patch cut (plan § 9, question 4)                       | call |      |
 
 ## g) Questions I cannot answer from the repo
 

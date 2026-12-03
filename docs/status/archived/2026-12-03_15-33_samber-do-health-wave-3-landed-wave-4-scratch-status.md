@@ -1,8 +1,13 @@
 <!-- STATUS: point-in-time snapshot. Claims verified as of 15:33 CET, 2026-12-03. -->
 
+> ARCHIVED 2026-12-03 (samber/do + health train closeout): every §f row is
+> carried by the 19:05 report (waves 4–5 landed, verification tail green); the
+> owner questions live on in its § g.
+
 # samber/do + health plan: wave 3 landed, wave 4 half-applied in scratch
 
 > Supersedes
+
 > [the 11:45 report](2026-12-03_11-45_samber-do-health-waves-1-2-landed-wave-3-scratch-status.md).
 > Read that one for waves 1–2; this one covers the 11:45 → 15:33 run.
 
