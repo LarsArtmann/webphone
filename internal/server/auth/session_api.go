@@ -3,6 +3,7 @@ package auth
 import (
 	"encoding/json/v2"
 	"net/http"
+	"strings"
 	"time"
 
 	"github.com/larsartmann/httputil"
@@ -77,6 +78,14 @@ func loginExtension(typed string, identities map[domain.Extension]string) (domai
 	}
 	if extension, ok := index.ExtensionForNumber(typed); ok {
 		return extension, nil
+	}
+	// An international number typed without its "+" (4930…) still names
+	// the line when the "+" form is declared; the bare digits alone are
+	// left to the extension door.
+	if !strings.Contains(typed, "+") {
+		if extension, ok := index.ExtensionForNumber("+" + typed); ok {
+			return extension, nil
+		}
 	}
 	return domain.ParseExtension(typed)
 }

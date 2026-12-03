@@ -175,24 +175,32 @@ func TestLoginAcceptsTheLineNumber(t *testing.T) {
 			domain.MustParseExtension("1002"): "+49 30 87654321",
 		}
 	})
-	for _, typed := range []string{"+49 30 12345678", "+493012345678", "4930 12345678"} {
-		resp := clientFor(t, ts).loginRaw(typed, "pw")
+	login := func(typed string) string {
+		t.Helper()
+		c := clientFor(t, ts)
+		payload, err := json.Marshal(map[string]string{"extension": typed, "password": "pw"})
+		if err != nil {
+			t.Fatal(err)
+		}
+		resp, body := c.do(http.MethodPost, "/api/session", payload, "application/json")
 		if resp.StatusCode != http.StatusCreated {
-			t.Fatalf("login by %q: %d, want 201", typed, resp.StatusCode)
+			t.Fatalf("login by %q: %d %s, want 201", typed, resp.StatusCode, body)
 		}
 		var got struct {
 			Extension string `json:"extension"`
 		}
-		if err := json.Unmarshal(readAll(t, resp), &got); err != nil {
-			t.Fatal(err)
+		if err := json.Unmarshal(body, &got); err != nil {
+			t.Fatalf("body %q: %v", body, err)
 		}
-		if got.Extension != "1001" {
-			t.Fatalf("login by %q bound %q, want 1001", typed, got.Extension)
+		return got.Extension
+	}
+	for _, typed := range []string{"+49 30 12345678", "+493012345678", "4930 12345678"} {
+		if got := login(typed); got != "1001" {
+			t.Fatalf("login by %q bound %q, want 1001", typed, got)
 		}
 	}
-	resp := clientFor(t, ts).loginRaw("1002", "pw")
-	if resp.StatusCode != http.StatusCreated {
-		t.Fatalf("the extension form still logs in: %d", resp.StatusCode)
+	if got := login("1002"); got != "1002" {
+		t.Fatalf("the extension form still logs in on its own line; bound %q", got)
 	}
 	if resp := clientFor(t, ts).loginRaw("+49 30 99999999", "pw"); resp.StatusCode != http.StatusCreated {
 		t.Fatalf("an unknown number falls through to the extension door (the directory verifies it): %d", resp.StatusCode)
