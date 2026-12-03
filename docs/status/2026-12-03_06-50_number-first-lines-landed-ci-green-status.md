@@ -17,17 +17,17 @@ both with written reasons.
 
 ## a) Fully done (verified)
 
-| # | Item | Evidence |
-| - | ---- | -------- |
-| 1 | A1 `numbers` ownership shape: `domain.NumberIndex` + `config.resolveUserNumbers` (numbers resolve through `identities`; unknown number, both keys on one account, one number on two extensions → boot Rejection; `extensions` → deprecation WARN) | commit `2a05921c`; 3 domain tests + 9 config tests; error registry regenerated |
-| 2 | Config depth budget bite | validators carved to `internal/config/validate.go`; pin 1600 → 1700 with reason (the budget counts the DIRECTORY, a file seam cannot lower it) |
-| 3 | A2 login by number (`auth.loginExtension`, number-first, plus-less international form accepted) | commit `dcc4add6`; `TestLoginAcceptsTheLineNumber` |
-| 4 | A2 surfaces: header shows the number alone; Settings "My account" lines by number (real `<ul>`); island switcher labels number-only; login field "Phone number or extension", `inputmode=tel`; dial placeholder "Number"/"Nummer"; tab subtitles "for your line" | `dcc4add6`; openapi golden regenerated; 386/386 island specs |
-| 5 | A1 Nix typed fronts: `package/lib.nix` `lineExtensions`/`unresolvedNumbers`; passkey + OIDC fronts resolve numbers through identities and fail eval naming an unknown number | module check case `passkey-numbers-resolve`, mutation-proven (a MUTANT fragment threw) |
-| 6 | A3 Admin "FreeSWITCH lines" table (`wp-admin-fs-lines`, rows `wp-admin-fs-<ext>`: number, PBX extension, owner, password file provisioned + path); admin chips drop the extension suffix | commit `bc5515a1`; `TestAdminUserRowsLabelOwnedLines` |
-| 7 | Geometry pins in `ui-capture.py`: no horizontal overflow on every surface; rendered call controls ≥ 24px; keypad keys ≥ 36px; strict runs only; 3 self-test checks | desktop 20 shots rc 0, mobile 390x844 18 shots rc 0 with pins on |
-| 8 | Docs: README ownership rows, CHANGELOG, dom-contract, dedup-registry sweep line, 09-24 report rows struck with evidence | docs-gates `--check` rc 0 |
-| 9 | Gates on final tree: `go test ./...` rc 0; format, island-lint, island-typecheck, island-js rc 0; smoke 92/0 + all scenarios; workflow e2e 42/0 (re-pinned J-switch); `webphone-module` check rc 0 | see commands below |
+| # | Item                                                                                                                                                                                                                                                             | Evidence                                                                                                                                       |
+| - | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1 | A1 `numbers` ownership shape: `domain.NumberIndex` + `config.resolveUserNumbers` (numbers resolve through `identities`; unknown number, both keys on one account, one number on two extensions → boot Rejection; `extensions` → deprecation WARN)                | commit `2a05921c`; 3 domain tests + 9 config tests; error registry regenerated                                                                 |
+| 2 | Config depth budget bite                                                                                                                                                                                                                                         | validators carved to `internal/config/validate.go`; pin 1600 → 1700 with reason (the budget counts the DIRECTORY, a file seam cannot lower it) |
+| 3 | A2 login by number (`auth.loginExtension`, number-first, plus-less international form accepted)                                                                                                                                                                  | commit `dcc4add6`; `TestLoginAcceptsTheLineNumber`                                                                                             |
+| 4 | A2 surfaces: header shows the number alone; Settings "My account" lines by number (real `<ul>`); island switcher labels number-only; login field "Phone number or extension", `inputmode=tel`; dial placeholder "Number"/"Nummer"; tab subtitles "for your line" | `dcc4add6`; openapi golden regenerated; 386/386 island specs                                                                                   |
+| 5 | A1 Nix typed fronts: `package/lib.nix` `lineExtensions`/`unresolvedNumbers`; passkey + OIDC fronts resolve numbers through identities and fail eval naming an unknown number                                                                                     | module check case `passkey-numbers-resolve`, mutation-proven (a MUTANT fragment threw)                                                         |
+| 6 | A3 Admin "FreeSWITCH lines" table (`wp-admin-fs-lines`, rows `wp-admin-fs-<ext>`: number, PBX extension, owner, password file provisioned + path); admin chips drop the extension suffix                                                                         | commit `bc5515a1`; `TestAdminUserRowsLabelOwnedLines`                                                                                          |
+| 7 | Geometry pins in `ui-capture.py`: no horizontal overflow on every surface; rendered call controls ≥ 24px; keypad keys ≥ 36px; strict runs only; 3 self-test checks                                                                                               | desktop 20 shots rc 0, mobile 390x844 18 shots rc 0 with pins on                                                                               |
+| 8 | Docs: README ownership rows, CHANGELOG, dom-contract, dedup-registry sweep line, 09-24 report rows struck with evidence                                                                                                                                          | docs-gates `--check` rc 0                                                                                                                      |
+| 9 | Gates on final tree: `go test ./...` rc 0; format, island-lint, island-typecheck, island-js rc 0; smoke 92/0 + all scenarios; workflow e2e 42/0 (re-pinned J-switch); `webphone-module` check rc 0                                                               | see commands below                                                                                                                             |
 
 ## b) Partially done
 
@@ -94,7 +94,7 @@ both with written reasons.
 
 1. Owner answers the three questions below, then A4.
 2. A4 prep commit in pbx-artmann: `numbers` in `hosts/pbx/default.nix`
-   + gates-contract pin; stop before deploy.
+   - gates-contract pin; stop before deploy.
 3. Stack browser E2E run on the new markup (served-markup obligation).
 4. `loginExtension`: one boot-time index instead of per-request build.
 5. Admin CDR owner cells: render the number when the identity is known.
