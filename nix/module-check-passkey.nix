@@ -24,6 +24,18 @@ let
     };
   };
 
+  # The number-first ownership shape: the user declares lines by the
+  # presented number and the front resolves the password-file assertion
+  # through identities, exactly as the app resolves them at boot.
+  numbersPasskey = {
+    passkey.enable = true;
+    settings = {
+      identities."1000" = "+49 30 12345678";
+      auth.users."lars@example.org".numbers = [ "+493012345678" ];
+      auth.extension_password_files."1000" = "/run/secrets/telephony_ext_1000";
+    };
+  };
+
   # Each half shape must trip exactly its NAMED assertion. (The lane has
   # ONE knob — enable — so a knobs-without-enable shape does not exist;
   # a raw users map with the lane off is inert, legal config.)
@@ -44,6 +56,34 @@ let
   };
 in
 [
+  {
+    name = "passkey-numbers-resolve";
+    path = pkgs.writeText "passkey-numbers-resolve" (
+      let
+        numbersEv = evaluated numbersPasskey;
+        ok =
+          failedAssertions numbersPasskey == [ ]
+          &&
+            numbersEv.config.services.webphone.settings.auth.users."lars@example.org".numbers
+            == [ "+493012345678" ];
+        unknown = failedAssertions (
+          numbersPasskey
+          // {
+            settings = numbersPasskey.settings // {
+              auth.users."lars@example.org".numbers = [ "+49309999999" ];
+            };
+          }
+        );
+        trips = lib.any (message: lib.hasInfix "be presented by an identity" message) (
+          map (a: a.message) unknown
+        );
+      in
+      if ok && trips then
+        "numbers-declared lines resolve through identities; an unknown number trips its named assertion"
+      else
+        throw "webphone-module check: numbers-declared ownership did not resolve as the app does"
+    );
+  }
   {
     # The happy path: the typed knob derives the WebAuthn rp from
     # caddy.hostName (the OIDC lane's convenience, now for passkey-only
