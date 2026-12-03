@@ -210,8 +210,7 @@ editing; none of their files were touched or reverted.
 46. AGENTS.md Commands § fleet sweep: add the fleet-tags.sh one-liner.
 47. Re-run the full smoke once more at train end (it ran green mid-T07;
     four code trains landed since).
-48. `nix flake check` full pass (today's trains touched nix + island +
-    Go; the island gates ran scoped, the flake check runs them all).
+48. ~~`nix flake check` full pass (today's trains touched nix + island + Go; the island gates ran scoped, the flake check runs them all).~~ → done 2026-12-03 — full `nix flake check --keep-going` exit 0 in a clean worktree at `1701b09f` (16 checks incl. the KVM VM tests)
 49. Audit the go.mod delta for unintended requirement changes from the
     two bumps (verify only dashboard + catalog moved).
 50. Write the Pareto plan's closeout strikes (the plan file's standing

@@ -141,7 +141,7 @@ both with written reasons.
     disposition chips, note, Summarize, Close in one block).
 35. Light/dark contrast measure for `.wp-call-key-face` with a number,
     not an eyeball.
-36. `nix flake check` full (KVM backup test) before the next release.
+36. ~~`nix flake check` full (KVM backup test) before the next release.~~ → done 2026-12-03 — full `nix flake check --keep-going` exit 0 in a clean worktree at `1701b09f` (16 checks incl. the KVM VM tests)
 37. Release: cut when A4 is done; `webphoneVersion` bump in flake.nix.
 38. Stack lock bump ritual after the release (release-runbook).
 39. Pin `headerSignedIn` helper into a shared test util if a third test

@@ -17,19 +17,19 @@ report covers ONLY this session's run. It stops mid-train on the owner's "WAIT H
 
 ## a) Fully done
 
-| #   | Item                                                                                                                                                     | Evidence                                                                 |
-| --- | -------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
-| 1   | Root cause of the red main: daemon commit `1cda9405` wrote placeholder hashes into `nix/packages.nix`; its "repair" `9107ccb5` pasted the webphone module hash into the templ vendor hash | `c659478d` restores `SI3Y…`; `nix build .#templ` exit 0                    |
-| 2   | Generated wire contracts had been re-indented by a formatter pass (daemon `25b74476`); `contracts-fresh` was red                                            | regenerated; `nix build .#checks.x86_64-linux.contracts-fresh` exit 0 (`f6114098`) |
-| 3   | Full `nix flake check --keep-going` in a clean worktree                                                                                                   | exit 0 at `1701b09f`, 16 checks incl. the three KVM VM tests               |
-| 4   | `scripts/audit-red-watch.sh` crashed under `set -e` when `grep` found no `report:` markers (a format the harness never prints); its per-report issue lane was dead          | `failing_report_names` reads the harness's real FAIL list; self-test 5 → 7 checks, 0 failed |
-| 5   | `scripts/audit-verify.sh`: a command naming an ABSENT sibling checkout now SKIPs (counted), never FAILs (CI has no `../go-appkit`)                        | tally line gained a `skipped` count                                        |
-| 6   | Three fleet-audit reports whose facts the tree overtook: go-appkit (v0.13.1 tagged, go floor wall gone, asks #59/#60/#61 CLOSED on master `7adc8f3` but in NO tag), go-idempotency (one production import: the `Store` interface type), go-output (12 `// indirect` requires via samber-do-auditlog) | replay `go-appkit/go-idempotency/go-output`: 22 passed, 0 failed (`70f6dbb4`) |
-| 7   | Whole audit replay through the real watcher path                                                                                                         | `audit-red-watch.sh --dry-run` exit 0, all claims hold                     |
-| 8   | ruff: 5× UP031 in `scripts/ui-capture.py`, 1× RUF059 in `scripts/webphone-smoke.py`                                                                     | `be108f27`; 8 step strings proven byte-identical; `ruff check` clean       |
-| 9   | md-go-validator: 12 illustrative Go blocks marked `// skip-validate`                                                                                     | validator 0 findings; dprint clean                                        |
-| 10  | binary-check error on the vendored `sip.js-0.21.2.tgz`                                                                                                    | accepted in `.buildflow-baseline.json` + rationale in `.buildflow.yml` (`99d7efcc`) |
-| 11  | Cadence drain: five finished status reports archived, gates first, banner + INDEX regen                                                                  | `34a2e0c7` + `d68883c6`; unarchived 72 → 67 (pin 69)                       |
+| #  | Item                                                                                                                                                                                                                                                                                                 | Evidence                                                                                    |
+| -- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| 1  | Root cause of the red main: daemon commit `1cda9405` wrote placeholder hashes into `nix/packages.nix`; its "repair" `9107ccb5` pasted the webphone module hash into the templ vendor hash                                                                                                            | `c659478d` restores `SI3Y…`; `nix build .#templ` exit 0                                     |
+| 2  | Generated wire contracts had been re-indented by a formatter pass (daemon `25b74476`); `contracts-fresh` was red                                                                                                                                                                                     | regenerated; `nix build .#checks.x86_64-linux.contracts-fresh` exit 0 (`f6114098`)          |
+| 3  | Full `nix flake check --keep-going` in a clean worktree                                                                                                                                                                                                                                              | exit 0 at `1701b09f`, 16 checks incl. the three KVM VM tests                                |
+| 4  | `scripts/audit-red-watch.sh` crashed under `set -e` when `grep` found no `report:` markers (a format the harness never prints); its per-report issue lane was dead                                                                                                                                   | `failing_report_names` reads the harness's real FAIL list; self-test 5 → 7 checks, 0 failed |
+| 5  | `scripts/audit-verify.sh`: a command naming an ABSENT sibling checkout now SKIPs (counted), never FAILs (CI has no `../go-appkit`)                                                                                                                                                                   | tally line gained a `skipped` count                                                         |
+| 6  | Three fleet-audit reports whose facts the tree overtook: go-appkit (v0.13.1 tagged, go floor wall gone, asks #59/#60/#61 CLOSED on master `7adc8f3` but in NO tag), go-idempotency (one production import: the `Store` interface type), go-output (12 `// indirect` requires via samber-do-auditlog) | replay `go-appkit/go-idempotency/go-output`: 22 passed, 0 failed (`70f6dbb4`)               |
+| 7  | Whole audit replay through the real watcher path                                                                                                                                                                                                                                                     | `audit-red-watch.sh --dry-run` exit 0, all claims hold                                      |
+| 8  | ruff: 5× UP031 in `scripts/ui-capture.py`, 1× RUF059 in `scripts/webphone-smoke.py`                                                                                                                                                                                                                  | `be108f27`; 8 step strings proven byte-identical; `ruff check` clean                        |
+| 9  | md-go-validator: 12 illustrative Go blocks marked `// skip-validate`                                                                                                                                                                                                                                 | validator 0 findings; dprint clean                                                          |
+| 10 | binary-check error on the vendored `sip.js-0.21.2.tgz`                                                                                                                                                                                                                                               | accepted in `.buildflow-baseline.json` + rationale in `.buildflow.yml` (`99d7efcc`)         |
+| 11 | Cadence drain: five finished status reports archived, gates first, banner + INDEX regen                                                                                                                                                                                                              | `34a2e0c7` + `d68883c6`; unarchived 72 → 67 (pin 69)                                        |
 
 ## b) Partially done
 
@@ -151,15 +151,15 @@ report covers ONLY this session's run. It stops mid-train on the owner's "WAIT H
 
 <!-- check-rows:ledger -->
 
-| #   | Row                                                                                     | Verdict |
-| --- | ---------------------------------------------------------------------------------------- | ------- |
-| 1   | Strike six live status rows with this session's evidence (watch run 46672137634, flake check) | TODO    |
-| 2   | Push `34a2e0c7`/`d68883c6` + strikes; CI to green via `scripts/ci-verdict.sh`              | TODO    |
-| 3   | Full `buildflow --fix` re-measure after the hash fix                                       | TODO    |
-| 4   | `AGENTS.md` under the 220-line cap (move content to docs/)                                | TODO    |
-| 5   | Stale appkit sentence in `AGENTS.md` (asks shipped on master, floor lowered)              | TODO    |
-| 6   | File upstream: nix-hash-fix placeholder/atomic-write defect                                | TODO    |
-| 7   | CHANGELOG `[Unreleased]` lines for the script code-path changes                            | TODO    |
-| 8   | Owner: go-appkit re-rule once a tag contains `7adc8f3`                                    | TODO    |
-| 9   | Find and exclude the formatter that reflows `docs/contracts/**`                            | TODO    |
-| 10  | Remove `/tmp/wp-head` worktree                                                            | TODO    |
+| #  | Row                                                                                           | Verdict |
+| -- | --------------------------------------------------------------------------------------------- | ------- |
+| 1  | Strike six live status rows with this session's evidence (watch run 46672137634, flake check) | TODO    |
+| 2  | Push `34a2e0c7`/`d68883c6` + strikes; CI to green via `scripts/ci-verdict.sh`                 | TODO    |
+| 3  | Full `buildflow --fix` re-measure after the hash fix                                          | TODO    |
+| 4  | `AGENTS.md` under the 220-line cap (move content to docs/)                                    | TODO    |
+| 5  | Stale appkit sentence in `AGENTS.md` (asks shipped on master, floor lowered)                  | TODO    |
+| 6  | File upstream: nix-hash-fix placeholder/atomic-write defect                                   | TODO    |
+| 7  | CHANGELOG `[Unreleased]` lines for the script code-path changes                               | TODO    |
+| 8  | Owner: go-appkit re-rule once a tag contains `7adc8f3`                                        | TODO    |
+| 9  | Find and exclude the formatter that reflows `docs/contracts/**`                               | TODO    |
+| 10 | Remove `/tmp/wp-head` worktree                                                                | TODO    |

@@ -89,7 +89,7 @@ Ordered by value.
 
 1. Re-run `scripts/ci-verdict.sh HEAD` without a pipe when the network is
    back; confirm rc semantics on a network failure.
-2. `gh run view 46672137634` and read why the watch lane failed.
+2. ~~`gh run view 46672137634` and read why the watch lane failed.~~ → done 2026-12-03 — run 46672137634 died in step `audit-red-watch` (sibling-claim failure + `set -e` grep crash), both fixed in `42dca561`; the watch lane is green at `e6e04fae`
 3. Decide whether ci-verdict.sh needs a distinct rc for "API unreachable".
 4. Add a rule×count check for the cqrs-lint keep-visible set (13 = the
    documented composition) so a swap cannot hide.

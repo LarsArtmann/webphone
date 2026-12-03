@@ -131,7 +131,7 @@ was still PENDING for the pushed tip at verification time.
 25. `go-appkit` re-rule on v0.13.1 (the three asks unshipped?).
 26. audit-red-watch filing defect.
 27. Upstream ask: templ-components call icons.
-28. Full `nix flake check` before the next release.
+28. ~~Full `nix flake check` before the next release.~~ → done 2026-12-03 — full `nix flake check --keep-going` exit 0 in a clean worktree at `1701b09f` (16 checks incl. the KVM VM tests)
 29. Release cut + `webphoneVersion` bump once A4 is done.
 30. Stack lock bump ritual after the release.
 31. `headerSignedIn` into a shared test util when a third test needs it.

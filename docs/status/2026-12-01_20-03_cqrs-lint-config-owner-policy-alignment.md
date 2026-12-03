@@ -82,7 +82,7 @@
 28. Re-run `scripts/audit-verify.sh` for the cqrs-lint report after the count change.
 29. Decide on the `scenario` module (BDD for deciders) alongside `systemscenario`.
 30. Decide on the `queue` module once durable dispatch lands.
-31. Check the `watch` run 46672137634 failure cause.
+31. ~~Check the `watch` run 46672137634 failure cause.~~ → done 2026-12-03 — run 46672137634 died in step `audit-red-watch` (sibling-claim failure + `set -e` grep crash), both fixed in `42dca561`; the watch lane is green at `e6e04fae`
 32. CHANGELOG: keep the cqrs-lint config line accurate if F005 is waived later.
 33. Consider pinning `typed-info` explicitly (`auto` today) for reproducible counts.
 34. Re-verify the 43 suppressions are all still load-bearing (stale check is green, reasons not re-read).
