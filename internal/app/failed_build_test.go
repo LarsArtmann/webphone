@@ -47,7 +47,7 @@ func TestNewFailureShutsThePartialContainer(t *testing.T) {
 	}
 	app, err := New(cfg, log)
 	if err == nil {
-		app.Shutdown()
+		_ = app.Shutdown() // the test already failed; release the boot
 		t.Fatal("New succeeded over a directory named system.db")
 	}
 	out := buf.String()
