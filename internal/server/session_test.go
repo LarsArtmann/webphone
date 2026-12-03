@@ -475,3 +475,38 @@ func headerSignedIn(page string) string {
 }
 
 var stripTag = regexp.MustCompile(`<[^>]+>`)
+
+var (
+	stripScript = regexp.MustCompile(`(?s)<(script|style)\b[^>]*>.*?</\1>`)
+	stripNumber = regexp.MustCompile(`\+?[\d\s()./-]{3,}`)
+)
+
+// TestDIDBearingLineNeverRendersItsExtension pins plan A2's acceptance
+// (number-first lines, 2026-12-02): for a line that presents a number,
+// no signed-in surface outside /admin shows the opaque PBX extension as
+// visible text. Markup may still carry it as an attribute or a script
+// value (the SIP island registers with it); the human never reads it.
+func TestDIDBearingLineNeverRendersItsExtension(t *testing.T) {
+	srv := newTestServerWithConfig(t, "", func(cfg *config.Config) {
+		cfg.Identities = map[domain.Extension]string{domain.MustParseExtension("1001"): "+49 30 12345678"}
+	})
+	c := clientFor(t, srv)
+	c.login("1001", "pw")
+	surfaces := []string{"/", "/messages", "/fax", "/voicemail", "/history", "/contacts", "/settings",
+		"/partials/messages", "/partials/fax", "/partials/voicemail", "/partials/history",
+		"/partials/contacts", "/partials/settings"}
+	for _, path := range surfaces {
+		resp, page := c.do(http.MethodGet, path, nil, "")
+		if resp.StatusCode != http.StatusOK {
+			t.Errorf("%s: %d, want 200", path, resp.StatusCode)
+			continue
+		}
+		text := stripTag.ReplaceAllString(stripScript.ReplaceAllString(string(page), ""), " ")
+		for _, number := range stripNumber.FindAllString(text, -1) {
+			if number == "1001" {
+				t.Errorf("%s renders the extension as visible text for a DID-bearing line", path)
+				break
+			}
+		}
+	}
+}
