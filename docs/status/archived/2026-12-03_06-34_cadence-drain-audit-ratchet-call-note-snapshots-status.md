@@ -2,6 +2,8 @@
 
 # Cadence drain, audit ratchet and call-note snapshots (2026-12-03 06:34)
 
+> ARCHIVED 2026-12-03 (docs-health v10 sweep): pre-drain verified (check-rows --strict + bare-rows green), drained for cadence
+
 Scope: the resume of the leverage-train cheap-wins pass (predecessor:
 `2026-12-03_05-35_leverage-train-cheap-wins-pass-status.md`) on the
 order "break down, execute, verify, repeat", then this status order.
