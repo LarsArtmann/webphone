@@ -269,6 +269,11 @@ exclude:
 #   untracked; do NOT hand-edit vendor markers. The real gate still
 #   exists: `nix flake check` builds in the sandbox — a go.mod lie fails
 #   the build.
+# - binary-check: DELIBERATE NON-FIX (2026-12-03). The one finding is the
+#   tracked `internal/web/assets/vendor/sip.js-0.21.2.tgz`: the upstream
+#   tarball of the pinned sip.js 0.21.2 that `update.sh` repins from, kept
+#   in git as provenance for the vendored bundle. It is ACCEPTED in
+#   .buildflow-baseline.json (BC001 entry), not removed.
 # - go-version-auto-configure: DELIBERATE NON-FIX (2026-11-10, verified).
 #   Its "go directive must be major.minor only" rule is UNSATISFIABLE in
 #   this graph: the cqrs-htmx family trains (loginpage v4.17.0 et al,
