@@ -47,12 +47,12 @@ let
     (cfg.settings.auth.extension_password_files or { })
     // (cfg.settings.auth.passkey.extension_password_files or { });
   oauth2MappedExtensions = lib.unique (
-    lib.concatMap (lib.lineExtensions (cfg.settings.identities or { })) (lib.attrValues oauth2Users)
+    lib.concatMap (lineExtensions (cfg.settings.identities or { })) (lib.attrValues oauth2Users)
   );
   oauth2MissingPasswordFiles = lib.filter (
     ext: (oauth2PasswordFiles.${ext} or "") == ""
   ) oauth2MappedExtensions;
-  oauth2UnresolvedNumbers = lib.concatMap (lib.unresolvedNumbers (cfg.settings.identities or { })) (
+  oauth2UnresolvedNumbers = lib.concatMap (unresolvedNumbers (cfg.settings.identities or { })) (
     lib.attrValues oauth2Users
   );
 

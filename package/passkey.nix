@@ -22,6 +22,8 @@
 let
   cfg = config.services.webphone;
 
+  inherit (import ./lib.nix { inherit lib; }) lineExtensions unresolvedNumbers;
+
   # Behind the generated vhost the rp follows from caddy.hostName —
   # keyed on the TYPED lane only (reading the merged settings.auth.users
   # from inside the settings definition would recurse; the oauth2
@@ -37,12 +39,12 @@ let
     (cfg.settings.auth.extension_password_files or { })
     // (cfg.settings.auth.passkey.extension_password_files or { });
   passkeyMappedExtensions = lib.unique (
-    lib.concatMap (lib.lineExtensions (cfg.settings.identities or { })) (lib.attrValues passkeyUsers)
+    lib.concatMap (lineExtensions (cfg.settings.identities or { })) (lib.attrValues passkeyUsers)
   );
   passkeyMissingPasswordFiles = lib.filter (
     ext: (passkeyPasswordFiles.${ext} or "") == ""
   ) passkeyMappedExtensions;
-  passkeyUnresolvedNumbers = lib.concatMap (lib.unresolvedNumbers (cfg.settings.identities or { })) (
+  passkeyUnresolvedNumbers = lib.concatMap (unresolvedNumbers (cfg.settings.identities or { })) (
     lib.attrValues passkeyUsers
   );
 in
