@@ -2724,8 +2724,17 @@ def numberlogin_scenario(binary: str, workdir: str) -> int:
         else:
             raise RuntimeError("numberlogin scenario: server did not become ready")
 
+        def anonymous_csrf(s: Smoke) -> None:
+            _, page, _ = s.request("GET", "/login")
+            m = re.search(
+                r'name="csrf-token" content="([^"]+)"', page.decode("utf-8", "replace")
+            )
+            if m:
+                s.csrf = m.group(1)
+
         def login(typed: str) -> tuple[bool, str]:
             s = Smoke(base)
+            anonymous_csrf(s)
             status, body, _ = s.request(
                 "POST",
                 "/api/session",
@@ -2758,9 +2767,8 @@ def numberlogin_scenario(binary: str, workdir: str) -> int:
             "login by extension refused",
         )
 
-        ok, detail = login("+49 30 12345678")
+        login("+49 30 12345678")
         s = Smoke(base)
-        s.adopt_csrf()
         status, page, _ = s.request("GET", "/")
         c.ok(
             "numberlogin: header shows the number alone",
