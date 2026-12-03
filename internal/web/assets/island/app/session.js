@@ -245,7 +245,7 @@ function hasLiveCall() {
 // and extension logins render nothing — the served markup stays
 // untouched). Options are LABELED with the line's number: a phone
 // product switches between numbers, not between PBX codes — the label
-// is "DID · extension", the bare extension when no DID is declared.
+// is the number alone, the bare extension only when no DID is declared.
 // Selecting another line POSTs /api/session/switch and reloads: the
 // boot probe then re-registers, resubscribes and re-renders every
 // surface for the new line — one boot path, no half-switched state.
