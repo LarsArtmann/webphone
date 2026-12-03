@@ -102,7 +102,7 @@ test("a 401 answers inline where the user is looking", async () => {
   passEl().value = "wrong";
   await submit();
   assert.equal(errorEl().hidden, false, "the inline error line shows");
-  assert.match(errorEl().textContent, /Wrong extension or password/);
+  assert.match(errorEl().textContent, /Wrong phone number, extension or password/);
   assert.deepEqual(seen, [], "a rejection must not navigate");
   assert.equal(
     localStorage.getItem("pbx-extension"),

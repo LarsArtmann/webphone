@@ -270,7 +270,7 @@ func resolvedAuth(a Auth) (Auth, error) {
 	}
 	if len(a.Passkey.Users) > 0 && !sameUserMap(a.Users, a.Passkey.Users) {
 		return a, errorfamily.NewRejection("config.auth.users",
-			"auth.users and auth.passkey.users disagree: declare the email→extension mapping ONCE (auth.users is the shared home)")
+			"auth.users and auth.passkey.users disagree: declare the email→line mapping ONCE (auth.users is the shared home)")
 	}
 	if len(a.ExtensionPasswordFiles) > 0 {
 		for ext, file := range a.ExtensionPasswordFiles {
@@ -327,7 +327,7 @@ type Passkey struct {
 	// csrf.trusted_origins, because the app behind a TLS proxy cannot
 	// derive its public origin itself.
 	RPOrigins []string `json:"rp_origins" koanf:"rp_origins"`
-	// Users maps a usermgmt account email to the extensions that account
+	// Users maps a usermgmt account email to the lines that account
 	// may sign in as. The FIRST extension is the one the session binds
 	// (all stores are extension-scoped); every listed extension's DID
 	// (config identities) renders in the whoami line. The map is the
@@ -344,7 +344,7 @@ type Passkey struct {
 	ExtensionPasswordFiles map[string]string `json:"extension_password_files" koanf:"extension_password_files"`
 }
 
-// PasskeyUser is one email's extension mapping (see Passkey.Users).
+// PasskeyUser is one email's line mapping (see Passkey.Users).
 // branching-flow COMPOSITION_mixin (baselined): config mirror of
 // userauth.MappedUser (the Passkey-mirror class; see Passkey).
 type PasskeyUser struct {

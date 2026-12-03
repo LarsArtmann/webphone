@@ -228,7 +228,7 @@ func validatePasskey(p Passkey) error {
 		}
 	}
 	if len(p.Users) == 0 {
-		return errorfamily.NewRejection("config.auth.passkey.users", "auth.passkey: users is required — without an email→extension mapping no passkey login can mint a session")
+		return errorfamily.NewRejection("config.auth.passkey.users", "auth.passkey: users is required — without an email→line mapping no passkey login can mint a session")
 	}
 	for email, user := range p.Users {
 		if !strings.Contains(email, "@") || strings.HasPrefix(email, "@") || strings.HasSuffix(email, "@") {

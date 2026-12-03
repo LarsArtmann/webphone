@@ -1,4 +1,4 @@
-// The /login page's extension + password submit (served at
+// The /login page's number-or-extension + password submit (served at
 // /assets/login-page.js; the page is the cqrs-htmx loginpage library page
 // hosting views.LoginPageExtra). Flow: POST /api/session mints the server
 // session (the handler directory-verifies and answers 201), then the
@@ -10,7 +10,7 @@
 // The CSRF token pairs with the nosurf cookie the page carries; the
 // library renders <meta name="csrf-token"> for exactly this reader.
 
-/** The remembered-extension key, shared with the old island form's storage. */
+/** The remembered-sign-in key; its name is kept because the old island form's storage holds it. */
 const REMEMBER_KEY = "pbx-extension";
 
 /**
@@ -29,7 +29,7 @@ const passInput = $("pass");
 const rememberInput = $("remember");
 const errorEl = $("login-error");
 
-// The remembered extension prefills the form (never the password).
+// The remembered number or extension prefills the form (never the password).
 // Storage access can THROW (browser privacy settings that block site
 // data make the localStorage property itself throw SecurityError) — a
 // top-level throw would kill the whole submit handler, so every access
@@ -47,7 +47,7 @@ function rememberExtension(extension) {
   try {
     localStorage.setItem(REMEMBER_KEY, extension);
   } catch {
-    // Private-mode storage failures degrade to an unpersisted extension.
+    // Private-mode storage failures degrade to an unpersisted sign-in.
   }
 }
 
@@ -115,7 +115,7 @@ async function signIn() {
       return;
     }
     if (res.status === 401) {
-      showError("Wrong extension or password.");
+      showError("Wrong phone number, extension or password.");
       return;
     }
     if (res.status === 429) {

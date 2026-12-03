@@ -38,7 +38,7 @@ func (a *Handlers) CreateSession(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "invalid request body", http.StatusBadRequest)
 		return
 	}
-	extension, err := loginExtension(body.Extension, a.deps.Config.Identities)
+	extension, err := loginExtension(body.Extension, a.numbers)
 	if err != nil {
 		http.Error(w, "invalid extension", http.StatusBadRequest)
 		return
@@ -69,13 +69,7 @@ func (a *Handlers) CreateSession(w http.ResponseWriter, r *http.Request) {
 // the extension itself. Number-first is deliberate: a typed number
 // sanitizes to a valid-looking extension string too, so the extension
 // parse could never tell the two apart.
-func loginExtension(typed string, identities map[domain.Extension]string) (domain.Extension, error) {
-	index, err := domain.IndexIdentities(identities)
-	if err != nil {
-		// The config was validated at boot; an unindexed map here can
-		// only mean no identities, so the extension door decides.
-		index = domain.NumberIndex{}
-	}
+func loginExtension(typed string, index domain.NumberIndex) (domain.Extension, error) {
 	if extension, ok := index.ExtensionForNumber(typed); ok {
 		return extension, nil
 	}

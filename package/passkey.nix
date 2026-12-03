@@ -74,7 +74,7 @@ in
         assertion = passkeyUsers != { };
         message = ''
           services.webphone.passkey.enable requires settings.auth.users (the
-          shared email→extension mapping) — without it every passkey login
+          shared email→line mapping) — without it every passkey login
           is unmapped and denied.
         '';
       }

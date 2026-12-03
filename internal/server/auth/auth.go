@@ -131,13 +131,19 @@ type Handlers struct {
 	// native-shell lane; the ledger itself is internal/sso/handoff). Per
 	// hub, so every composition (and every test server) keeps its own.
 	handoffs *handoff.Tickets
+	// numbers is the identities map's number→extension reverse, built
+	// ONCE here: the login door would otherwise rebuild it per request.
+	// nil when the map does not index (the boot validator already
+	// refused that config); a nil map answers every lookup "absent".
+	numbers domain.NumberIndex
 }
 
 // New wires the auth hub. The server's New builds the narrowed Deps, its
 // own Server implementation, the cookie policies and the library login
 // page, then mounts the routes through the returned hub.
 func New(deps Deps, server Server, cookies session.CookiePolicy, csrfCfg httputil.CSRFConfig, loginPage *loginpage.Handler) *Handlers {
-	return &Handlers{deps: deps, server: server, cookies: cookies, csrfCfg: csrfCfg, loginPage: loginPage, handoffs: handoff.NewTickets()}
+	numbers, _ := domain.IndexIdentities(deps.Config.Identities)
+	return &Handlers{deps: deps, server: server, cookies: cookies, csrfCfg: csrfCfg, loginPage: loginPage, handoffs: handoff.NewTickets(), numbers: numbers}
 }
 
 // NewLoginPage builds the library login page over the embedded identity

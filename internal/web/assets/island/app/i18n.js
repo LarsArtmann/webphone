@@ -370,12 +370,12 @@ export const I18N = {
       seconds === null
         ? "Zu viele Anfragen"
         : `Zu viele Anfragen — erneuter Versuch in ${seconds}s`,
-    lineSwitchLabel: "Nebenstelle",
+    lineSwitchLabel: "Linie",
     switchBlockedByCall:
-      "Anruf beenden, bevor die Nebenstelle gewechselt wird.",
+      "Anruf beenden, bevor die Linie gewechselt wird.",
     switchFailed: (status) =>
-      `Nebenstellen-Wechsel fehlgeschlagen (HTTP ${status}).`,
-    switchDone: (line) => `Auf Nebenstelle ${line} gewechselt.`,
+      `Linien-Wechsel fehlgeschlagen (HTTP ${status}).`,
+    switchDone: (line) => `Auf Linie ${line} gewechselt.`,
     cooldownNotice: (lastAgo, left) =>
       lastAgo === "now"
         ? `Letzter Anruf gerade eben — Wiederholen pausiert${left ? ` (noch ${left})` : ""}.`
