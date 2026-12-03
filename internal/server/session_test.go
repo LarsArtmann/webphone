@@ -477,8 +477,7 @@ func headerSignedIn(page string) string {
 var stripTag = regexp.MustCompile(`<[^>]+>`)
 
 var (
-	stripScript = regexp.MustCompile(`(?s)<(script|style)\b[^>]*>.*?</\1>`)
-	stripNumber = regexp.MustCompile(`\+?[\d\s()./-]{3,}`)
+	stripScript = regexp.MustCompile(`(?s)<(script|style)\b[^>]*>.*?</(?:script|style)>`)
 )
 
 // TestDIDBearingLineNeverRendersItsExtension pins plan A2's acceptance
@@ -502,11 +501,8 @@ func TestDIDBearingLineNeverRendersItsExtension(t *testing.T) {
 			continue
 		}
 		text := stripTag.ReplaceAllString(stripScript.ReplaceAllString(string(page), ""), " ")
-		for _, number := range stripNumber.FindAllString(text, -1) {
-			if number == "1001" {
-				t.Errorf("%s renders the extension as visible text for a DID-bearing line", path)
-				break
-			}
+		if strings.Contains(text, "1001") {
+			t.Errorf("%s renders the extension as visible text for a DID-bearing line", path)
 		}
 	}
 }
