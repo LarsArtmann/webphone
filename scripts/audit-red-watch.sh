@@ -129,12 +129,19 @@ EOF
 }
 
 extract_failing_reports() {
-	# audit-verify.sh prints "FAIL <cmd>" / per-report verdict lines;
-	# its last line is the tally. Failing REPORT names come from the
-	# per-report blocks: lines like "report: <name>.md". Everything is
-	# best effort — the issue body carries the raw tail regardless.
+	# audit-verify.sh's post-tally list carries one line per failed claim:
+	# `docs/review/libs/<name>.md: <cmd> => FAIL: ...`. The report names
+	# come from THAT list (best effort — the issue body carries the raw tail
+	# regardless).
 	sed 's/\x1b\[[0-9;]*m//g' |
-		grep -E "^FAIL|failed|✗" | head -10 || true
+		grep -E '^docs/review/libs/[^ :]+\.md: .* => FAIL' | head -10 || true
+}
+
+# failing_report_names <log>: the distinct report names behind the FAILs.
+# Prints nothing for a log without failed claims; never fails.
+failing_report_names() {
+	sed 's/\x1b\[[0-9;]*m//g' "$1" | grep -oE '^docs/review/libs/[^ :]+\.md:' |
+		sed 's/^docs\/review\/libs\///; s/:$//' | sort -u || true
 }
 
 self_test() {
@@ -159,6 +166,20 @@ self_test() {
 	lane='[{"number":8,"title":"audit-verify red: go-etag.md"},{"number":9,"title":"audit-verify red: go-health.md"},{"number":10,"title":"some other audit issue"}]'
 	assert "[8]" "$(printf '%s' "$lane" | filter_audit_titles "go-etag.md")" "exact-title filter keeps only this report's issue"
 	assert "[]" "$(printf '%s' "$lane" | filter_audit_titles "templ-components.md")" "no issue for an untracked report"
+	# The per-report issue lane reads the harness's own failed-claim list.
+	local log
+	log=$(mktemp)
+	{
+		echo "go-appkit.md             SKIP git -C ../go-appkit tag --list 'v*' (sibling checkout absent)"
+		echo "audit-verify: 2 passed, 2 failed, 1 skipped of 5 commands"
+		echo "docs/review/libs/go-idempotency.md: rg -n x | wc -l => FAIL: want 0, got 1"
+		echo "docs/review/libs/go-output.md: rg -n y | wc -l => FAIL: want 0, got 12"
+		echo "docs/review/libs/go-output.md: rg -n z => FAIL"
+	} >"$log"
+	assert "$(printf 'go-idempotency.md\ngo-output.md')" "$(failing_report_names "$log")" "failing report names come from the FAIL list, deduplicated"
+	: >"$log"
+	assert "" "$(failing_report_names "$log")" "an empty log yields no report names and does not fail"
+	rm -f "$log"
 	echo "audit-red-watch: self-test $checks checks, $failed failed"
 	[ "$failed" -eq 0 ]
 }
@@ -196,10 +217,11 @@ SUMMARY=$(sed 's/\x1b\[[0-9;]*m//g' "$LOG" | tail -5 | tr '\n' ' ')
 TAIL=$(extract_failing_reports <"$LOG" | head -10)
 DATE=$(date -u +%Y-%m-%dT%H:%M:%SZ)
 
-# The failing reports: audit-verify exits nonzero listing per-report
-# blocks; derive the report set from the log's own "report" markers,
-# falling back to ONE umbrella issue when the marker form changed.
-REPORTS=$(sed 's/\x1b\[[0-9;]*m//g' "$LOG" | grep -oE '^report: [^ ]+\.md' | awk '{print $2}' | sort -u)
+# The failing reports: audit-verify exits nonzero with one failed-claim
+# line per report. `|| true` is load-bearing under `set -eo pipefail`: a
+# grep that matches nothing exits 1 and used to abort this advisory
+# watcher before it reported anything (the 2026-12-03 red watch lane).
+REPORTS=$(failing_report_names "$LOG")
 if [ -z "$REPORTS" ]; then
 	REPORTS="docs/review/libs/index.html"
 fi

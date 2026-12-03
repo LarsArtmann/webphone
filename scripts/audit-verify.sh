@@ -34,7 +34,22 @@ fi
 total_cmds=0
 total_pass=0
 total_fail=0
+total_skip=0
 failed=()
+
+# A verify command may name a SIBLING checkout (`git -C ../go-appkit ...`,
+# `rg ... ../go-appkit/httpx/errors.go`). Such a claim is verifiable only
+# where that checkout exists: CI never has it. An absent sibling makes the
+# command SKIP (counted in the tally), never FAIL — unverifiable is not red.
+missing_sibling() {
+	printf '%s' "$1" | grep -oE '\.\./[A-Za-z0-9._-]+' | sort -u |
+		while IFS= read -r rel; do
+			[ -d "$rel" ] || {
+				printf '%s' "$rel"
+				break
+			}
+		done
+}
 
 # run_claim <file> <command> <expect-clause|''>
 run_claim() {
@@ -42,6 +57,13 @@ run_claim() {
 	_cmd=$2
 	_expect=$3
 	total_cmds=$((total_cmds + 1))
+
+	_missing=$(missing_sibling "$_cmd")
+	if [ -n "$_missing" ]; then
+		total_skip=$((total_skip + 1))
+		printf '%-24s SKIP %s (sibling checkout absent)\n' "${_file#"$LIBS_DIR"/}" "$(printf '%s' "$_cmd" | cut -c1-72)"
+		return
+	fi
 
 	# eval, not $_cmd: the commands carry quoted patterns and pipes that
 	# word-splitting must not re-chop. Content is committed repo prose.
@@ -140,7 +162,7 @@ EOF
 done
 
 echo
-echo "audit-verify: $total_pass passed, $total_fail failed of $total_cmds commands"
+echo "audit-verify: $total_pass passed, $total_fail failed, $total_skip skipped of $total_cmds commands"
 if [ "$total_fail" -gt 0 ]; then
 	printf '%s\n' "${failed[@]}"
 fi
