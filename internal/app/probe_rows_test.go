@@ -2,7 +2,7 @@ package app
 
 import (
 	"context"
-	"encoding/json"
+	"encoding/json/v2"
 	"io"
 	"net/http"
 	"net/http/httptest"
@@ -10,14 +10,16 @@ import (
 	"sync/atomic"
 	"testing"
 
+	"encoding/json/jsontext"
+
 	"github.com/larsartmann/go-health"
 )
 
 // probeRows is the slice of the go-health wire shape these tests pin: the
 // roll-up status plus one entry per checked service.
 type probeRows struct {
-	Status string                     `json:"status"`
-	Checks map[string]json.RawMessage `json:"checks"`
+	Status string                    `json:"status"`
+	Checks map[string]jsontext.Value `json:"checks"`
 }
 
 func getProbeRows(t testing.TB, baseURL, path string) (int, probeRows) {

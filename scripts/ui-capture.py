@@ -2173,7 +2173,11 @@ def self_test() -> int:
     )
     check(
         "geometry pins: every probe is a returning script",
-        all("return" in script for scripts in GEOMETRY_PINS.values() for script in scripts),
+        all(
+            "return" in script
+            for scripts in GEOMETRY_PINS.values()
+            for script in scripts
+        ),
     )
     try:
         _parse_viewport("wide")
