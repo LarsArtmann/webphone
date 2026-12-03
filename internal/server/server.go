@@ -756,7 +756,8 @@ func New(deps Deps) http.Handler {
 	}
 	if deps.CRM != nil && deps.CRM.Enabled() {
 		// The CRM leg (issue #9): an AUTHENTICATED probe, so a revoked
-		// token reddens healthz naming "crm" on the very next request —
+		// token reddens healthz naming "crm" within the client's health
+		// memo TTL (10 s; failures are never memoized) —
 		// the operator reads the fix from the 503 body instead of
 		// discovering it as silent raw numbers. Same conditional shape
 		// as the identity layer below: an unconfigured CRM keeps

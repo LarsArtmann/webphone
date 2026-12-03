@@ -71,10 +71,11 @@ func TestZeroConfigProbeIsPassAndCarriesNoCrmLeg(t *testing.T) {
 }
 
 // TestCRMSeamIsOneProbeRow pins the CRM seam's probe cost: with the seam
-// on, ONE row named "crm" exists and ONE readiness evaluation costs the
-// CRM exactly one authenticated request. Before 2026-12-03 the same
-// resolver sat in the container three times (client, resolver, named
-// alias), so every batch hit the CRM three times.
+// on, ONE row named "crm" exists and the CRM is asked at most once per
+// health memo TTL, however many readiness evaluations run. Before
+// 2026-12-03 the same resolver sat in the container three times (client,
+// resolver, named alias), so every batch hit the CRM three times; now
+// four evaluations back to back cost it ONE request.
 func TestCRMSeamIsOneProbeRow(t *testing.T) {
 	var hits atomic.Int64
 	upstream := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -108,7 +109,7 @@ func TestCRMSeamIsOneProbeRow(t *testing.T) {
 			t.Errorf("probe carries %d crm row(s), want exactly one (NAMED crm); rows: %+v", count, response.Checks)
 		}
 	}
-	if got := hits.Load(); got != evaluations {
-		t.Errorf("CRM saw %d request(s) over %d probe evaluations, want exactly one per evaluation", got, evaluations)
+	if got := hits.Load(); got != 1 {
+		t.Errorf("CRM saw %d request(s) over %d probe evaluations, want ONE (successes are memoized for the health TTL)", got, evaluations)
 	}
 }

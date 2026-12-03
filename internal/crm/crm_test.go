@@ -10,6 +10,7 @@ import (
 	"sync"
 	"sync/atomic"
 	"testing"
+	"time"
 
 	"github.com/larsartmann/webphone/internal/domain"
 )
@@ -166,8 +167,11 @@ func TestLogCall(t *testing.T) {
 // 200 with zero results proves reachable AND authorized (the probe's
 // never-matching number rides the real lookup endpoint); a rejected
 // token yields the naming rejection; 5xx and transport failures are
-// the transient arms; a disabled client answers ErrDisabled; and the
-// probe never touches the lookup cache.
+// the transient arms; a disabled client answers ErrDisabled; the probe
+// never touches the lookup cache; and it remembers SUCCESS for the
+// memo TTL only (the dashboard's once-a-second batches must not become
+// once-a-second requests against the CRM) while a failure is re-probed
+// on the very next call.
 func TestClientHealthCheck(t *testing.T) {
 	newStub := func(status int) (*stubCRM, *Client) {
 		stub := &stubCRM{lookupStatus: status}
@@ -206,18 +210,39 @@ func TestClientHealthCheck(t *testing.T) {
 		t.Fatalf("disabled: %v, want ErrDisabled", err)
 	}
 
-	// The probe bypasses the resolver cache: repeat probes hit upstream
-	// every time (a cached verdict would freeze the leg's truth).
+	// Success is remembered for the memo TTL: three probes inside it
+	// cost the CRM ONE request. The probe bypasses the lookup cache —
+	// only the health verdict is memoized.
 	stub, probe := newStub(http.StatusOK)
-	resolver := NewResolver(probe, "", nil)
-	_ = resolver
+	probe.healthTTL = 40 * time.Millisecond
 	for range 3 {
 		if err := probe.HealthCheck(ctx); err != nil {
-			t.Fatalf("probe %d: %v", 1, err)
+			t.Fatalf("probe inside the memo TTL: %v", err)
 		}
 	}
-	if hits := stub.lookupBodies.Load(); hits != 3 {
-		t.Fatalf("probe hit upstream %d times for 3 probes (caching leaked into the health leg)", hits)
+	if hits := stub.lookupBodies.Load(); hits != 1 {
+		t.Fatalf("probe hit upstream %d times for 3 probes inside the memo TTL, want 1", hits)
+	}
+
+	// The token is revoked while the memo is fresh: the leg stays green
+	// no longer than the TTL, then goes red and STAYS red — a failure
+	// is never remembered, so every later call re-probes.
+	stub.lookupStatus = http.StatusUnauthorized
+	deadline := time.Now().Add(2 * time.Second)
+	var revoked error
+	for revoked == nil {
+		if time.Now().After(deadline) {
+			t.Fatal("an expired memo must re-probe: the revoked token stayed green for 2s")
+		}
+		revoked = probe.HealthCheck(ctx)
+	}
+	if !strings.Contains(revoked.Error(), "rotate the CRM token credential") {
+		t.Fatalf("after the memo expired: %v, want the rotate-the-token message", revoked)
+	}
+	for range 2 {
+		if err := probe.HealthCheck(ctx); err == nil {
+			t.Fatal("a failure is never memoized: the leg must stay red on every call")
+		}
 	}
 }
 

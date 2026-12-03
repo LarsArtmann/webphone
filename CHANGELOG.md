@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **A stuck health check cannot park a probe batch**: services whose
+  health check ignores its context are abandoned after 2 s on the
+  injector path (the dashboard's batches, `/livez`, `/startupz`), a
+  sibling of the bound `/healthz` already kept per named check.
 - **The journal gates readiness**: `/healthz` carries a `cqrs` leg and
   `/startupz` holds until the journal's engine answers, so a broken
   journal is a 503 the stack's health timer reports instead of a green
@@ -86,6 +90,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **A healthy CRM is asked less often**: a successful CRM health probe is
+  remembered for 10 s, so the dashboard's once-a-second batches cost the
+  CRM one request per memo period instead of one per second. Failures
+  are never remembered; a revoked token now shows on `/healthz` at the
+  first read after the memo expires (at most 10 s) instead of instantly.
 - **Command dispatch is hardened (2026-12-02 leverage train, T05-T07)**:
   every dispatched command rides the library's recovery (a panicking
   handler is a failed dispatch, never a dead worker), a transient-only

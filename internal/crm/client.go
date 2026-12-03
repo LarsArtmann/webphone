@@ -14,6 +14,7 @@ import (
 	"net/http"
 	"net/url"
 	"strings"
+	"sync"
 	"time"
 
 	id "github.com/larsartmann/go-branded-id"
@@ -55,6 +56,14 @@ const requestTimeout = 3 * time.Second
 // without bound.
 const readCap = 1 << 20
 
+// healthMemoTTL is how long a SUCCESSFUL health probe is remembered. The
+// dashboard evaluates a batch every second, which used to mean one
+// authenticated request per second against the CRM; now it means at
+// most one per healthMemoTTL. Failures are never remembered, so a dead
+// CRM fails the very next probe and a revoked token the first one after
+// the memo expires (the health timer polls /healthz once a minute).
+const healthMemoTTL = 10 * time.Second
+
 // Client talks to one Ledger CRM machine API (mounted with -api-token).
 // branching-flow COMPOSITION_mixin (baselined): the client-chokepoint
 // idiom (same shape as pbx/asr on purpose — the do() chokepoint
@@ -63,6 +72,10 @@ type Client struct {
 	base   *url.URL
 	token  string
 	client *http.Client
+
+	healthTTL time.Duration // how long a SUCCESSFUL probe is remembered
+	healthMu  sync.Mutex    // guards healthOK
+	healthOK  time.Time     // last SUCCESSFUL probe; zero = none remembered
 }
 
 // NewClient builds the client; baseURL like "http://127.0.0.1:8080". An
@@ -84,9 +97,10 @@ func NewClient(baseURL, token, caFile string) (*Client, error) { //nolint:branch
 	}
 
 	return &Client{
-		base:   parsed,
-		token:  token,
-		client: httpClient,
+		base:      parsed,
+		token:     token,
+		client:    httpClient,
+		healthTTL: healthMemoTTL,
 	}, nil
 }
 
@@ -252,8 +266,15 @@ const (
 // the 503 body. Deliberately NOT routed through the Resolver: the
 // negative result must never pollute the lookup cache or the
 // single-flight, and the disabled case is answered by do() with
-// ErrDisabled (the leg is only registered when the seam is on).
+// ErrDisabled (the leg is only registered when the seam is on). A
+// success is remembered for healthMemoTTL; a failure never is.
 func (c *Client) HealthCheck(ctx context.Context) error {
+	if c == nil {
+		return ErrDisabled
+	}
+	if c.rememberHealthy() {
+		return nil
+	}
 	resp, err := c.do(ctx, http.MethodGet, "/api/contacts/by-phone",
 		url.Values{"number": {healthProbeNumber}}, nil)
 	if err != nil {
@@ -263,6 +284,7 @@ func (c *Client) HealthCheck(ctx context.Context) error {
 
 	switch resp.StatusCode {
 	case http.StatusOK:
+		c.noteHealthy()
 		return nil
 	case http.StatusUnauthorized, http.StatusForbidden:
 		return errorfamily.Newf(errorfamily.Rejection, HealthCodeUnauthorized,
@@ -271,6 +293,21 @@ func (c *Client) HealthCheck(ctx context.Context) error {
 		return errorfamily.Newf(errorfamily.Transient, HealthCodeFailed,
 			"crm: health probe answered status %d", resp.StatusCode)
 	}
+}
+
+// rememberHealthy reports whether a successful probe is still within
+// healthTTL.
+func (c *Client) rememberHealthy() bool {
+	c.healthMu.Lock()
+	defer c.healthMu.Unlock()
+	return !c.healthOK.IsZero() && time.Since(c.healthOK) < c.healthTTL
+}
+
+// noteHealthy stamps a successful probe.
+func (c *Client) noteHealthy() {
+	c.healthMu.Lock()
+	defer c.healthMu.Unlock()
+	c.healthOK = time.Now()
 }
 
 // LogCall appends one call activity to the CRM contact (204 expected).
