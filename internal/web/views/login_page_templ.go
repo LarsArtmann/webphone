@@ -87,7 +87,7 @@ func LoginPageExtra(lanes LoginLanes) templ.Component {
 				return templ_7745c5c3_Err
 			}
 		} else {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 4, "<details class=\"mt-4\"><summary class=\"cursor-pointer text-sm font-medium text-gray-600 hover:text-gray-900 dark:text-gray-400 dark:hover:text-gray-50\">Use extension and password instead</summary><div class=\"mt-4\">")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 4, "<details class=\"mt-4\"><summary class=\"cursor-pointer text-sm font-medium text-gray-600 hover:text-gray-900 dark:text-gray-400 dark:hover:text-gray-50\">Sign in with a phone number and password instead</summary><div class=\"mt-4\">")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -148,13 +148,13 @@ func loginExtensionForm() templ.Component {
 		templ_7745c5c3_Err = forms.Input(forms.InputProps{
 			BaseProps: utils.BaseProps{
 				ID:    "ext",
-				Attrs: templ.Attributes{"inputmode": "numeric"},
+				Attrs: templ.Attributes{"inputmode": "tel"},
 			},
 			Type:         forms.InputText,
 			Name:         "extension",
-			Label:        "Extension",
+			Label:        "Phone number or extension",
 			Required:     true,
-			Placeholder:  "1000",
+			Placeholder:  "+49 30 12345678",
 			Autocomplete: forms.AutocompleteUsername,
 		}).Render(ctx, templ_7745c5c3_Buffer)
 		if templ_7745c5c3_Err != nil {
@@ -174,7 +174,7 @@ func loginExtensionForm() templ.Component {
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 8, "<label class=\"flex items-center gap-2 text-sm text-gray-600 dark:text-gray-300\"><input id=\"remember\" type=\"checkbox\" class=\"h-4 w-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-500 dark:border-gray-600 dark:bg-gray-800\"> <span>remember extension on this device (never the password)</span></label>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 8, "<label class=\"flex items-center gap-2 text-sm text-gray-600 dark:text-gray-300\"><input id=\"remember\" type=\"checkbox\" class=\"h-4 w-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-500 dark:border-gray-600 dark:bg-gray-800\"> <span>remember this sign-in on this device (never the password)</span></label>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}

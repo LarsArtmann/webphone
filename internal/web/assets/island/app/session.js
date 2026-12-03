@@ -267,9 +267,7 @@ export function renderLineSwitcher(data) {
     if (!line.extension) continue;
     const option = document.createElement("option");
     option.value = line.extension;
-    option.textContent = line.did
-      ? `${line.did} · ${line.extension}`
-      : line.extension;
+    option.textContent = line.did || line.extension;
     if (line.extension === data.extension) option.selected = true;
     select.append(option);
   }

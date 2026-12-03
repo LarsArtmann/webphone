@@ -86,7 +86,8 @@ type ShellProps struct {
 	// island still shows its login card).
 	SignedIn string
 	// SignedInDID is the extension's presented PSTN number (config
-	// identities); empty = unknown, header shows the extension alone.
+	// identities); the header shows IT alone (number-first, owner ruling
+	// 2026-12-02) and falls back to the extension only when empty.
 	SignedInDID string
 	// CSRFToken rides in hx-headers so every HTMX POST is protected.
 	CSRFToken string
@@ -170,9 +171,10 @@ templ ShellBody(props ShellProps) {
 		<div class="wp-header-actions">
 			if props.SignedIn != "" {
 				<span class="wp-signed-in">
-					{ props.SignedIn }
 					if props.SignedInDID != "" {
-						<span class="wp-signed-in-did">· { props.SignedInDID }</span>
+						<span class="wp-signed-in-did">{ props.SignedInDID }</span>
+					} else {
+						{ props.SignedIn }
 					}
 				</span>
 			}

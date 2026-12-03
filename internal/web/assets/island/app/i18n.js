@@ -36,7 +36,7 @@ export const I18N = {
     signOut: "sign out",
     signOutTitle: "Unregister and sign out",
     logoutLiveCall: "a call is live — click again to sign out and hang up",
-    dialPlaceholder: "Number or extension",
+    dialPlaceholder: "Number",
     dialDestLabel: "Number to call",
     langLabel: "Language",
     call: "Call",
@@ -262,7 +262,7 @@ export const I18N = {
     signOutTitle: "Abmelden und Registrierung lösen",
     logoutLiveCall:
       "ein Gespräch läuft — zum Abmelden und Auflegen erneut klicken",
-    dialPlaceholder: "Nummer oder Durchwahl",
+    dialPlaceholder: "Nummer",
     dialDestLabel: "Nummer zum Anrufen",
     langLabel: "Sprache",
     call: "Anrufen",

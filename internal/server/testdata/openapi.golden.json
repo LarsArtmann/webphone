@@ -1688,7 +1688,7 @@
         "properties": {
           "extension": {
             "deprecated": false,
-            "description": "The PBX extension to sign in, e.g. 1001.",
+            "description": "The line's phone number or the PBX extension to sign in, e.g. +49 30 12345678 or 1001.",
             "nullable": false,
             "type": "string"
           },

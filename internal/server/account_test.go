@@ -24,11 +24,18 @@ func TestSettingsAccountListsOwnedLinesWithTheActiveMark(t *testing.T) {
 		`id="wp-settings-account"`,
 		pkEmail,
 		"Lars",
-		"+17287289311", "1000",
-		"+17287289312", "1001",
+		"+17287289311",
+		"+17287289312",
 	} {
 		if !strings.Contains(page, want) {
 			t.Errorf("account section must carry %q:\n%s", want, page)
+		}
+	}
+	// Number-first (owner ruling 2026-12-02): the PBX extension is an
+	// opaque handle; the owned-lines list names each line by number only.
+	for _, handle := range []string{" · 1000", " · 1001"} {
+		if strings.Contains(page, handle) {
+			t.Errorf("account section renders the extension handle %q:\n%s", handle, page)
 		}
 	}
 	if !strings.Contains(page, "active") {

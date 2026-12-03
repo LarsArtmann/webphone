@@ -84,7 +84,7 @@ async function signIn() {
   const password = passInput.value;
   try {
     if (!extension || !password) {
-      showError("Enter your extension and password.");
+      showError("Enter your phone number (or extension) and password.");
       return;
     }
     // The user gesture IS this click: ask for notification permission

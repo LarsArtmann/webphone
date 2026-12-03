@@ -81,7 +81,7 @@ test("renders one labeled option per owned line, current selected", () => {
   // extension (the one fallback rule, server-mirrored).
   assert.deepEqual(
     select.children.map((option) => option.textContent),
-    ["+49 30 111 · 1000", "+49 30 222 · 1001", "1002"],
+    ["+49 30 111", "+49 30 222", "1002"],
   );
   assert.equal(select.children[0].selected, true);
   assert.equal(select.attrs["aria-label"], t("lineSwitchLabel"));

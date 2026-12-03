@@ -140,7 +140,7 @@ test("an empty submit asks for the credentials instead of POSTing", async () => 
   passEl().value = "";
   await submit();
   assert.equal(posts.length, 0, "no POST without both fields");
-  assert.match(errorEl().textContent, /Enter your extension and password/);
+  assert.match(errorEl().textContent, /Enter your phone number/);
 });
 
 test("blocked site data must not kill the sign-in (private-mode storage)", async () => {

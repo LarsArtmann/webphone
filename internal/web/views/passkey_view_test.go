@@ -31,7 +31,7 @@ func TestLoginPageExtraAdaptsToPasskeyMode(t *testing.T) {
 		}
 	}
 
-	if !strings.Contains(breakglass, "Use extension and password instead") {
+	if !strings.Contains(breakglass, "Sign in with a phone number and password instead") {
 		t.Error("passkey-on page lacks the break-glass disclosure around the extension login")
 	}
 	if strings.Contains(primary, "Use extension and password instead") {

@@ -110,9 +110,9 @@ type AccountSection struct {
 
 // AccountLine is one owned line of the account group. Name is the
 // line's human-facing name (DID when declared, the bare extension
-// otherwise — authmap.Line.Display, the ONE fallback rule); Extension
-// rides as the secondary label only when the name is not already it,
-// so a DID-less line never repeats itself.
+// otherwise — authmap.Line.Display, the ONE fallback rule). Extension
+// is the opaque handle, rendered NOWHERE outside admin (number-first,
+// owner ruling 2026-12-02).
 type AccountLine struct {
 	Name      string
 	Extension string
@@ -144,9 +144,6 @@ templ SettingsPanel(props SettingsPanelProps) {
 				<div class="wp-row wp-account-line">
 					<span class="wp-thread-text">
 						{ line.Name }
-						if line.Extension != line.Name {
-							<span class="wp-muted">{ " · " + line.Extension }</span>
-						}
 					</span>
 					if line.Active {
 						<span class="wp-muted">{ " · " + T(props.Lang, "settings.account.active") }</span>

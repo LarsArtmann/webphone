@@ -386,8 +386,13 @@ func TestIdentitySurfacesOwnNumber(t *testing.T) {
 	}
 
 	_, page := c.do(http.MethodGet, "/", nil, "")
-	if !strings.Contains(string(page), `<span class="wp-signed-in-did">· +49 30 12345678</span>`) {
+	if !strings.Contains(string(page), `<span class="wp-signed-in-did">+49 30 12345678</span>`) {
 		t.Fatalf("signed-in header lacks the DID:\n%s", page)
+	}
+	// Number-first (owner ruling 2026-12-02): the extension is an opaque
+	// handle; the header never renders it beside the number.
+	if signedIn := headerSignedIn(string(page)); strings.Contains(signedIn, "1001") {
+		t.Fatalf("signed-in header renders the extension beside the number: %q", signedIn)
 	}
 
 	_, panel := c.do(http.MethodGet, "/partials/messages", nil, "")
@@ -458,3 +463,15 @@ func TestSessionIdentityCarriesAgentMode(t *testing.T) {
 		t.Errorf("seam-off identity must not carry agent fields: %s", body2)
 	}
 }
+
+// headerSignedIn extracts the header's signed-in pill (the number-first
+// whoami) as its visible text.
+func headerSignedIn(page string) string {
+	match := regexp.MustCompile(`(?s)<span class="wp-signed-in">(.*?)</div>`).FindStringSubmatch(page)
+	if len(match) != 2 {
+		return ""
+	}
+	return strings.Join(strings.Fields(stripTag.ReplaceAllString(match[1], " ")), " ")
+}
+
+var stripTag = regexp.MustCompile(`<[^>]+>`)

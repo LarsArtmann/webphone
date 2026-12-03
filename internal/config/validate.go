@@ -106,7 +106,6 @@ func validateCRMCAFile(cfgCRM CRM) error {
 	return nil
 }
 
-
 // validateDial rejects a negative cooldown (a cooldown before the dial
 // is meaningless, not a tighter one).
 func validateDial(cfg Dial) error {
