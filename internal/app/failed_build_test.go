@@ -11,6 +11,7 @@ import (
 	"testing"
 
 	"github.com/larsartmann/go-cqrs-lite/system/v4"
+	"github.com/larsartmann/webphone/internal/config"
 	"github.com/larsartmann/go-health"
 	"github.com/samber/do/v2"
 )
@@ -123,6 +124,30 @@ func TestHealthRecorderIsTheAuditPlugin(t *testing.T) {
 		journaled := strings.Contains(buf.String(), "event=health_check")
 		if journaled != (on == "1") {
 			t.Fatalf("enabled=%q: health_check journaled=%v\n%s", on, journaled, buf.String())
+		}
+	}
+}
+
+// TestNewFailureReleasesTheFlightRecorder pins the failed-build defer's
+// second half: the recorder is built OUTSIDE the container, so when a
+// boot dies after it exists the defer itself closes it — journaled when
+// the opt-in seam is on, silent when it is off.
+func TestNewFailureReleasesTheFlightRecorder(t *testing.T) {
+	for _, on := range []string{"1", ""} {
+		t.Setenv("WEBPHONE_DEBUG_FLIGHTRECORDER", on)
+		buf, log := journal()
+		cfg := testConfig(t, false)
+		// An ADMIN on a mapping that cannot source credentials fails the
+		// handler provider — a failure AFTER the recorder was built.
+		cfg.Auth.Users = map[string]config.PasskeyUser{"boss@example.com": {Extensions: []string{"1001"}, Admin: true}}
+		app, err := New(cfg, log)
+		if err == nil {
+			_ = app.Shutdown() // the test already failed; release the boot
+			t.Fatalf("flight recorder on=%q: New succeeded, want the broken admin mapping to fail it", on)
+		}
+		released := strings.Contains(buf.String(), "flight recorder released")
+		if released != (on == "1") {
+			t.Fatalf("flight recorder on=%q: released line=%v\n%s", on, released, buf.String())
 		}
 	}
 }

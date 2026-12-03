@@ -199,12 +199,23 @@ func New(cfg config.Config, log *slog.Logger) (*App, error) {
 	// A failed build releases what it opened (DO-2 for construction):
 	// the cascade runs over every service registered so far.
 	built := false
+	// The recorder is built OUTSIDE the container (App.Shutdown drains it
+	// last), so the cascade below cannot reach it: a failed build closes
+	// it here or its handle outlives the boot.
+	var trace *traceRecorder
 	defer func() {
 		if built {
 			return
 		}
 		if report := injector.Shutdown(); report != nil && !report.Succeed {
 			log.Warn("failed build: container shutdown reported errors", "errors", report.Errors)
+		}
+		if trace != nil {
+			if err := trace.Close(); err != nil {
+				log.Warn("failed build: flight recorder close reported an error", "error", err)
+				return
+			}
+			log.Debug("failed build: flight recorder released")
 		}
 	}()
 
@@ -413,7 +424,7 @@ func New(cfg config.Config, log *slog.Logger) (*App, error) {
 	// Flight recorder: nil unless the operator opted in. A boot failure
 	// here is fatal on purpose — a tracing request that silently did not
 	// happen would waste exactly the debugging session it exists for.
-	trace, err := traceRecorderFor(cfg.DataDir)
+	trace, err = traceRecorderFor(cfg.DataDir)
 	if err != nil {
 		return nil, err
 	}

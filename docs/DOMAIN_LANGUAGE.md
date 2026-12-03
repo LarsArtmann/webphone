@@ -85,13 +85,13 @@ en/de UI strings' English anchors.
   verbatim; a line without one falls back to the bare extension — the
   ONE fallback rule). Feeds the self-send warning and the line model's
   DID half. **ownership** — the config join of humans to lines
-  (`auth.users`); one home in code (`app.mappedUsers`), a config edit
+  (`auth.users`); one home in code (`authwiring.mappedUsers`), a config edit
   never a UI flow.
 
 ### The ownership model at a glance (2026-11-18)
 
 ```
- operator feeds (config files)          ONE join (app.mappedUsers)
+ operator feeds (config files)          ONE join (authwiring.mappedUsers)
  ┌───────────────────────────┐          ┌──────────────────────────────┐
  │ auth.users                │          │ authmap.User                 │
  │   email → extensions[]    │───┐      │   Email, DisplayName, Admin  │
