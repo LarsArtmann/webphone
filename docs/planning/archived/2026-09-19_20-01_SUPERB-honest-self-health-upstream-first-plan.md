@@ -113,7 +113,7 @@ ALL todos, sorted by tier then priority. [P] = parallelizable with its neighbors
 
 | # | Micro-task (≤12 min)                                                                                                                                    | From |
 | - | ------------------------------------------------------------------------------------------------------------------------------------------------------- | ---- |
-| 1 | Draft the 4-option F2 decision memo (tradeoffs: ops burden, hang detection, CSP, module surface)                                                        | T1   |
+| ~~1~~ done — ran with parent T1 (parent verdict above) | ~~Draft the 4-option F2 decision memo (tradeoffs: ops burden, hang detection, CSP, module surface)~~ | ~~T1~~ |
 | 2 | Ask the owner (the 3 questions at the end of this plan) + record the answer in AGENTS.md                                                                | T1   |
 | 3 | cqrs-htmx: read `readiness_test.go` current coverage — list the cases the timeout change must not break [P]                                             | T2   |
 | 4 | cqrs-htmx: pick API shape — handler-level default timeout vs per-`NamedCheck` timeout (recommend: `NamedCheck.Timeout`, zero = unlimited → back-compat) | T2   |

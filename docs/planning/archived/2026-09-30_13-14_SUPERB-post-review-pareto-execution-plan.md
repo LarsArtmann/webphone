@@ -1,5 +1,7 @@
 # SUPERB — Post-Review Pareto Execution Plan
 
+> ARCHIVED 2026-10-01 (retro-banner 2026-12-04, docs-health v11 sweep): closed history — the header's own closure verdict records "T01, T04–T12, T18, T19 done"; T21 harvested. 0 item(s) still carry no verdict (pre-canon archive; NOT open work — re-open only with new evidence). Per-item verdicts inline.
+
 **Created:** 2026-09-30 13:14 CEST · **Series:** 2026-09-30 review-series (follows the 12:58 session status + brutal self-review)
 **Inputs:** `docs/status/2026-09-30_12-58_go-cqrs-lite-question-session-status.md` §f (40 items), `TODO_LIST.md` as swept 2026-09-29, AGENTS.md rules. Deduped: TODO_LIST rows are authoritative where they overlap my §f items.
 **Mode:** PLANNING ONLY — no execution triggered yet ("wait for instructions" stands until the owner says GO).
