@@ -13,7 +13,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   receivers run under one `chatloop.Supervisor` — the container's
   shutdown waits for them (own cancellation, bounded) and the health
   probe carries a non-critical `chat-loops` leg that names a lane which
-  exited while the app lived, instead of one Error line.
+  exited while the app lived, instead of one Error line — and `/healthz`
+  carries the same leg when a lane is configured, so the stack's health
+  timer pages on a dead intake lane (calls keep working).
 - **Identity wiring lives in `internal/authwiring`**: the passkey, SSO
   and admin config adapters moved out of the composition root, and the
   push-device registry adapter moved home to `internal/readmodels`

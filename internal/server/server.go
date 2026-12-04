@@ -325,6 +325,9 @@ type Deps struct {
 	CQRSMetrics platform.MetricsAppender
 	// CQRSHealth is the journal's CRITICAL readiness leg; nil: no "cqrs" leg.
 	CQRSHealth func(context.Context) error
+	// ChatLoopsHealth fails while a configured chat receiver lane (matrix,
+	// signal) has exited; nil when no lane is configured: no "chat-loops" leg.
+	ChatLoopsHealth func(context.Context) error
 	// Push is the OPTIONAL push fanout behind ring-while-closed (the
 	// /hooks/ring lane and the /api/push-devices registry). Nil or
 	// disabled: the device API answers 404 and the ring hook
@@ -753,6 +756,12 @@ func New(deps Deps) http.Handler {
 	}
 	if deps.CQRSHealth != nil {
 		checks = append(checks, cqrshtmx.NamedCheck{Name: "cqrs", Check: func() error { return deps.CQRSHealth(context.Background()) }, Timeout: checkTimeout})
+	}
+	if deps.ChatLoopsHealth != nil {
+		// A dead receiver lane is a silent messaging outage otherwise:
+		// the dashboard is off by default, so /healthz (the probe the
+		// stack's health timer reads) is where the operator learns of it.
+		checks = append(checks, cqrshtmx.NamedCheck{Name: "chat-loops", Check: func() error { return deps.ChatLoopsHealth(context.Background()) }, Timeout: checkTimeout})
 	}
 	if deps.CRM != nil && deps.CRM.Enabled() {
 		// The CRM leg (issue #9): an AUTHENTICATED probe, so a revoked

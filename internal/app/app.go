@@ -395,6 +395,11 @@ func New(cfg config.Config, log *slog.Logger) (*App, error) {
 	})
 	//nolint:branching-flow // MustInvoke in the composition root is doctrine (DO-1 fail-fast miswires); arch-test pins it to internal/app
 	do.MustInvokeNamed[*chatloop.Supervisor](injector, "chat-loops")
+	var chatLoopHealth func(context.Context) error
+	if cfg.Matrix.Enabled() || cfg.Signal.Enabled() {
+		//nolint:branching-flow // composition-root resolution (AGENTS.md): the named supervisor's health leg joins /healthz only with a lane configured
+		chatLoopHealth = do.MustInvokeNamed[*chatloop.Supervisor](injector, "chat-loops").HealthCheck
+	}
 
 	// --- probe + HTTP layer ---------------------------------------------
 	// One probe instance, built once and threaded to both consumers
@@ -479,26 +484,27 @@ func New(cfg config.Config, log *slog.Logger) (*App, error) {
 			// The agent-audit store answers from the journal since the
 			// SUPERB Phase 3 swap (the AgentAuditGate seam's one home is
 			// the journal backend; the engine store retired).
-			AgentAudit:  do.MustInvokeNamed[*CqrsService](i, cqrsProviderName).AgentAuditSvc(),
-			Messaging:   do.MustInvoke[*messaging.Service](i),
-			Fax:         do.MustInvoke[*fax.Service](i),
-			PhoneAPI:    do.MustInvoke[*pbx.Client](i),
-			Hubs:        do.MustInvoke[*server.ExtensionHubs](i),
-			Notifier:    do.MustInvoke[*server.Notifier](i),
-			CQRSMetrics: do.MustInvokeNamed[*CqrsService](i, cqrsProviderName).CQRSMetrics(), //nolint:branching-flow // composition-root resolution (AGENTS.md): the named cqrs service's observability seam
-			CQRSHealth:  do.MustInvokeNamed[*CqrsService](i, cqrsProviderName).HealthCheck,
-			Shared:      cfg.Contacts,
-			CRM:         crmResolver,
-			ASR:         asrProvider,
-			ASRLocality: asrLocality(cfg),
-			TextAgent:   agent,
-			DB:          db.SQL(),
-			BlobRoot:    blobs.Root(),
-			Probe:       probe,
-			Dashboard:   dashboardHandler,
-			UserAuth:    auth,
-			SSO:         ssoClient,
-			Trace:       traceSeam(trace),
+			AgentAudit:      do.MustInvokeNamed[*CqrsService](i, cqrsProviderName).AgentAuditSvc(),
+			Messaging:       do.MustInvoke[*messaging.Service](i),
+			Fax:             do.MustInvoke[*fax.Service](i),
+			PhoneAPI:        do.MustInvoke[*pbx.Client](i),
+			Hubs:            do.MustInvoke[*server.ExtensionHubs](i),
+			Notifier:        do.MustInvoke[*server.Notifier](i),
+			CQRSMetrics:     do.MustInvokeNamed[*CqrsService](i, cqrsProviderName).CQRSMetrics(), //nolint:branching-flow // composition-root resolution (AGENTS.md): the named cqrs service's observability seam
+			CQRSHealth:      do.MustInvokeNamed[*CqrsService](i, cqrsProviderName).HealthCheck,
+			ChatLoopsHealth: chatLoopHealth,
+			Shared:          cfg.Contacts,
+			CRM:             crmResolver,
+			ASR:             asrProvider,
+			ASRLocality:     asrLocality(cfg),
+			TextAgent:       agent,
+			DB:              db.SQL(),
+			BlobRoot:        blobs.Root(),
+			Probe:           probe,
+			Dashboard:       dashboardHandler,
+			UserAuth:        auth,
+			SSO:             ssoClient,
+			Trace:           traceSeam(trace),
 			// The snapshot counter family rides the adapter: non-nil
 			// exactly when the recorder seam is on.
 			TraceMetrics: traceMetricsSeam(trace),

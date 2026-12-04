@@ -203,4 +203,9 @@ func TestRejectedMatrixLaneFailsTheChatLoopsLeg(t *testing.T) {
 	if err == nil || !strings.Contains(err.Error(), "chat receiver loop exited: matrix") {
 		t.Fatalf("a rejected sync must fail the chat-loops leg by name, got %v", err)
 	}
+	recorder := httptest.NewRecorder()
+	application.Handler.ServeHTTP(recorder, httptest.NewRequest(http.MethodGet, "/healthz", nil))
+	if recorder.Code != http.StatusServiceUnavailable || !strings.Contains(recorder.Body.String(), "chat-loops") {
+		t.Fatalf("/healthz = %d %s, want 503 naming chat-loops", recorder.Code, recorder.Body.String())
+	}
 }

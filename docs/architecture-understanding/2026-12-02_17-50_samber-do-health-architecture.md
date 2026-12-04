@@ -42,9 +42,12 @@
 > invoked: `App.Start` arms it and starts each lane; a lane that exits while
 > the app lives fails the `chat-loops` check BY NAME (`chat receiver loop
 > exited: matrix`), and the container cascade waits `LoopDrain` (5 s) for
-> the lanes at shutdown. The leg is NON-critical on the dashboard, but
-> `/healthz` fails on ANY failing check, so a dead receiver is a 503 there
-> while calls keep working. The app depth pin was paid down instead of
+> the lanes at shutdown. On the dashboard the leg is
+> NON-critical (WARN); `/healthz` carries it as a named check whenever a
+> lane is configured, so a dead receiver is a 503 there (2026-12-04 —
+> the first live boot showed the leg green over a stopped loop: the
+> receiver returned nil after its permanent-stop log line; `Backoff`
+> now returns the cause) while calls keep working. The app depth pin was paid down instead of
 > raised: the identity adapters moved to `internal/authwiring`, the push
 > registry adapter home to `internal/readmodels` (pin 2010 → 1925, measured
 > 1915). NOT taken from P2: the retention/dedup last-run stamps (no
