@@ -335,19 +335,19 @@ over-budget runs before digging).
 
 ## g) Questions I cannot answer myself
 
-1. **Deploy timing**: the v2.5.0 chain is fully staged on pbx-artmann
-   (`36ae250`, toplevels green). Do you want to run the owner deploy
-   command NOW (I am barred from it by pbx-artmann's AGENTS), or hold
-   until the post-sweep gate reds here are re-run green so the deploy
-   carries a fully-gated main? (Prod currently serves v2.4.0 content —
-   safe, just older.)
-2. **The auto-commit daemon session** (the overnight webphone-cwd agent
+1. ~~**Deploy timing**: the v2.5.0 chain is fully staged on pbx-artmann~~ done — answered by history — the owner deployed (prod served v2.6.0 by 2026-09-26; v2.15.0 switch 2026-11-22)
+   ~~(`36ae250`, toplevels green). Do you want to run the owner deploy~~
+   ~~command NOW (I am barred from it by pbx-artmann's AGENTS), or hold~~
+   ~~until the post-sweep gate reds here are re-run green so the deploy~~
+   ~~carries a fully-gated main? (Prod currently serves v2.4.0 content —~~
+   ~~safe, just older.)~~
+2. **The auto-commit daemon session** (the overnight webphone-cwd agent **→ resolved — routed to ROADMAP § Open questions (owner calls) — the teach-the-daemon exclusion ask**
    loop, still alive): I documented the docs/status+planning exclusion
    ask in ROADMAP, but reconfiguring or stopping that session is your
    call — it also caused today's formatting-drift reintroduction and
    five split commits. Keep it as-is, or do you want it stopped/taught
    the exclusions before the next train?
-3. **Announcement posture**: briefing #5 recommends "fix-acknowledged,
+3. **Announcement posture**: briefing #5 recommends "fix-acknowledged, **→ resolved — routed to TODO_LIST § Post the release announcements (owner decides the disclosure posture)**
    no exploit detail" for the v2.5.0 announcement drafts. Approve that
    (and the draft wording), or do you want the security story told
    differently — including whether to name the forged-session hole at

@@ -1,5 +1,10 @@
 # Status: TODO sweep completion, browser-E2E bug hunt, and the version cut — 2026-09-19 06:42
 
+> ARCHIVED 2026-09-19 (retro-banner 2026-12-04, docs-health v11 sweep): closed history — every gate finding
+> carries an inline verdict (the v2.1.0 cut resolved as the v2.0.0 tag; E2E re-runs done; island-lint and
+> runtime-closure vulnix shipped). <N> item(s) still carry no verdict (pre-canon archive; NOT open work —
+> re-open only with new evidence). Per-item verdicts inline.
+
 Scope of this report: the overnight run in `webphone` (continuing the
 2026-09-18 TODO_LIST sweep through its final items), the upstream browser
 E2E failure hunt and fix in both `webphone` and

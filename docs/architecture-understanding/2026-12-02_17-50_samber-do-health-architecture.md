@@ -36,6 +36,21 @@
 > within 10 s instead of instantly. R6 (loops under a `Shutdowner`) stays
 > deferred on the app depth pin; R7 and R10 are the stack's and upstream's.
 
+> **EXECUTION 2026-12-03/04, R6 LANDED (§ 7 P2, the loops half)**. The chat
+> receiver loops live under `chatloop.Supervisor` (`internal/chatloop`), a
+> named `chat-loops` provider registered BEFORE the probe and eagerly
+> invoked: `App.Start` arms it and starts each lane; a lane that exits while
+> the app lives fails the `chat-loops` check BY NAME (`chat receiver loop
+> exited: matrix`), and the container cascade waits `LoopDrain` (5 s) for
+> the lanes at shutdown. The leg is NON-critical on the dashboard, but
+> `/healthz` fails on ANY failing check, so a dead receiver is a 503 there
+> while calls keep working. The app depth pin was paid down instead of
+> raised: the identity adapters moved to `internal/authwiring`, the push
+> registry adapter home to `internal/readmodels` (pin 2010 → 1925, measured
+> 1915). NOT taken from P2: the retention/dedup last-run stamps (no
+> consumer asked) and `MarkShuttingDown` (declided above). The
+> `criticalServices` slice is the one list the probe and its tests read.
+
 ## 1. Verdict
 
 **The composition is sound and idiomatic; the self-health picture is honest
