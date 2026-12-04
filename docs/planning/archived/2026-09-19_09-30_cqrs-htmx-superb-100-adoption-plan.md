@@ -1,5 +1,7 @@
 # cqrs-htmx Superb Adoption Plan — 78 → ~100/100
 
+> ARCHIVED 2026-09-22 (retro-banner 2026-12-04, docs-health v11 sweep): closed history — executed plan, per its own closure record: "Landed: 2.1–2.2 (re-scoped), 1.1–1.2, 1.5, 4.1–4.2, 3.1–3.3, 5.1–5.2, 7.1–7.5"; §3 tasks T1–T7 all struck done. 0 item(s) still carry no verdict (pre-canon archive; NOT open work — re-open only with new evidence). Per-item verdicts inline.
+
 **Date:** 2026-09-19 09:30 · **Repo:** webphone · **Library:** `github.com/larsartmann/cqrs-htmx/v4` v4.9.0 (consumed tag)
 **Baseline:** `docs/research/2026-09-19_cqrs-htmx-deep-dive.html` (adoption audit, 78/100)
 **Goal:** close the audit's gap list to ~100/100 — superb utilization — **without Verschlimmbessern** (no breaking the DOM contract, the CSP hash pin, the E2E greppable strings, or the deliberate architecture rejections).
@@ -31,9 +33,9 @@ Wire check done: the middleware's `DefaultCSRFHeaderName` is `X-Csrf-Token` — 
 
 | Slice                             | Items                                                                                                                             | Share of remaining value | Why                                                                                                                                     |
 | --------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- | ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------- |
-| ~~**1% → 51%**~~ done — slice delivered: T2 done (see §3 verdicts) | ~~T2 `ContextEnrichmentMiddleware` (request IDs + `X-Request-ID` response header + optional `user_id` = extension)~~ | ~~~51%~~ | ~~One chain line turns every 3 a.m. log line and every HTTP response into a traceable unit. Pure observability win, zero behavior change.~~ |
-| ~~**4% → 64%**~~ done — slice delivered: T2+T1+T4 all done (see §3 verdicts) | ~~T2 + T1 (CSRF: `templ.JSONString` + `InvalidateCSRFCookie`) + T4 (calibrated `Permissions-Policy`, single-source security config)~~ | ~~~64%~~ | ~~The security trio: fixation rotation, JSON-valid CSRF wiring, and a hardening header that keeps `microphone=(self)`.~~ |
-| ~~**20% → 80%**~~ done — slice delivered: T2+T1+T4+T3+T5 all done (see §3 verdicts) | ~~T2+T1+T4 + T3 (Server-Timing swap, −40 lines) + T5 (webhook 5xx redaction)~~ | ~~~80%~~ | ~~Everything locally verifiable today; deletes the last hand-rolled duplicates of library helpers.~~ |
+| ~~**1% → 51%**~~ done — slice delivered: T2 done (see §3 verdicts) | ~~T2 `ContextEnrichmentMiddleware` (request IDs + `X-Request-ID` response header + optional `user_id` = extension)~~ | ~51% | ~~One chain line turns every 3 a.m. log line and every HTTP response into a traceable unit. Pure observability win, zero behavior change.~~ |
+| ~~**4% → 64%**~~ done — slice delivered: T2+T1+T4 all done (see §3 verdicts) | ~~T2 + T1 (CSRF: `templ.JSONString` + `InvalidateCSRFCookie`) + T4 (calibrated `Permissions-Policy`, single-source security config)~~ | ~64% | ~~The security trio: fixation rotation, JSON-valid CSRF wiring, and a hardening header that keeps `microphone=(self)`.~~ |
+| ~~**20% → 80%**~~ done — slice delivered: T2+T1+T4+T3+T5 all done (see §3 verdicts) | ~~T2+T1+T4 + T3 (Server-Timing swap, −40 lines) + T5 (webhook 5xx redaction)~~ | ~80% | ~~Everything locally verifiable today; deletes the last hand-rolled duplicates of library helpers.~~ |
 | ~~**Remaining 80% of work → ~100%**~~ done — slice delivered: T7 done + T6 idiomorph shipped v2.4.0 (see §3 verdicts) | ~~T6 (idiomorph experiment, gated) + T7 (gates, docs, CHANGELOG) + stack-side E2E re-run~~ | ~~final ~20%~~ | ~~The draft-wipe experiment needs the consuming stack's browser E2E; docs close the loop. Dispositioned honestly rather than forced.~~ |
 
 ## 3. Comprehensive plan — 30–100 min tasks (ALL todos, sorted by impact/effort/customer value)
@@ -52,7 +54,7 @@ Wire check done: the middleware's `DefaultCSRFHeaderName` is `X-Csrf-Token` — 
 
 | #       | Micro-task                                                                                                                                                    | Parent | Est.   | Verify by                                       |
 | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ | ------ | ----------------------------------------------- |
-| ~~2.1~~ done — ran with parent T2 (parent verdict above) | ~~Add `extensionExtractor(r)` (session → `cqrshtmx.ParseUserID(ext)`; zero/err → skip) and insert `ContextEnrichmentMiddleware` into the chain, second position~~ | ~~T2~~ | ~~10 min~~ | ~~builds~~ |
+| ~~2.1~~ done — ran with parent T2 (re-scoped per §7: shipped without user mapping) | ~~Add `extensionExtractor(r)` (session → `cqrshtmx.ParseUserID(ext)`; zero/err → skip) and insert `ContextEnrichmentMiddleware` into the chain, second position~~ | ~~T2~~ | ~~10 min~~ | ~~builds~~ |
 | ~~2.2~~ done — ran with parent T2 (parent verdict above) | ~~Test: request through `New` logs `request_id=` and response carries `X-Request-ID`~~ | ~~T2~~ | ~~10 min~~ | ~~test green~~ |
 | ~~2.3~~ **Won't implement — user_id log assertion re-scoped out per §7 (extensions are not ULIDs); shipped as 2.2 request_id + X-Request-ID check.** | ~~Test: signed-in request logs `user_id=` (extension)~~ | ~~T2~~ | ~~6 min~~ | ~~test green~~ |
 | ~~2.4~~ done — ran with parent T2 (parent verdict above) | ~~Full server package test run~~ | ~~T2~~ | ~~4 min~~ | ~~`go test ./internal/server`~~ |
@@ -109,9 +111,9 @@ flowchart TD
 
 | State                  | Score | Delta source                                                                 |
 | ---------------------- | ----- | ---------------------------------------------------------------------------- |
-| Audit baseline         | 78    | 4 partial + 3 missed + 1 latent anti-pattern                                 |
+| ~~Audit baseline~~ decided — point-in-time baseline as audited; snapshot left unedited per §0 rule 6 | ~~78~~ | ~~4 partial + 3 missed + 1 latent anti-pattern~~ |
 | ~~T1–T5 + T7 (this plan)~~ done — realized: T1–T5+T7 all done (see §3 verdicts above) | ~~~95~~ | ~~CSRF trio, request IDs, timing swap, redaction, toast alias (already landed)~~ |
-| ~~T6 after stack E2E~~ done — realized: idiomorph shipped v2.4.0 (see T6 verdict above) | ~~~100~~ | ~~idiomorph dispositioned by experiment, not by omission~~ |
+| ~~T6 after stack E2E~~ done — realized: idiomorph shipped v2.4.0 (see T6 verdict above) | ~100 | ~~idiomorph dispositioned by experiment, not by omission~~ |
 
 ## 7. Re-scope log (learned during execution, test-caught)
 

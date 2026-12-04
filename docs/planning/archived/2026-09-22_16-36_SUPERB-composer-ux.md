@@ -71,9 +71,9 @@ transcript from the 40310 session:
 | ~~ ~~ | 3                                                    | T3 formatClock/formatStamp + 4 call sites + tests | Med    | S          |
 | ~~ ~~ | 4                                                    | T4 attachment chips (reply + fax) + tests         | Med    | S          |
 | ~~ ~~ | 5                                                    | Plan doc, CHANGELOG, gates, commit+push           | Med    | S          |
-| ~~6~~ done — → done — dial typeahead shipped in v2.6.0 (CHANGELOG; ux-raw-ideas D) | ~~Dial typeahead (contacts from PBX_CONFIG)~~ | ~~High~~ | ~~M~~ | ~~next train~~ |
-| ~~7~~ done — → done — jump-to-latest chip shipped in v2.6.0 (CHANGELOG; ux-raw-ideas B) | ~~Jump-to-latest chip on live pushes while scrolled up~~ | ~~Med~~ | ~~S-M~~ | ~~next train~~ |
-| ~~8~~ done — → done — per-thread composer drafts shipped in v2.6.0 (CHANGELOG; plan T21d) | ~~Per-thread draft persistence (localStorage)~~ | ~~Med~~ | ~~S~~ | ~~next train~~ |
+| ~~6~~ → done — dial typeahead shipped in v2.6.0 (CHANGELOG; ux-raw-ideas D) | ~~Dial typeahead (contacts from PBX_CONFIG)~~ | ~~High~~ | ~~M~~ | ~~next train~~ |
+| ~~7~~ → done — jump-to-latest chip shipped in v2.6.0 (CHANGELOG; ux-raw-ideas B) | ~~Jump-to-latest chip on live pushes while scrolled up~~ | ~~Med~~ | ~~S-M~~ | ~~next train~~ |
+| ~~8~~ → done — per-thread composer drafts shipped in v2.6.0 (CHANGELOG; plan T21d) | ~~Per-thread draft persistence (localStorage)~~ | ~~Med~~ | ~~S~~ | ~~next train~~ |
 
 ## Fine plan (≤ 12 min each)
 
