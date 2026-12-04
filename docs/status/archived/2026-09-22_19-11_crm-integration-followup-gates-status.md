@@ -214,7 +214,7 @@ saturator — load peaked at 142).
 
 first ~15 are already harvested into TODO_LIST.md)
 
-1. Fix the vulnix NVD-404 release-gate blocker (direction = question 2
+~~1. Fix the vulnix NVD-404 release-gate blocker (direction = question 2~~ duplicate — §c 1 carries the verdict
    below).
 ~~2. Stack browser E2E attempt 3 on a quiet host (load < ~10).~~ → done 2026-09-22 — quiet-host rerun went green ×2 (19:55 report; §c2 above)
 ~~3. Webphone full buildflow on a quiet host (post metrics-fix).~~ → done 2026-09-23 — BUILDFLOW_NO_RESULT_CACHE=1 buildflow = 53 success / 0 failed on the tagged tree (docs/status/archived/2026-09-23_02-47_v26-tagged-gates-green-release-tail-blocked-on-host-load.md:57); quiet-machine full gate struck mostly-done 2026-09-23 evening (2026-09-23_04-26 audit L175-180); 03-01 report L173 done — 02:47 release gates ran it
@@ -248,7 +248,7 @@ first ~15 are already harvested into TODO_LIST.md)
 ~~25. OWNER: post-deploy verification (smoke + 40310 banner check).~~ → resolved — routed to TODO_LIST § Outbound SMS bridge failure on prod (the 40310 banner-check leg lives there)
 ~~26. Outbound SMS bridge prod root-cause (stack-side, OWNER terminal).~~ → resolved — routed to TODO_LIST § Outbound SMS bridge failure on prod (owner journal leg, standing row)
 ~~27. Post the release announcements (drafts exist through v2.5.0).~~ → resolved — routed to TODO_LIST § Post the release announcements (drafts through v2.7.0; owner picks the channels)
-28. Send-failure UX follow-ups C/D/E/F.
+~~28. Send-failure UX follow-ups C/D/E/F.~~ done — the follow-ups shipped: CHANGELOG 2.7.0 section rows (train C own-DID refusal incl. the fax lane, train E 422 refusals, the own-DID composer notice)
 ~~29. T26b stack half: coturn REST secret.~~ → resolved — routed to the consuming stack repo (coturn static-auth-secret sharing; ROADMAP § Harvested raw ideas T26b row)
 ~~30. If E2E attempt 3 fails clean: analyze with the shipped~~ moot — attempt 3 went green ×2 (19:55), nothing to analyze
     `transfer_dbg()` dumps.

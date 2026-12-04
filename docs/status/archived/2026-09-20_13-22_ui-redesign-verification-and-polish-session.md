@@ -25,40 +25,40 @@ from the prior round: avatar country signum and history dir-chips.
 
 ## a) FULLY DONE
 
-1. **Reshoot verified, not assumed.** Confirmed the server on :18099 serves the
+~~1. **Reshoot verified, not assumed.** Confirmed the server on :18099 serves the~~ done — as recorded in the row (served-CSS marker grep before trusting any round)
    NEW build before trusting any screenshot: fetched `/assets/app.css` over
    HTTP and grepped for the marker strings (`operator desk`, `wp-avatar`,
    `wp-dir-chip`) — all present.
-2. **Avatar country signum confirmed visually.** Messages thread rows show
+~~2. **Avatar country signum confirmed visually.** Messages thread rows show~~ done — as recorded in the row
    `+1` (US) and `+4` (UK/DE) signa in the avatar circles — the fix that
    replaced the broken `14`-style digits works.
-3. **Island dark theme confirmed visually.** Keycap keypad with letter
+~~3. **Island dark theme confirmed visually.** Keycap keypad with letter~~ done — as recorded in the row
    sub-labels and inset highlight, tightened topbar, mono event log, dial input
    with Call button — coherent, no box-in-box.
-4. **Contacts tab confirmed visually.** Word-initial avatars (TS/OT/MW/AK)
+~~4. **Contacts tab confirmed visually.** Word-initial avatars (TS/OT/MW/AK)~~ done — as recorded in the row
    with deterministic hues, name+number stacked, quiet ghost Call/Remove
    buttons, clean `wp-row` grid.
-5. **Stray green dot identified.** The small dot in the bottom-right corner of
+~~5. **Stray green dot identified.** The small dot in the bottom-right corner of~~ decided — deliberate #wp-sse-live connected-indicator, not a bug; no action taken
    EVERY screenshot is `#wp-sse-live` — the deliberate SSE-connected indicator
    from session.js (green = feed live). Not a bug; no action taken.
-6. **Polish fix 1 — contacts import row grouping** (`internal/web/assets/
+~~6. **Polish fix 1 — contacts import row grouping** (`internal/web/assets/~~ done — import-row flex rework verified live in app.css (flex: 1 1 220px)
    app.css`): the file input's `flex-basis: 100%` forced "Choose File" onto its
    own full-width row with the Import button orphaned below. Now
    `flex: 1 1 220px; min-width: 0` plus `.wp-compose form.wp-compose { flex: 1
    1 auto; min-width: 0 }` — file input, Import, and Export vCard share one
    row. Code landed (daemon-committed).
-7. **Polish fix 2 — island dial placeholder truncation** (`internal/web/assets/
+~~7. **Polish fix 2 — island dial placeholder truncation** (`internal/web/assets/~~ done — dial placeholder shortened en+de as recorded (island copy since evolved)
    island/app/i18n.js`): en `Number, e.g. 1001, 2000, +441632960961` →
    `Number or extension`; de → `Nummer oder Durchwahl`. Verified this string is
    NOT among the stack E2E's greppable contract strings, so shortening is safe.
-8. **Unit tests for the avatar helpers** (`internal/web/views/helpers_test.go`,
+~~8. **Unit tests for the avatar helpers** (`internal/web/views/helpers_test.go`,~~ done — internal/web/views/helpers_test.go carries the avatar helper table tests
    new): country signum, name initials (incl. unicode + multi-space), blank
    fallback, hue determinism + 0–359 bounds.
-9. **Test-found real bug fixed** (`internal/web/views/helpers.go`): the test
+~~9. **Test-found real bug fixed** (`internal/web/views/helpers.go`): the test~~ done — TrimSpace root fix verified in internal/web/views/helpers.go
    round caught `avatarFor("   ")` returning `""` (empty avatar glyph) instead
    of `"?"` — whitespace-only names rendered an EMPTY avatar everywhere.
    Fixed at the root with `strings.TrimSpace` before the blank check.
-10. **Views package tests + gofmt green** in the devShell
+~~10. **Views package tests + gofmt green** in the devShell~~ done — as recorded in the row (suite green across later trains)
     (`GOEXPERIMENT=jsonv2 go test ./internal/web/views/`, `gofmt -l` clean).
 
 ## b) PARTIALLY DONE
@@ -101,19 +101,19 @@ from the prior round: avatar country signum and history dir-chips.
 
 Nothing destroyed or broken beyond repair. Honest warts, worst first:
 
-1. **The whitespace-avatar bug shipped in the prior round.** `avatarFor` went
+~~1. **The whitespace-avatar bug shipped in the prior round.** `avatarFor` went~~ resolved — root-fixed with TrimSpace + table-driven tests shipped (§a 8–9)
    in WITHOUT tests and carried a real defect (whitespace-only input → empty
    glyph). It only surfaced because tests were written this session. The
    project rule "every change raises the bar" was violated by pairing a new
    helper with zero tests.
-2. **Per-task commits were skipped, and the daemon blurred the history.** The
+~~2. **Per-task commits were skipped, and the daemon blurred the history.** The~~ resolved — superseded: auto-commit daemon + narrative-commit convention (§c 4)
    CSS polish, i18n change, and (soon) helper fix are now spread across
    anonymous heuristic commits. No data lost, but the release-notes and
    archaeology value of history is degraded for this session's units.
-3. **Visual fixes slipped rounds.** Dir-chips have now gone two rounds without
+~~3. **Visual fixes slipped rounds.** Dir-chips have now gone two rounds without~~ resolved — chips verified by the 16:28 session; CDR render pins shipped (§b 1)
    visual confirmation because the harness cannot render CDR rows — the
    harness gap should have been closed the moment the fix landed.
-4. **Standing noise, not mine but unignored:** gopls/golangci-lint have been
+~~4. **Standing noise, not mine but unignored:** gopls/golangci-lint have been~~ resolved — toolchain floor + devShell wrapper documented (AGENTS § Commands); GOEXPERIMENT later removed
    red across the project ALL session (go.mod needs go ≥ 1.27.1, LSP runs
    1.26.7 with GOTOOLCHAIN=local). Every file view carries phantom errors.
    Gates are only real inside `nix develop`.
@@ -125,13 +125,13 @@ Nothing destroyed or broken beyond repair. Honest warts, worst first:
 2. **Verify visual changes in the same round that makes them.** Two queued
    polish items sat unverified across a session pause; the screenshot loop
    must close before the task is called done.
-3. **Commit per task immediately.** The daemon's heuristic commits are a
+~~3. **Commit per task immediately.** The daemon's heuristic commits are a~~ resolved — superseded: daemon + narrative-commit convention (§c 4, §f 1)
    safety net, not a history strategy.
 4. **Close harness gaps as first-class tasks.** "Cannot visually verify X"
    should spawn "make X renderable locally", not linger.
 5. **Don't trust background shells across session pauses.** Re-verify
    artifacts on disk (HTTP greps saved this round).
-6. **Keep the screenshot harness reproducible.** It lives in `/tmp/wpshoot/`
+~~6. **Keep the screenshot harness reproducible.** It lives in `/tmp/wpshoot/`~~ duplicate — §f 23 carries the verdict (harness stayed throwaway, documented)
    (throwaway); promoting it to `scripts/` would make every future UI change
    verifiable in one command.
 7. **Ask blocking questions earlier.** The same 3 questions have now blocked
@@ -214,14 +214,14 @@ Brainstorm, roughly impact-ordered; most items beyond ~15 are ROADMAP fuel
 
 ## g) QUESTIONS I CANNOT FIGURE OUT MYSELF
 
-1. **Live PBX credentials** — an extension+password on pbx.artmann.tech (or a
+~~1. **Live PBX credentials** — an extension+password on pbx.artmann.tech (or a~~ decided — registered-state sign-off via the stack browser E2E; no live shots needed (§c 6, §f 14)
    throwaway test extension) so I can shoot REAL registered-state screenshots;
    or do you accept the stack browser E2E green as registered-state sign-off
    and skip live shots?
-2. **Release train** — single v2.5.0 release carrying the whole redesign
+~~2. **Release train** — single v2.5.0 release carrying the whole redesign~~ decided — single v2.5.0 release carrying the whole redesign (released 2026-09-22; §c 7)
    (full runbook: fold → bump → gates → tag → stack bump → stack gates), or
    explicit per-task commits only and hold the release for later?
-3. **Parallel session's fax "Identity" feature** — still in flux (I keep
+~~3. **Parallel session's fax "Identity" feature** — still in flux (I keep~~ resolved — Identity settled and folded into the release; surfaces verified + pinned (§f 15)
    hands fully off), or settled enough for me to visually verify, test, and
    fold it into the same release?
 

@@ -78,10 +78,10 @@ The "GET SHIT DONE, the whole list" session (resumed ~16:05 after the
 
 ## b) Partially done
 
-1. **pbx-artmann relock #3**: probe + x86_64 toplevel green, but the
+~~1. **pbx-artmann relock #3**: probe + x86_64 toplevel green, but the~~ → resolved — same evening: relock #3 completed + pushed with aarch64 green (blockquote below; f1)
    aarch64 toplevel was never built and the relock (flake.nix +
    flake.lock changes) is **uncommitted** in the tree.
-2. **T20f/g/h E2E scenarios**: fully designed (badge check mid-call on
+~~2. **T20f/g/h E2E scenarios**: fully designed (badge check mid-call on~~ → resolved — same evening: written + run, ×2 green (blockquote below; the E2E TODO row holds the verdict)
    the JS-created `#call-badge`; contacts UI round-trip on the caller
    at the end — pinned v2.5.0 selectors verified: the form has NO
    input ids there, use `form.wp-compose-new input[name=...]`, delete
@@ -89,16 +89,16 @@ The "GET SHIT DONE, the whole list" session (resumed ~16:05 after the
    data-dial guard via a fresh end-of-flow driver: login → contacts →
    logout → stale-panel data-dial → toast "Phone is signed out…" +
    `#ext` focus). **Nothing written yet** to browser-e2e.py/browser.nix.
-3. **T16 docs kernel remainder**: T16b HARVEST routing (TODO_LIST/
+~~3. **T16 docs kernel remainder**: T16b HARVEST routing (TODO_LIST/~~ → resolved — same evening: T16d closed 18:46, the ROADMAP PWA park line landed, TODO/ROADMAP harvest done (blockquote below)
    ROADMAP sync for everything this session closed) and T16d (19-37
    plan checkbox hygiene + FEATURES VERIFY pass) not done; ROADMAP
    also still misses the PWA manifest park line the T23 verdict
    promises.
-4. **T22 verification**: the test rewrite never ran against a
+~~4. **T22 verification**: the test rewrite never ran against a~~ → resolved — same evening: green 18:20 against the quiesced tree (blockquote below)
    compiling tree — the CRM session's mid-flight edits broke the build
    three separate times during my session (notifier/panels →
    panels/server → store/messages.go). Must re-run on quiescence.
-5. **The full green gate**: buildflow + `go test ./...` + flake check
+~~5. **The full green gate**: buildflow + `go test ./...` + flake check~~ → resolved — same evening: the FIRE gate went green (4320c7d + the 18:55/19:55 gate runs, blockquote below)
    on a QUIESCED tree — the FIRE item's final state is "red, blocked
    on the concurrent session's erraudit findings", not green.
 
@@ -216,36 +216,36 @@ The "GET SHIT DONE, the whole list" session (resumed ~16:05 after the
 35. ~~Update TODO_LIST's deploy handover row to relock #3.~~ done (evening TODO harvest)
 36. ~~lychee link check after the next docs batch.~~ done (0 errors 19:55; 7503561 fixed the one break found later)
 37. ~~Next train fold when [Unreleased] accumulates (g2 theme forming).~~ done (v2.6.0 folded + tagged 807ca0c)
-38. Owner console: deploy v2.5.0 (command prepared) + smoke
+~~38. Owner console: deploy v2.5.0 (command prepared) + smoke~~ moot — overtaken: prod took the 2.6.0 deploy (1d53f44 live per the outbound-SMS TODO row); releases rolled past v2.5.0
     `--expect-version 2.5.0`.
-39. Owner console: T4a rejection-banner live check.
-40. Owner console: T5 `journalctl -u telnyx-webhooks` SMS lane check.
-41. Owner console: T11 14-decision batch (briefing doc).
-42. Owner console: announcement drafts approval.
-43. Daemon disposition (docs/status+planning exclusions ask).
+~~39. Owner console: T4a rejection-banner live check.~~ → resolved — routed to TODO_LIST § Outbound SMS bridge failure on prod (the banner live-check rides the owner journal leg)
+~~40. Owner console: T5 `journalctl -u telnyx-webhooks` SMS lane check.~~ → resolved — routed to TODO_LIST § Outbound SMS bridge failure on prod (journal-the-unit instruction + owner triage pack)
+~~41. Owner console: T11 14-decision batch (briefing doc).~~ → resolved — routed to TODO_LIST § OWNER-calls batch session (briefing folded into the sitting pack, the one answer surface)
+~~42. Owner console: announcement drafts approval.~~ → resolved — routed to TODO_LIST § Post the release announcements (drafts at docs/announcements/; owner posts)
+~~43. Daemon disposition (docs/status+planning exclusions ask).~~ → resolved — routed to ROADMAP § Harvested raw ideas (2026-09-19 docs-health sweep): daemon-config exclusion of docs/status/ (upstream call)
 44. ~~Monthly erraudit re-measure (2026-10-22, or right after the CRM~~ done (19:55, 127/113 recorded)
     ~~train lands).~~
-45. Quarterly watches re-check (2026-12-20).
+~~45. Quarterly watches re-check (2026-12-20).~~ → resolved — routed to TODO_LIST § Standing watches (`docs/watches/2026-11-08_standing-watch-calendar.md`: quarterly buildflow 2026-12-20)
 46. Teach helpers.mjs to export `makeEl` (e-item).
 47. Runbook line for the invalid-store-path E2E recovery (e-item).
 48. ~~Re-baseline the E2E budget if the new scenarios push runtime.~~ done (445s baseline set)
 49. Consider a "contested files" note in AGENTS while sessions overlap.
-50. Closing sweep: pgrep my booted processes (none should survive),
+~~50. Closing sweep: pgrep my booted processes (none should survive),~~ moot — the session resumed and closed the same evening; the 19:55 report's final push-state section owns the ls-remote leg
     final `git ls-remote` on all three repos.
 
 ## g) Questions I cannot answer myself
 
-1. **Concurrent-session gate ownership**: the CRM session's 7 erraudit
+~~1. **Concurrent-session gate ownership**: the CRM session's 7 erraudit~~ decided — fix-forward protocol: never take over a concurrent session's in-flight files (AGENTS.md § Concurrent sessions); here events settled it (4320c7d)
    findings keep the shared buildflow gate red. Strict reading of the
    AGENTS rule = never touch their in-flight files, so the gate stays
    red until they land their own fixes. If their session stalls, do
    you want me to take over their files (rule exception, your call),
    or keep waiting?
-2. **pbx-artmann deploy cadence**: relock #3 (to `1ea7dfc1`) is
+~~2. **pbx-artmann deploy cadence**: relock #3 (to `1ea7dfc1`) is~~ resolved — by events: v2.6.0 was folded and tagged instead (tag v2.6.0, commit `b162e22`); the cadence posture lives in ROADMAP § Open questions
    probe-green and x86-green, one command from committable. Deploy
    v2.5.0 now via your terminal (the TODO row's command), or batch it
    with the T20/T21 UX train that is still coming?
-3. **The T11 briefing** (14 decisions, sitting since 13:50) gates the
+~~3. **The T11 briefing** (14 decisions, sitting since 13:50) gates the~~ → resolved — routed to TODO_LIST § OWNER-calls batch session (the briefing is folded into the sitting pack; answer there and the row closes)
    18-49 annotate scope, the recordings intent (T24), and the
    `backup.retentionDays` prod default (I shipped null = current
    behavior; your recommendation on record is 30d). Answer it now, or

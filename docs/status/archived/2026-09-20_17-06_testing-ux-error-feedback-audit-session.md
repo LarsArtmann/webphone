@@ -15,12 +15,12 @@ test, 32-check smoke, chromium E2E upstream). The audit found the error-path
 coverage on the server side to be deep and honest. It also found **two real
 client-side bugs**, both fixed and test-pinned this session:
 
-1. **Dead tab sessions failed silently.** htmx swaps nothing on 4xx/5xx
+~~1. **Dead tab sessions failed silently.** htmx swaps nothing on 4xx/5xx~~ fixed — throttled htmx error toasts shipped in shell.js (done at `9730c78`)
    (verified in the consumed v4.11.0 `htmx.min.js`), and no
    `htmx:responseError`/`htmx:sendError` handler existed anywhere. After any
    server restart (in-memory session store cleared), every tab click and form
    submit 401'd with zero user feedback.
-2. **Every success toast rendered in `info` styling.** The server emits island
+~~2. **Every success toast rendered in `info` styling.** The server emits island~~ fixed — ui.js toastKindFor maps island kinds; ok no longer recolored to info (done at `f4e6475`)
    kinds (`ok`/`error`) but main.js mapped the dispatch-layer vocabulary
    (`success`/`warning`), so `"ok"` fell through to the `info` fallback.
 
@@ -32,46 +32,46 @@ gitleaks.
 
 ## a) FULLY DONE
 
-1. **Testing-landscape audit** — mapped 129 Go test funcs in 37 files, island
+~~1. **Testing-landscape audit** — mapped 129 Go test funcs in 37 files, island~~ done — as recorded in the row (audit inventory; suites re-run green in-session)
    node:test files, oxlint gate, smoke checks, NixOS backup VM test, upstream
    chromium E2E. Evidence: inventory in this session's chat log; all suites
    re-run green during the session.
-2. **hklm-verifying the consumed htmx** — extracted `responseHandling` defaults
+~~2. **hklm-verifying the consumed htmx** — extracted `responseHandling` defaults~~ done — as recorded in the row (verify-at-the-consumed-tag rule)
    and `HX-Trigger` firing order from
    `/mnt/buildcache/go-mod/.../cqrs-htmx/v4@v4.11.0/htmx.min.js` before
    designing the fix (per the "verify at the CONSUMED tag" rule). Proved: 4xx/
    5xx → `swap:false, error:true`, but `HX-Trigger` events fire BEFORE the swap
    decision — so server panel-error toasts DO surface; only 401 and
    network-level failures are silent.
-3. **Fix: htmx error surfacing in shell.js §3c** — throttled (8s) toasts on
+~~3. **Fix: htmx error surfacing in shell.js §3c** — throttled (8s) toasts on~~ done at `9730c78` — throttled (8 s) htmx responseError/sendError toasts in shell.js
    `htmx:responseError` (401 wording pins "session ended; calls keep working;
    reload when convenient", never an auto-reload — the island must survive) and
    `htmx:sendError`; skips responses carrying `HX-Trigger` (avoids double-
    toasting `renderPanelError` feedback). Commit `9730c78`.
-4. **Behavioral tests for the fix** — `island-tests/shell.test.mjs`: 5 specs
+~~4. **Behavioral tests for the fix** — `island-tests/shell.test.mjs`: 5 specs~~ done — five behavioral specs shipped; now internal/web/assets/island-tests/shell.test.mjs
    driving the real document listeners (fake `Date.now` clock, HX-Trigger-skip,
    throttle collapse, window expiry, `location.reload` banned via spy).
    `helpers.mjs` now returns the stub document and dispatches through it.
-5. **Go tripwire for the fix** — `TestShellJSSurfacesHtmxErrors`
+~~5. **Go tripwire for the fix** — `TestShellJSSurfacesHtmxErrors`~~ done at `ebca0c1` — TestShellJSSurfacesHtmxErrors greps the served asset
    (internal/server/contract_test.go) greps the SERVED asset for the handler +
    wording, matching the `TestShellJSHandlesReloadButtons` pattern. Commit
    `ebca0c1`.
-6. **Fix: toast kind vocabulary** — mapping extracted to tested
+~~6. **Fix: toast kind vocabulary** — mapping extracted to tested~~ done at `f4e6475`, `ebca0c1` — toastKindFor in ui.js pinned both sides (story: docs/lessons.md)
    `ui.js toastKindFor` (accepts island kinds AND dispatch-layer kinds; unknown
    → info), main.js consumes it, 4 new specs in `ui.test.mjs` pin both sides.
    Commits `f4e6475`, `ebca0c1`.
-7. **AGENTS.md updated** — shell.js affordances bullet now carries the full
+~~7. **AGENTS.md updated** — shell.js affordances bullet now carries the full~~ done at `c61b2ac` — AGENTS htmx error-surfacing contract + toast-trap line
    htmx error-surfacing contract (verification source, throttle, HX-Trigger
    skip, no-auto-reload rule, test homes); the cqrs-htmx toast trap line now
    records the kind-vocabulary bug. Commit `c61b2ac`. Pushed: origin/main ==
    HEAD at session end.
-8. **All gates re-run green** — `nix develop -c go test -count=1 ./...` ✓ ·
+~~8. **All gates re-run green** — `nix develop -c go test -count=1 ./...` ✓ ·~~ done — gates green as recorded; re-run green across later trains
    island tests 13/13 ✓ · `nix build -L .#checks.x86_64-linux.island-lint` ✓
    (0 warnings, 15 files) · `nix fmt` (0 changed) ✓ · smoke 32/32 ✓ ·
    `nix build .#webphone` ✓ · buildflow full (inside devShell) ✓ ·
    `buildflow -s gitleaks` ✓ (no leaks, 345 commits scanned). Coverage re-run:
    server stays 87.6% (new tests are JS-side/asset greps, as expected).
-9. **BDD verdict delivered** — the Ginkgo pattern is already adopted where it
+~~9. **BDD verdict delivered** — the Ginkgo pattern is already adopted where it~~ decided — no Ginkgo ports of pinned paths (AGENTS § Failure → feedback BDD posture)
    earns its keep (session behaviors suite, `DescribeTable` included); contacts
    API, webhook idempotency, and rate limits are already error-path-pinned in
    white-box style; duplicating them as Ginkgo specs was evaluated and
@@ -122,7 +122,7 @@ gitleaks.
 
 Radical honesty — nothing here blocks users at HEAD, but all of it is mine:
 
-1. **I broke `i18n.test.mjs` with my own helpers.mjs edit and then
+~~1. **I broke `i18n.test.mjs` with my own helpers.mjs edit and then~~ fixed — regression caught by the full suite and repaired in-session
    misdiagnosed my own bug.** The first multiedit inserted
    `return globalThis.document;` in the MIDDLE of `installBrowserGlobals`,
    orphaning the window/location/navigator/localStorage setup below it. The
@@ -133,21 +133,21 @@ Radical honesty — nothing here blocks users at HEAD, but all of it is mine:
    cover the whole function body. Fix was trivial once viewed. Lesson applied
    going forward: after any multiedit, view the whole function before running
    anything.
-2. **Ran buildflow OUTSIDE `nix develop`** despite AGENTS.md documenting the
+~~2. **Ran buildflow OUTSIDE `nix develop`** despite AGENTS.md documenting the~~ resolved — smoke + buildflow self-re-exec via nix develop -c shipped (§f 30–31)
    go 1.27.1 floor and preferring devShell wrappers. Result: go-tool-run and
    test-race failed on `go.mod requires go >= 1.27.1 (running go 1.26.7)` — a
    wasted full background gate run and a false "2 step failures" alarm.
    Retried inside the shell, green. Same trap as the smoke script's first run
    (which also needed the devShell wrapper). The repo could harden this
    (see e/f).
-3. **No CHANGELOG entries for two real user-facing bug fixes** — the release
+~~3. **No CHANGELOG entries for two real user-facing bug fixes** — the release~~ resolved — CHANGELOG entries folded per train (§c 2)
    runbook folds Unreleased at train time, but fixes this fresh they would
    survive the gap; right now only AGENTS.md and this report remember them.
-4. **The a11y gap in the exact code I touched was left unfixed** — I rewrote
+~~4. **The a11y gap in the exact code I touched was left unfixed** — I rewrote~~ resolved — role="status" + aria-live on the toast host shipped + pinned (§b 3)
    the toast feedback path (shell.js `shellToast` consumer, ui.js `announce`)
    and did not add `aria-live` while in there. That is the definition of "fix
    issues on sight" not applied to my own diff.
-5. **Minor:** first shell.js comment draft used em dashes (house rule: none in
+~~5. **Minor:** first shell.js comment draft used em dashes (house rule: none in~~ fixed — em-dash draft self-caught before any run; the mutation skip is recorded (§c 5)
    source); self-caught and fixed before any run, but it should not have been
    drafted that way. Also: I skipped a cheap mutation check of the new
    tripwire (see c5), so the gate's fail-loudness is asserted by analogy with
@@ -155,7 +155,7 @@ Radical honesty — nothing here blocks users at HEAD, but all of it is mine:
 
 ## e) WHAT WE SHOULD IMPROVE
 
-1. **"Boot something" commands need the devShell — mechanically.** Both the
+~~1. **"Boot something" commands need the devShell — mechanically.** Both the~~ resolved — smoke/buildflow self-re-exec + toolchain self-heal shipped (§f 30–31)
    smoke script and buildflow failed once this session on the go-floor trap.
    Concrete fix: `scripts/webphone-smoke.py` should detect
    `GOTOOLCHAIN=local + go < 1.27.1` and re-exec itself via `nix develop -c`;
@@ -169,19 +169,19 @@ Radical honesty — nothing here blocks users at HEAD, but all of it is mine:
    caught by the full run — but only after I'd moved on to writing more tests.
    Running `node --test` right after touching `helpers.mjs` would have caught
    it in one step with an obvious cause.
-4. **Coverage numbers need a home.** A dated table
+~~4. **Coverage numbers need a home.** A dated table~~ done — docs/reviews/2026-09-20_coverage-baseline.md persists the dated table
    (`docs/reviews/2026-09-20_coverage-baseline.md`) turns today's audit into
    tomorrow's regression check. Impact: makes "did this train drop coverage?"
    answerable.
-5. **Toast accessibility.** `role="status"` + `aria-live="polite"` on the
+~~5. **Toast accessibility.** `role="status"` + `aria-live="polite"` on the~~ done — role="status" + aria-live="polite" pinned on the served page (§b 3)
    `#toasts` host (one attribute, both producers benefit) would make error
    feedback reach screen-reader users. Impact: the entire error-feedback
    system is currently silent for them.
-6. **hklm session-expiry UX root cause.** The dead-session problem exists
+~~6. **hklm session-expiry UX root cause.** The dead-session problem exists~~ done — SQLite sessions shipped in 2.5.0; the dead-session class deleted (§f 14)
    because the session store is in-memory; every deploy/restart signs everyone
    out mid-call. Persisting sessions (SQLite) would remove the whole failure
    class rather than toast about it. This is a product decision (question g#2).
-7. **Shell copy language policy.** shell.js toasts are English-only by
+~~7. **Shell copy language policy.** shell.js toasts are English-only by~~ decided — shell copy stays English (D3, 2026-09-20; AGENTS § Failure → feedback)
    precedent while the UI language is per-extension (wp-lang cookie). The
    tension is now three data points deep ("on call", dial toast, session
    toast). Decide once: either localize shell toasts via the cookie or
@@ -279,16 +279,16 @@ ROADMAP fuel, not commitments.
 
 ## g) Questions I cannot figure out myself
 
-1. **Does a JS-only change (no markup/DOM-contract change) require the stack
+~~1. **Does a JS-only change (no markup/DOM-contract change) require the stack~~ decided — JS-only changes ride the per-train E2E norm (§b 4, §f 1)
    browser-E2E re-run + stack re-pin, or is that reserved for markup changes?**
    I changed served JS behavior only; the 35-id DOM contract test passed. The
    runbook says "re-run after any markup change" — this train is outside that
    letter. If yes required, item #1 above ships now.
-2. **Is "every server restart signs all sessions out" an accepted fail-closed
+~~2. **Is "every server restart signs all sessions out" an accepted fail-closed~~ decided — sessions persist (SQLite, 2.5.0); the failure class deleted, not toasted (§f 14)
    tradeoff, or should sessions persist (SQLite)?** This decides between
    investing in restart-surfacing UX (toasts everywhere, item #19) versus
    deleting the failure class (item #14). Security posture call, not mine.
-3. **Shell.js user-facing copy: stay English-only (current precedent: "on
+~~3. **Shell.js user-facing copy: stay English-only (current precedent: "on~~ duplicate — §e 7 carries the verdict
    call" badge, dial toast) or localize via the wp-lang cookie like the rest
    of the UI?** The session-ended toast I shipped follows the English
    precedent; if the answer is "localize", I should convert all shell toasts

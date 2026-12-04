@@ -1,5 +1,10 @@
 # Status Report — Full Gate Sweep & E2E Flake Verdict Session
 
+> ARCHIVED 2026-09-22 (retro-banner 2026-12-04, docs-health v11 sweep): closed history — the file's own
+> verdict stands: nothing was destroyed or left broken, every gate green, closing sweep proved the harness
+> dead. 19 item(s) still carry no verdict (pre-canon archive; NOT open work — re-open only with new
+> evidence). Per-item verdicts inline.
+
 **When:** 2026-09-20, 16:28 CEST
 **Scope:** THIS session only (the continuation after
 `2026-09-20_13-22_ui-redesign-verification-and-polish-session.md`; that

@@ -177,27 +177,27 @@ host is UTC+2). Not introduced or touched by this train.
 ## e) Improvements
 
 1. Sequence gate runs; never overlap two `-race` suites on this host.
-2. Read each repo's toolchain traps BEFORE the first build (hit the CRM
+~~2. Read each repo's toolchain traps BEFORE the first build (hit the CRM~~ resolved — standing rule: AGENTS § Commands (devShell/go-floor traps); the crm repo AGENTS carries its buildflow GOTOOLCHAIN trap
    sibling-drift trap on command one; used verify-pinned.sh after).
 3. Derive test expectations from the CONTRACT, not from what the stub
    currently returns.
 4. Grep for helper-name collisions before writing test files.
-5. Use view (not bash sed) before editing files a concurrent session
+~~5. Use view (not bash sed) before editing files a concurrent session~~ resolved — standing rule: AGENTS § Concurrent sessions (re-read shared files; re-View before each Edit)
    may have touched.
 6. When two changes cancel out, stop and re-derive both from spec.
-7. Write the plan doc first — the whitespace decision would have been
+~~7. Write the plan doc first — the whitespace decision would have been~~ decided — this report is the design record; AGENTS carries the seam contract (§c)
    forced before code.
 8. Add one HTTP-level integration test spanning island → server → CRM
    stub (current coverage is per-layer).
-9. Record daemon-swept trains with a narrative doc commit boundary.
-10. Cross-check user-facing failure surfaces against the AGENTS
+~~9. Record daemon-swept trains with a narrative doc commit boundary.~~ resolved — standing rule: AGENTS § Release runbook (narrative commit per phase boundary)
+~~10. Cross-check user-facing failure surfaces against the AGENTS~~ resolved — standing rule: AGENTS § Failure → feedback (error-contract.md cross-documented with the stack runbook)
     failure-map table and the stack runbook at implementation time.
 
 ## f) Next things (ordered, 24)
 
 1. ~~Re-run the CRM full suite in the pinned sandbox, quiet machine.~~ done (19:11, quiet-machine sandbox green)
 2. ~~Webphone `buildflow` (inside `nix develop`).~~ done (green post-convergence)
-3. CRM `buildflow` (`scripts/buildflow.sh` modes for gitleaks/codespell).
+~~3. CRM `buildflow` (`scripts/buildflow.sh` modes for gitleaks/codespell).~~ → resolved — routed to the crm repo: its AGENTS commands section carries buildflow as THE quality gate (canonical nix develop -c form)
 4. ~~`nix flake check` (webphone).~~ done (ALL PASS 18:55 + 21:43 + release gates)
 5. ~~Stack browser E2E (`nix build -L .#telephony-browser`).~~ done (x2 green 19:55; v2.6.0 chain rides the release TAIL)
 6. ~~`/api/calls` → `openapi.json` + spec-vs-handler test.~~ done (19:11, spec + TestOpenAPICallLogMatchesHandler)
@@ -205,11 +205,11 @@ host is UTC+2). Not introduced or touched by this train.
 8. ~~Add `crmLogFailed` row to the failure-map table (webphone AGENTS.md).~~ done (row lives in docs/error-contract.md)
 9. ~~TODO_LIST sweeps in both repos.~~ done (19:11 + evening sweep)
 10. ~~Island unit test for `recordCrmCall` (helpers.mjs fetch stubs).~~ done (02:47, panels-crm.test.mjs)
-11. Decide typed NixOS `crm.{url,token}` options vs documented freeform.
+~~11. Decide typed NixOS `crm.{url,token}` options vs documented freeform.~~ done — typed crm options shipped; nix/module-check-crm.nix evaluates crm.url + crm.tokenFile (issue #9 slice, 2026-10-27)
 12. ~~Idempotency key on `/api/calls` (a retry could double-journal).~~ done (02:47, UUID key + 4 contract subtests)
 13. ~~Single-flight resolver lookups (30-row history cache miss burst).~~ done (21:12, leader/waiter single-flight)
-14. CSV import E2E for the `phones` column.
-15. Stack-side wiring story for CRM URL/token (secrets dir) when
+~~14. CSV import E2E for the `phones` column.~~ → resolved — routed to the crm repo (CSV import E2E for the phones column, per the closure banner)
+~~15. Stack-side wiring story for CRM URL/token (secrets dir) when~~ → resolved — routed to TODO_LIST row "Kith CRM live e2e (#9)": pbx-artmann wiring landed (crm.home.lan + token secret slot)
     co-located with the stack.
 16. Backoff/Retry-After handling when the CRM rate limits (future).
 17. ~~Cross-doc the CRM surfaces in the stack runbook's webphone error
@@ -220,7 +220,7 @@ host is UTC+2). Not introduced or touched by this train.
 20. Multi-contact number policy: webphone takes the first match;
     consider surfacing "+N more".
 21. Confirm English-only journal bodies are wanted for CRM lines.
-22. Island local recent-calls enrichment via a lookup endpoint.
+~~22. Island local recent-calls enrichment via a lookup endpoint.~~ resolved — server-side name enrichment covers the tabs; the live-call CRM-context strip shipped (issue #10, closed 2026-11-06)
 23. ~~Include `internal/crm` in the next erraudit tier-2 re-measure~~ done (19:55 re-measure, 127/113 includes the crm seam)
     ~~(due 2026-10-22).~~
 24. Plan v1.1: CRM + webphone on different hosts (TLS, token rotation).
@@ -231,9 +231,9 @@ host is UTC+2). Not introduced or touched by this train.
    per-connection limiter under parallel -race load). Fix the test in
    the CRM repo (control connection reuse), treat it as go-cqrs-lite
    drift to re-pin, or accept flakiness under load?
-2. Should webphone's NixOS module grow typed `crm.{url,token}` options
+~~2. Should webphone's NixOS module grow typed `crm.{url,token}` options~~ duplicate — §f 11 carries the verdict
    now (token via environmentFile), or stay freeform until the CRM
    actually deploys next to the stack?
-3. Is incoming-call-card enrichment (island fetches and renders the
+~~3. Is incoming-call-card enrichment (island fetches and renders the~~ duplicate — §f 22 carries the verdict
    name on the ringing card) in scope for v1.1, or is tab-level
    enrichment the product boundary?
