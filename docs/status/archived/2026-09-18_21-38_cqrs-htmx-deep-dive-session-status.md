@@ -1,5 +1,9 @@
 # Status: cqrs-htmx Library Deep-Dive Session
 
+> ARCHIVED 2026-09-19 (retro-banner 2026-12-04, docs-health v11 sweep): closed history — the follow-up execution session adopted the plan (P0–P3 landed, all four gates green, re-scored 92/100).
+> 0 item(s) still carry no verdict (pre-canon archive; NOT open work — re-open only with new evidence). Per-item verdicts inline.
+> Record tables are ledger-marked (`<!-- check-rows:ledger -->`) — session record, not open work.
+
 **When:** 2026-09-18 21:38 CEST
 **Session scope:** Library-deep-dive audit of `github.com/larsartmann/cqrs-htmx/v4 v4.9.0` usage in webphone; deliverable is an HTML research report. **Zero product code was changed** — this session read code and wrote one report.
 **Deliverable:** `docs/research/2026-09-18_cqrs-htmx-deep-dive.html` (adoption score 62/100, 6 graded findings, 6-item action plan).
@@ -65,6 +69,8 @@ Each item verifiably complete this session (evidence cited; no code changed, so 
 
 ## c) NOT STARTED
 
+<!-- check-rows:ledger -->
+
 | Planned work                                                                                                                    | Why not started                                            | Still wanted?               |
 | ------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- | --------------------------- |
 | ~~Adopt `cqrshtmx.RecoveryMiddleware` (delete `recovery()`)~~ — done at `bbd74a1`                                               | ~~Audit was report-only by request; awaiting go-ahead~~    | ~~Yes — top priority (S)~~  |
@@ -129,6 +135,8 @@ Brainstorm per the skill's rule: items past the first ~10 are ROADMAP fuel; HARV
 
 **Tier 1 — adopt the audit's action plan (code, middleware-seam only):**
 
+<!-- check-rows:ledger -->
+
 | #    | Task                                                                                                                                                                                                     | Impact | Effort | Category      |
 | ---- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ | ------ | ------------- |
 | ~~1~~ | ~~Swap `recovery()` for `cqrshtmx.RecoveryMiddleware`; delete server.go:131-141~~ done at `bbd74a1` | High | S | Cleanup |
@@ -144,6 +152,8 @@ Brainstorm per the skill's rule: items past the first ~10 are ROADMAP fuel; HARV
 
 **Tier 2 — close the audit's own gaps:**
 
+<!-- check-rows:ledger -->
+
 | #    | Task                                                                                                                                       | Impact | Effort | Category      |
 | ---- | ------------------------------------------------------------------------------------------------------------------------------------------ | ------ | ------ | ------------- |
 | ~~11~~ | ~~Re-verify recovery/ServeSSE/rate-limiter claims against `git show v4.9.0:<file>`~~ done (00-05 §a.1, module-cache bytes) | Medium | S | Quality |
@@ -153,6 +163,8 @@ Brainstorm per the skill's rule: items past the first ~10 are ROADMAP fuel; HARV
 | ~~15~~ | ~~HARVEST section (f) into TODO_LIST.md / ROADMAP.md via docs-health~~ done at `6015051` | High | S | Documentation |
 
 **Tier 3 — product-grade enhancements unlocked by the library:**
+
+<!-- check-rows:ledger -->
 
 | #    | Task                                                                                                                          | Impact | Effort | Category      |
 | ---- | ----------------------------------------------------------------------------------------------------------------------------- | ------ | ------ | ------------- |
@@ -169,6 +181,8 @@ Brainstorm per the skill's rule: items past the first ~10 are ROADMAP fuel; HARV
 
 **Tier 4 — hardening / hygiene:**
 
+<!-- check-rows:ledger -->
+
 | #    | Task                                                                                                                               | Impact | Effort | Category |
 | ---- | ---------------------------------------------------------------------------------------------------------------------------------- | ------ | ------ | -------- |
 | ~~26~~ | ~~Fuzz `/hooks/*` JSON parsing (json/v2) against malformed payloads~~ done at `f35dbf3` (844k execs clean) | Medium | M | Quality |
@@ -181,6 +195,8 @@ Brainstorm per the skill's rule: items past the first ~10 are ROADMAP fuel; HARV
 | ~~33~~ | ~~vulnix runtime-closure re-scan at next dep bump (per AGENTS.md method)~~ done (VL1, P5 — 8 derivations unchanged) | Low | S | Quality |
 
 **Tier 5 — documentation / process / longer tail (ROADMAP fuel):**
+
+<!-- check-rows:ledger -->
 
 | #    | Task                                                                                                                                                                                                                                                           | Impact | Effort | Category      |
 | ---- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ | ------ | ------------- |

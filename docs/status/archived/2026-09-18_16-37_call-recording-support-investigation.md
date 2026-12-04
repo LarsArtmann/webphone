@@ -69,7 +69,7 @@ grep/view at the cited locations), scope.
    provisions no directory).
    What remains: I cited the claim but did not open `tests/pbx.nix` to
    confirm the assertions exist (verify-external-claims discipline applied
-   only partially — the source repo was in reach).~~ — verified 2026-09-19: `tests/pbx.nix` in the stack repo carries the recording assertions (recorded calls land in the served dir; recording disabled → no files).
+   only partially — the source repo was in reach).~~ — verified 2026-09-19: tests/pbx.nix in the stack repo carries the recording assertions (recorded calls land in the served dir; recording disabled → no files).
 3. ~~**Session knowledge capture.**
    What works: findings delivered in-chat with exact file:line refs.
    What remains: per the memory-maintenance protocol, the durable
@@ -148,16 +148,16 @@ PLANNED/WORTH_CONSIDERING inventory (read this session).
 
 | #  | Task                                                                                                                                               | Impact | Effort | Category      |
 | -- | -------------------------------------------------------------------------------------------------------------------------------------------------- | ------ | ------ | ------------- |
-| 1  | ~~Add a Recordings panel to the webphone UI (list WAVs, mirror the voicemail pattern)~~ → ROADMAP (recording cluster)                              | High   | M      | Feature       |
-| 2  | ~~In-island playback (same-origin audio element; strict CSP already allows it)~~ → ROADMAP                                                         | High   | M      | Feature       |
-| 3  | ~~Live "REC" indicator on the call card while the PBX records that leg~~ → ROADMAP                                                                 | High   | M      | Feature       |
-| 4  | ~~Dialpad shortcut for `*97` no-record dial (per-call opt-out exists upstream, invisible in UI)~~ → ROADMAP                                        | Medium | S      | Feature       |
+| 1  | ~~Add a Recordings panel to the webphone UI (list WAVs, mirror the voicemail pattern)~~ → resolved — routed to ROADMAP § Harvested raw ideas (2026-09-19 docs-health sweep) — Recording integration bullet (line 611)                              | High   | M      | Feature       |
+| 2  | ~~In-island playback (same-origin audio element; strict CSP already allows it)~~ → resolved — routed to ROADMAP § Harvested raw ideas (2026-09-19 docs-health sweep) — Recording integration bullet (line 612)                                                         | High   | M      | Feature       |
+| 3  | ~~Live "REC" indicator on the call card while the PBX records that leg~~ → resolved — routed to ROADMAP § Harvested raw ideas (2026-09-19 docs-health sweep) — Recording integration bullet (line 612)                                                                 | High   | M      | Feature       |
+| 4  | ~~Dialpad shortcut for `*97` no-record dial (per-call opt-out exists upstream, invisible in UI)~~ → resolved — routed to ROADMAP § Harvested raw ideas (2026-09-19 docs-health sweep) — Recording integration bullet (line 613)                                        | Medium | S      | Feature       |
 | 5  | ~~README: document stack-level recording + `/recordings/` location~~ done 2026-09-19 (capability row)                                              | Medium | S      | Documentation |
 | 6  | ~~webphone AGENTS.md: record the two-level recording story as hard-won knowledge~~ done 2026-09-19                                                 | Medium | S      | Documentation |
 | 7  | ~~FEATURES.md: add cross-reference row (recordings exist upstream; webphone has no UI)~~ done 2026-09-19                                           | Medium | S      | Documentation |
-| 8  | ~~Per-extension recording access via the Go server (phone-api proxy pattern) replacing shared basic auth~~ → ROADMAP (open question: access model) | High   | L      | Feature       |
-| 9  | ~~Surface retention in UI (recordings are pruned by timers upstream; users should know)~~ → ROADMAP                                                | Low    | M      | Feature       |
-| 10 | ~~README privacy note: `RECORD_STEREO` captures both legs; consent/jurisdiction caveat~~ → ROADMAP (consent posture — g2)                          | Medium | S      | Documentation |
+| 8  | ~~Per-extension recording access via the Go server (phone-api proxy pattern) replacing shared basic auth~~ → resolved — routed to ROADMAP § Harvested raw ideas (2026-09-19 docs-health sweep) — Recording integration bullet (line 613); access model still an open owner call (ROADMAP § Open questions line 327; owner sitting pack §A6) | High   | L      | Feature       |
+| 9  | ~~Surface retention in UI (recordings are pruned by timers upstream; users should know)~~ → resolved — routed to ROADMAP § Harvested raw ideas (2026-09-19 docs-health sweep) — Recording integration bullet (line 614)                                                | Low    | M      | Feature       |
+| 10 | ~~README privacy note: `RECORD_STEREO` captures both legs; consent/jurisdiction caveat~~ → resolved — routed to ROADMAP § Harvested raw ideas (2026-09-19 docs-health sweep) — Recording integration bullet (line 615); consent posture — g2 (ROADMAP § Open questions line 327; owner sitting pack §A6)                          | Medium | S      | Documentation |
 
 **In-flight v2 state observed at session start (uncommitted changes):**
 

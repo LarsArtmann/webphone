@@ -167,33 +167,33 @@ failures that cost time or produced misleading evidence:
 ## e) WHAT WE SHOULD IMPROVE
 
 ~~1. **Gate-runner discipline:** never pipe a gate through a filter without~~ resolved — standing rule in AGENTS.md (capture pipeline exit codes via temp files or explicit redirects)
-   keeping its exit status. Concrete rule: `cmd > /tmp/log 2>&1;
-   echo EXIT=$?` first, inspect the log second. (Cost this session: one
-   full buildflow re-run cycle + one flake-check re-run.)
+   ~~keeping its exit status. Concrete rule: `cmd > /tmp/log 2>&1;~~
+   ~~echo EXIT=$?` first, inspect the log second. (Cost this session: one~~
+   ~~full buildflow re-run cycle + one flake-check re-run.)~~
 ~~2. **E2E retry policy in the runbook:** add an explicit "on transfer-step~~ duplicate — §f 29 carries the verdict (re-run-once rule in AGENTS/runbook)
-   failure with green registration/DTMF/ICE, re-run once before
-   investigating" step 7 note, so the next session doesn't re-derive the
-   verdict. Cost: ~10 min per occurrence.
+   ~~failure with green registration/DTMF/ICE, re-run once before~~
+   ~~investigating" step 7 note, so the next session doesn't re-derive the~~
+   ~~verdict. Cost: ~10 min per occurrence.~~
 ~~3. **View ALL FOUR variants per fix** (light/dark × desktop/mobile) as a~~ duplicate — §f 13 carries the verdict (mobile variants covered by later rounds)
-   hard checklist item after every reshoot. This session viewed 2 of 4 for
-   each fix; the mobile shots exist but were skipped.
+   ~~hard checklist item after every reshoot. This session viewed 2 of 4 for~~
+   ~~each fix; the mobile shots exist but were skipped.~~
 ~~4. **Harden the harness:** wpshoot should exit non-zero (or annotate the~~ duplicate — §f 24–28 carry the verdict (throwaway harness, documented)
-   PNG filename) when the island fails to register, so screenshots can't
-   lie silently; seed should pick a fresh data dir automatically instead
-   of a manual `data-r2`.
+   ~~PNG filename) when the island fails to register, so screenshots can't~~
+   ~~lie silently; seed should pick a fresh data dir automatically instead~~
+   ~~of a manual `data-r2`.~~
 ~~5. **Fake phone-api in the harness** so history dir-chips finally render —~~ duplicate — §f 15 carries the verdict (E2E history drill renders the chips)
-   the only remaining unverified visual surface of the redesign.
+   ~~the only remaining unverified visual surface of the redesign.~~
 ~~6. **Pin the FS timer:** identify the exact profile param behind the ~90s~~ duplicate — §f 17 carries the verdict (re-run-once mode documented)
-   `RECOVERY_ON_TIMER_EXPIRE` (stack-side grep of the FS defaults) and
-   record it — upgrades the flake doc from symptom to mechanism, and
-   informs whether the E2E or FS config should change.
+   ~~`RECOVERY_ON_TIMER_EXPIRE` (stack-side grep of the FS defaults) and~~
+   ~~record it — upgrades the flake doc from symptom to mechanism, and~~
+   ~~informs whether the E2E or FS config should change.~~
 ~~7. **Explicit commit-per-task when authorized:** the daemon already blurred~~ duplicate — §f 30 carries the verdict (narrative-commit convention)
-   the CSS/i18n/helper units into heuristic commits; my two AGENTS.md
-   edits will suffer the same. History readability is a standing cost.
+   ~~the CSS/i18n/helper units into heuristic commits; my two AGENTS.md~~
+   ~~edits will suffer the same. History readability is a standing cost.~~
 ~~8. **Doc-count drift guard:** counts embedded in prose (e.g. smoke-check~~ duplicate — §f 34 carries the verdict (count-citation policy informal)
-   count) drift; prefer naming the script over the number, or test-assert
-   the count. (Today's "28 vs 32" was a stale-context false alarm caught
-   before an unnecessary edit.)
+   ~~count) drift; prefer naming the script over the number, or test-assert~~
+   ~~the count. (Today's "28 vs 32" was a stale-context false alarm caught~~
+   ~~before an unnecessary edit.)~~
 
 ## f) Up to 50 things we should get done next
 
@@ -269,19 +269,19 @@ L >2h.
 ## g) Three questions I cannot answer myself
 
 ~~1. **Live-PBX screenshots vs E2E sign-off:** Can you give me a real~~ duplicate — §c 3 carries the verdict (registered state via the stack E2E)
-   extension + password on pbx.artmann.tech for registered-state
-   screenshots (call card, dir-chips in history, in-call UI) — or do you
-   accept the green stack browser E2E as final visual sign-off for the
-   redesign? (I cannot mint PBX credentials myself; loopback cannot render
-   history rows at all.)
+   ~~extension + password on pbx.artmann.tech for registered-state~~
+   ~~screenshots (call card, dir-chips in history, in-call UI) — or do you~~
+   ~~accept the green stack browser E2E as final visual sign-off for the~~
+   ~~redesign? (I cannot mint PBX credentials myself; loopback cannot render~~
+   ~~history rows at all.)~~
 ~~2. **Release decision:** Cut v2.5.0 now via the runbook (all gates are~~ duplicate — §c 1 carries the verdict (v2.5.0 released 2026-09-22)
-   green; the train includes stack re-pin + aarch64 + vulnix), or hold the
-   redesign unreleased? (The stack currently rides v2.4.0; every day on
-   `main` widens the eventual lock diff.)
+   ~~green; the train includes stack re-pin + aarch64 + vulnix), or hold the~~
+   ~~redesign unreleased? (The stack currently rides v2.4.0; every day on~~
+   ~~`main` widens the eventual lock diff.)~~
 ~~3. **Parallel fax Identity session:** Is that other session still active?~~ duplicate — §c 6 carries the verdict (identity surfaces verified + pinned)
-   If it is, I keep hands-off (it already rode through the green E2E); if
-   it is done, I should visually review + verify-and-fold its fax
-   Identity work this week. (I cannot see other sessions' state.)
+   ~~If it is, I keep hands-off (it already rode through the green E2E); if~~
+   ~~it is done, I should visually review + verify-and-fold its fax~~
+   ~~Identity work this week. (I cannot see other sessions' state.)~~
 
 Also welcome whenever you decide: authorization for explicit commit-per-task
 commits and for the section-f HARVEST into TODO_LIST/ROADMAP.

@@ -114,63 +114,63 @@ ALL todos, sorted by tier then priority. [P] = parallelizable with its neighbors
 | # | Micro-task (≤12 min)                                                                                                                                    | From |
 | - | ------------------------------------------------------------------------------------------------------------------------------------------------------- | ---- |
 | ~~1~~ done — ran with parent T1 (parent verdict above) | ~~Draft the 4-option F2 decision memo (tradeoffs: ops burden, hang detection, CSP, module surface)~~ | ~~T1~~ |
-| 2 | Ask the owner (the 3 questions at the end of this plan) + record the answer in AGENTS.md                                                                | T1   |
-| 3 | cqrs-htmx: read `readiness_test.go` current coverage — list the cases the timeout change must not break [P]                                             | T2   |
-| 4 | cqrs-htmx: pick API shape — handler-level default timeout vs per-`NamedCheck` timeout (recommend: `NamedCheck.Timeout`, zero = unlimited → back-compat) | T2   |
-| 5 | cqrs-htmx: implement per-check timeout (check goroutine + `time.After`, named `"<check>: timed out after Xs"` error)                                    | T2   |
-| 6 | cqrs-htmx: test — blocking check → 503, body names check + timeout; other check still reported ok                                                       | T2   |
-| 7 | cqrs-htmx: test — zero timeout keeps today's exact behavior (back-compat pin)                                                                           | T2   |
-| 8 | cqrs-htmx: full `go test ./...` + lint in that repo's devShell                                                                                          | T2   |
-| 9 | cqrs-htmx: CHANGELOG entry + tag + push; confirm tag resolvable in module cache                                                                         | T3   |
+| ~~2~~ done — ran with parent T1 (parent verdict above) | ~~Ask the owner (the 3 questions at the end of this plan) + record the answer in AGENTS.md~~ | ~~T1~~ |
+| ~~3~~ done — ran with parent T2 (parent verdict above) | ~~cqrs-htmx: read `readiness_test.go` current coverage — list the cases the timeout change must not break [P]~~ | ~~T2~~ |
+| ~~4~~ done — ran with parent T2 (parent verdict above) | ~~cqrs-htmx: pick API shape — handler-level default timeout vs per-`NamedCheck` timeout (recommend: `NamedCheck.Timeout`, zero = unlimited → back-compat)~~ | ~~T2~~ |
+| ~~5~~ done — ran with parent T2 (parent verdict above) | ~~cqrs-htmx: implement per-check timeout (check goroutine + `time.After`, named `"<check>: timed out after Xs"` error)~~ | ~~T2~~ |
+| ~~6~~ done — ran with parent T2 (parent verdict above) | ~~cqrs-htmx: test — blocking check → 503, body names check + timeout; other check still reported ok~~ | ~~T2~~ |
+| ~~7~~ done — ran with parent T2 (parent verdict above) | ~~cqrs-htmx: test — zero timeout keeps today's exact behavior (back-compat pin)~~ | ~~T2~~ |
+| ~~8~~ done — ran with parent T2 (parent verdict above) | ~~cqrs-htmx: full `go test ./...` + lint in that repo's devShell~~ | ~~T2~~ |
+| ~~9~~ done — ran with parent T3 (parent verdict above) | ~~cqrs-htmx: CHANGELOG entry + tag + push; confirm tag resolvable in module cache~~ | ~~T3~~ |
 
 ### Tier 1 — the 4%
 
 | #  | Micro-task (≤12 min)                                                                                                                        | From |
 | -- | ------------------------------------------------------------------------------------------------------------------------------------------- | ---- |
-| 10 | go-health: read `probe.go` `assemble`/`resolveHealthCheck`/`HealthRecorder` fully; write the coupling-surface note [P]                      | T5   |
-| 11 | go-health: scan `aggregate/` + `federation/` for further injector touchpoints the new constructor must serve                                | T5   |
-| 12 | go-health: draft `NewChecks` signature + static recorder design (naming, opts, error semantics) — one-page design doc in the go-health repo | T5   |
-| 13 | go-health: implement the static `HealthRecorder` (plain named checks → `map[string]error`)                                                  | T6   |
-| 14 | go-health: implement `NewChecks(checks ..., opts ...Option) *Probe` over the existing `assemble` path                                       | T6   |
-| 15 | go-health: unit tests — container-free probe reports pass/fail checks with names                                                            | T7   |
-| 16 | go-health: unit tests — check metadata/timing still populated on the static path                                                            | T7   |
-| 17 | go-health: runnable `example_newchecks_test.go` (doc-example, no injector)                                                                  | T7   |
-| 18 | go-health: `go test -race ./...` + lint + `nix flake check` in that repo                                                                    | T7   |
-| 19 | go-health: CHANGELOG + tag + push (patch/minor per its versioning convention)                                                               | T8   |
-| 20 | go-health-dashboard: run its suite with a statically-built Probe; record the composition verdict                                            | T9   |
-| 21 | webphone: bump cqrs-htmx to the new tag (`go get`, tidy)                                                                                    | T4   |
-| 22 | webphone: set per-check timeouts at the readiness wiring site (2s sqlite, 2s blob-dir)                                                      | T4   |
-| 23 | webphone: extend healthz tests — timeout path (inject a blocking check via a test-only Deps mutator)                                        | T4   |
-| 24 | webphone: `go test ./...` + `nix flake check` green                                                                                         | T4   |
-| 25 | webphone: inline `sharedContacts` (F3) + `go build` + targeted tests                                                                        | T10  |
+| ~~10~~ done — ran with parent T5 (parent verdict above) | ~~go-health: read `probe.go` `assemble`/`resolveHealthCheck`/`HealthRecorder` fully; write the coupling-surface note [P]~~ | ~~T5~~ |
+| ~~11~~ done — ran with parent T5 (parent verdict above) | ~~go-health: scan `aggregate/` + `federation/` for further injector touchpoints the new constructor must serve~~ | ~~T5~~ |
+| ~~12~~ done — ran with parent T5 (parent verdict above) | ~~go-health: draft `NewChecks` signature + static recorder design (naming, opts, error semantics) — one-page design doc in the go-health repo~~ | ~~T5~~ |
+| ~~13~~ done — ran with parent T6 (parent verdict above) | ~~go-health: implement the static `HealthRecorder` (plain named checks → `map[string]error`)~~ | ~~T6~~ |
+| ~~14~~ done — ran with parent T6 (parent verdict above) | ~~go-health: implement `NewChecks(checks ..., opts ...Option) *Probe` over the existing `assemble` path~~ | ~~T6~~ |
+| ~~15~~ done — ran with parent T7 (parent verdict above) | ~~go-health: unit tests — container-free probe reports pass/fail checks with names~~ | ~~T7~~ |
+| ~~16~~ done — ran with parent T7 (parent verdict above) | ~~go-health: unit tests — check metadata/timing still populated on the static path~~ | ~~T7~~ |
+| ~~17~~ done — ran with parent T7 (parent verdict above) | ~~go-health: runnable `example_newchecks_test.go` (doc-example, no injector)~~ | ~~T7~~ |
+| ~~18~~ done — ran with parent T7 (parent verdict above) | ~~go-health: `go test -race ./...` + lint + `nix flake check` in that repo~~ | ~~T7~~ |
+| ~~19~~ done — ran with parent T8 (parent verdict above) | ~~go-health: CHANGELOG + tag + push (patch/minor per its versioning convention)~~ | ~~T8~~ |
+| ~~20~~ done — ran with parent T9 (parent verdict above) | ~~go-health-dashboard: run its suite with a statically-built Probe; record the composition verdict~~ | ~~T9~~ |
+| ~~21~~ done — ran with parent T4 (parent verdict above) | ~~webphone: bump cqrs-htmx to the new tag (`go get`, tidy)~~ | ~~T4~~ |
+| ~~22~~ done — ran with parent T4 (parent verdict above) | ~~webphone: set per-check timeouts at the readiness wiring site (2s sqlite, 2s blob-dir)~~ | ~~T4~~ |
+| ~~23~~ done — ran with parent T4 (parent verdict above) | ~~webphone: extend healthz tests — timeout path (inject a blocking check via a test-only Deps mutator)~~ | ~~T4~~ |
+| ~~24~~ done — ran with parent T4 (parent verdict above) | ~~webphone: `go test ./...` + `nix flake check` green~~ | ~~T4~~ |
+| ~~25~~ done — ran with parent T10 (parent verdict above) | ~~webphone: inline `sharedContacts` (F3) + `go build` + targeted tests~~ | ~~T10~~ |
 
 ### Tier 2 — the 20%
 
 | #  | Micro-task (≤12 min)                                                                                                                                          | From |
 | -- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---- |
-| 26 | webphone: F2 implementation step 1 — branch per T1 outcome (docs-only / probe endpoints / watchdog)                                                           | T11  |
-| 27 | (if docs-only) README + module comment: "readiness-only by decision; hung process = operator restart"                                                         | T11a |
-| 28 | (if probe endpoints) mount go-health JSON `/readyz` `/startupz` beside existing `/healthz`; keep current handler as the readiness source (no duplicate truth) | T11b |
-| 29 | (if probe endpoints) CSP check — JSON endpoints add no scripts; assert via a route test                                                                       | T11b |
-| 30 | (if watchdog) sd_notify heartbeat goroutine + `WatchdogSec` option in the NixOS module                                                                        | T11c |
-| 31 | (if watchdog) shutdown path: send `STOPPING=1`, stop heartbeat before `db.Close` (order guard test)                                                           | T11c |
-| 32 | NixOS module: add/extend options for the chosen mechanism + `assertions` stand-in in the module check                                                         | T12  |
-| 33 | NixOS module: eval test (`webphone-module` flake check) green                                                                                                 | T12  |
-| 34 | README: health section (what `/healthz` guarantees, what it does not, probe shapes)                                                                           | T13  |
-| 35 | FEATURES + CHANGELOG entries for the shipped health changes                                                                                                   | T13  |
-| 36 | AGENTS.md: refresh the readiness-only note (it now cites this plan; update to the shipped truth)                                                              | T13  |
-| 37 | `python3 scripts/webphone-smoke.py` green (health checks included)                                                                                            | T13  |
+| ~~26~~ done — ran with parent T11 (parent verdict above) | ~~webphone: F2 implementation step 1 — branch per T1 outcome (docs-only / probe endpoints / watchdog)~~ | ~~T11~~ |
+| ~~27~~ done — ran with parent T11 (parent verdict above) | ~~(if docs-only) README + module comment: "readiness-only by decision; hung process = operator restart"~~ | ~~T11a~~ |
+| ~~28~~ done — ran with parent T11 (parent verdict above) | ~~(if probe endpoints) mount go-health JSON `/readyz` `/startupz` beside existing `/healthz`; keep current handler as the readiness source (no duplicate truth)~~ | ~~T11b~~ |
+| ~~29~~ done — ran with parent T11 (parent verdict above) | ~~(if probe endpoints) CSP check — JSON endpoints add no scripts; assert via a route test~~ | ~~T11b~~ |
+| ~~30~~ done — ran with parent T11 (parent verdict above) | ~~(if watchdog) sd_notify heartbeat goroutine + `WatchdogSec` option in the NixOS module~~ | ~~T11c~~ |
+| ~~31~~ done — ran with parent T11 (parent verdict above) | ~~(if watchdog) shutdown path: send `STOPPING=1`, stop heartbeat before `db.Close` (order guard test)~~ | ~~T11c~~ |
+| ~~32~~ done — ran with parent T12 (parent verdict above) | ~~NixOS module: add/extend options for the chosen mechanism + `assertions` stand-in in the module check~~ | ~~T12~~ |
+| ~~33~~ done — ran with parent T12 (parent verdict above) | ~~NixOS module: eval test (`webphone-module` flake check) green~~ | ~~T12~~ |
+| ~~34~~ done — ran with parent T13 (parent verdict above) | ~~README: health section (what `/healthz` guarantees, what it does not, probe shapes)~~ | ~~T13~~ |
+| ~~35~~ done — ran with parent T13 (parent verdict above) | ~~FEATURES + CHANGELOG entries for the shipped health changes~~ | ~~T13~~ |
+| ~~36~~ done — ran with parent T13 (parent verdict above) | ~~AGENTS.md: refresh the readiness-only note (it now cites this plan; update to the shipped truth)~~ | ~~T13~~ |
+| ~~37~~ done — ran with parent T13 (parent verdict above) | ~~`python3 scripts/webphone-smoke.py` green (health checks included)~~ | ~~T13~~ |
 
 ### Tier 3 — to 100%
 
 | #  | Micro-task (≤12 min)                                                                                             | From |
 | -- | ---------------------------------------------------------------------------------------------------------------- | ---- |
-| 38 | Memo: fleet option — health-hub federation scraping webphone's honest JSON (stack-level, no webphone change)     | T14  |
-| 39 | Memo: dashboard-HTML-in-webphone CSP tradeoff (Datastar `unsafe-eval` vs pinned hash; what would have to change) | T14  |
-| 40 | ROADMAP: long-shots (webphone UI health panel if CSP stance changes; federation in the stack)                    | T14  |
-| 41 | TODO_LIST: annotate the F1/F2/F3 entries with their outcomes (docs-health ANNOTATE mode, non-destructive)        | T15  |
-| 42 | Final sweep: `go test ./...`, `nix flake check`, smoke — all green                                               | T15  |
-| 43 | (only if a webphone release is cut for this) release runbook + buildflow + vulnix                                | T15  |
+| ~~38~~ done — ran with parent T14 (parent verdict above) | ~~Memo: fleet option — health-hub federation scraping webphone's honest JSON (stack-level, no webphone change)~~ | ~~T14~~ |
+| ~~39~~ done — ran with parent T14 (parent verdict above) | ~~Memo: dashboard-HTML-in-webphone CSP tradeoff (Datastar `unsafe-eval` vs pinned hash; what would have to change)~~ | ~~T14~~ |
+| ~~40~~ done — ran with parent T14 (parent verdict above) | ~~ROADMAP: long-shots (webphone UI health panel if CSP stance changes; federation in the stack)~~ | ~~T14~~ |
+| ~~41~~ done — ran with parent T15 (parent verdict above) | ~~TODO_LIST: annotate the F1/F2/F3 entries with their outcomes (docs-health ANNOTATE mode, non-destructive)~~ | ~~T15~~ |
+| ~~42~~ done — ran with parent T15 (parent verdict above) | ~~Final sweep: `go test ./...`, `nix flake check`, smoke — all green~~ | ~~T15~~ |
+| ~~43~~ done — ran with parent T15 (parent verdict above) | ~~(only if a webphone release is cut for this) release runbook + buildflow + vulnix~~ | ~~T15~~ |
 
 ---
 

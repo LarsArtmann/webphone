@@ -26,11 +26,11 @@ input; two are owner-gated by design and get refined TODO rows instead.
 
 | Layer     | Items                                            | Rationale                                        |
 | --------- | ------------------------------------------------ | ------------------------------------------------ |
-| 1% → 51%  | A hover timestamps (XS) + B jump-to-latest (S)   | Instant polish on the two hottest surfaces       |
-| 4% → 64%  | + C missed-call badge (S)                        | The only missed-call signal today is a transient |
-| 20% → 80% | + D dial typeahead (M, the recommended train)    | Highest daily value, zero round-trips            |
-| the rest  | E thread search (M), F audio output picker (S-M) | Complete the list                                |
-| deferred  | Peer hub (M-L view), Tailwind spike (owner call) | TODO_LIST rows, not code                         |
+| ~~1% → 51%~~ done — shipped with the train (Fine plan rows above; Verdict section) | ~~A hover timestamps (XS) + B jump-to-latest (S)~~ | ~~Instant polish on the two hottest surfaces~~ |
+| ~~4% → 64%~~ done — shipped with the train (Fine plan rows above; Verdict section) | ~~+ C missed-call badge (S)~~ | ~~The only missed-call signal today is a transient~~ |
+| ~~20% → 80%~~ done — shipped with the train (Fine plan rows above; Verdict section) | ~~+ D dial typeahead (M, the recommended train)~~ | ~~Highest daily value, zero round-trips~~ |
+| ~~the rest~~ done — shipped with the train (Fine plan rows above; Verdict section) | ~~E thread search (M), F audio output picker (S-M)~~ | ~~Complete the list~~ |
+| deferred **→ resolved — routed to ROADMAP § Composer/UX raw ideas (peer hub row; Tailwind spike RESOLVED 2026-09-24)** | Peer hub (M-L view), Tailwind spike (owner call) | TODO_LIST rows, not code |
 
 ## Decisions this train
 
@@ -106,11 +106,11 @@ input; two are owner-gated by design and get refined TODO rows instead.
 
 ## Verification gates
 
-1. `templ generate` diff = expected files only.
-2. `nix develop -c go test -count=1 ./...` green.
-3. `nix run nixpkgs#nodejs -- --test --test-force-exit internal/web/assets/island-tests/*.test.mjs` green.
-4. `nix fmt` clean; island-lint green (no new globals); buildflow green.
-5. Smoke 38/0 against a loopback boot.
+1. ~~`templ generate` diff = expected files only.~~ done — green at the 21:43 train close (G.3 row + Verdict section)
+2. ~~`nix develop -c go test -count=1 ./...` green.~~ done — green at the 21:43 train close (G.3 row + Verdict section)
+3. ~~`nix run nixpkgs#nodejs -- --test --test-force-exit internal/web/assets/island-tests/*.test.mjs` green.~~ done — green at the 21:43 train close (G.3 row + Verdict section)
+4. ~~`nix fmt` clean; island-lint green (no new globals); buildflow green.~~ done — green at the 21:43 train close (G.3 row + Verdict section)
+5. ~~Smoke 38/0 against a loopback boot.~~ done — green at the 21:43 train close (G.3 row + Verdict section)
 
 ## Verdict
 
