@@ -25,10 +25,10 @@
 
 | Tier                       | Share of tasks | Deliver                                                                    | Tasks                                                                                                                                                                                                |
 | -------------------------- | -------------- | -------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **1%**                     | 2 of 55        | **51%** — the product works for users again                                | P1 redeploy prod to v2.1.0, P2 in-browser eyeball                                                                                                                                                    |
-| **4%**                     | 4 of 55        | **64%** — + it can never silently regress, + the work survives the session | P3 stack-E2E session gate, P4 docs HARVEST (+ annotate 11:02 report)                                                                                                                                 |
-| **20%**                    | 12 of 55       | **80%** — + robustness, security, operator surface                         | P5–P16 (1001 anomaly debug, smoke fronted probe, `/api/csrf` limiter, owner decisions → DECIDED, Secure flag, troubleshooting docs, openapi parity, startup visibility, drift guard, release script) |
-| **Remaining 80% of tasks** | 43 of 55       | **last 20%**                                                               | P17–P27 (backup/restore, HSTS, TTL rotation, fax feed, idiomorph, WORTH_CONSIDERING cluster, release ops, cleanup/watchlists)                                                                        |
+| ~~**1%**~~ done — P1/P2 executed (prod works again; P1/P2 verdicts in Step 2) | ~~2 of 55~~ | ~~**51%** — the product works for users again~~ | ~~P1 redeploy prod to v2.1.0, P2 in-browser eyeball~~ |
+| ~~**4%**~~ done — P3/P4 executed (E2E session gate + docs harvest; verdicts in Step 2) | ~~4 of 55~~ | ~~**64%** — + it can never silently regress, + the work survives the session~~ | ~~P3 stack-E2E session gate, P4 docs HARVEST (+ annotate 11:02 report)~~ |
+| ~~**20%**~~ done — P5–P16 executed per Step 2 verdicts (P7 limiter not adopted) | ~~12 of 55~~ | ~~**80%** — + robustness, security, operator surface~~ | ~~P5–P16 (1001 anomaly debug, smoke fronted probe, `/api/csrf` limiter, owner decisions → DECIDED, Secure flag, troubleshooting docs, openapi parity, startup visibility, drift guard, release script)~~ |
+| ~~**Remaining 80% of tasks**~~ done — P17–P27 executed per Step 2 verdicts (P23 NOT-DO) | ~~43 of 55~~ | ~~**last 20%**~~ | ~~P17–P27 (backup/restore, HSTS, TTL rotation, fax feed, idiomorph, WORTH_CONSIDERING cluster, release ops, cleanup/watchlists)~~ |
 
 **The 1% logic:** v2.1.0 exists and is proven — the ONLY thing between users and a working product is the host switch. Everything else in this plan is worth ~0 to a user who cannot log in.
 
@@ -74,84 +74,84 @@ _All 55 inputs (50 report items + 5 TODO rows) are covered: T1→P25, T2→P8, T
 
 | #     | Micro task                                                                                                 | Parent | ≤min |
 | ----- | ---------------------------------------------------------------------------------------------------------- | ------ | ---- |
-| M1.1  | Pre-flight: stack lock pins v2.1.0 tag commit, both trees clean, `git ls-remote` verified                  | P1     | 4    |
-| M1.2  | Confirm deploy procedure (host, profile, command) — else present owner the exact command for go/no-go      | P1     | 12   |
-| M1.3  | Execute the redeploy (stack switch with v2.1.0 pin)                                                        | P1     | 12   |
-| M1.4  | Server probes: `/version` reports 2.1.0, `healthz` ok, `config.js` contract, hooks 401/202                 | P1     | 6    |
-| M1.5  | Run `scripts/webphone-smoke.py --base https://pbx.artmann.tech` (read-only checks as applicable)           | P1     | 8    |
-| M2.1  | Eyeball: console clean on page load (no CSP/JS errors)                                                     | P2     | 8    |
-| M2.2  | Eyeball: login → tabs unlock → messages/history render                                                     | P2     | 6    |
-| M2.3  | Eyeball: test call, DTMF, hangup, console stays clean                                                      | P2     | 6    |
-| M2.4  | Record findings (TODO row update / annotate)                                                               | P2     | 4    |
-| M3.1  | Read stack `browser-e2e.py` marker plumbing (wait_marker pattern)                                          | P3     | 10   |
-| M3.2  | Add `SESSION-CREATED` marker: assert nginx/webphone log shows 201 on `/api/session` after registrations    | P3     | 12   |
-| M3.3  | Wire `wait_marker("SESSION-CREATED")` into the flow (post-registration, pre-reconnect)                     | P3     | 8    |
-| M3.4  | Run browser E2E → green with marker                                                                        | P3     | 10   |
-| M3.5  | Negative test: drop stack csrf settings → E2E must FAIL at the marker; restore                             | P3     | 12   |
-| M3.6  | E2E: assert the adoption `GET /api/csrf` appears (network/log) post-login                                  | P3     | 8    |
-| M4.1  | HARVEST: actionable plan rows → TODO_LIST (status/priority/effort/evidence)                                | P4     | 10   |
-| M4.2  | HARVEST: L/blocked/experiment rows → ROADMAP (open ideas)                                                  | P4     | 8    |
-| M4.3  | Annotate 11:02 report: §f.11 resolved (v2.1.0), §g.1/§g.2 → P8; append fronting-bug timeline               | P4     | 8    |
-| M5.1  | Rerun browser E2E instrumented: sofia registration dump right after the reconnect phase                    | P5     | 12   |
-| M5.2  | If 1001 unregistered again: read island `connection.js` reload-fallback + second-tab credential loss path  | P5     | 12   |
-| M5.3  | Fix per findings (island keeps registration across nginx restart, or E2E re-logs-in second tab)            | P5     | 12   |
-| M5.4  | Verify: two consecutive green E2E runs; write the verdict into TODO/f4                                     | P5     | 8    |
-| M6.1  | Smoke: add fronted-shape probe pair (unconfigured 403 / configured 201 via Host+Origin+Sec-Fetch-Site+XFP) | P6     | 10   |
-| M6.2  | Run smoke (expect 27 checks), commit                                                                       | P6     | 4    |
-| M7.1  | Add `csrfLimiter` (reuse `newKeyedRateLimiter(hookLimit, hookBurst)`) around `GET /api/csrf`               | P7     | 10   |
-| M7.2  | Test burst → 429 + `Retry-After`; add 429 to openapi response; run server tests                            | P7     | 8    |
-| M8.1  | Write one-paragraph decision memo per question (pin policy; pbx-artmann input) with recommendation         | P8     | 6    |
-| M8.2  | On owner approval: AGENTS `DECIDED` lines; pbx-artmann relock if input type changes                        | P8     | 6    |
-| M9.1  | Derive `Secure` from trusted-origins scheme in server.go CSRFConfig wiring                                 | P9     | 12   |
-| M9.2  | Tests: https-origin config ⇒ Secure cookie attribute; http ⇒ absent; run gates                             | P9     | 8    |
-| M10.1 | README troubleshooting entry: symptom, exact WARN log line, fix keys                                       | P10    | 8    |
-| M10.2 | Module `csrf.*` option descriptions mention the fronted shape                                              | P10    | 4    |
-| M11.1 | Route test: openapi documents `GET /api/csrf` (mirror middleware_test)                                     | P11    | 8    |
-| M12.1 | Startup INFO: `csrf fronting: proxies=N origins=[…]` (hosts only, non-secret)                              | P12    | 6    |
-| M13.1 | Drift guard: check `webphoneVersion` == `git describe --tags --abbrev=0` (buildflow step or Go test)       | P13    | 10   |
-| M13.2 | Verify it fails on mismatch (temp bump), then restore                                                      | P13    | 6    |
-| M14.1 | Release script skeleton: `release.sh` — clean check, fold-check, version read/write                        | P14    | 12   |
-| M14.2 | Script: gates (buildflow full, go test, flake check, smoke) with fail-fast                                 | P14    | 12   |
-| M14.3 | Script: tag + push + ls-remote verify + lychee                                                             | P14    | 12   |
-| M14.4 | Script: stack lock bump + stack gates + aarch64                                                            | P14    | 12   |
-| M14.5 | Dry-run the script against the current released state (idempotence check)                                  | P14    | 12   |
-| M15.1 | `gh release create v2.1.0` with CHANGELOG excerpt                                                          | P15    | 6    |
-| M15.2 | CHANGELOG bottom link refs for 2.1.0/2.0.0 diffs                                                           | P15    | 6    |
-| M15.3 | Announcement draft (README news / discussion) — owner approves before posting                              | P15    | 6    |
-| M16.1 | `nix run .#vulnix` on the v2.1.0 runtime closure                                                           | P16    | 8    |
-| M16.2 | `nix build .#checks.aarch64-linux.island-lint --system aarch64-linux`                                      | P16    | 8    |
-| M17.1 | Inventory state: DB path, blob layout, sizes; what MUST be backed up                                       | P17    | 8    |
-| M17.2 | Document rsync/restic pattern (pre/post hooks, SQLite online-copy caveat)                                  | P17    | 12   |
-| M17.3 | Restore drill on a scratch dir; verify server boots from restored state                                    | P17    | 12   |
-| M17.4 | Wire backup into the module (docs or a preinstalled systemd timer skeleton)                                | P17    | 12   |
-| M18.1 | Island: `#log` line on adoption success/failure (English, runbook-greppable)                               | P18    | 6    |
-| M18.2 | Sweep stale "gated behind the stack E2E" comments (grep + fix)                                             | P18    | 6    |
-| M18.3 | Add `loginRaw` client variant; convert ratelimit/requestlog test loops                                     | P18    | 8    |
-| M19.1 | Spec the fallback: adoption retry ×3 (backoff) → reload as last resort; document tradeoff                  | P19    | 8    |
-| M19.2 | Implement in session.js; keep the reload path intact                                                       | P19    | 10   |
-| M19.3 | Manual/smoke verification of both paths; commit                                                            | P19    | 8    |
-| M20.1 | Module: typed option for `csrf.trusted_origins`/`trusted_proxies` (mkDefault to current values)            | P20    | 6    |
-| M20.2 | Stack: assert its `settings.csrf` values in a stack-side module test                                       | P20    | 8    |
-| M21.1 | HSTS module option (enable + max-age) → vhost extraConfig                                                  | P21    | 8    |
-| M21.2 | webphone-module check asserts the header when enabled                                                      | P21    | 8    |
-| M21.3 | Docs + default-off rationale                                                                               | P21    | 4    |
-| M22.1 | Verify `Vary: Cookie` on `/api/csrf` responses through the module vhost config                             | P22    | 8    |
-| M22.2 | Document cache-safety contract next to the endpoint                                                        | P22    | 6    |
-| M23.1 | Spec TTL rotation: rotate when session store refreshes TTL; note interaction with adoption                 | P23    | 10   |
-| M23.2 | Implement rotation point + response adoption signal                                                        | P23    | 12   |
-| M23.3 | Tests: TTL refresh rotates; island handles via same adoption path                                          | P23    | 12   |
-| M24.1 | Stack: locate rxfax handler + recording/TIFF output path                                                   | P24    | 8    |
-| M24.2 | Add TIFF→PDF conversion step (libtiff/ImageMagick) behind a feature toggle                                 | P24    | 12   |
-| M24.3 | POST converted PDF to `https://…/hooks/fax` with the webhook secret (credential wiring)                    | P24    | 12   |
-| M24.4 | Loopback test: seeded TIFF → hook → Fax tab row                                                            | P24    | 12   |
-| M24.5 | Error paths: conversion failure → log + retry policy                                                       | P24    | 10   |
-| M24.6 | Stack E2E + docs (README fax section)                                                                      | P24    | 10   |
-| M25.1 | Research htmx 2.x morph/idiomorph support + SSE-extension interplay                                        | P25    | 12   |
-| M25.2 | Experiment branch: idiomorph ext wired for sse-swap targets                                                | P25    | 12   |
-| M25.3 | Browser E2E on the branch; verdict (keep/drop) written to docs                                             | P25    | 12   |
-| M26.1 | ROADMAP: one-line spec each for session persistence, retention job, PWA, video, recording UI               | P26    | 8    |
-| M27.1 | Watchlist doc: sip.js 0.22, templ-components ThemeScript opt-out, oxlint globals, E2E time budget (151s)   | P27    | 10   |
-| M27.2 | FEATURES VERIFY pass + `#log`-English check + union-coverage blocked note + v2.1.1 hotfix pre-draft        | P27    | 12   |
+| ~~M1.1~~ done — ran with parent P1 (parent verdict above) | ~~Pre-flight: stack lock pins v2.1.0 tag commit, both trees clean, `git ls-remote` verified~~ | ~~P1~~ | ~~4~~ |
+| ~~M1.2~~ done — ran with parent P1 (parent verdict above) | ~~Confirm deploy procedure (host, profile, command) — else present owner the exact command for go/no-go~~ | ~~P1~~ | ~~12~~ |
+| ~~M1.3~~ done — ran with parent P1 (parent verdict above) | ~~Execute the redeploy (stack switch with v2.1.0 pin)~~ | ~~P1~~ | ~~12~~ |
+| ~~M1.4~~ done — ran with parent P1 (parent verdict above) | ~~Server probes: `/version` reports 2.1.0, `healthz` ok, `config.js` contract, hooks 401/202~~ | ~~P1~~ | ~~6~~ |
+| ~~M1.5~~ done — ran with parent P1 (parent verdict above) | ~~Run `scripts/webphone-smoke.py --base https://pbx.artmann.tech` (read-only checks as applicable)~~ | ~~P1~~ | ~~8~~ |
+| ~~M2.1~~ done — ran with parent P2 (parent verdict above) | ~~Eyeball: console clean on page load (no CSP/JS errors)~~ | ~~P2~~ | ~~8~~ |
+| ~~M2.2~~ done — ran with parent P2 (parent verdict above) | ~~Eyeball: login → tabs unlock → messages/history render~~ | ~~P2~~ | ~~6~~ |
+| ~~M2.3~~ done — ran with parent P2 (parent verdict above) | ~~Eyeball: test call, DTMF, hangup, console stays clean~~ | ~~P2~~ | ~~6~~ |
+| ~~M2.4~~ done — ran with parent P2 (parent verdict above) | ~~Record findings (TODO row update / annotate)~~ | ~~P2~~ | ~~4~~ |
+| ~~M3.1~~ done — ran with parent P3 (parent verdict above) | ~~Read stack `browser-e2e.py` marker plumbing (wait_marker pattern)~~ | ~~P3~~ | ~~10~~ |
+| ~~M3.2~~ done — ran with parent P3 (parent verdict above) | ~~Add `SESSION-CREATED` marker: assert nginx/webphone log shows 201 on `/api/session` after registrations~~ | ~~P3~~ | ~~12~~ |
+| ~~M3.3~~ done — ran with parent P3 (parent verdict above) | ~~Wire `wait_marker("SESSION-CREATED")` into the flow (post-registration, pre-reconnect)~~ | ~~P3~~ | ~~8~~ |
+| ~~M3.4~~ done — ran with parent P3 (parent verdict above) | ~~Run browser E2E → green with marker~~ | ~~P3~~ | ~~10~~ |
+| ~~M3.5~~ done — ran with parent P3 (parent verdict above) | ~~Negative test: drop stack csrf settings → E2E must FAIL at the marker; restore~~ | ~~P3~~ | ~~12~~ |
+| ~~M3.6~~ done — ran with parent P3 (parent verdict above) | ~~E2E: assert the adoption `GET /api/csrf` appears (network/log) post-login~~ | ~~P3~~ | ~~8~~ |
+| ~~M4.1~~ done — ran with parent P4 (parent verdict above) | ~~HARVEST: actionable plan rows → TODO_LIST (status/priority/effort/evidence)~~ | ~~P4~~ | ~~10~~ |
+| ~~M4.2~~ done — ran with parent P4 (parent verdict above) | ~~HARVEST: L/blocked/experiment rows → ROADMAP (open ideas)~~ | ~~P4~~ | ~~8~~ |
+| ~~M4.3~~ done — ran with parent P4 (parent verdict above) | ~~Annotate 11:02 report: §f.11 resolved (v2.1.0), §g.1/§g.2 → P8; append fronting-bug timeline~~ | ~~P4~~ | ~~8~~ |
+| ~~M5.1~~ done — ran with parent P5 (parent verdict above) | ~~Rerun browser E2E instrumented: sofia registration dump right after the reconnect phase~~ | ~~P5~~ | ~~12~~ |
+| ~~M5.2~~ done — ran with parent P5 (parent verdict above) | ~~If 1001 unregistered again: read island `connection.js` reload-fallback + second-tab credential loss path~~ | ~~P5~~ | ~~12~~ |
+| ~~M5.3~~ done — ran with parent P5 (parent verdict above) | ~~Fix per findings (island keeps registration across nginx restart, or E2E re-logs-in second tab)~~ | ~~P5~~ | ~~12~~ |
+| ~~M5.4~~ done — ran with parent P5 (parent verdict above) | ~~Verify: two consecutive green E2E runs; write the verdict into TODO/f4~~ | ~~P5~~ | ~~8~~ |
+| ~~M6.1~~ done — ran with parent P6 (parent verdict above) | ~~Smoke: add fronted-shape probe pair (unconfigured 403 / configured 201 via Host+Origin+Sec-Fetch-Site+XFP)~~ | ~~P6~~ | ~~10~~ |
+| ~~M6.2~~ done — ran with parent P6 (parent verdict above) | ~~Run smoke (expect 27 checks), commit~~ | ~~P6~~ | ~~4~~ |
+| ~~M7.1~~ done — resolved — with parent P7: csrf limiter not adopted (POST-only budget stays) | ~~Add `csrfLimiter` (reuse `newKeyedRateLimiter(hookLimit, hookBurst)`) around `GET /api/csrf`~~ | ~~P7~~ | ~~10~~ |
+| ~~M7.2~~ done — resolved — with parent P7: csrf limiter not adopted (POST-only budget stays) | ~~Test burst → 429 + `Retry-After`; add 429 to openapi response; run server tests~~ | ~~P7~~ | ~~8~~ |
+| ~~M8.1~~ done — ran with parent P8 (parent verdict above) | ~~Write one-paragraph decision memo per question (pin policy; pbx-artmann input) with recommendation~~ | ~~P8~~ | ~~6~~ |
+| ~~M8.2~~ done — ran with parent P8 (parent verdict above) | ~~On owner approval: AGENTS `DECIDED` lines; pbx-artmann relock if input type changes~~ | ~~P8~~ | ~~6~~ |
+| ~~M9.1~~ done — ran with parent P9 (parent verdict above) | ~~Derive `Secure` from trusted-origins scheme in server.go CSRFConfig wiring~~ | ~~P9~~ | ~~12~~ |
+| ~~M9.2~~ done — ran with parent P9 (parent verdict above) | ~~Tests: https-origin config ⇒ Secure cookie attribute; http ⇒ absent; run gates~~ | ~~P9~~ | ~~8~~ |
+| ~~M10.1~~ done — ran with parent P10 (parent verdict above) | ~~README troubleshooting entry: symptom, exact WARN log line, fix keys~~ | ~~P10~~ | ~~8~~ |
+| ~~M10.2~~ done — ran with parent P10 (parent verdict above) | ~~Module `csrf.*` option descriptions mention the fronted shape~~ | ~~P10~~ | ~~4~~ |
+| ~~M11.1~~ done — ran with parent P11 (parent verdict above) | ~~Route test: openapi documents `GET /api/csrf` (mirror middleware_test)~~ | ~~P11~~ | ~~8~~ |
+| ~~M12.1~~ done — ran with parent P12 (parent verdict above) | ~~Startup INFO: `csrf fronting: proxies=N origins=[…]` (hosts only, non-secret)~~ | ~~P12~~ | ~~6~~ |
+| ~~M13.1~~ done — ran with parent P13 (parent verdict above) | ~~Drift guard: check `webphoneVersion` == `git describe --tags --abbrev=0` (buildflow step or Go test)~~ | ~~P13~~ | ~~10~~ |
+| ~~M13.2~~ done — ran with parent P13 (parent verdict above) | ~~Verify it fails on mismatch (temp bump), then restore~~ | ~~P13~~ | ~~6~~ |
+| ~~M14.1~~ done — ran with parent P14 (parent verdict above) | ~~Release script skeleton: `release.sh` — clean check, fold-check, version read/write~~ | ~~P14~~ | ~~12~~ |
+| ~~M14.2~~ done — ran with parent P14 (parent verdict above) | ~~Script: gates (buildflow full, go test, flake check, smoke) with fail-fast~~ | ~~P14~~ | ~~12~~ |
+| ~~M14.3~~ done — ran with parent P14 (parent verdict above) | ~~Script: tag + push + ls-remote verify + lychee~~ | ~~P14~~ | ~~12~~ |
+| ~~M14.4~~ done — ran with parent P14 (parent verdict above) | ~~Script: stack lock bump + stack gates + aarch64~~ | ~~P14~~ | ~~12~~ |
+| ~~M14.5~~ done — ran with parent P14 (parent verdict above) | ~~Dry-run the script against the current released state (idempotence check)~~ | ~~P14~~ | ~~12~~ |
+| ~~M15.1~~ done — ran with parent P15 (parent verdict above) | ~~`gh release create v2.1.0` with CHANGELOG excerpt~~ | ~~P15~~ | ~~6~~ |
+| ~~M15.2~~ done — ran with parent P15 (parent verdict above) | ~~CHANGELOG bottom link refs for 2.1.0/2.0.0 diffs~~ | ~~P15~~ | ~~6~~ |
+| ~~M15.3~~ done — ran with parent P15 (parent verdict above) | ~~Announcement draft (README news / discussion) — owner approves before posting~~ | ~~P15~~ | ~~6~~ |
+| ~~M16.1~~ done — ran with parent P16 (parent verdict above) | ~~`nix run .#vulnix` on the v2.1.0 runtime closure~~ | ~~P16~~ | ~~8~~ |
+| ~~M16.2~~ done — ran with parent P16 (parent verdict above) | ~~`nix build .#checks.aarch64-linux.island-lint --system aarch64-linux`~~ | ~~P16~~ | ~~8~~ |
+| ~~M17.1~~ done — ran with parent P17 (parent verdict above) | ~~Inventory state: DB path, blob layout, sizes; what MUST be backed up~~ | ~~P17~~ | ~~8~~ |
+| ~~M17.2~~ done — ran with parent P17 (parent verdict above) | ~~Document rsync/restic pattern (pre/post hooks, SQLite online-copy caveat)~~ | ~~P17~~ | ~~12~~ |
+| ~~M17.3~~ done — ran with parent P17 (parent verdict above) | ~~Restore drill on a scratch dir; verify server boots from restored state~~ | ~~P17~~ | ~~12~~ |
+| ~~M17.4~~ done — ran with parent P17 (parent verdict above) | ~~Wire backup into the module (docs or a preinstalled systemd timer skeleton)~~ | ~~P17~~ | ~~12~~ |
+| ~~M18.1~~ done — ran with parent P18 (parent verdict above) | ~~Island: `#log` line on adoption success/failure (English, runbook-greppable)~~ | ~~P18~~ | ~~6~~ |
+| ~~M18.2~~ done — ran with parent P18 (parent verdict above) | ~~Sweep stale "gated behind the stack E2E" comments (grep + fix)~~ | ~~P18~~ | ~~6~~ |
+| ~~M18.3~~ done — ran with parent P18 (parent verdict above) | ~~Add `loginRaw` client variant; convert ratelimit/requestlog test loops~~ | ~~P18~~ | ~~8~~ |
+| ~~M19.1~~ done — ran with parent P19 (parent verdict above) | ~~Spec the fallback: adoption retry ×3 (backoff) → reload as last resort; document tradeoff~~ | ~~P19~~ | ~~8~~ |
+| ~~M19.2~~ done — ran with parent P19 (parent verdict above) | ~~Implement in session.js; keep the reload path intact~~ | ~~P19~~ | ~~10~~ |
+| ~~M19.3~~ done — ran with parent P19 (parent verdict above) | ~~Manual/smoke verification of both paths; commit~~ | ~~P19~~ | ~~8~~ |
+| ~~M20.1~~ done — ran with parent P20 (parent verdict above) | ~~Module: typed option for `csrf.trusted_origins`/`trusted_proxies` (mkDefault to current values)~~ | ~~P20~~ | ~~6~~ |
+| ~~M20.2~~ done — ran with parent P20 (parent verdict above) | ~~Stack: assert its `settings.csrf` values in a stack-side module test~~ | ~~P20~~ | ~~8~~ |
+| ~~M21.1~~ done — ran with parent P21 (parent verdict above) | ~~HSTS module option (enable + max-age) → vhost extraConfig~~ | ~~P21~~ | ~~8~~ |
+| ~~M21.2~~ done — ran with parent P21 (parent verdict above) | ~~webphone-module check asserts the header when enabled~~ | ~~P21~~ | ~~8~~ |
+| ~~M21.3~~ done — ran with parent P21 (parent verdict above) | ~~Docs + default-off rationale~~ | ~~P21~~ | ~~4~~ |
+| ~~M22.1~~ done — ran with parent P22 (parent verdict above) | ~~Verify `Vary: Cookie` on `/api/csrf` responses through the module vhost config~~ | ~~P22~~ | ~~8~~ |
+| ~~M22.2~~ done — ran with parent P22 (parent verdict above) | ~~Document cache-safety contract next to the endpoint~~ | ~~P22~~ | ~~6~~ |
+| ~~M23.1~~ done — resolved — with parent P23: NOT-DO recorded (planning/2026-09-22_14-45 verdict) | ~~Spec TTL rotation: rotate when session store refreshes TTL; note interaction with adoption~~ | ~~P23~~ | ~~10~~ |
+| ~~M23.2~~ done — resolved — with parent P23: NOT-DO recorded (planning/2026-09-22_14-45 verdict) | ~~Implement rotation point + response adoption signal~~ | ~~P23~~ | ~~12~~ |
+| ~~M23.3~~ done — resolved — with parent P23: NOT-DO recorded (planning/2026-09-22_14-45 verdict) | ~~Tests: TTL refresh rotates; island handles via same adoption path~~ | ~~P23~~ | ~~12~~ |
+| ~~M24.1~~ done — ran with parent P24 (parent verdict above) | ~~Stack: locate rxfax handler + recording/TIFF output path~~ | ~~P24~~ | ~~8~~ |
+| ~~M24.2~~ done — ran with parent P24 (parent verdict above) | ~~Add TIFF→PDF conversion step (libtiff/ImageMagick) behind a feature toggle~~ | ~~P24~~ | ~~12~~ |
+| ~~M24.3~~ done — ran with parent P24 (parent verdict above) | ~~POST converted PDF to `https://…/hooks/fax` with the webhook secret (credential wiring)~~ | ~~P24~~ | ~~12~~ |
+| ~~M24.4~~ done — ran with parent P24 (parent verdict above) | ~~Loopback test: seeded TIFF → hook → Fax tab row~~ | ~~P24~~ | ~~12~~ |
+| ~~M24.5~~ done — ran with parent P24 (parent verdict above) | ~~Error paths: conversion failure → log + retry policy~~ | ~~P24~~ | ~~10~~ |
+| ~~M24.6~~ done — ran with parent P24 (parent verdict above) | ~~Stack E2E + docs (README fax section)~~ | ~~P24~~ | ~~10~~ |
+| ~~M25.1~~ done — ran with parent P25 (parent verdict above) | ~~Research htmx 2.x morph/idiomorph support + SSE-extension interplay~~ | ~~P25~~ | ~~12~~ |
+| ~~M25.2~~ done — ran with parent P25 (parent verdict above) | ~~Experiment branch: idiomorph ext wired for sse-swap targets~~ | ~~P25~~ | ~~12~~ |
+| ~~M25.3~~ done — ran with parent P25 (parent verdict above) | ~~Browser E2E on the branch; verdict (keep/drop) written to docs~~ | ~~P25~~ | ~~12~~ |
+| ~~M26.1~~ done — ran with parent P26 (parent verdict above) | ~~ROADMAP: one-line spec each for session persistence, retention job, PWA, video, recording UI~~ | ~~P26~~ | ~~8~~ |
+| ~~M27.1~~ done — ran with parent P27 (parent verdict above) | ~~Watchlist doc: sip.js 0.22, templ-components ThemeScript opt-out, oxlint globals, E2E time budget (151s)~~ | ~~P27~~ | ~~10~~ |
+| ~~M27.2~~ done — ran with parent P27 (parent verdict above) | ~~FEATURES VERIFY pass + `#log`-English check + union-coverage blocked note + v2.1.1 hotfix pre-draft~~ | ~~P27~~ | ~~12~~ |
 
 _80 micro tasks — all 55 inputs covered, nothing dropped._
 

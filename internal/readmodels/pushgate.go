@@ -38,3 +38,40 @@ type PushDeviceGate interface {
 	List(ctx context.Context, owner domain.Extension) ([]PushDeviceView, error)
 	Remove(ctx context.Context, owner domain.Extension, deviceID string) error
 }
+
+// PushDeviceRegistry adapts the journal-backed device store to the
+// fan-out prune seam (push.DeviceRegistry): the fan-out stays
+// dependency-light (domain types only), and this conversion is the
+// adapter's whole job.
+func PushDeviceRegistry(devices PushDeviceGate) push.DeviceRegistry {
+	return pushDeviceRegistry{devices: devices}
+}
+
+type pushDeviceRegistry struct {
+	devices PushDeviceGate
+}
+
+func (r pushDeviceRegistry) List(ctx context.Context, owner domain.Extension) ([]push.Device, error) {
+	views, err := r.devices.List(ctx, owner)
+	if err != nil {
+		return nil, err
+	}
+	out := make([]push.Device, 0, len(views))
+	for _, v := range views {
+		// The row's transport passed the registration door's
+		// ParseTransport at upsert and rides the view typed; the guard
+		// stays for journal rows that predate the door (or a
+		// hand-seeded test row) — parse or skip, never a fan-time
+		// lookup miss.
+		transport, err := push.ParseTransport(string(v.Transport))
+		if err != nil {
+			continue
+		}
+		out = append(out, push.Device{DeviceID: v.DeviceID, Transport: transport, Token: v.Token})
+	}
+	return out, nil
+}
+
+func (r pushDeviceRegistry) Remove(ctx context.Context, owner domain.Extension, deviceID string) error {
+	return r.devices.Remove(ctx, owner, deviceID)
+}

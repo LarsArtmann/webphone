@@ -27,8 +27,8 @@ executable until answered — planning them is not doing them.
 
 | Item                                                                            | Why it is THE leverage                                                                                                                                                                                                                                                                                           |
 | ------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Deploy v2.4.0 to prod** (owner ssh, one command + probe)                      | The live prod build still mints sessions without credential verification (bogus-creds → 201, probed 2026-09-19). The ENTIRE v2.4.0 train (security fix, morph updates, backup story, health triple) has zero customer value until deployed. One action closes a security exposure AND delivers a released train. |
-| **1001-anomaly root-cause fix** (instrument + island rebuild-on-`Unregistered`) | Hardens the product's core promise — the phone survives network blips. Root cause is hypothesized and cheap to verify; it also de-flakes the E2E gate that guards every future markup change.                                                                                                                    |
+| ~~**Deploy v2.4.0 to prod** (owner ssh, one command + probe)~~ done — duplicate — Step 2 row T1 carries the verdict | ~~The live prod build still mints sessions without credential verification (bogus-creds → 201, probed 2026-09-19). The ENTIRE v2.4.0 train (security fix, morph updates, backup story, health triple) has zero customer value until deployed. One action closes a security exposure AND delivers a released train.~~ |
+| ~~**1001-anomaly root-cause fix** (instrument + island rebuild-on-`Unregistered`)~~ done — duplicate — Step 2 rows T4–T6 carry the verdict | ~~Hardens the product's core promise — the phone survives network blips. Root cause is hypothesized and cheap to verify; it also de-flakes the E2E gate that guards every future markup change.~~ |
 
 ### The 4% that deliver 64%
 
@@ -36,9 +36,9 @@ The 1% plus:
 
 | Item                                                                 | Leverage                                                                                                                                                                                    |
 | -------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Restore the prod SMS lane** (owner journalctl grep + fix)          | A customer-facing lane is broken on prod right now; root cause is stack-side and likely one restart/cred fix.                                                                               |
-| **Train-cut decision** (v2.5.0 now vs wait)                          | One 5-minute decision determines whether this week's [Unreleased] pile (styled 404, module options, VM test, bundle) rides the SAME deploy as the security fix — one deploy instead of two. |
-| **Stack-repo reconciliation** (uncommitted flake.lock + operator.js) | The consuming stack is the deployment path; its tree must be clean and correctly pinned before any deploy/re-pin.                                                                           |
+| ~~**Restore the prod SMS lane** (owner journalctl grep + fix)~~ done — duplicate — Step 2 row T2 carries the verdict | ~~A customer-facing lane is broken on prod right now; root cause is stack-side and likely one restart/cred fix.~~ |
+| ~~**Train-cut decision** (v2.5.0 now vs wait)~~ done — duplicate — Step 2 row T3 carries the verdict | ~~One 5-minute decision determines whether this week's [Unreleased] pile (styled 404, module options, VM test, bundle) rides the SAME deploy as the security fix — one deploy instead of two.~~ |
+| ~~**Stack-repo reconciliation** (uncommitted flake.lock + operator.js)~~ done — duplicate — Step 2 row T13 carries the verdict | ~~The consuming stack is the deployment path; its tree must be clean and correctly pinned before any deploy/re-pin.~~ |
 
 ### The 20% that deliver 80%
 
@@ -102,74 +102,74 @@ task, execution order).
 
 | ID    | Micro-task (≤12m)                                                                                                       | Gate |
 | ----- | ----------------------------------------------------------------------------------------------------------------------- | ---- |
-| T1.1  | ssh pbx host; `nixos-rebuild test` with the relocked pbx-artmann toplevel                                               | ⛔   |
-| T1.2  | Probe: `python3 scripts/webphone-smoke.py --base https://pbx.artmann.tech` — `bogus credentials rejected` must be green | ⛔   |
-| T1.3  | Spot-check lanes on prod console: call register, SMS send, fax list, /healthz+/livez+/startupz                          | ⛔   |
-| T1.4  | `nixos-rebuild switch`; confirm webphone + webphone-backup units/timers active                                          | ⛔   |
-| T1.5  | Close the redeploy TODO row with probe evidence                                                                         | ⛔   |
-| T2.1  | `journalctl -u telnyx-webhooks --since today \| grep -iE "sms\|422\|error"`                                             | ⛔   |
-| T2.2  | Classify finding: bridge down vs Telnyx creds vs upstream rejection                                                     | ⛔   |
-| T2.3  | Restore (restart / creds / queue drain); send a test SMS from the webphone UI                                           | ⛔   |
-| T2.4  | Confirm the delivery receipt lands in the thread (SSE live update); close row                                           | ⛔   |
-| T3.1  | Review [Unreleased] against the g2 cadence rule (user-visible theme?)                                                   | ⛔   |
-| T3.2  | Record the DECIDED line (cut v2.5.0 now vs wait) in AGENTS                                                              | ⛔   |
-| T3.3  | If cut: `scripts/release.sh X.Y.Z --dry-run` sanity pass                                                                | ⛔   |
-| T13.1 | Get owner answer: keep or discard the stack's uncommitted flake.lock + operator.js                                      | ⛔   |
-| T13.2 | Act on the answer (commit or restore); if re-pin: `nix flake lock --update-input webphone` to current main              | ⛔   |
-| T4.1  | Read the stack E2E's reconnect-recovery phase (tests/browser-e2e.py)                                                    | E    |
-| T4.2  | Add `fs_cli -x 'sofia status profile internal reg'` dump at the reconnect phase                                         | E    |
-| T4.3  | Timestamp the dump into the test's artifact log dir                                                                     | E    |
-| T4.4  | One E2E run proving the dump is captured                                                                                | E    |
-| T5.1  | Write the failing asset tripwire (connection.js must contain the rebuild-on-Unregistered guard)                         | E    |
-| T5.2  | Implement the guard: on `Unregistered` while reconnecting → `rebuildConnection()` instead of reusing the old Registerer | E    |
-| T5.3  | `nix fmt` (prettier owns island JS) + island-lint check                                                                 | E    |
-| T5.4  | Verify tripwire green + full `go test ./internal/server/`                                                               | E    |
-| T6.1  | Stack browser E2E run 1 (record wall time)                                                                              | E    |
-| T6.2  | Stack browser E2E run 2 (record wall time, both < 151s budget)                                                          | E    |
-| T6.3  | Update the 1001 TODO row + AGENTS wall-time note with both numbers                                                      | E    |
-| T7.1  | Add the ELF-machine assertion to release.sh step 8 (`od -An -tx1 -j18 -N2`, want `b7 00`)                               | E    |
-| T7.2  | `bash -n` release.sh + `--dry-run` path check                                                                           | E    |
-| T7.3  | Verify the assertion against today's known-aarch64 out path                                                             | E    |
-| T8.1  | Extract the triage loop from flake.nix into `scripts/vulnix-triage.sh`                                                  | E    |
-| T8.2  | Build fixtures: sample vulnix output + fake patch dir                                                                   | E    |
-| T8.3  | Fixture test: assert verdicts (patched → 0, unpatched → 1, non-glibc → 1)                                               | E    |
-| T8.4  | Point `apps.vulnix` at the script; one green `nix run .#vulnix`                                                         | E    |
-| T9.1  | Add the anonymous 404 check to webphone-smoke.py (foreign-mode safe)                                                    | E    |
-| T9.2  | Local smoke run green (31 checks)                                                                                       | E    |
-| T9.3  | Note in the redeploy row that the probe now also verifies the styled 404                                                | E    |
-| T10.1 | Flake-check entry: moduleSet with typed AND raw csrf both set; assert the real merge outcome                            | E    |
-| T10.2 | README module table: one precedence sentence (typed beats nginx default; conflict with raw = error)                     | E    |
-| T11.1 | Decision: i18n the message or record English-only policy                                                                | ⛔   |
-| T11.2 | If i18n: keys in BOTH en/de maps + i18n sync test + render check                                                        | E    |
-| T12.1 | Read the stack's webphone VM test (tests/webphone.nix)                                                                  | E    |
-| T12.2 | Add the rendered `settings.csrf` assertion                                                                              | E    |
-| T12.3 | `nix build -L .#checks.x86_64-linux.telephony-webphone` green                                                           | E    |
-| T14.1 | Owner: stack pin policy (ride main vs tags) → DECIDED line                                                              | ⛔   |
-| T14.2 | Owner: pbx-artmann input type (`path:` vs github pin) → DECIDED line                                                    | ⛔   |
-| T14.3 | Owner: sanitization side (island keeps letters vs server drops) → DECIDED line                                          | ⛔   |
-| T14.4 | Owner: own-number feed (phone-api endpoint vs config map vs CDR derive) → DECIDED line                                  | ⛔   |
-| T14.5 | Record all four in AGENTS/ROADMAP close-outs; close the owner-decisions row                                             | ⛔   |
-| T15.1 | Implement the chosen sanitization side                                                                                  | E    |
-| T15.2 | Update the pinning test to the new contract                                                                             | E    |
-| T15.3 | island-lint + `go test ./...` green                                                                                     | E    |
-| T15.4 | Stack browser E2E gate for the island change                                                                            | E    |
-| T16.1 | Implement the chosen DID feed                                                                                           | E    |
-| T16.2 | Surface the DID in the signed-in header + compose prefill                                                               | E    |
-| T16.3 | Tests + i18n keys in both maps                                                                                          | E    |
-| T16.4 | E2E + smoke touch-ups                                                                                                   | E    |
-| T17.1 | Owner confirms the docs/status file range                                                                               | ⛔   |
-| T17.2 | ANNOTATE 22:26 + 22:29 reports inline                                                                                   | E    |
-| T17.3 | ANNOTATE 23:43 report inline                                                                                            | E    |
-| T17.4 | ANNOTATE 00:14 report inline                                                                                            | E    |
-| T17.5 | ANNOTATE 01:04 report inline                                                                                            | E    |
-| T17.6 | ANNOTATE 10:09 self-review inline                                                                                       | E    |
-| T17.7 | Archive fully-resolved files per the docs-health rule                                                                   | E    |
-| T18.1 | Owner picks channel(s) + security-disclosure posture                                                                    | ⛔   |
-| T18.2 | Finalize wording from the drafts file                                                                                   | ⛔   |
-| T18.3 | Post + `lychee` link check on the announcement targets                                                                  | ⛔   |
-| T19.1 | Write the transfer_dbg-first flake ritual into AGENTS (E2E section)                                                     | E    |
-| T20.1 | Convert the watches row into a dated quarterly re-check with triggers                                                   | E    |
-| T20.2 | Record the cadence in ROADMAP's standing-watches section                                                                | E    |
+| ~~T1.1~~ done — ran with parent T1 (parent verdict above) | ~~ssh pbx host; `nixos-rebuild test` with the relocked pbx-artmann toplevel~~ | ~~⛔~~ |
+| ~~T1.2~~ done — ran with parent T1 (parent verdict above) | ~~Probe: `python3 scripts/webphone-smoke.py --base https://pbx.artmann.tech` — `bogus credentials rejected` must be green~~ | ~~⛔~~ |
+| ~~T1.3~~ done — ran with parent T1 (parent verdict above) | ~~Spot-check lanes on prod console: call register, SMS send, fax list, /healthz+/livez+/startupz~~ | ~~⛔~~ |
+| ~~T1.4~~ done — ran with parent T1 (parent verdict above) | ~~`nixos-rebuild switch`; confirm webphone + webphone-backup units/timers active~~ | ~~⛔~~ |
+| ~~T1.5~~ done — ran with parent T1 (parent verdict above) | ~~Close the redeploy TODO row with probe evidence~~ | ~~⛔~~ |
+| ~~T2.1~~ done — ran with parent T2 (parent verdict above) | ~~`journalctl -u telnyx-webhooks --since today \| grep -iE "sms\|422\|error"`~~ | ~~⛔~~ |
+| ~~T2.2~~ done — ran with parent T2 (parent verdict above) | ~~Classify finding: bridge down vs Telnyx creds vs upstream rejection~~ | ~~⛔~~ |
+| ~~T2.3~~ done — ran with parent T2 (parent verdict above) | ~~Restore (restart / creds / queue drain); send a test SMS from the webphone UI~~ | ~~⛔~~ |
+| ~~T2.4~~ done — ran with parent T2 (parent verdict above) | ~~Confirm the delivery receipt lands in the thread (SSE live update); close row~~ | ~~⛔~~ |
+| ~~T3.1~~ done — ran with parent T3 (parent verdict above) | ~~Review [Unreleased] against the g2 cadence rule (user-visible theme?)~~ | ~~⛔~~ |
+| ~~T3.2~~ done — ran with parent T3 (parent verdict above) | ~~Record the DECIDED line (cut v2.5.0 now vs wait) in AGENTS~~ | ~~⛔~~ |
+| ~~T3.3~~ done — ran with parent T3 (parent verdict above) | ~~If cut: `scripts/release.sh X.Y.Z --dry-run` sanity pass~~ | ~~⛔~~ |
+| ~~T13.1~~ done — ran with parent T13 (parent verdict above) | ~~Get owner answer: keep or discard the stack's uncommitted flake.lock + operator.js~~ | ~~⛔~~ |
+| ~~T13.2~~ done — ran with parent T13 (parent verdict above) | ~~Act on the answer (commit or restore); if re-pin: `nix flake lock --update-input webphone` to current main~~ | ~~⛔~~ |
+| ~~T4.1~~ done — ran with parent T4 (parent verdict above) | ~~Read the stack E2E's reconnect-recovery phase (tests/browser-e2e.py)~~ | ~~E~~ |
+| ~~T4.2~~ done — ran with parent T4 (parent verdict above) | ~~Add `fs_cli -x 'sofia status profile internal reg'` dump at the reconnect phase~~ | ~~E~~ |
+| ~~T4.3~~ done — ran with parent T4 (parent verdict above) | ~~Timestamp the dump into the test's artifact log dir~~ | ~~E~~ |
+| ~~T4.4~~ done — ran with parent T4 (parent verdict above) | ~~One E2E run proving the dump is captured~~ | ~~E~~ |
+| ~~T5.1~~ done — ran with parent T5 (parent verdict above) | ~~Write the failing asset tripwire (connection.js must contain the rebuild-on-Unregistered guard)~~ | ~~E~~ |
+| ~~T5.2~~ done — ran with parent T5 (parent verdict above) | ~~Implement the guard: on `Unregistered` while reconnecting → `rebuildConnection()` instead of reusing the old Registerer~~ | ~~E~~ |
+| ~~T5.3~~ done — ran with parent T5 (parent verdict above) | ~~`nix fmt` (prettier owns island JS) + island-lint check~~ | ~~E~~ |
+| ~~T5.4~~ done — ran with parent T5 (parent verdict above) | ~~Verify tripwire green + full `go test ./internal/server/`~~ | ~~E~~ |
+| ~~T6.1~~ done — ran with parent T6 (parent verdict above) | ~~Stack browser E2E run 1 (record wall time)~~ | ~~E~~ |
+| ~~T6.2~~ done — ran with parent T6 (parent verdict above) | ~~Stack browser E2E run 2 (record wall time, both < 151s budget)~~ | ~~E~~ |
+| ~~T6.3~~ done — ran with parent T6 (parent verdict above) | ~~Update the 1001 TODO row + AGENTS wall-time note with both numbers~~ | ~~E~~ |
+| ~~T7.1~~ done — ran with parent T7 (parent verdict above) | ~~Add the ELF-machine assertion to release.sh step 8 (`od -An -tx1 -j18 -N2`, want `b7 00`)~~ | ~~E~~ |
+| ~~T7.2~~ done — ran with parent T7 (parent verdict above) | ~~`bash -n` release.sh + `--dry-run` path check~~ | ~~E~~ |
+| ~~T7.3~~ done — ran with parent T7 (parent verdict above) | ~~Verify the assertion against today's known-aarch64 out path~~ | ~~E~~ |
+| ~~T8.1~~ done — ran with parent T8 (parent verdict above) | ~~Extract the triage loop from flake.nix into `scripts/vulnix-triage.sh`~~ | ~~E~~ |
+| ~~T8.2~~ done — ran with parent T8 (parent verdict above) | ~~Build fixtures: sample vulnix output + fake patch dir~~ | ~~E~~ |
+| ~~T8.3~~ done — ran with parent T8 (parent verdict above) | ~~Fixture test: assert verdicts (patched → 0, unpatched → 1, non-glibc → 1)~~ | ~~E~~ |
+| ~~T8.4~~ done — ran with parent T8 (parent verdict above) | ~~Point `apps.vulnix` at the script; one green `nix run .#vulnix`~~ | ~~E~~ |
+| ~~T9.1~~ done — ran with parent T9 (parent verdict above) | ~~Add the anonymous 404 check to webphone-smoke.py (foreign-mode safe)~~ | ~~E~~ |
+| ~~T9.2~~ done — ran with parent T9 (parent verdict above) | ~~Local smoke run green (31 checks)~~ | ~~E~~ |
+| ~~T9.3~~ done — ran with parent T9 (parent verdict above) | ~~Note in the redeploy row that the probe now also verifies the styled 404~~ | ~~E~~ |
+| ~~T10.1~~ done — ran with parent T10 (parent verdict above) | ~~Flake-check entry: moduleSet with typed AND raw csrf both set; assert the real merge outcome~~ | ~~E~~ |
+| ~~T10.2~~ done — ran with parent T10 (parent verdict above) | ~~README module table: one precedence sentence (typed beats nginx default; conflict with raw = error)~~ | ~~E~~ |
+| ~~T11.1~~ done — ran with parent T11 (parent verdict above) | ~~Decision: i18n the message or record English-only policy~~ | ~~⛔~~ |
+| ~~T11.2~~ done — ran with parent T11 (parent verdict above) | ~~If i18n: keys in BOTH en/de maps + i18n sync test + render check~~ | ~~E~~ |
+| ~~T12.1~~ done — ran with parent T12 (parent verdict above) | ~~Read the stack's webphone VM test (tests/webphone.nix)~~ | ~~E~~ |
+| ~~T12.2~~ done — ran with parent T12 (parent verdict above) | ~~Add the rendered `settings.csrf` assertion~~ | ~~E~~ |
+| ~~T12.3~~ done — ran with parent T12 (parent verdict above) | ~~`nix build -L .#checks.x86_64-linux.telephony-webphone` green~~ | ~~E~~ |
+| ~~T14.1~~ done — ran with parent T14 (parent verdict above) | ~~Owner: stack pin policy (ride main vs tags) → DECIDED line~~ | ~~⛔~~ |
+| ~~T14.2~~ done — ran with parent T14 (parent verdict above) | ~~Owner: pbx-artmann input type (`path:` vs github pin) → DECIDED line~~ | ~~⛔~~ |
+| ~~T14.3~~ done — ran with parent T14 (parent verdict above) | ~~Owner: sanitization side (island keeps letters vs server drops) → DECIDED line~~ | ~~⛔~~ |
+| ~~T14.4~~ done — ran with parent T14 (parent verdict above) | ~~Owner: own-number feed (phone-api endpoint vs config map vs CDR derive) → DECIDED line~~ | ~~⛔~~ |
+| ~~T14.5~~ done — ran with parent T14 (parent verdict above) | ~~Record all four in AGENTS/ROADMAP close-outs; close the owner-decisions row~~ | ~~⛔~~ |
+| ~~T15.1~~ done — ran with parent T15 (parent verdict above) | ~~Implement the chosen sanitization side~~ | ~~E~~ |
+| ~~T15.2~~ done — ran with parent T15 (parent verdict above) | ~~Update the pinning test to the new contract~~ | ~~E~~ |
+| ~~T15.3~~ done — ran with parent T15 (parent verdict above) | ~~island-lint + `go test ./...` green~~ | ~~E~~ |
+| ~~T15.4~~ done — ran with parent T15 (parent verdict above) | ~~Stack browser E2E gate for the island change~~ | ~~E~~ |
+| ~~T16.1~~ done — ran with parent T16 (parent verdict above) | ~~Implement the chosen DID feed~~ | ~~E~~ |
+| ~~T16.2~~ done — ran with parent T16 (parent verdict above) | ~~Surface the DID in the signed-in header + compose prefill~~ | ~~E~~ |
+| ~~T16.3~~ done — ran with parent T16 (parent verdict above) | ~~Tests + i18n keys in both maps~~ | ~~E~~ |
+| ~~T16.4~~ done — ran with parent T16 (parent verdict above) | ~~E2E + smoke touch-ups~~ | ~~E~~ |
+| ~~T17.1~~ done — ran with parent T17 (parent verdict above) | ~~Owner confirms the docs/status file range~~ | ~~⛔~~ |
+| ~~T17.2~~ done — ran with parent T17 (parent verdict above) | ~~ANNOTATE 22:26 + 22:29 reports inline~~ | ~~E~~ |
+| ~~T17.3~~ done — ran with parent T17 (parent verdict above) | ~~ANNOTATE 23:43 report inline~~ | ~~E~~ |
+| ~~T17.4~~ done — ran with parent T17 (parent verdict above) | ~~ANNOTATE 00:14 report inline~~ | ~~E~~ |
+| ~~T17.5~~ done — ran with parent T17 (parent verdict above) | ~~ANNOTATE 01:04 report inline~~ | ~~E~~ |
+| ~~T17.6~~ done — ran with parent T17 (parent verdict above) | ~~ANNOTATE 10:09 self-review inline~~ | ~~E~~ |
+| ~~T17.7~~ done — ran with parent T17 (parent verdict above) | ~~Archive fully-resolved files per the docs-health rule~~ | ~~E~~ |
+| ~~T18.1~~ done — ran with parent T18 (parent verdict above) | ~~Owner picks channel(s) + security-disclosure posture~~ | ~~⛔~~ |
+| ~~T18.2~~ done — ran with parent T18 (parent verdict above) | ~~Finalize wording from the drafts file~~ | ~~⛔~~ |
+| ~~T18.3~~ done — ran with parent T18 (parent verdict above) | ~~Post + `lychee` link check on the announcement targets~~ | ~~⛔~~ |
+| ~~T19.1~~ done — ran with parent T19 (parent verdict above) | ~~Write the transfer_dbg-first flake ritual into AGENTS (E2E section)~~ | ~~E~~ |
+| ~~T20.1~~ done — ran with parent T20 (parent verdict above) | ~~Convert the watches row into a dated quarterly re-check with triggers~~ | ~~E~~ |
+| ~~T20.2~~ done — ran with parent T20 (parent verdict above) | ~~Record the cadence in ROADMAP's standing-watches section~~ | ~~E~~ |
 
 Total: 70 micro-tasks; 40 executable now (E), 30 owner-gated (⛔).
 

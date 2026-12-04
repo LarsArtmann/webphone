@@ -32,21 +32,21 @@
 
 ### The 1% that delivers 51%
 
-1. **pbx-artmann**: `webphone.phoneApi.enable = true` + shared contacts (1000/1001/2000) — two config lines that light up History + Voicemail + Directory for the live deployment.
-2. **Deploy + verify** the above (the commanded `nix flake update && nixos-rebuild switch`).
+~~1. **pbx-artmann**: `webphone.phoneApi.enable = true` + shared contacts (1000/1001/2000) — two config lines that light up History + Voicemail + Directory for the live deployment.~~ done — ran with parent T01 (parent verdict above)
+~~2. **Deploy + verify** the above (the commanded `nix flake update && nixos-rebuild switch`).~~ done — ran with parents T12+T13 (parent verdicts above)
 
 ### The 4% that delivers 64% (add)
 
-3. **Messaging bridge**: extend `telnyx-webhooks.py` into a real gateway — inbound Telnyx `message.received` → webphone `/hooks/message`; status events → `/hooks/message/status`; serve `/gateway/message` (+`/gateway/fax` honest 501) for webphone's outbound mode; one shared secret; MMS inbound media fetched size-capped; outbound MMS rejected with an actionable 4xx.
-4. **Stack render fixes**: `contactsJson` double-escape; rendered `phoneApi` flag mirrors `phoneApi.enable` only.
-5. **webphone module hardening**: `recommendedProxySettings` on the websocket location; `/events` location (buffering off + 3600s) in the module's own vhost; `memoryMax` option; `dataDir` `/var/lib` assertion.
+~~3. **Messaging bridge**: extend `telnyx-webhooks.py` into a real gateway — inbound Telnyx `message.received` → webphone `/hooks/message`; status events → `/hooks/message/status`; serve `/gateway/message` (+`/gateway/fax` honest 501) for webphone's outbound mode; one shared secret; MMS inbound media fetched size-capped; outbound MMS rejected with an actionable 4xx.~~ done — ran with parents T02+T03 (parent verdicts above)
+~~4. **Stack render fixes**: `contactsJson` double-escape; rendered `phoneApi` flag mirrors `phoneApi.enable` only.~~ done — ran with parent T08 (parent verdict above)
+~~5. **webphone module hardening**: `recommendedProxySettings` on the websocket location; `/events` location (buffering off + 3600s) in the module's own vhost; `memoryMax` option; `dataDir` `/var/lib` assertion.~~ done — ran with parent T04 (parent verdict above)
 
 ### The 20% that delivers 80% (add)
 
-6. devShell `GOEXPERIMENT`/`GOTOOLCHAIN` attrs; module-check vhost assertions; `nixosModules.webphone` alias; `lib.*` style + `with pkgs` removal; `fileset` src narrowing.
-7. Re-pin webphone input in the stack (after push) + full gate suites in webphone and stack (buildflow, go tests, flake check, aarch64 package cross-build, browser E2E against the new pin).
-8. Cross-repo config.js contract assertion in the stack's webphone VM test (if not already present).
-9. Docs: webphone AGENTS integration facts + TODO harvest + CHANGELOG entries in all three repos.
+~~6. devShell `GOEXPERIMENT`/`GOTOOLCHAIN` attrs; module-check vhost assertions; `nixosModules.webphone` alias; `lib.*` style + `with pkgs` removal; `fileset` src narrowing.~~ done — ran with parent T05 (parent verdict above)
+~~7. Re-pin webphone input in the stack (after push) + full gate suites in webphone and stack (buildflow, go tests, flake check, aarch64 package cross-build, browser E2E against the new pin).~~ done — ran with parents T06-T10 (parent verdicts above)
+~~8. Cross-repo config.js contract assertion in the stack's webphone VM test (if not already present).~~ done — ran with parent T08 (F33; parent verdict above)
+~~9. Docs: webphone AGENTS integration facts + TODO harvest + CHANGELOG entries in all three repos.~~ done — ran with parents T07+T14 (parent verdicts above)
 
 ### The other 20% to reach 100% (owner-action or deliberately deferred — NOT silently dropped)
 
@@ -82,115 +82,115 @@
 
 | #   | Step                                                                                                                                                           | Verify      |
 | --- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
-| F01 | Add `webphone.phoneApi.enable = true;` + `webphone.contacts` (1000 Lars, 1001 Alice, 2000 Ring group) to `hosts/pbx/default.nix` with rationale comments       | nix eval    |
-| F02 | Add `services.webphone.settings.gateway = { mode="webhook"; webhook_url="http://127.0.0.1:8069/gateway"; }` + `environmentFile = "${secretsDir}/webphone_env"` | nix eval    |
-| F03 | Sanity: `nix eval` the telephony options resolve (no typos)                                                                                                    | eval output |
+| ~~F01~~ done — ran with parent T01 (parent verdict above) | ~~Add `webphone.phoneApi.enable = true;` + `webphone.contacts` (1000 Lars, 1001 Alice, 2000 Ring group) to `hosts/pbx/default.nix` with rationale comments~~ | ~~nix eval~~ |
+| ~~F02~~ done — ran with parent T01 (parent verdict above) | ~~Add `services.webphone.settings.gateway = { mode="webhook"; webhook_url="http://127.0.0.1:8069/gateway"; }` + `environmentFile = "${secretsDir}/webphone_env"`~~ | ~~nix eval~~ |
+| ~~F03~~ done — ran with parent T01 (parent verdict above) | ~~Sanity: `nix eval` the telephony options resolve (no typos)~~ | ~~eval output~~ |
 
 ### T02 — bridge (8 × 12m)
 
 | #   | Step                                                                                                                                                                                                                    | Verify                   |
 | --- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------ |
-| F04 | Read current `telnyx-webhooks.py` once more; design module split (config via env, Telnyx client, normalizer, dispatch) keeping existing endpoints byte-compatible                                                       | —                        |
-| F05 | Implement secrets/config plumbing: `LoadCredential` reads (`webphone_secret`, `telnyx_key`), env `WEBPHONE_URL`, `SMS_TO_EXTENSION`, `FROM_NUMBER`                                                                      | unit                     |
-| F06 | Implement inbound: parse `message.received`, normalize E164/text/media, size-capped https fetch of media, POST `/hooks/message` (Bearer, 202/2xx tolerance, retry once)                                                 | unit test w/ stub server |
-| F07 | Implement status: `message.finalized`/`message.delivery_updated` → `/hooks/message/status` (`delivered`/`failed` mapping incl. `delivery_failed`, `expired`)                                                            | unit                     |
-| F08 | Implement `/gateway/message`: multipart parse (kind/owner/to/body/attachment), Telnyx `POST /v2/messages` (JSON, Bearer key), map `data.id` → `provider_ref`; 4xx on attachments (actionable text); 503 when key absent | unit                     |
-| F09 | Implement `/gateway/fax`: honest 503 + actionable message (fax not wired to Telnyx yet)                                                                                                                                 | unit                     |
-| F10 | Keep `/telnyx/webhooks` logging behavior; forward unknown events to log only; add `/gateway/health`                                                                                                                     | unit                     |
-| F11 | Wire tests: `python3 -m unittest` style, stdlib stub HTTPServer; add to repo `tests/` + a NixOS-test-free runner script                                                                                                 | tests green              |
+| ~~F04~~ done — ran with parent T02 (parent verdict above) | ~~Read current `telnyx-webhooks.py` once more; design module split (config via env, Telnyx client, normalizer, dispatch) keeping existing endpoints byte-compatible~~ | ~~—~~ |
+| ~~F05~~ done — ran with parent T02 (parent verdict above) | ~~Implement secrets/config plumbing: `LoadCredential` reads (`webphone_secret`, `telnyx_key`), env `WEBPHONE_URL`, `SMS_TO_EXTENSION`, `FROM_NUMBER`~~ | ~~unit~~ |
+| ~~F06~~ done — ran with parent T02 (parent verdict above) | ~~Implement inbound: parse `message.received`, normalize E164/text/media, size-capped https fetch of media, POST `/hooks/message` (Bearer, 202/2xx tolerance, retry once)~~ | ~~unit test w/ stub server~~ |
+| ~~F07~~ done — ran with parent T02 (parent verdict above) | ~~Implement status: `message.finalized`/`message.delivery_updated` → `/hooks/message/status` (`delivered`/`failed` mapping incl. `delivery_failed`, `expired`)~~ | ~~unit~~ |
+| ~~F08~~ done — ran with parent T02 (parent verdict above) | ~~Implement `/gateway/message`: multipart parse (kind/owner/to/body/attachment), Telnyx `POST /v2/messages` (JSON, Bearer key), map `data.id` → `provider_ref`; 4xx on attachments (actionable text); 503 when key absent~~ | ~~unit~~ |
+| ~~F09~~ done — ran with parent T02 (parent verdict above) | ~~Implement `/gateway/fax`: honest 503 + actionable message (fax not wired to Telnyx yet)~~ | ~~unit~~ |
+| ~~F10~~ done — ran with parent T02 (parent verdict above) | ~~Keep `/telnyx/webhooks` logging behavior; forward unknown events to log only; add `/gateway/health`~~ | ~~unit~~ |
+| ~~F11~~ done — ran with parent T02 (parent verdict above) | ~~Wire tests: `python3 -m unittest` style, stdlib stub HTTPServer; add to repo `tests/` + a NixOS-test-free runner script~~ | ~~tests green~~ |
 
 ### T03 — unit + secrets plumbing (3 × 12m)
 
 | #   | Step                                                                                                                                 | Verify       |
 | --- | ------------------------------------------------------------------------------------------------------------------------------------ | ------------ |
-| F12 | `webhooks.nix`: add `LoadCredential`, keep DynamicUser; no new nginx locations needed (loopback hop)                                 | nix eval     |
-| F13 | `generate.sh`: add `webphone_gateway_secret`, `webphone_env` (derived), `telnyx_api_key` (empty placeholder note) to the secret list | diff         |
-| F14 | Docs: AGENTS bridge section, CHANGELOG, TODO rows                                                                                    | read-through |
+| ~~F12~~ done — ran with parent T03 (parent verdict above) | ~~`webhooks.nix`: add `LoadCredential`, keep DynamicUser; no new nginx locations needed (loopback hop)~~ | ~~nix eval~~ |
+| ~~F13~~ done — ran with parent T03 (parent verdict above) | ~~`generate.sh`: add `webphone_gateway_secret`, `webphone_env` (derived), `telnyx_api_key` (empty placeholder note) to the secret list~~ | ~~diff~~ |
+| ~~F14~~ done — ran with parent T03 (parent verdict above) | ~~Docs: AGENTS bridge section, CHANGELOG, TODO rows~~ | ~~read-through~~ |
 
 ### T04 — webphone module hardening (4 × 12m)
 
 | #   | Step                                                                                                 | Verify             |
 | --- | ---------------------------------------------------------------------------------------------------- | ------------------ |
-| F15 | `recommendedProxySettings = true;` on websocket location                                             | module eval        |
-| F16 | Add `/events` location (`proxy_buffering off`, `proxy_read_timeout 3600s`, `proxy_http_version 1.1`) | module eval        |
-| F17 | `memoryMax` option (nullOr str, default null) → `serviceConfig.MemoryMax` (mkIf)                     | module eval + test |
-| F18 | `dataDir` assertion `hasPrefix "/var/lib/"` + invalid-StateDirectory message                         | eval test          |
+| ~~F15~~ done — ran with parent T04 (parent verdict above) | ~~`recommendedProxySettings = true;` on websocket location~~ | ~~module eval~~ |
+| ~~F16~~ done — ran with parent T04 (parent verdict above) | ~~Add `/events` location (`proxy_buffering off`, `proxy_read_timeout 3600s`, `proxy_http_version 1.1`)~~ | ~~module eval~~ |
+| ~~F17~~ done — ran with parent T04 (parent verdict above) | ~~`memoryMax` option (nullOr str, default null) → `serviceConfig.MemoryMax` (mkIf)~~ | ~~module eval + test~~ |
+| ~~F18~~ done — ran with parent T04 (parent verdict above) | ~~`dataDir` assertion `hasPrefix "/var/lib/"` + invalid-StateDirectory message~~ | ~~eval test~~ |
 
 ### T05 — flake QoL (5 × 12m)
 
 | #   | Step                                                                                                              | Verify           |
 | --- | ----------------------------------------------------------------------------------------------------------------- | ---------------- |
-| F19 | devShell: `GOEXPERIMENT = "jsonv2"; GOTOOLCHAIN = "local";` attrs (buildflow already sets its own env — additive) | nix develop eval |
-| F20 | `pkgs.lib` → `lib` in perSystem (flake-parts provides nixpkgs lib), drop `with pkgs;` in devShell                 | nix flake check  |
-| F21 | `nixosModules.webphone` alias                                                                                     | eval             |
-| F22 | `src` → `lib.fileset` (go.mod/go.sum/cmd/internal)                                                                | build            |
-| F23 | Module-check: assert vhost locations + systemd unit present in evaluated config                                   | check run        |
+| ~~F19~~ done — ran with parent T05 (parent verdict above) | ~~devShell: `GOEXPERIMENT = "jsonv2"; GOTOOLCHAIN = "local";` attrs (buildflow already sets its own env — additive)~~ | ~~nix develop eval~~ |
+| ~~F20~~ done — ran with parent T05 (parent verdict above) | ~~`pkgs.lib` → `lib` in perSystem (flake-parts provides nixpkgs lib), drop `with pkgs;` in devShell~~ | ~~nix flake check~~ |
+| ~~F21~~ done — ran with parent T05 (parent verdict above) | ~~`nixosModules.webphone` alias~~ | ~~eval~~ |
+| ~~F22~~ done — ran with parent T05 (parent verdict above) | ~~`src` → `lib.fileset` (go.mod/go.sum/cmd/internal)~~ | ~~build~~ |
+| ~~F23~~ done — ran with parent T05 (parent verdict above) | ~~Module-check: assert vhost locations + systemd unit present in evaluated config~~ | ~~check run~~ |
 
 ### T06 — webphone gates (4 × 12m)
 
 | #   | Step                                                                        | Verify |
 | --- | --------------------------------------------------------------------------- | ------ |
-| F24 | `templ generate` no-op check + `GOEXPERIMENT=jsonv2 go test -count=1 ./...` | green  |
-| F25 | `BUILDFLOW_NO_RESULT_CACHE=1 buildflow` (in nix develop)                    | green  |
-| F26 | `nix flake check` (x86) + `nix build .#webphone --system aarch64-linux`     | green  |
-| F27 | `python3 scripts/webphone-smoke.py`                                         | 21/21  |
-| F28 | Commit (detailed) + push + `git ls-remote` confirm                          | pushed |
+| ~~F24~~ done — ran with parent T06 (parent verdict above) | ~~`templ generate` no-op check + `GOEXPERIMENT=jsonv2 go test -count=1 ./...`~~ | ~~green~~ |
+| ~~F25~~ done — ran with parent T06 (parent verdict above) | ~~`BUILDFLOW_NO_RESULT_CACHE=1 buildflow` (in nix develop)~~ | ~~green~~ |
+| ~~F26~~ done — ran with parent T06 (parent verdict above) | ~~`nix flake check` (x86) + `nix build .#webphone --system aarch64-linux`~~ | ~~green~~ |
+| ~~F27~~ done — ran with parent T06 (parent verdict above) | ~~`python3 scripts/webphone-smoke.py`~~ | ~~21/21~~ |
+| ~~F28~~ done — ran with parent T06 (parent verdict above) | ~~Commit (detailed) + push + `git ls-remote` confirm~~ | ~~pushed~~ |
 
 ### T07 — webphone docs (2 × 12m)
 
 | #   | Step                                                                             | Verify |
 | --- | -------------------------------------------------------------------------------- | ------ |
-| F29 | AGENTS.md: integration-state facts section; TODO_LIST harvest from status report | read   |
-| F30 | CHANGELOG Unreleased entry; commit + push                                        | pushed |
+| ~~F29~~ done — ran with parent T07 (parent verdict above) | ~~AGENTS.md: integration-state facts section; TODO_LIST harvest from status report~~ | ~~read~~ |
+| ~~F30~~ done — ran with parent T07 (parent verdict above) | ~~CHANGELOG Unreleased entry; commit + push~~ | ~~pushed~~ |
 
 ### T08 — stack fixes (4 × 12m)
 
 | #   | Step                                                                                  | Verify        |
 | --- | ------------------------------------------------------------------------------------- | ------------- |
-| F31 | Fix `contactsJson` (drop `escapeJs` inside `toJSON`)                                  | render test   |
-| F32 | Fix rendered `phoneApi` → mirror `cfg.webphone.phoneApi.enable` only                  | grep          |
-| F33 | Check `tests/webphone.nix` for config.js assertions; add key-set assertion if missing | VM check runs |
-| F34 | Stack fmt + `nix flake check` (or targeted checks)                                    | green         |
+| ~~F31~~ done — ran with parent T08 (parent verdict above) | ~~Fix `contactsJson` (drop `escapeJs` inside `toJSON`)~~ | ~~render test~~ |
+| ~~F32~~ done — ran with parent T08 (parent verdict above) | ~~Fix rendered `phoneApi` → mirror `cfg.webphone.phoneApi.enable` only~~ | ~~grep~~ |
+| ~~F33~~ done — ran with parent T08 (parent verdict above) | ~~Check `tests/webphone.nix` for config.js assertions; add key-set assertion if missing~~ | ~~VM check runs~~ |
+| ~~F34~~ done — ran with parent T08 (parent verdict above) | ~~Stack fmt + `nix flake check` (or targeted checks)~~ | ~~green~~ |
 
 ### T09/T10 — re-pin + E2E (3 × 12m+)
 
 | #   | Step                                                                     | Verify    |
 | --- | ------------------------------------------------------------------------ | --------- |
-| F35 | `nix flake lock --update-input webphone` in stack (after F28/F30 pushed) | lock diff |
-| F36 | `nix flake check` (or the check subset) with new pin                     | green     |
-| F37 | `nix build -L .#telephony-browser` (browser E2E, chromium)               | green     |
-| F38 | Stack CHANGELOG/TODO + commit + push                                     | pushed    |
+| ~~F35~~ done — ran with parent T09 (parent verdict above) | ~~`nix flake lock --update-input webphone` in stack (after F28/F30 pushed)~~ | ~~lock diff~~ |
+| ~~F36~~ done — ran with parent T09 (parent verdict above) | ~~`nix flake check` (or the check subset) with new pin~~ | ~~green~~ |
+| ~~F37~~ done — ran with parent T10 (parent verdict above) | ~~`nix build -L .#telephony-browser` (browser E2E, chromium)~~ | ~~green~~ |
+| ~~F38~~ done — ran with parent T10 (parent verdict above) | ~~Stack CHANGELOG/TODO + commit + push~~ | ~~pushed~~ |
 
 ### T11 — pbx local gates (2 × 12m)
 
 | #   | Step                                                                                               | Verify  |
 | --- | -------------------------------------------------------------------------------------------------- | ------- |
-| F39 | `nix build .#nixosConfigurations.pbx.config.system.build.toplevel` (x86)                           | green   |
-| F40 | Stack tree clean check (path-lock determinism) + `nix flake update` dry inspect (which nodes move) | inspect |
+| ~~F39~~ done — ran with parent T11 (parent verdict above) | ~~`nix build .#nixosConfigurations.pbx.config.system.build.toplevel` (x86)~~ | ~~green~~ |
+| ~~F40~~ done — ran with parent T11 (parent verdict above) | ~~Stack tree clean check (path-lock determinism) + `nix flake update` dry inspect (which nodes move)~~ | ~~inspect~~ |
 
 ### T12 — deploy (3 × 12m)
 
 | #   | Step                                                                                                                                                                                                                                                             | Verify             |
 | --- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------ |
-| F41 | SSH root@pbx.artmann.tech: create `/var/lib/telephony-secrets/webphone_gateway_secret` (`openssl rand -hex 24`), derive `webphone_env` (`WEBPHONE_GATEWAY__WEBHOOK_SECRET=…`), `telnyx_api_key` placeholder absent-safe; `chgrp turnserver` + 600 via perms unit | files exist, perms |
-| F42 | `cd /home/lars/projects/pbx-artmann && nix flake update && nixos-rebuild switch --flake .#pbx --target-host root@pbx.artmann.tech`                                                                                                                               | switch OK          |
-| F43 | Watch units: `webphone`, `telephony-operator`, `telnyx-webhooks`, `nginx`, `telephony-web-config`                                                                                                                                                                | all active         |
+| ~~F41~~ done — ran with parent T12 (parent verdict above) | ~~SSH root@pbx.artmann.tech: create `/var/lib/telephony-secrets/webphone_gateway_secret` (`openssl rand -hex 24`), derive `webphone_env` (`WEBPHONE_GATEWAY__WEBHOOK_SECRET=…`), `telnyx_api_key` placeholder absent-safe; `chgrp turnserver` + 600 via perms unit~~ | ~~files exist, perms~~ |
+| ~~F42~~ done — ran with parent T12 (parent verdict above) | ~~`cd /home/lars/projects/pbx-artmann && nix flake update && nixos-rebuild switch --flake .#pbx --target-host root@pbx.artmann.tech`~~ | ~~switch OK~~ |
+| ~~F43~~ done — ran with parent T12 (parent verdict above) | ~~Watch units: `webphone`, `telephony-operator`, `telnyx-webhooks`, `nginx`, `telephony-web-config`~~ | ~~all active~~ |
 
 ### T13 — verify (3 × 12m)
 
 | #   | Step                                                                                                                                                                      | Verify   |
 | --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
-| F44 | Fetch probes: `/healthz` 200 JSON; `/config.js` contains `"phoneApi": true` + contacts; `/` 200; `/telnyx/webhooks` GET 404; `/hooks/message` (no auth) 401               | all pass |
-| F45 | Loopback self-tests via SSH: `/gateway/message` without key → 503 actionable; with Bearer but no `telnyx_api_key` → 503 actionable; `/gateway/fax` → 503 actionable       | pass     |
-| F46 | One marked inbound test: POST `/hooks/message` (Bearer) with `[bridge-verify 2026-09-19]` from `+0000000000` → 202; SSE/nav badge verified next login (reported to owner) | pass     |
-| F47 | Confirm no unit flapping (`systemctl --failed` empty), nginx config test OK                                                                                               | pass     |
+| ~~F44~~ done — ran with parent T13 (parent verdict above) | ~~Fetch probes: `/healthz` 200 JSON; `/config.js` contains `"phoneApi": true` + contacts; `/` 200; `/telnyx/webhooks` GET 404; `/hooks/message` (no auth) 401~~ | ~~all pass~~ |
+| ~~F45~~ done — ran with parent T13 (parent verdict above) | ~~Loopback self-tests via SSH: `/gateway/message` without key → 503 actionable; with Bearer but no `telnyx_api_key` → 503 actionable; `/gateway/fax` → 503 actionable~~ | ~~pass~~ |
+| ~~F46~~ done — ran with parent T13 (parent verdict above) | ~~One marked inbound test: POST `/hooks/message` (Bearer) with `[bridge-verify 2026-09-19]` from `+0000000000` → 202; SSE/nav badge verified next login (reported to owner)~~ | ~~pass~~ |
+| ~~F47~~ done — ran with parent T13 (parent verdict above) | ~~Confirm no unit flapping (`systemctl --failed` empty), nginx config test OK~~ | ~~pass~~ |
 
 ### T14 — close out (2 × 12m)
 
 | #   | Step                                                                      | Verify |
 | --- | ------------------------------------------------------------------------- | ------ |
-| F48 | pbx-artmann CHANGELOG/TODO/AGENTS commit + push; final cross-repo summary | pushed |
-| F49 | Annotate status report with outcome appendix (docs-health ANNOTATE style) | done   |
+| ~~F48~~ done — ran with parent T14 (parent verdict above) | ~~pbx-artmann CHANGELOG/TODO/AGENTS commit + push; final cross-repo summary~~ | ~~pushed~~ |
+| ~~F49~~ done — ran with parent T14 (parent verdict above) | ~~Annotate status report with outcome appendix (docs-health ANNOTATE style)~~ | ~~done~~ |
 
 ## Execution graph
 

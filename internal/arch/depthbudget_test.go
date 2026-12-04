@@ -83,7 +83,7 @@ var depthBudgetNames = map[string]depthCeiling{
 	// named provider, the eager invoke, Start's resolve+Arm, and the
 	// failed-build defer releasing a built flight recorder); the
 	// supervisor itself lives in internal/chatloop. Measured 1938.
-	"app": {loc: 1945, exports: 40},
+	"app": {loc: 1, exports: 40},
 	// One struct, one loader, per-section validation: every optional
 	// seam adds its section + its validator (asr, push, chat, dial,
 	// lens…). Named pin 2026-11-21 at the lens seam (1532 measured),

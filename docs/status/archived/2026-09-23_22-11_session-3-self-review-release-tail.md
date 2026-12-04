@@ -23,7 +23,7 @@ lock-drift-probe ALL-OK, BOTH toplevels (x86_64 + cross
 aarch64) green, webphone ExecStart moved
 `lq5fj…-2.5.0`→`7bm0h…-2.6.0`. Pushed (`438c348`, daemon-swept
 `8104448` — folding rejected: it mixed a foreign session's doc).
-~~3. **C5b re-pin** to the verified stack rev `271f5ef` — probe green~~ r	done at `20b2a18` — probe + toplevels green
+~~3. **C5b re-pin** to the verified stack rev `271f5ef` — probe green~~ r	done — stack `20b2a18` — probe + toplevels green
 both times, toplevels green (webphone derivation byte-identical:
 both stack revs lock train `7197f1c`), narrative commit
 `20b2a18` pushed.
@@ -41,7 +41,7 @@ pair 2 zero unthemed ticks. Permanent failure-path diagnostics
 added (the PAIR1-DIAG/TIMELINE dump stays in the script).
 ~~6. **C8 `nix flake check` GREEN** (24s) incl. the KVM backup-VM~~ done — incl. KVM backup VM (post-repair)
 test — after catching and repairing a REAL breakage (see §d).
-~~7. **C1d v2.6.0 GitHub release PUBLISHED** — tag `807ca0c`, full~~ done — tag `807ca0c`, 14864-char body
+~~7. **C1d v2.6.0 GitHub release PUBLISHED** — tag `807ca0c`, full~~ done — tag `v2.6.0`, 14864-char body
 CHANGELOG body (14864 chars), verified via `gh release view`.
 ~~8. **C1e release smoke GREEN** — 41 + 4 restart checks, 0 failed,~~ done — 41+4, /version v2.6.0
 `/version` exactly `v2.6.0`, no stray process.

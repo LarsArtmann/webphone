@@ -19,7 +19,7 @@ require (
 	github.com/larsartmann/go-atomic-write v0.6.2
 	github.com/larsartmann/go-branded-id v0.8.0
 	github.com/larsartmann/go-codec v0.3.4
-	github.com/larsartmann/go-cqrs-lite/catalog/v4 v4.16.0
+	github.com/larsartmann/go-cqrs-lite/catalog/v4 v4.16.1
 	github.com/larsartmann/go-cqrs-lite/command/v4 v4.14.2
 	github.com/larsartmann/go-cqrs-lite/commandlifecycle/v4 v4.3.2
 	github.com/larsartmann/go-cqrs-lite/decider/v4 v4.8.0

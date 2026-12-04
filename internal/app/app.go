@@ -42,7 +42,6 @@ import (
 	"github.com/larsartmann/webphone/internal/chatloop"
 	"github.com/larsartmann/webphone/internal/config"
 	"github.com/larsartmann/webphone/internal/crm"
-	"github.com/larsartmann/webphone/internal/domain"
 	"github.com/larsartmann/webphone/internal/fax"
 	"github.com/larsartmann/webphone/internal/gateway"
 	"github.com/larsartmann/webphone/internal/messaging"
@@ -136,38 +135,6 @@ type App struct {
 	// resolved; the HTTP listener accepts only afterwards, so every Fan
 	// sees an armed registry.
 	Push *push.Fanout
-}
-
-// pushRegistryAdapter adapts the journal-backed push-devices store to
-// the fanout's prune seam: the fanout stays dependency-light (domain
-// types only), and the conversion is the adapter's whole job.
-type pushRegistryAdapter struct {
-	devices readmodels.PushDeviceGate
-}
-
-func (a pushRegistryAdapter) List(ctx context.Context, owner domain.Extension) ([]push.Device, error) {
-	views, err := a.devices.List(ctx, owner)
-	if err != nil {
-		return nil, err
-	}
-	out := make([]push.Device, 0, len(views))
-	for _, v := range views {
-		// The row's transport passed the registration door's
-		// ParseTransport at upsert and rides the view typed; the guard
-		// stays for journal rows that predate the door (or a
-		// hand-seeded test row) — parse or skip, never a fan-time
-		// lookup miss.
-		transport, err := push.ParseTransport(string(v.Transport))
-		if err != nil {
-			continue
-		}
-		out = append(out, push.Device{DeviceID: v.DeviceID, Transport: transport, Token: v.Token})
-	}
-	return out, nil
-}
-
-func (a pushRegistryAdapter) Remove(ctx context.Context, owner domain.Extension, deviceID string) error {
-	return a.devices.Remove(ctx, owner, deviceID)
 }
 
 // wrapf is this package's home for family-neutral startup wraps (same
@@ -648,7 +615,7 @@ func (a *App) Start(ctx context.Context) error {
 	// later Fan sees an armed registry, and the adapter keeps the fanout
 	// dependency-light (domain types only).
 	if a.Push != nil {
-		a.Push.WithRegistry(pushRegistryAdapter{devices: cqrs.PushDevicesSvc()})
+		a.Push.WithRegistry(readmodels.PushDeviceRegistry(cqrs.PushDevicesSvc()))
 	}
 	retention.Start(ctx, db.SQL(), blobs, retention.JournalSweepers{
 		Threads: cqrs.ThreadsSvc(), Faxes: cqrs.FaxesSvc(), Transcripts: cqrs.TranscriptsSvc(),

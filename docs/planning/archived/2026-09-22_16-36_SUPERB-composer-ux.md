@@ -145,8 +145,8 @@ flowchart TD
 
 ## Verdict
 
-~~EXECUTED 2026-09-22, complete (T1-T4 shipped; typeahead /~~ done at v2.6.0 (2026-09-22)
-jump-to-latest / drafts remain planned next trains).
+~~EXECUTED 2026-09-22, complete (T1-T4 shipped; typeahead /
+jump-to-latest / drafts remain planned next trains).~~ → done 2026-09-22 — tag v2.6.0 (commit `b162e22`); rows 6–8 shipped in the same train (CHANGELOG v2.6.0).
 
 - T1: both message composers are textareas; Enter sends via
   form.requestSubmit() (Shift+Enter + IME guarded). 5 composer specs
