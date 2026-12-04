@@ -32,6 +32,8 @@ either side?
 
 ## Data (2026-09-24, Chromium 153 headless)
 
+<!-- check-rows:ledger -->
+
 | Surface                 | tw=0 → tw=1                                                   |
 | ----------------------- | ------------------------------------------------------------- |
 | `.wp-panel`             | IDENTICAL (all 14 probed properties)                          |

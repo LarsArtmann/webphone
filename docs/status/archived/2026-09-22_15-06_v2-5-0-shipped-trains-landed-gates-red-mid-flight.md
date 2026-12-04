@@ -170,7 +170,7 @@ That red is the live fire right now.
   TestServedPageHoldsTheDomContract; AGENTS links it).~~ done
   (`docs/dom-contract.md` golden file, verified green 18:20)
 - ~~**T23 PWA spike** (verdict doc; build gated on owner #11).~~ done
-  (NOT-DO verdict `docs/planning/2026-09-22_17-05_pwa-spike-verdict.md`)
+  (NOT-DO verdict `docs/planning/archived/2026-09-22_17-05_pwa-spike-verdict.md`)
 - **T24 recordings** (product-intent decision = owner #11 → then panel). ← still open (owner-calls row)
 - ~~**T25 retention/cleanup job** (gated on T18a).~~ done (`d857568`)
 - ~~**T26 platform tail 1** (metrics endpoint, TURN creds via config.js,

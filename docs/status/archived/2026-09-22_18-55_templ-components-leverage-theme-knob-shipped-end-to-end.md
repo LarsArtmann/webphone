@@ -83,14 +83,14 @@ next strategic unlock.
 
 ## e) WHAT WE SHOULD IMPROVE (process, not just code)
 
-1. **Daemon coordination:** commit your own files IMMEDIATELY after each edit in daemon-run repos (both webphone and templ-components); never leave a modified tree across a tool boundary (release.sh, ci-repro).
+~~1. **Daemon coordination:** commit your own files IMMEDIATELY after each edit in daemon-run repos (both webphone and templ-components); never leave a modified tree across a tool boundary (release.sh, ci-repro).~~ resolved — standing rule: AGENTS.md release bullet + § Concurrent sessions (stage+commit per task in ONE call)
 2. **templ-components release pre-flight:** before release.sh, assert the daemon is quiescent (no new commits for N seconds) and the tree is clean; the v1.10.0 incident and this session's `6fb231d3` are the same failure mode twice now.
 3. **Formatter fixed point:** dprint vs templ-fmt disagree on `.templ` struct alignment. Add a CI/pre-commit guard that runs BOTH in sequence and asserts the second is a no-op (a "stable fixed point" check), so scaffolder `_sources` drift can never reintroduce.
 4. **`_sources` drift:** BuildFlow should auto-re-copy drifted scaffolder sources (a `--fix` exists; wire it into the pre-commit repair path) instead of blocking commits with a manual dance.
-5. **Linter coverage for new asset files:** island-lint's file list is manual; new root-level JS files get forgotten (this session proved it). Either glob the assets root or make the check fail on files not covered by prettier+oxlint.
-6. **Release-oriented checks I skipped should be explicit SKIPs:** aarch64 ELF verify, vulnix, full buildflow, stack E2E — write them into the session's todo list as named skips so "not done" is a decision, not an oversight.
-7. **Smoke could pin the new asset:** add a smoke check that `/assets/theme-preload.js` answers 200 + `application/javascript` (and maybe zero-inline-script assertion on the served page, mirroring the Go test).
-8. **FOUC claim needs a measurement:** one headless-Chromium first-paint screenshot with a forced dark `wp-theme` before/after would convert the FOUC argument from mechanism to evidence.
+~~5. **Linter coverage for new asset files:** island-lint's file list is manual; new root-level JS files get forgotten (this session proved it). Either glob the assets root or make the check fail on files not covered by prettier+oxlint.~~ done — island-lint covers the new asset file and fails closed on its file list (AGENTS.md island-lint bullet)
+~~6. **Release-oriented checks I skipped should be explicit SKIPs:** aarch64 ELF verify, vulnix, full buildflow, stack E2E — write them into the session's todo list as named skips so "not done" is a decision, not an oversight.~~ resolved — standing rule: AGENTS.md release bullet (pre-flight batch before attempt 1 — attempts verify, not discover)
+~~7. **Smoke could pin the new asset:** add a smoke check that `/assets/theme-preload.js` answers 200 + `application/javascript` (and maybe zero-inline-script assertion on the served page, mirroring the Go test).~~ duplicate — §f 4 carries the verdict
+~~8. **FOUC claim needs a measurement:** one headless-Chromium first-paint screenshot with a forced dark `wp-theme` before/after would convert the FOUC argument from mechanism to evidence.~~ done 2026-09-23 — FOUC scenario aboard the stack E2E, green ×2 (docs/lessons.md E2E arc)
 
 ## f) NEXT — up to 50 things (ordered, practical first)
 
@@ -105,19 +105,19 @@ next strategic unlock.
 7. ~~aarch64 cross-build `nix build .#webphone --system aarch64-linux` + ELF-bytes verification.~~ done (ELF b700 verified 19:55)
 8. ~~Cut the webphone release (fold CHANGELOG → bump → gates → tag) via docs/release-runbook.md.~~ done (v2.6.0 signed tag 807ca0c)
 9. ~~Push webphone main (daemon/owner), then the stack re-pin ritual; then pbx-artmann relock chain.~~ done (pushed + stack relocked in the resumes; E2E x2 + pbx relock #4 = release TAIL row)
-10. Post-release: `--expect-version` smoke against the deployed binary (TODO_LIST owner row).
+~~10. Post-release: `--expect-version` smoke against the deployed binary (TODO_LIST owner row).~~ done 2026-09-23 — release-tail smoke asserted /version exactly v2.6.0 (docs/lessons.md chronology)
 
 **Templ-components relationship (consumer side)**
-11. Tailwind v4 scoped-layer spike: `tailwindcss_4` in devShell, layered output, `@source` the module cache, `@theme` alias to webphone tokens.
-12. Prove coexistence with exactly ONE low-risk component (e.g. `feedback.InlineLoading` in a tab partial) + visual diff.
-13. If (12) is clean: adopt `errorpage.ErrorDetail` for ErrorPanel (keep the styled-404-with-shell contract test green).
-14. Then delete the hand-rolled `.sr-only` from app.css (Tailwind provides it) and re-verify the skip link.
-15. Add the library's `templates/custom.css` `.tc-*` utilities ONLY as needed (squircle, fluid type) — resisted until a design need appears.
-16. Re-audit the adoption table in AGENTS.md after every adoption (keep the grep-able table honest).
-17. Watch upstream v1.20.x for: ThemeScript-adjacent cleanups, chart family, `DataTable` maturity — quarterly watch already dates 2026-12-20.
-18. Evaluate `navigation.Pagination`/`LoadMore` only if thread paging ever becomes URL-stateful (currently a shell.js state machine — rejected).
-19. Keep rejecting Avatar/RelativeTime/Toast family unless their deciding pins change (documented rejections in the report).
-20. Consider `htmx` module components (PolledRegion) if any surface ever needs polling (SSE covers everything today).
+~~11. Tailwind v4 scoped-layer spike: `tailwindcss_4` in devShell, layered output, `@source` the module cache, `@theme` alias to webphone tokens.~~ done 2026-09-24 — spike GREEN, wave 1 shipped (EmptyState ×6 + tw.css); waves 2+3 rejected (ROADMAP § Composer/UX raw ideas)
+~~12. Prove coexistence with exactly ONE low-risk component (e.g. `feedback.InlineLoading` in a tab partial) + visual diff.~~ done 2026-09-24 — coexistence PROVEN on the scoped tw.css build (AGENTS.md templ-components bullet)
+~~13. If (12) is clean: adopt `errorpage.ErrorDetail` for ErrorPanel (keep the styled-404-with-shell contract test green).~~ NOT-DO — the errorpage module is REJECTED on record (AGENTS.md templ-components bullet)
+~~14. Then delete the hand-rolled `.sr-only` from app.css (Tailwind provides it) and re-verify the skip link.~~ done — app.css no longer hand-rolls .sr-only; the tw.css build provides it
+~~15. Add the library's `templates/custom.css` `.tc-*` utilities ONLY as needed (squircle, fluid type) — resisted until a design need appears.~~ decided — resisted until a design need; do not chase coverage (docs/review/libs/templ-components.md)
+~~16. Re-audit the adoption table in AGENTS.md after every adoption (keep the grep-able table honest).~~ resolved — standing rule: AGENTS.md templ-components bullet; re-audits ran 2026-11-04 and 2026-11-22
+~~17. Watch upstream v1.20.x for: ThemeScript-adjacent cleanups, chart family, `DataTable` maturity — quarterly watch already dates 2026-12-20.~~ resolved — the library review keeps this watch: family v1.27.x adjudicated 2026-11-22 (docs/review/libs/templ-components.md)
+~~18. Evaluate `navigation.Pagination`/`LoadMore` only if thread paging ever becomes URL-stateful (currently a shell.js state machine — rejected).~~ moot — no URL-stateful paging; navigation has no consuming surface (library review gap table)
+~~19. Keep rejecting Avatar/RelativeTime/Toast family unless their deciding pins change (documented rejections in the report).~~ decided — rejections stand: RelativeTime/CountBadge/errorpage REJECTED, avatars deliberate hand-rolls (AGENTS.md templ-components bullet)
+~~20. Consider `htmx` module components (PolledRegion) if any surface ever needs polling (SSE covers everything today).~~ moot — SSE covers polling; htmx/datastar components have no consuming surface (library review gap table)
 
 **Upstream (templ-components) improvements**
 21. Add the "formatter stable fixed point" guard (run dprint+templ-fmt in sequence, assert second is no-op).
@@ -125,9 +125,9 @@ next strategic unlock.
 23. Release-script pre-flight: daemon-quiescence check + tree assertion ordering (v1.10.0 + today's `6fb231d3` pattern).
 24. Showcase `NoThemeScript` in examples/demo (an error page or settings page variant).
 25. Mention the knob in the README component catalogue + the consumer SKILL.md `layout.Base` row.
-26. Audit Base for other unconditional emissions (favicon? color-scheme meta?) for more opt-outs with the same zero-value-compatible pattern.
+~~26. Audit Base for other unconditional emissions (favicon? color-scheme meta?) for more opt-outs with the same zero-value-compatible pattern.~~ done — Base ships Favicon + ThemeColor/DarkThemeColor knobs alongside NoThemeScript today (templ-components layout/base.templ)
 27. The transient `undefined: AnimatedIcon` failure: root-cause whether `templ generate ./...` mid-verify can race `go test` (file rewriting during compile) — sequence generate → barrier → test.
-28. nolintlint hygiene: sweep for other unused nolint linter names across modules (the `exhaustruct_v5` drift had sat unnoticed).
+~~28. nolintlint hygiene: sweep for other unused nolint linter names across modules (the `exhaustruct_v5` drift had sat unnoticed).~~ done — nolintlint is enabled in the templ-components lint config, so unused nolint linter names fail lint
 29. visualtest lane is red-prone (it failed the ci-repro both times for pre-existing drift) — give it the same pre-verify attention as root in the RITUAL.
 30. Consider tagging the rollback pattern: a `scripts/rollback-version-stamps.sh` for daemon-raced release aborts (I did it by hand).
 
@@ -135,30 +135,30 @@ next strategic unlock.
 31. Cross-document the zero-inline-script CSP in docs/error-contract.md's sibling (the stack runbook "Webphone error contract" section) per the keep-both-sides-in-sync rule.
 32. Add the FOUC mechanism (preload sets `data-theme`; library script never did) to README's themes row if the README ever details theming.
 33. Record the dprint/templ-fmt alignment war story in templ-components docs/lessons equivalent (its docs/status has entries; add the fixed-point resolution).
-34. Note in webphone AGENTS "Concurrent sessions" that 2026-09-22 had THREE-way overlap (CRM session earlier, destfix session in parallel, this session) — the coordination rules held.
+~~34. Note in webphone AGENTS "Concurrent sessions" that 2026-09-22 had THREE-way overlap (CRM session earlier, destfix session in parallel, this session) — the coordination rules held.~~ resolved — standing rule: AGENTS.md § Concurrent sessions (fix-forward protocol; daemon adversarial to in-flight edits)
 35. ~~Archивные: mark the historical docs/status files that mention "hash pin" as resolved-by-date (they are point-in-time snapshots; annotation policy says resolve inline only when re-annotated — otherwise leave).~~ **Won't implement — sweeps annotate on policy; hash-pin mentions are historical records.**
 
 **Hardening / polish**
-36. `Cache-Control` for `/assets/vendor/sip.min.js` — currently no-store via the asset mux; vendored lib is content-stable, could be `no-cache`→long-lived immutable with a versioned path (needs cache-busting path change).
-37. Subresource Integrity equivalent for the vendored sip.js: pin a hash check at build time (esbuild output bytes) so `./update.sh` failures surface at build.
-38. Consider `style-src 'self'` report-only companion or CSP `report-uri` endpoint to catch future inline-style regressions in operator browsers.
-39. Permissions-Policy: already calibrated; re-check after any new island media API use.
-40. `/assets/*` 404s for unknown asset paths: verify they render the styled 404 (asset mux may answer plain 404 — check parity with the app's styled-404 rule).
-41. Smoke: add `--expect-csp` style assertion so CSP drift is caught in deploys, not just unit tests.
+~~36. `Cache-Control` for `/assets/vendor/sip.min.js` — currently no-store via the asset mux; vendored lib is content-stable, could be `no-cache`→long-lived immutable with a versioned path (needs cache-busting path change).~~ → resolved — routed to ROADMAP § Harvested raw ideas (2026-09-19 docs-health sweep): vendored-sip.js cache headers
+~~37. Subresource Integrity equivalent for the vendored sip.js: pin a hash check at build time (esbuild output bytes) so `./update.sh` failures surface at build.~~ → resolved — routed to ROADMAP § Harvested raw ideas: build-time integrity pin for the vendored sip bundle
+~~38. Consider `style-src 'self'` report-only companion or CSP `report-uri` endpoint to catch future inline-style regressions in operator browsers.~~ done 2026-11-08 — CSP report-uri + report-to shipped with the /csp-report intake endpoint (AGENTS.md CSP bullet; TestCspReportFences)
+~~39. Permissions-Policy: already calibrated; re-check after any new island media API use.~~ resolved — standing config: Permissions-Policy microphone=(self) in securityHeadersConfig (AGENTS.md middleware bullet)
+~~40. `/assets/*` 404s for unknown asset paths: verify they render the styled 404 (asset mux may answer plain 404 — check parity with the app's styled-404 rule).~~ → resolved — routed to ROADMAP § Harvested raw ideas: /assets/* unknown-path 404 parity with the styled 404
+~~41. Smoke: add `--expect-csp` style assertion so CSP drift is caught in deploys, not just unit tests.~~ → resolved — routed to ROADMAP § Harvested raw ideas: smoke --expect-csp assertion
 42. Theme cycle test in island-tests (auto→light→dark) already exists? verify; if not, add (shell.js §4 is pinned by DOM contract only indirectly).
-43. prefers-reduced-motion audit for any new animation the preload path could influence (none today; keep it that way).
-44. service worker / PWA remains WORTH_CONSIDERING in FEATURES — unchanged, fine.
-45. Consider bumping `go.mod` `templ` pin when upstream releases v0.3.1036 (system-vs-pin cosmetic diff ends; locked watch).
+~~43. prefers-reduced-motion audit for any new animation the preload path could influence (none today; keep it that way).~~ moot — no preload-path animation exists; reduced-motion stays global by the cascade-layer contract (AGENTS.md)
+~~44. service worker / PWA remains WORTH_CONSIDERING in FEATURES — unchanged, fine.~~ superseded — manifest-LITE SHIPPED 2026-10-23; service worker recorded NOT-DO (FEATURES.md PWA row)
+~~45. Consider bumping `go.mod` `templ` pin when upstream releases v0.3.1036 (system-vs-pin cosmetic diff ends; locked watch).~~ moot — go.mod pins templ v0.3.1118, far past v0.3.1036
 
 **Meta / session hygiene**
-46. Start daemon-run-repo sessions by immediately committing any pre-existing dirty files I did NOT author into a quarantine branch note (or ask) — today a stray `examples/demo/main.go` formatter diff blocked release attempt 1.
-47. Read the boot/contract section of scripts BEFORE invoking them (smoke `--bin` vs `--base`).
+~~46. Start daemon-run-repo sessions by immediately committing any pre-existing dirty files I did NOT author into a quarantine branch note (or ask) — today a stray `examples/demo/main.go` formatter diff blocked release attempt 1.~~ resolved — standing rule: AGENTS.md § Concurrent sessions (uncommitted files you did not author; never revert them)
+~~47. Read the boot/contract section of scripts BEFORE invoking them (smoke `--bin` vs `--base`).~~ resolved — standing rule: AGENTS.md smoke bullet (--bin self-boots, --base reuses a server)
 48. Prefer `rg` without combined short flags that have side effects (`-r` is replace); use `-l`/`-n` deliberately.
-49. When a release needs N formatter/formatter-adjacent discoveries, do them as a PRE-FLIGHT checklist item, not mid-cut.
+~~49. When a release needs N formatter/formatter-adjacent discoveries, do them as a PRE-FLIGHT checklist item, not mid-cut.~~ resolved — standing rule: AGENTS.md release bullet (pre-flight batch before attempt 1 — attempts verify, not discover)
 50. Ask the owner the 3 questions below EARLY (Q2/Q3 would have changed nothing today, but Q1 shapes the next session's first hour).
 
 ## g) THREE QUESTIONS I CANNOT ANSWER MYSELF
 
-1. **Ship the stack E2E + release now, or fold?** Should I run the stack browser E2E and cut the webphone release train (v2.5.1) for this CSP/theme work in the next session — or fold it into the next scheduled train? (It changes the tri-repo re-pin timing.)
-2. **templ-components history blemish:** the daemon's mid-release commit `6fb231d3` (v1.19.2 version stamps, rolled back in `376f1174`) is now public history — untagged and harmless. Leave it as an accepted blemish (no force-push house rule), or do you want the history rewritten while it's still fresh?
-3. **Tailwind coexistence spike:** do you want the scoped Tailwind v4 layer attempted (devShell gains `tailwindcss_4`; one-component proof per the report), or does webphone stay deliberately Base-only + hand-rolled tokens indefinitely?
+~~1. **Ship the stack E2E + release now, or fold?** Should I run the stack browser E2E and cut the webphone release train (v2.5.1) for this CSP/theme work in the next session — or fold it into the next scheduled train? (It changes the tri-repo re-pin timing.)~~ decided — the train ran: tag v2.6.0 (commit `b162e22`), E2E ×2 green 2026-09-23 (docs/lessons.md chronology)
+~~2. **templ-components history blemish:** the daemon's mid-release commit `6fb231d3` (v1.19.2 version stamps, rolled back in `376f1174`) is now public history — untagged and harmless. Leave it as an accepted blemish (no force-push house rule), or do you want the history rewritten while it's still fresh?~~ → resolved — routed to TODO_LIST § OWNER-calls batch session (templ-components history-blemish call)
+~~3. **Tailwind coexistence spike:** do you want the scoped Tailwind v4 layer attempted (devShell gains `tailwindcss_4`; one-component proof per the report), or does webphone stay deliberately Base-only + hand-rolled tokens indefinitely?~~ decided — attempted 2026-09-24: spike GREEN, wave 1 shipped, waves 2+3 rejected (ROADMAP § Composer/UX raw ideas)

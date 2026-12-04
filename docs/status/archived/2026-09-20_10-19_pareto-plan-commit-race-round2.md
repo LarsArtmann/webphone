@@ -1,5 +1,9 @@
 # Status Report — 2026-09-20 10:19: Pareto-planning turn + the commit race, again
 
+> ARCHIVED 2026-09-22 (retro-banner 2026-12-04, docs-health v11 sweep): closed history — the § c) closure note
+> records the plan's executable tasks as shipped in the 09-20/09-22 trains. 2 item(s) still carry no verdict
+> (pre-canon archive; NOT open work — re-open only with new evidence). Per-item verdicts inline.
+
 Point-in-time snapshot of the SECOND turn of this session (10:14–10:19):
 the user demanded a Pareto plan (1%/4%/20%, 30–100min tasks, ≤12min
 micro-tasks, all TODOs, tables reported back, plan file with graph,

@@ -34,9 +34,9 @@ Customer here = the household users on pbx.artmann.tech (prod serves v2.6.0) + t
 
 ### The 1% that delivers 51%
 
-1. **T02 — prod SMS bridge failure** (owner journal/restart): sending SMS on prod may be broken RIGHT NOW; highest customer pain per minute of effort.
-2. **T01 — v2.7.x release tail**: everything since 2.6.0 (error-family, nix hardening, honest Content-Type, EmptyState, drift fixes) is folded but invisible to prod; also unblocks the stack's flipped contacts assert + the bridge declared-type lane.
-3. **T03 — owner-calls batch sitting**: ~15 parked decisions gate other work (release number, `-t 3`, AGENTS compaction permission, setup-shell T01/T02 ratification, go-cqrs-lite Q1/Q2 close, push-lag policy…).
+~~1. **T02 — prod SMS bridge failure** (owner journal/restart): sending SMS on prod may be broken RIGHT NOW; highest customer pain per minute of effort.~~ → resolved — routed to TODO_LIST § Outbound SMS bridge failure on prod (owner journal leg still owed)
+~~2. **T01 — v2.7.x release tail**: everything since 2.6.0 (error-family, nix hardening, honest Content-Type, EmptyState, drift fixes) is folded but invisible to prod; also unblocks the stack's flipped contacts assert + the bridge declared-type lane.~~ done — v2.8.0 tagged 2026-09-30 (tag v2.8.0, commit `121a7e8`); stack + deploy legs per the header verdict
+~~3. **T03 — owner-calls batch sitting**: ~15 parked decisions gate other work (release number, `-t 3`, AGENTS compaction permission, setup-shell T01/T02 ratification, go-cqrs-lite Q1/Q2 close, push-lag policy…).~~ → resolved — routed to TODO_LIST § OWNER-calls batch session (the sitting is still owed)
 
 ### The 4% that delivers 64% (add)
 
@@ -234,6 +234,6 @@ flowchart TD
 
 ## Open owner gates (cannot proceed without)
 
-1. T01 number decision (2.7.0 vs 2.8.0) — may happen inside T03.
-2. T03 sitting (unblocks T11 ratification, T13 permission, `-t 3`, Q1/Q2 close).
-3. T21 HARVEST go-ahead (this plan → TODO_LIST).
+~~1. T01 number decision (2.7.0 vs 2.8.0) — may happen inside T03.~~ decided — v2.8.0 (tag v2.8.0 cut 2026-09-30, commit `121a7e8`)
+~~2. T03 sitting (unblocks T11 ratification, T13 permission, `-t 3`, Q1/Q2 close).~~ → resolved — routed to TODO_LIST § OWNER-calls batch session (one-answer surface: 2026-11-07 sitting pack)
+~~3. T21 HARVEST go-ahead (this plan → TODO_LIST).~~ done — harvested 2026-10-01 (header UPDATE; plan items live as TODO_LIST sections)
