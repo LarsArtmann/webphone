@@ -33,9 +33,9 @@ Wire check done: the middleware's `DefaultCSRFHeaderName` is `X-Csrf-Token` — 
 
 | Slice                             | Items                                                                                                                             | Share of remaining value | Why                                                                                                                                     |
 | --------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- | ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------- |
-| ~~**1% → 51%**~~ done — slice delivered: T2 done (see §3 verdicts) | ~~T2 `ContextEnrichmentMiddleware` (request IDs + `X-Request-ID` response header + optional `user_id` = extension)~~ | ~51% | ~~One chain line turns every 3 a.m. log line and every HTTP response into a traceable unit. Pure observability win, zero behavior change.~~ |
-| ~~**4% → 64%**~~ done — slice delivered: T2+T1+T4 all done (see §3 verdicts) | ~~T2 + T1 (CSRF: `templ.JSONString` + `InvalidateCSRFCookie`) + T4 (calibrated `Permissions-Policy`, single-source security config)~~ | ~64% | ~~The security trio: fixation rotation, JSON-valid CSRF wiring, and a hardening header that keeps `microphone=(self)`.~~ |
-| ~~**20% → 80%**~~ done — slice delivered: T2+T1+T4+T3+T5 all done (see §3 verdicts) | ~~T2+T1+T4 + T3 (Server-Timing swap, −40 lines) + T5 (webhook 5xx redaction)~~ | ~80% | ~~Everything locally verifiable today; deletes the last hand-rolled duplicates of library helpers.~~ |
+| ~~**1% → 51%**~~ done — slice delivered: T2 done (see §3 verdicts) | ~~T2 `ContextEnrichmentMiddleware` (request IDs + `X-Request-ID` response header + optional `user_id` = extension)~~ | ~~~51%~~ | ~~One chain line turns every 3 a.m. log line and every HTTP response into a traceable unit. Pure observability win, zero behavior change.~~ |
+| ~~**4% → 64%**~~ done — slice delivered: T2+T1+T4 all done (see §3 verdicts) | ~~T2 + T1 (CSRF: `templ.JSONString` + `InvalidateCSRFCookie`) + T4 (calibrated `Permissions-Policy`, single-source security config)~~ | ~~~64%~~ | ~~The security trio: fixation rotation, JSON-valid CSRF wiring, and a hardening header that keeps `microphone=(self)`.~~ |
+| ~~**20% → 80%**~~ done — slice delivered: T2+T1+T4+T3+T5 all done (see §3 verdicts) | ~~T2+T1+T4 + T3 (Server-Timing swap, −40 lines) + T5 (webhook 5xx redaction)~~ | ~~~80%~~ | ~~Everything locally verifiable today; deletes the last hand-rolled duplicates of library helpers.~~ |
 | ~~**Remaining 80% of work → ~100%**~~ done — slice delivered: T7 done + T6 idiomorph shipped v2.4.0 (see §3 verdicts) | ~~T6 (idiomorph experiment, gated) + T7 (gates, docs, CHANGELOG) + stack-side E2E re-run~~ | ~~final ~20%~~ | ~~The draft-wipe experiment needs the consuming stack's browser E2E; docs close the loop. Dispositioned honestly rather than forced.~~ |
 
 ## 3. Comprehensive plan — 30–100 min tasks (ALL todos, sorted by impact/effort/customer value)
@@ -113,7 +113,7 @@ flowchart TD
 | ---------------------- | ----- | ---------------------------------------------------------------------------- |
 | ~~Audit baseline~~ decided — point-in-time baseline as audited; snapshot left unedited per §0 rule 6 | ~~78~~ | ~~4 partial + 3 missed + 1 latent anti-pattern~~ |
 | ~~T1–T5 + T7 (this plan)~~ done — realized: T1–T5+T7 all done (see §3 verdicts above) | ~~~95~~ | ~~CSRF trio, request IDs, timing swap, redaction, toast alias (already landed)~~ |
-| ~~T6 after stack E2E~~ done — realized: idiomorph shipped v2.4.0 (see T6 verdict above) | ~100 | ~~idiomorph dispositioned by experiment, not by omission~~ |
+| ~~T6 after stack E2E~~ done — realized: idiomorph shipped v2.4.0 (see T6 verdict above) | ~~~100~~ | ~~idiomorph dispositioned by experiment, not by omission~~ |
 
 ## 7. Re-scope log (learned during execution, test-caught)
 

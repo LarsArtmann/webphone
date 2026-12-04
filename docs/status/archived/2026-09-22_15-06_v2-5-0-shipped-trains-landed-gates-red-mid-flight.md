@@ -130,11 +130,11 @@ That red is the live fire right now.
 2. **T15c release.sh auto-lychee** — verified ALREADY SHIPPED (step 6,
    ran green in the release). ~~Not yet recorded in the plan log.~~
    done (same)
-3. **T17 final verification** — the T17 files (connection.js, i18n.js,
-   connection.test.mjs) were UNCOMMITTED at report time; the stack's
-   browser.nix marker edit was daemon-swept into stack `1ea7dfc`
-   (push state unverified) and has NOT been E2E-validated.
-4. **T9 announcements** — v2.5.0 drafts written (headline + one-liner,
+3. ~~**T17 final verification** — the T17 files (connection.js, i18n.js,~~ done — closed same day (f.1/f.5 below — files committed, stack marker E2E green, pbx-artmann relock #3)
+   ~~connection.test.mjs) were UNCOMMITTED at report time; the stack's~~
+   ~~browser.nix marker edit was daemon-swept into stack `1ea7dfc`~~
+   ~~(push state unverified) and has NOT been E2E-validated.~~
+4. **T9 announcements** — v2.5.0 drafts written (headline + one-liner, **→ resolved — routed to TODO_LIST § Post the release announcements (owner posts, drafts live)**
    `docs/announcements/2026-09-22_v2-5-0_drafts.md`) and committed;
    posting waits on owner channels + posture (briefing #5).
 5. **T18a backup.retentionDays** — ~~investigation started (module backup
@@ -253,13 +253,13 @@ That red is the live fire right now.
    matters, `git commit` IMMEDIATELY after staging (the daemon's sweep
    window is ~seconds), and re-check `git show --stat` after every
    commit; amend unpushed daemon commits that stole the batch.
-5. **CHANGELOG entries per train, not per release**: T12-T17 features
-   have no `[Unreleased]` bullets yet. Write the bullet in the same
-   commit as the feature.
-6. **release.sh should self-heal like buildflow.sh/smoke.py** (re-exec
-   inside `nix develop -c` when the ambient go is below the floor) —
-   one small script change kills the trap I fell into.
-7. **Smoke `--expect-version` should ride the deploy TODO row's owner
+5. ~~**CHANGELOG entries per train, not per release**: T12-T17 features~~ done — standing rule — AGENTS CHANGELOG bar ratified 2026-10-11 (committed code-path changes get an [Unreleased] line)
+   ~~have no `[Unreleased]` bullets yet. Write the bullet in the same~~
+   ~~commit as the feature.~~
+6. ~~**release.sh should self-heal like buildflow.sh/smoke.py** (re-exec~~ done — 2026-09-25 (release.sh preflight re-execs inside nix develop below the go floor)
+   ~~inside `nix develop -c` when the ambient go is below the floor) —~~
+   ~~one small script change kills the trap I fell into.~~
+7. **Smoke `--expect-version` should ride the deploy TODO row's owner **→ resolved — routed to TODO_LIST owner-handover row (the deploy command carries webphone-smoke --base)**
    command** (done for the flag; row text update pending).
 
 ## f) NEXT — up to 50, in order

@@ -71,7 +71,7 @@ parallel session; browser E2E never run against v2.
     check failed on missing `services.nginx`/`systemd`/`users` options
     in the minimal evalModules; added grouped stub options (statix-
     clean form). Check builds; also silenced the remaining erraudit
-    warnings in the vCard import with reasoned `nolint`s (on the
+    warnings in the vCard import with reasoned `nolint` comments (on the
     `if err != nil` line — placement matters).
 11. **All quality gates green at the sweep's end** — full
     `BUILDFLOW_NO_RESULT_CACHE=1 buildflow` passed (exit 0);
@@ -108,7 +108,7 @@ parallel session; browser E2E never run against v2.
 
 ## b) PARTIALLY DONE
 
-1. ~~**v2.1.0 version cut — made, then overwritten.**~~ resolved differently: the Unreleased content was folded into `## [2.0.0] - 2026-09-19` and tagged (no separate 2.1.0) — `186c878`, tag `d9d6d03` (07:43 report §a.5/§a.9)
+1. ~~**v2.1.0 version cut — made, then overwritten.**~~ resolved differently: the Unreleased content was folded into `## [2.0.0] - 2026-09-19` and tagged (no separate 2.1.0) — `186c878`, tag `v2.0.0` (07:43 report §a.5/§a.9)
 2. ~~**Stack lock bump** — the telephony stack's `webphone` input was
    last seen pinned to `276c596` (pre-fix).~~ done (bumped to the v2.0.0 tag commit `44db9225`; stack commit `fc6bc81`, 07:43 §a.10)
 3. ~~**TODO_LIST row drift** — my "push the fix + bump the lock" row is
@@ -120,7 +120,7 @@ parallel session; browser E2E never run against v2.
    upstream-blocked. Stays as a tracking row.~~ resolved beyond that: the "still unfixed" premise was an NVD range-match false positive — nixpkgs patched it 2026-05; AGENTS.md corrected at `7ba25cc` (07:43 §a.3)
 6. ~~**This status report itself** — Markdown, not the skill's canonical
    HTML dashboard, on your explicit instruction (override flagged per
-   the status-report skill).~~ noted; no action
+   the status-report skill).~~ Won't implement — Markdown per your explicit instruction; the archived report stays as filed (.md is the standing status-report form)
 
 ## c) NOT STARTED
 
@@ -132,7 +132,7 @@ parallel session; browser E2E never run against v2.
    scope: SSE Broadcaster collapse, webhook hardening, hub limiter/
    reaper follow-ups).~~ done (executed by the 00:05 session, P0–P7)
 5. ~~sip.js bump — deliberately parked by the evaluation (re-trigger
-   conditions documented).~~ closed: evaluation says stay on 0.21.2 (no 0.22 exists)
+   conditions documented).~~ Won't implement — stay on sip.js 0.21.2: no 0.22 exists, upstream dormant; re-trigger conditions in ROADMAP § Open ideas sip.js bullet
 6. ~~`-coverpkg` union coverage — parked upstream (BuildFlow feature).~~ **Won't implement —** upstream-blocked → ROADMAP
 
 ## d) TOTALLY FUCKED UP
@@ -196,21 +196,21 @@ honestly:
 ## f) NEXT — up to 50 things (brainstorm; most are ROADMAP fuel, top ~10 are TODO_LIST material)
 
 1. ~~Redo the v2.1.0 cut atomically (CHANGELOG rename + links, commit,
-   tag v2.1.0 at HEAD, push).~~ done differently — folded into v2.0.0 (`186c878`, tag `d9d6d03`)
+   tag v2.1.0 at HEAD, push).~~ done differently — folded into v2.0.0 (`186c878`, tag `v2.0.0`)
 2. ~~Create tag `v2.0.0` at `b390c7a` (the v2-rebuild + sweep state) so
    both lychee 404s resolve.~~ done at `d9d6d03` (tagged the release commit instead)
 3. ~~`nix flake update webphone` in the telephony stack onto the
    post-fix rev; commit; verify the stack's pins.~~ done (`fc6bc81`, pinned to `44db9225`)
 4. ~~Re-run `.#telephony-browser` against the bumped pin (airtight chain:
-   published tag → stack lock → E2E green).~~ → TODO_LIST (E2E re-run row — folds in the post-bump re-run)
+   published tag → stack lock → E2E green).~~ → done 2026-09-19 — stack browser E2E green on the bumped pin (plan T10 struck done, 11-51 plan :73)
 5. ~~Re-run `.#telephony-browser` again after tonight's island
-   429/throttle commits (`718cbe7`) — island JS changed post-green.~~ → TODO_LIST (E2E re-run row)
+   429/throttle commits (`718cbe7`) — island JS changed post-green.~~ → done 2026-09-19 — stack browser E2E re-run green after the island 429/throttle commits (plan P7 struck done, 19-37 plan :117)
 6. CI: wire the browser E2E (or at least an island import-lint smoke)
    into webphone's pre-push/publish path. → ROADMAP (browser-level gates; no .github/workflows exist)
 7. ~~Island identifier lint: no-undef cross-check over
-   `internal/web/assets/island/app/*.js` (would have caught the bug).~~ → TODO_LIST (island lint row)
+   `internal/web/assets/island/app/*.js` (would have caught the bug).~~ → done 2026-09-29 — oxlint no-undef gate shipped as the island-lint check (nix/checks.nix:185), gated in scripts/release.sh:341
 8. ~~Go test that greps the island for referenced-but-unimported
-   bindings? (cheap stopgap for 7 if no JS toolchain lands).~~ folded into the TODO_LIST island-lint row
+   bindings? (cheap stopgap for 7 if no JS toolchain lands).~~ superseded by the island-lint oxlint no-undef gate (nix/checks.nix:181, landed 2026-09-29) — the Go-test stopgap never needed to land
 9. ~~Confirm the telephony stack lock rev post-bump and note it in the
    stack's TODO/report (avoid another silent drift).~~ done (07:43 §a.10: `44db9225` verified)
 10. ~~Prune TODO_LIST: my push row → "lock bump" only; keep tag row
@@ -221,15 +221,15 @@ honestly:
 13. ~~Annotate yesterday's status reports that this run superseded
     (`2026-09-18_18-50_todo-list-sweep-status.md` §f items now done).~~ done (2026-09-19 sweep — this file's siblings annotated inline)
 14. Stack: decide keep-vs-revert of the TEMP-DIAG E2E block (owner). → ROADMAP open questions
-15. ~~Stack: `tests/webphone.nix` (server VM test) after the lock bump.~~ folded into the TODO_LIST stack-verification row
+15. ~~Stack: `tests/webphone.nix` (server VM test) after the lock bump.~~ → done 2026-09-19 — telephony-webphone NixOS VM test green on the new stack wiring (this report §a.15); re-proven at the v2.15.0 relock 2026-11-21
 16. ~~BuildFlow upstream feature request: per-step test args
-    (`-coverpkg`), fleet-wide value (ROADMAP documents it).~~ routed (ROADMAP union-coverage idea)
+    (`-coverpkg`), fleet-wide value (ROADMAP documents it).~~ → resolved — routed to ROADMAP § Open ideas (union test coverage bullet, blocked on a BuildFlow per-step-args feature)
 17. ~~vulnix gate scoped to the runtime closure (script or BuildFlow
-    step) so advisories that matter are visible.~~ invocation documented in AGENTS.md (2026-09-19); script wrapper → TODO_LIST
+    step) so advisories that matter are visible.~~ → done 2026-09-29 — runtime-closure scoping shipped: nix run .#vulnix in scripts/release.sh:271; verdict logic = webphone-vulnix-triage (AGENTS.md:62)
 18. ~~Track glibc CVE-2026-5450 until nixpkgs fixes it (existing row).~~ done — closed as NVD false positive (`7ba25cc`; nixpkgs patched 2026-05)
 19. ~~glibc fix lands → bump + rebuild + re-scan + close the row.~~ done at `7ba25cc` (moot — already patched in the locked tree)
 20. ~~sip.js: only on reconnect-hang fix/security/need (evaluation
-    report's re-trigger conditions).~~ closed (evaluation report — stay on 0.21.2)
+    report's re-trigger conditions).~~ Won't implement — stay on 0.21.2: no 0.22 exists, upstream dormant; revisit only on reconnect-hang fix/security/need (ROADMAP § Open ideas sip.js bullet)
 21. ~~Session persistence decision (FEATURES WORTH_CONSIDERING) — owner
     product call, security tradeoff documented.~~ decided: in-memory by design (FEATURES WORTH_CONSIDERING)
 22. Retention/cleanup job for blobs (FEATURES WORTH_CONSIDERING). — FEATURES
@@ -243,9 +243,9 @@ honestly:
     tonight; E2E re-run missing — see 5).~~ done (limiter `d60c166`/`238af70`; E2E re-run → TODO_LIST)
 29. ~~Docs: record the browser-E2E invocation recipe
     (`nix build -L .#telephony-browser`, override-input pattern for
-    pre-publish testing) in webphone AGENTS.md.~~ → TODO_LIST (release runbook row)
+    pre-publish testing) in webphone AGENTS.md.~~ → done 2026-09-22 — recipe recorded in docs/release-runbook.md step 7 (nix build -L .#telephony-browser, :68) plus the relock re-run rule (:102)
 30. ~~Docs: record the bisect wrapper-flake trick (module-from-HEAD +
-    package-from-rev) — it unblocked rev-level isolation.~~ → ROADMAP (raw ideas)
+    package-from-rev) — it unblocked rev-level isolation.~~ → resolved — routed to ROADMAP § Harvested raw ideas (2026-09-19 docs-health sweep): wrapper-flake bisect trick write-up
 31. ~~AGENTS.md: note that history is occasionally rewritten by the
     daemon (remote 404s on local revs; local refs may differ from
     pushed hashes) — affects anyone pinning revs.~~ done differently (AGENTS.md 2026-09-19: daemon commits AND pushes; verify via `git ls-remote`)
@@ -253,9 +253,9 @@ honestly:
     version (the CHANGELOG entries already carry the material).~~ done (v2.0.0 was an annotated tag; release notes → ROADMAP open questions)
 33. ~~Metrics: island keyboard-vs-button answer usage is unobservable —
     optional telemetry is out of scope under strict CSP; skip unless
-    product demands (noted to prevent re-proposal).~~ closed as documented skip
+    product demands (noted to prevent re-proposal).~~ NOT-DO — optional telemetry out of scope under strict CSP; skip recorded here to prevent re-proposal
 34. ~~Fax: surface page count in the fax tab rows (parsing exists; UI
-    may already show it — verify, then close or file).~~ open as written (trivial verify-then-file; left for the next fax-tab touch)
+    may already show it — verify, then close or file).~~ → done — verified: fax tab rows already render page count (internal/web/views/fax_templ.go:372 " · N pages"; internal/fax/service.go:254)
 35. History: date-range filter beyond `?q=`/`?dir=` (UI capacity
     exists server-side). → ROADMAP (raw ideas)
 36. Messages: unread badge TTL cache metrics (hit/miss) for tuning. → ROADMAP
@@ -268,9 +268,9 @@ honestly:
 41. Accessibility pass on the island (focus order in incoming-call
     panel; shortcuts cheat-sheet visible in UI, not just log). → ROADMAP (UX polish)
 42. ~~i18n: island dictionary and views dictionary key-sync test
-    exists — extend to cover dynamic templates (missedCall etc.).~~ → ROADMAP (raw ideas)
+    exists — extend to cover dynamic templates (missedCall etc.).~~ → done 2026-09-18 — dynamic-template key-sync shipped: referenced-keys guard internal/web/views/i18n_test.go (T27d) + island en/de sync test; ROADMAP:643 SHIPPED
 43. ~~SSE: reconnect backoff tuning after tonight's Broadcaster
-    collapse (verify heartbeat behavior under load).~~ → ROADMAP (testing long tail)
+    collapse (verify heartbeat behavior under load).~~ → resolved — routed to ROADMAP § Harvested raw ideas (2026-09-19 docs-health sweep), Testing long tail (SSE wire-edge tests)
 44. ~~Rate limiting: expose 429 Retry-After to the island UI (server
     sends 429s now; island shows generic failure).~~ done (`d60c166`: island surfaces Retry-After)
 45. Load test: two-browser E2E under CPU-constrained VM (TCG). → ROADMAP (browser-level gates)
@@ -283,14 +283,14 @@ honestly:
     ANNOTATE mode, inline markers).~~ done (2026-09-19 sweep — inline annotations + `docs/status/archived/`)
 50. ~~Retrospective item: agree a hand-off convention between concurrent
     sessions (one-line "I'm editing X" note in a shared scratch file)
-    to prevent the next CHANGELOG collision.~~ → ROADMAP (process; the re-stat-before-edit rule is in global memory)
+    to prevent the next CHANGELOG collision.~~ → done — convention codified: docs/lessons.md:1428 (in-flight files read, never edited, 2026-12-01); docs/release-runbook.md:172 (release window is exclusive)
 
 ## g) QUESTIONS I CANNOT FIGURE OUT MYSELF
 
 1. ~~**Tag naming**: should `v2.0.0` point at `b390c7a` ... or do you want a single `v2.0.0` at HEAD and no 2.1.0?~~ Resolved: single `v2.0.0` at the release commit `d9d6d03`; no 2.1.0.
 2. ~~**The stack's E2E diagnostics block** (commit b96d4c2 in
    nix-international-telephony, TEMP-DIAG marked): keep it as a
-   permanent stall-diagnostic, or revert it now that the bug is fixed?~~ → ROADMAP open questions (owner call)
+   permanent stall-diagnostic, or revert it now that the bug is fixed?~~ → resolved — routed to ROADMAP § Open questions (owner calls): keep or revert the stack's TEMP-DIAG answer-phase dump (commit b96d4c2 there)
 3. ~~**Post-green island changes** (`718cbe7` 429/throttle prettier
    reflow + adjacent commits): did the parallel session already
    re-run `.#telephony-browser` after those, or should that E2E re-run
