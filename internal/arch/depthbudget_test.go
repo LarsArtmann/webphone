@@ -52,7 +52,10 @@ var depthBudgetNames = map[string]depthCeiling{
 	// observability seam's exposition door) rides with its feature.
 	// 5330 -> 5380 on 2026-12-02: routetable.go (the endpoints Registry
 	// wrapper that mounts AND lists every route) rides with its feature.
-	"server": {loc: 5380, exports: 60},
+	// 5380 -> 5390 on 2026-12-04: the ChatLoopsHealth Deps field + the
+	// named /healthz check ride with R6 (a dead chat receiver lane pages
+	// the stack's health timer). Measured 5389.
+	"server": {loc: 5390, exports: 60},
 	// The carved island JSON surface: fixture-heavy (wire DTOs + fuzz
 	// corpora) but the ceiling still pins today's shape.
 	"server/api": {loc: 1900, exports: 60},
