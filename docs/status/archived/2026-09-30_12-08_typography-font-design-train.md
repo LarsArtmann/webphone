@@ -153,6 +153,7 @@ HEAD.
   browser E2E (it greps strings, lang attribute unasserted — unverified
   assumption flagged).
 - Blocker: none. Effort: S (test) / M (stack E2E pass).
+
   ~~3. **Design-token hygiene.**~~ routed — font consolidation rides ROADMAP 2026-10-02 stragglers; the parity test SHIPPED (TestCSSTokenBlocksAreMirrored)
 - Works: mirroring documented in AGENTS.md; this train kept both files in
   lockstep.

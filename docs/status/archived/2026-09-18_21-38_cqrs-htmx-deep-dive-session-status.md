@@ -156,7 +156,7 @@ Brainstorm per the skill's rule: items past the first ~10 are ROADMAP fuel; HARV
 
 | #    | Task                                                                                                                          | Impact | Effort | Category      |
 | ---- | ----------------------------------------------------------------------------------------------------------------------------- | ------ | ------ | ------------- |
-| ~~16~~ | ~~OOBHTML spike: live nav unread-badge update inside SSE payloads (E2E-gated)~~ PARKED (verdict doc) | High | M | Feature |
+| ~~16~~ | ~~OOBHTML spike: live nav unread-badge update inside SSE payloads (E2E-gated)~~ decided — PARKED per ROADMAP adoption-long-tail bullet; adoption only via note criteria (docs/reviews/archived/2026-09-18_oob-badge-spike-verdict.md) | High | M | Feature |
 | ~~17~~ | ~~Use the `connected` SSE event to drive an island "live" indicator after #5~~ done at `91d018c` (`#wp-sse-live`) | Medium | S | Feature |
 | ~~18~~ | ~~Toast feedback via HX-Trigger + `cqrshtmx.ToastDetail` for send/save/error UX (island listener needed)~~ done at `91d018c` | Medium | M | Feature |
 | ~~19~~ | ~~Rate-limit `/events` itself (unlimited reconnect churn currently unthrottled)~~ done (EL1, P5 — `TestEventsRateLimitBounded`) | Medium | S | Quality |
@@ -177,7 +177,7 @@ Brainstorm per the skill's rule: items past the first ~10 are ROADMAP fuel; HARV
 | ~~29~~ | ~~Session TTL sweeper interval vs `SessionTTL` config interaction test~~ done (TT1, `f35dbf3`) | Low | S | Quality |
 | ~~30~~ | ~~Verify `go vet`/lint clean on files touched by Tier 1~~ done (gates green) | Medium | S | Quality |
 | ~~31~~ | ~~Indirect-dep drift check on cqrs-htmx's transitives (local equivalent of check-version-drift)~~ done (DR1, P5 — no newer releases) | Low | S | Cleanup |
-| ~~32~~ | ~~Track root `v4.10.0` tag; bump indirect go-cqrs-lite pins when it ships~~ → ROADMAP (MD1 bump checklist) | Low | S | Cleanup |
+| ~~32~~ | ~~Track root `v4.10.0` tag; bump indirect go-cqrs-lite pins when it ships~~ → done 2026-09-20 — MD1 root-tag bump executed: cqrs-htmx v4.11.0 wire change stream-test-pinned, stack E2E green (ROADMAP adoption-long-tail bullet) | Low | S | Cleanup |
 | ~~33~~ | ~~vulnix runtime-closure re-scan at next dep bump (per AGENTS.md method)~~ done (VL1, P5 — 8 derivations unchanged) | Low | S | Quality |
 
 **Tier 5 — documentation / process / longer tail (ROADMAP fuel):**
@@ -188,17 +188,17 @@ Brainstorm per the skill's rule: items past the first ~10 are ROADMAP fuel; HARV
 | ~~35~~ | ~~Re-score adoption after Tier 1 (target ~90) and ANNOTATE the 2026-09-18 report (docs-health)~~ done at `44db922` (92/100) | Medium | S | Documentation |
 | ~~36~~ | ~~Codify "verify dependency internals at the consumed tag" as a library-deep-dive checklist item~~ done at `2f6ffee` (AGENTS tag-verification lesson) | Medium | S | Documentation |
 | ~~37~~ | ~~Write per-item effort estimates (minutes) into the report's action table~~ done (07:43 report §a.7: effort-minutes column added during annotation) | Low | S | Documentation |
-| ~~38~~ | ~~Error envelopes (`StructuredError`) for `/api/session` — only if the island starts branching on codes~~ N.A. record (ROADMAP P7) | Low | S | Feature |
+| ~~38~~ | ~~Error envelopes (`StructuredError`) for `/api/session` — only if the island starts branching on codes~~ decided — conditional P7 record: adopt StructuredError for /api/session only if the island branches on codes (ROADMAP adoption-long-tail bullet) | Low | S | Feature |
 | ~~39~~ | ~~Evaluate `sync/` multi-tab module vs island's per-tab SIP UA model (document the N.A. verdict)~~ done (ROADMAP P7: N.A. by design) | Low | S | Documentation |
 | ~~40~~ | ~~Evaluate `DecodePagination` vs webphone's cursor-style `older=` param (likely N.A.; document)~~ done (ROADMAP P7: N.A.) | Low | S | Documentation |
 | ~~41~~ | ~~Benchmark per-extension hub fan-out (library has broadcaster bench patterns)~~ done (HB1/HB2: docs/reviews/2026-09-18_hub-fanout-baseline.md) | Low | M | Quality |
-| ~~42~~ | ~~Emit badge push from unreadCache invalidation points (ties to #16)~~ gated on the OOB spike (UB1) — PARKED | Low | S | Feature |
+| ~~42~~ | ~~Emit badge push from unreadCache invalidation points (ties to #16)~~ decided — parked with the OOB spike (ROADMAP: OO1-OO3 → M54/UB1; badge refreshes via TTL cache + drop-on-mutation) | Low | S | Feature |
 | ~~43~~ | ~~Document hx-boost-vs-island-swap non-adoption in views or AGENTS.md (prevents re-litigation)~~ done (ROADMAP P7 record) | Low | S | Documentation |
-| ~~44~~ | ~~Consider `DefaultLogFormatter` vs `JSONLogFormatter` for the stack's log sink~~ recorded (ROADMAP P7) | Low | S | Decision |
+| ~~44~~ | ~~Consider `DefaultLogFormatter` vs `JSONLogFormatter` for the stack's log sink~~ moot — sink stayed slog.Default (server.go:955 wires cqrshtmx.RequestLoggingSlog(slog.Default())); neither library formatter adopted | Low | S | Decision |
 | ~~45~~ | ~~Add readiness JSON body contract note for the stack's probes (depends on question 2)~~ recorded (ROADMAP P7; resolved by implementation — status-code compatible) | Low | S | Documentation |
 | ~~46~~ | ~~Review `notify.go`/`ack.go` docs for anything the island could exploit later (close the symbol map)~~ done (P4: symbol map complete) | Low | S | Quality |
 | ~~47~~ | ~~Cross-link the deep-dive from the structural-health HTML report (sibling audit hygiene)~~ **NOT-DO —** both reports exist in-tree under `docs/` (research/ + architecture-understanding/); cross-linking historical snapshots adds nothing (closed 2026-09-19) | Low | S | Documentation |
-| ~~48~~ | ~~If XFF is trusted upstream, contribute a ClientIP-trust note upstream (httputil docs)~~ standing — gated on the XFF answer (ROADMAP open questions) | Low | S | Documentation |
+| ~~48~~ | ~~If XFF is trusted upstream, contribute a ClientIP-trust note upstream (httputil docs)~~ → resolved — routed to ROADMAP § Open questions (XFF sanitize owner call) + conditional ClientIP-trust record in adoption long tail | Low | S | Documentation |
 | ~~49~~ | ~~Post-adoption: rerun `agentic_fetch`-style community check? No — local library; instead re-diff master for new middleware worth adopting~~ done (MD1, P5 — only the SSE `retry:` hint, next root tag) | Low | S | Quality |
 | ~~50~~ | ~~Decide and record whether `/healthz` stays GET-only-open or moves behind session (security review of readiness detail exposure)~~ resolved by implementation: GET-open readiness shipped with named checks (00-05 P2) | Low | S | Decision |
 
