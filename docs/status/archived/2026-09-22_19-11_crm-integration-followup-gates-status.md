@@ -134,8 +134,10 @@ saturator — load peaked at 142).
 7. Stack-side `crm.url`/`crm.token` wiring story (secrets dir). ← TODO CRM row
 8. ~~Cross-doc CRM surfaces into the stack runbook § error contract.~~ ← TODO CRM row → done 2026-12-01 — the stack runbook § Webphone error contract carries the "CRM seam surfaces" paragraph (nix-international-telephony docs/ops-runbook.md: 502 call-log toast, the strict /healthz 503 leg, the crm.* journal codes, the operator fix)
 9. Restore-drill proving `call_logged` survives a CRM journal restore. ← TODO CRM row
-10. ~~aarch64 cross-build + stack input bump~~ (release territory; gated on
-    the vulnix fix anyway). ← release-TAIL row
+10. ~~aarch64 cross-build + stack input bump~~ ~~(release territory; gated on
+    the vulnix fix anyway). ← release-TAIL row~~ → done 2026-11-09 — aarch64
+    cross-build b700 PASS + stack relock to webphone v2.12.0: TODO_LIST.md:637-641;
+    green again for v2.15.0: TODO_LIST.md:128-136
 11. NixOS typed `crm.{url,token}` options decision (owner). ← owner-calls row
 12. ~~Lookup hit/miss/timeout counters;~~ done (21:12 + 02:47 metrics
     family) multi-contact "+N more"; English-only journal confirm; CSV

@@ -11,14 +11,14 @@ Date: 2026-09-29 04:32 · Scope: this session only (analysis → move → self-r
 
 ## Mission recap
 
-1. Asked: what from `pbx-artmann` / `nix-international-telephony` makes sense
-   to move INTO webphone. Answer: no file moves (tri-repo split is sound);
-   one responsibility move — honest multipart part Content-Type, producer
-   side (webphone `internal/gateway`), so the bridge stops magic-byte
-   sniffing — plus an optional `gateway.attachment_limit` knob and a
-   sanctioned future identity-endpoint consumption.
-2. Asked "do it": the responsibility move was implemented end-to-end, both
-   sides, tests + docs + gates.
+1. ~~Asked: what from `pbx-artmann` / `nix-international-telephony` makes sense~~ done — no file moves; honest part Content-Type is the one move (§a below)
+   ~~to move INTO webphone. Answer: no file moves (tri-repo split is sound);~~
+   ~~one responsibility move — honest multipart part Content-Type, producer~~
+   ~~side (webphone `internal/gateway`), so the bridge stops magic-byte~~
+   ~~sniffing — plus an optional `gateway.attachment_limit` knob and a~~
+   ~~sanctioned future identity-endpoint consumption.~~
+2. ~~Asked "do it": the responsibility move was implemented end-to-end, both~~ done at `e6ea2c7d`
+   ~~sides, tests + docs + gates.~~
 
 ## a) FULLY DONE (verified)
 

@@ -1,5 +1,6 @@
 # Status Report — art-dupl `-t 2` Re-run: Accepts-Only Re-attribution + Registry ONE-Home Consolidation
 
+<!-- check-rows:ledger (run-facts header: Written/scope/tree-state/instruments — session record, not work items) -->
 |                              |                                                                                                                                                                                                                                                                                       |
 | ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Written**                  | 2026-09-27 23:43 CEST                                                                                                                                                                                                                                                                 |
