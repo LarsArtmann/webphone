@@ -106,15 +106,21 @@ func (s *Supervisor) Shutdown() error {
 		return nil
 	}
 	cancel()
-	done := make(chan struct{})
+	// The waiter answers on a buffered channel, so a Shutdown that gave
+	// up first never blocks the goroutine it leaves behind.
+	stopped := make(chan error, 1)
 	go func() {
 		s.wg.Wait()
-		close(done)
+		stopped <- nil
 	}()
-	select {
-	case <-done:
-		return nil
-	case <-time.After(LoopDrain):
-		return drainTimeoutError{}
+	timer := time.NewTimer(LoopDrain)
+	defer timer.Stop()
+	for {
+		select {
+		case err := <-stopped:
+			return err
+		case <-timer.C:
+			return drainTimeoutError{}
+		}
 	}
 }
