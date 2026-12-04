@@ -124,26 +124,26 @@ saturator — load peaked at 142).
 2. ~~Quiet-host reruns: stack E2E attempt 3, webphone full buildflow,
    webphone `nix flake check`.~~ done (E2E ×2 green 19:55; buildflow
    RC 0; flake check ALL PASS — 19:55)
-3. CRM gitleaks + codespell runs. ← CRM repo
+~~3. CRM gitleaks + codespell runs. ← CRM repo~~ → resolved — routed to the CRM repo (its own gitleaks/codespell runs; recorded in the banner above)
 4. ~~Island unit test for `recordCrmCall` (coverage is still server
    contract + i18n parity only).~~ done (02:47, `panels-crm.test.mjs`)
 5. ~~Idempotency key on `POST /api/calls` (a retry can double-journal).~~
    done (02:47, UUID key + `callsIdem`, 4 contract subtests)
 6. ~~Single-flight in `crm.Resolver` (history burst fans out).~~ done
    (21:12, leader/waiter single-flight, race-tested)
-7. Stack-side `crm.url`/`crm.token` wiring story (secrets dir). ← TODO CRM row
+~~7. Stack-side `crm.url`/`crm.token` wiring story (secrets dir). ← TODO CRM row~~ → resolved — routed to the consuming stack repo (secrets-dir wiring; the 19:11 banner: c7-c9 stack-side CRM wiring)
 8. ~~Cross-doc CRM surfaces into the stack runbook § error contract.~~ ← TODO CRM row → done 2026-12-01 — the stack runbook § Webphone error contract carries the "CRM seam surfaces" paragraph (nix-international-telephony docs/ops-runbook.md: 502 call-log toast, the strict /healthz 503 leg, the crm.* journal codes, the operator fix)
-9. Restore-drill proving `call_logged` survives a CRM journal restore. ← TODO CRM row
+~~9. Restore-drill proving `call_logged` survives a CRM journal restore. ← TODO CRM row~~ → resolved — routed to the consuming stack repo (CRM journal restore drill; banner above)
 10. ~~aarch64 cross-build + stack input bump~~ ~~(release territory; gated on
     the vulnix fix anyway). ← release-TAIL row~~ → done 2026-11-09 — aarch64
     cross-build b700 PASS + stack relock to webphone v2.12.0: TODO_LIST.md:637-641;
     green again for v2.15.0: TODO_LIST.md:128-136
-11. NixOS typed `crm.{url,token}` options decision (owner). ← owner-calls row
+~~11. NixOS typed `crm.{url,token}` options decision (owner). ← owner-calls row~~ done — the typed front shipped: crm.{enable,url,tokenFile,caFile} (AGENTS § module options; token via LoadCredential)
 12. ~~Lookup hit/miss/timeout counters;~~ done (21:12 + 02:47 metrics
     family) multi-contact "+N more"; English-only journal confirm; CSV
     import E2E (CRM row added); plan v1.1 (CRM + webphone on different
     hosts) — ← owner-calls / CRM repo.
-13. Pre-sweep build check in the auto-commit daemon (fleet-level ask;
+~~13. Pre-sweep build check in the auto-commit daemon (fleet-level ask;~~ → resolved — routed to ROADMAP § Open questions (the PRE-SWEEP BUILD GATE infra ask lives there)
     today alone saw THREE sessions hit committed-broken main). ← ROADMAP infra ask
 
 ## d) TOTALLY fucked up
@@ -180,12 +180,12 @@ saturator — load peaked at 142).
 1. **Load-gate the timing-sensitive tests**: run `uptime` first; defer
    VM tests and full race suites when 1-min load > ~10 on this shared
    host. Encode it in the runbook, not tribal memory.
-2. **Never read exit codes after a pipe** (`PIPESTATUS`/`set -o
+~~2. **Never read exit codes after a pipe** (`PIPESTATUS`/`set -o~~ resolved — standing rule: docs/lessons.md (gates use PIPESTATUS[0]/set -euo pipefail, never bare $?) + AGENTS § Sessions
    pipefail`), or redirect to a log file and echo `$?` separately.
 3. **Canonical scripts before improvisation**: each repo's
    verify/buildflow script header is documentation; read it first (it
    saved the CRM twice today once actually read).
-4. **Shared-file edit discipline**: re-read immediately before every
+~~4. **Shared-file edit discipline**: re-read immediately before every~~ resolved — standing rule: AGENTS § Sessions (re-View before each Edit; the daemon is adversarial to in-flight edits)
    edit (daemon commits + multiple live sessions make every read stale
    within minutes); anchor inserts on stable text, never on your own
    fresh edits.
@@ -194,7 +194,7 @@ saturator — load peaked at 142).
    attributed before acting, and where the other session had DOCUMENTED
    the intended fix (ReadCounts), completing their prescription beat
    inventing a new one.
-6. **The auto-commit daemon needs a pre-sweep build gate** — today it
+~~6. **The auto-commit daemon needs a pre-sweep build gate** — today it~~ duplicate — §c 13 carries the verdict
    committed broken main repeatedly across sessions (Counts; untidy
    go.mod downgrades; mid-flight CSP state). Suggested fix lives in the
    dedup session's doc too: skip the sweep while `go build ./...` fails.
@@ -202,10 +202,10 @@ saturator — load peaked at 142).
    but could never pass (MemStore vs SQLite schema). Any new test that
    depends on infrastructure wiring (schema, stores, clock) must run at
    least once against the prod-shaped wiring before being trusted.
-8. **Exit-code honesty in gates**: buildflow's treefmt/vulnix failure
+~~8. **Exit-code honesty in gates**: buildflow's treefmt/vulnix failure~~ duplicate — §e 2 carries the verdict
    modes (formatter diff, NVD 404) are precise, but my own shell habits
    weren't; fix the human half too.
-9. **CRM go-directive story needs one decision**: `go 1.26` (committed)
+~~9. **CRM go-directive story needs one decision**: `go 1.26` (committed)~~ → resolved — routed to the CRM repo (its go-directive/toolchain policy; the pinned-sandbox doctrine owns it)
    vs `1.26.7` (tidy's demand) vs the pinned toolchain — the
    go-version warnings in CRM buildflow all trace to this unresolved
    triple.
@@ -216,69 +216,69 @@ first ~15 are already harvested into TODO_LIST.md)
 
 1. Fix the vulnix NVD-404 release-gate blocker (direction = question 2
    below).
-2. Stack browser E2E attempt 3 on a quiet host (load < ~10).
-3. Webphone full buildflow on a quiet host (post metrics-fix).
-4. Webphone `nix flake check` on a quiet host (post ThemeScript
+~~2. Stack browser E2E attempt 3 on a quiet host (load < ~10).~~ → done 2026-09-22 — quiet-host rerun went green ×2 (19:55 report; §c2 above)
+~~3. Webphone full buildflow on a quiet host (post metrics-fix).~~ → done 2026-09-23 — BUILDFLOW_NO_RESULT_CACHE=1 buildflow = 53 success / 0 failed on the tagged tree (docs/status/archived/2026-09-23_02-47_v26-tagged-gates-green-release-tail-blocked-on-host-load.md:57); quiet-machine full gate struck mostly-done 2026-09-23 evening (2026-09-23_04-26 audit L175-180); 03-01 report L173 done — 02:47 release gates ran it
+~~4. Webphone `nix flake check` on a quiet host (post ThemeScript~~ → done 2026-09-22 — full flake check ALL PASS on the quiet-host rerun (§c2 above)
    landing).
 5. Decide the CRM sibling-push question (BLOCKED item) — unlocks 6 red
    buildflow steps, flake pin bumps, and the nightly stress proof.
 6. Verify CRM daemon push lag (2 commits) + coordinate the other
    session's uncommitted `cmd/crm-server/main.go` WIP.
-7. Island unit test for `recordCrmCall` (helpers.mjs fetch stubs).
-8. Idempotency key on `POST /api/calls`.
+~~7. Island unit test for `recordCrmCall` (helpers.mjs fetch stubs).~~ duplicate — §c 4 carries the verdict
+~~8. Idempotency key on `POST /api/calls`.~~ duplicate — §c 5 carries the verdict
 9. ~~Single-flight lookups in `crm.Resolver`.~~ done — landed — the Resolver single-flights name lookups (AGENTS § CRM seam)
-10. Lookup hit/miss/timeout counters (replace debug-only slog).
-11. Stack-side wiring story for `crm.url`/`crm.token` (secrets dir).
+~~10. Lookup hit/miss/timeout counters (replace debug-only slog).~~ duplicate — §c 12 carries the verdict
+~~11. Stack-side wiring story for `crm.url`/`crm.token` (secrets dir).~~ duplicate — §c 7 carries the verdict
 12. ~~Cross-doc CRM surfaces into the stack runbook § error contract.~~ → done 2026-12-01 — the stack runbook § Webphone error contract carries the "CRM seam surfaces" paragraph (nix-international-telephony docs/ops-runbook.md: 502 call-log toast, the strict /healthz 503 leg, the crm.* journal codes, the operator fix)
-13. Restore-drill: prove `call_logged` entries survive a CRM journal
+~~13. Restore-drill: prove `call_logged` entries survive a CRM journal~~ duplicate — §c 9 carries the verdict
     restore.
-14. CRM phones-column CSV import E2E (TODO row exists).
-15. erraudit tier-2 re-measure incl. `internal/crm` (due 2026-10-22).
-16. Island local recent-calls enrichment via a lookup endpoint (owner
+~~14. CRM phones-column CSV import E2E (TODO row exists).~~ → resolved — routed to the CRM repo (its TODO row, recorded here when added)
+~~15. erraudit tier-2 re-measure incl. `internal/crm` (due 2026-10-22).~~ resolved — standing rule: AGENTS tier-2 bar (re-measure tiers monthly; the watch calendar owns the due date)
+~~16. Island local recent-calls enrichment via a lookup endpoint (owner~~ → resolved — routed to ROADMAP § Composer/UX raw ideas (recent-calls recency boost in rankContacts)
     scope call).
 17. Multi-contact numbers: surface "+N more"? (owner)
 18. Confirm English-only CRM journal bodies (owner).
-19. Typed NixOS `crm.{url,token}` options vs documented freeform
+~~19. Typed NixOS `crm.{url,token}` options vs documented freeform~~ duplicate — §c 11 carries the verdict
     (owner).
-20. Plan v1.1: CRM + webphone on different hosts (TLS, token rotation).
-21. Pre-sweep `go build` gate in the auto-commit daemon (fleet ask).
+~~20. Plan v1.1: CRM + webphone on different hosts (TLS, token rotation).~~ → resolved — routed to the CRM repo (its multi-host deployment plan)
+~~21. Pre-sweep `go build` gate in the auto-commit daemon (fleet ask).~~ duplicate — §c 13 carries the verdict
 22. Load-gate policy for VM tests in the stack runbook + E2E harness.
 23. Backoff/Retry-After handling when the CRM rate limits upstream.
-24. OWNER: deploy the v2.5.0 chain to prod (standing TODO row).
-25. OWNER: post-deploy verification (smoke + 40310 banner check).
-26. Outbound SMS bridge prod root-cause (stack-side, OWNER terminal).
-27. Post the release announcements (drafts exist through v2.5.0).
+~~24. OWNER: deploy the v2.5.0 chain to prod (standing TODO row).~~ → done — prod runs the folded chain (TODO_LIST: 1d53f44 live on prod since the 2.6.0 deploy; ledger deploy 2026-11-22)
+~~25. OWNER: post-deploy verification (smoke + 40310 banner check).~~ → resolved — routed to TODO_LIST § Outbound SMS bridge failure on prod (the 40310 banner-check leg lives there)
+~~26. Outbound SMS bridge prod root-cause (stack-side, OWNER terminal).~~ → resolved — routed to TODO_LIST § Outbound SMS bridge failure on prod (owner journal leg, standing row)
+~~27. Post the release announcements (drafts exist through v2.5.0).~~ → resolved — routed to TODO_LIST § Post the release announcements (drafts through v2.7.0; owner picks the channels)
 28. Send-failure UX follow-ups C/D/E/F.
-29. T26b stack half: coturn REST secret.
-30. If E2E attempt 3 fails clean: analyze with the shipped
+~~29. T26b stack half: coturn REST secret.~~ → resolved — routed to the consuming stack repo (coturn static-auth-secret sharing; ROADMAP § Harvested raw ideas T26b row)
+~~30. If E2E attempt 3 fails clean: analyze with the shipped~~ moot — attempt 3 went green ×2 (19:55), nothing to analyze
     `transfer_dbg()` dumps.
-31. CRM: manual browser pass (passkey registration + deal-owner
+~~31. CRM: manual browser pass (passkey registration + deal-owner~~ → resolved — routed to the CRM repo (its manual QA backlog)
     attribution).
-32. CRM: manual print/dark-mode eyes pass.
-33. CRM: credential-management UI decision (own templ page vs
+~~32. CRM: manual print/dark-mode eyes pass.~~ → resolved — routed to the CRM repo (its manual QA backlog)
+~~33. CRM: credential-management UI decision (own templ page vs~~ superseded by ROADMAP § Open questions (owner calls), Contacts ownership CONFIRMED 2026-10-01 (ROADMAP.md:492-495) — the CRM management UI is Ledger domain; the webphone side shipped API-only (README.md:316-320, machine API with -api-token, deep links into the CRM own pages)
     API-only).
-34. CRM: Google Contacts sync v1 (plan exists; shared dependency with
+~~34. CRM: Google Contacts sync v1 (plan exists; shared dependency with~~ → resolved — routed to the CRM repo (its sync plan)
     email-less identity D1).
-35. CRM: Twenty migration owner decisions D1/D2.
-36. CRM: extraction script `scripts/extract-twenty/`.
-37. CRM: first real migration rehearsal + counts reconciliation.
-38. CRM: cutover execution per the migration plan (tasks 10-20).
-39. CRM: verify real Twenty CSV headers against the alias parser.
-40. CRM: migrate `internal/identity` off deprecated `stack/v4` APIs
+~~35. CRM: Twenty migration owner decisions D1/D2.~~ → resolved — routed to the CRM repo (its migration decisions)
+~~36. CRM: extraction script `scripts/extract-twenty/`.~~ → resolved — routed to the CRM repo (its extraction tooling)
+~~37. CRM: first real migration rehearsal + counts reconciliation.~~ → resolved — routed to the CRM repo (its migration execution)
+~~38. CRM: cutover execution per the migration plan (tasks 10-20).~~ → resolved — routed to the CRM repo (its migration execution)
+~~39. CRM: verify real Twenty CSV headers against the alias parser.~~ → resolved — routed to the CRM repo (its alias parser)
+~~40. CRM: migrate `internal/identity` off deprecated `stack/v4` APIs~~ → resolved — routed to the CRM repo (its identity module)
     before the go-cqrs-lite v5 cut.
-41. CRM: root-cause or nightly-prove the `TestSQLiteRestartReplaysJournal`
+~~41. CRM: root-cause or nightly-prove the `TestSQLiteRestartReplaysJournal`~~ → resolved — routed to the CRM repo (its flake triage)
     tags flake.
-42. CRM: README screenshots (headless browser).
-43. Both repos: gitleaks + codespell on-demand runs.
+~~42. CRM: README screenshots (headless browser).~~ → resolved — routed to the CRM repo (its README)
+~~43. Both repos: gitleaks + codespell on-demand runs.~~ → resolved — routed to the CRM repo half (webphone runs them in buildflow; on-demand per repo)
 44. Webphone: triage the 35 govulncheck warnings (mostly stdlib noise —
     confirm or fix).
 45. Webphone: triage mypy/ruff/shellcheck/lychee/jscpd warnings
     (nix-run-env noise vs real findings; silence properly or fix).
 46. Webphone: 2 nix-checker findings (documented oscillation?) — triage.
-47. CRM: 38 go-auto-upgrade findings — adapt or document non-fix.
-48. CRM: settle the go-directive triple (1.26 / 1.26.7 / pinned
+~~47. CRM: 38 go-auto-upgrade findings — adapt or document non-fix.~~ → resolved — routed to the CRM repo (its lint backlog)
+~~48. CRM: settle the go-directive triple (1.26 / 1.26.7 / pinned~~ duplicate — §e 9 carries the verdict
     toolchain) — kills the go-version + gomod-check warnings.
-49. CRM: 1 oxlint finding — fix.
+~~49. CRM: 1 oxlint finding — fix.~~ → resolved — routed to the CRM repo (its lint backlog)
 50. Session claim markers / lockfile to reduce multi-session collision
     overhead (pairs with 6/21).
 
@@ -290,12 +290,12 @@ first ~15 are already harvested into TODO_LIST.md)
    bumps, and the nightly-stress proof. The recorded alternative: adopt
    a flake-managed go 1.27 posture and retire the pinned sandbox for
    dev runs. Which way?
-2. **vulnix NVD-404 fix direction** (blocks the next release): bump/
+~~2. **vulnix NVD-404 fix direction** (blocks the next release): bump/~~ duplicate — §c 1 carries the verdict
    patch vulnix in nixpkgs, repoint the wrapper at a working mirror, or
    swap the gate to govulncheck (already runs in buildflow) and demote
    vulnix to advisory? My recommendation is the govulncheck swap, but
    the release-gate risk tolerance is yours.
-3. **Concurrent-session red-commit policy** (asked by the dedup session,
+~~3. **Concurrent-session red-commit policy** (asked by the dedup session,~~ decided — fix-forward: never revert another sessions files; bounded wait, then tracker issue (AGENTS § Sessions, owner ruling 2026-11-11)
    recurred three times today): when committed-but-broken main is
    detected from another session, fix-and-commit immediately (unblock
    everyone, small collision risk) or keep hands-off-and-report? And do

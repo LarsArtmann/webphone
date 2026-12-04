@@ -119,7 +119,7 @@ parallel session; browser E2E never run against v2.
 3. ~~**TODO_LIST row drift** — my "push the fix + bump the lock" row is
    half-obsolete (push done by the daemon); needs re-scoping to just
    the lock bump.~~ done at `ee72831` (TODO_LIST refreshed 8 → 1 rows)
-4. **Stack E2E diagnostics instrumentation** (TEMP-DIAG block, commit `b96d4c2` there). — owner call → ROADMAP open questions
+4. ~~**Stack E2E diagnostics instrumentation** (TEMP-DIAG block, commit `b96d4c2` there). — owner call~~ duplicate — §g 2 carries the verdict (routed to ROADMAP § Open questions)
 5. ~~**glibc CVE-2026-5450** — everything doable locally is done
    (channel bump, rebuild, honest scoping); the actual fix is
    upstream-blocked. Stays as a tracking row.~~ resolved beyond that: the "still unfixed" premise was an NVD range-match false positive — nixpkgs patched it 2026-05; AGENTS.md corrected at `7ba25cc` (07:43 §a.3)
@@ -132,7 +132,7 @@ parallel session; browser E2E never run against v2.
 1. ~~Tags `v2.0.0` and `v2.1.0` (only `v0.1.0` exists) — and therefore
    the lychee 404s on the CHANGELOG release/compare links persist.~~ done at `d9d6d03` (v2.0.0; 2.1.0 never existed — folded into 2.0.0); lychee 6/6 OK post-push (07:43 §a.9)
 2. ~~Post-cut verification: lychee green, compare links resolving.~~ done (07:43 §a.9)
-3. **Browser E2E re-run after tonight's post-green island changes** — still open → TODO_LIST (top row)
+3. ~~**Browser E2E re-run after tonight's post-green island changes** — still open~~ → done 2026-09-19 — stack browser E2E re-run green after the island changes (plan P7 struck done, 19-37 plan :117)
 4. ~~The 5 new cqrs-htmx Pareto-plan TODO rows (parallel session's
    scope: SSE Broadcaster collapse, webhook hardening, hub limiter/
    reaper follow-ups).~~ done (executed by the 00:05 session, P0–P7)
@@ -169,34 +169,34 @@ honestly:
 
 ## e) WHAT WE SHOULD IMPROVE
 
-1. **Multi-session concurrency protocol**: re-read (or re-stat) every
+1. ~~**Multi-session concurrency protocol**: re-read (or re-stat) every
    file immediately before editing; never trust an earlier read in a
-   repo another session is actively committing to.
-2. **Version cuts as an atomic motion**: CHANGELOG edit, commit, tag,
+   repo another session is actively committing to.~~ resolved — standing rule: docs/lessons.md:1428 (a concurrent session's in-flight files are read, never edited)
+2. ~~**Version cuts as an atomic motion**: CHANGELOG edit, commit, tag,
    push, and the consuming lock bump in one uninterrupted sequence —
-   never left half-applied across a report or pause.
-3. **Make the browser E2E a pre-publish gate, not on-demand**: the
+   never left half-applied across a report or pause.~~ resolved — standing rule: docs/release-runbook.md steps 1-9 + the exclusive release window (:172) codify the atomic cut
+3. ~~**Make the browser E2E a pre-publish gate, not on-demand**: the
    accept/reject wiring bug shipped through heuristic commits and was
    only caught because tonight's mandate forced an E2E run. A GitHub
    Action (KVM runner) or a daemon hook that runs `.#telephony-browser`
-   before webphone pushes would close the class.
-4. **Island import/export cross-check**: a tiny lint (node script or
+   before webphone pushes would close the class.~~ → done 2026-09-22 — standing release gate: docs/release-runbook.md step 7 (THE island regression gate) + the relock re-run rule
+4. ~~**Island import/export cross-check**: a tiny lint (node script or
    ESLint no-undef on module scope) that catches referenced-but-
    unimported identifiers — `node --check` is syntax-only and missed
-   it; the Go DOM contract cannot see JS wiring.
-5. **Keep the answer-phase diagnostics** in the stack E2E (with owner
+   it; the Go DOM contract cannot see JS wiring.~~ → done 2026-09-29 — shipped as the island-lint oxlint no-undef gate (nix/checks.nix:181)
+5. ~~**Keep the answer-phase diagnostics** in the stack E2E (with owner
    sign-off) — they turned a 180-second opaque stall into a
-   one-look diagnosis.
-6. **vulnix should scan the runtime closure by default** in gates;
+   one-look diagnosis.~~ → resolved — routed to ROADMAP § Open questions (owner calls): keep or revert the TEMP-DIAG dump
+6. ~~**vulnix should scan the runtime closure by default** in gates;
    build-closure noise (bootstrap gcc/binutils/Go) trains people to
-   ignore the scanner.
+   ignore the scanner.~~ → done 2026-09-29 — nix run .#vulnix over the RUNTIME closure gates release.sh (scripts/release.sh:271; AGENTS.md:62)
 7. **TODO_LIST needs a concierge**: with two sessions executing in one
    repo, rows went stale within hours (my push row was half-obsolete
    before I finished the run). A quick TODO_LIST re-triage at the end
    of every session.
-8. **LSP distrust discipline worked but cost time** — codify: when LSP
+8. ~~**LSP distrust discipline worked but cost time** — codify: when LSP
    contradicts a green CLI run, file it as noise immediately and move
-   on (already an AGENTS.md rule; follow it faster).
+   on (already an AGENTS.md rule; follow it faster).~~ decided — the CLI gate is the ONLY authority; editor language servers report phantom errors (AGENTS.md island TYPE gate)
 
 ## f) NEXT — up to 50 things (brainstorm; most are ROADMAP fuel, top ~10 are TODO_LIST material)
 
@@ -210,8 +210,8 @@ honestly:
    published tag → stack lock → E2E green).~~ → done 2026-09-19 — stack browser E2E green on the bumped pin (plan T10 struck done, 11-51 plan :73)
 5. ~~Re-run `.#telephony-browser` again after tonight's island
    429/throttle commits (`718cbe7`) — island JS changed post-green.~~ → done 2026-09-19 — stack browser E2E re-run green after the island 429/throttle commits (plan P7 struck done, 19-37 plan :117)
-6. CI: wire the browser E2E (or at least an island import-lint smoke)
-   into webphone's pre-push/publish path. → ROADMAP (browser-level gates; no .github/workflows exist)
+6. ~~CI: wire the browser E2E (or at least an island import-lint smoke)
+   into webphone's pre-push/publish path.~~ → done 2026-09-22 — standing release gate: docs/release-runbook.md step 7 (browser E2E) + the relock re-run rule (:102)
 7. ~~Island identifier lint: no-undef cross-check over
    `internal/web/assets/island/app/*.js` (would have caught the bug).~~ → done 2026-09-29 — oxlint no-undef gate shipped as the island-lint check (nix/checks.nix:185), gated in scripts/release.sh:341
 8. ~~Go test that greps the island for referenced-but-unimported
@@ -225,7 +225,7 @@ honestly:
     (f) list below the top ~10 is ROADMAP fuel).~~ done (2026-09-19 sweep)
 13. ~~Annotate yesterday's status reports that this run superseded
     (`2026-09-18_18-50_todo-list-sweep-status.md` §f items now done).~~ done (2026-09-19 sweep — this file's siblings annotated inline)
-14. Stack: decide keep-vs-revert of the TEMP-DIAG E2E block (owner). → ROADMAP open questions
+14. ~~Stack: decide keep-vs-revert of the TEMP-DIAG E2E block (owner).~~ duplicate — §g 2 carries the verdict
 15. ~~Stack: `tests/webphone.nix` (server VM test) after the lock bump.~~ → done 2026-09-19 — telephony-webphone NixOS VM test green on the new stack wiring (this report §a.15); re-proven at the v2.15.0 relock 2026-11-21
 16. ~~BuildFlow upstream feature request: per-step test args
     (`-coverpkg`), fleet-wide value (ROADMAP documents it).~~ → resolved — routed to ROADMAP § Open ideas (union test coverage bullet, blocked on a BuildFlow per-step-args feature)
@@ -237,10 +237,10 @@ honestly:
     report's re-trigger conditions).~~ Won't implement — stay on 0.21.2: no 0.22 exists, upstream dormant; revisit only on reconnect-hang fix/security/need (ROADMAP § Open ideas sip.js bullet)
 21. ~~Session persistence decision (FEATURES WORTH_CONSIDERING) — owner
     product call, security tradeoff documented.~~ decided: in-memory by design (FEATURES WORTH_CONSIDERING)
-22. Retention/cleanup job for blobs (FEATURES WORTH_CONSIDERING). — FEATURES
-23. Richer /healthz (store, gateway mode) for LBs. — store side done (`cqrshtmx.ReadinessHandler`); gateway-mode exposure → ROADMAP
-24. Video calls (sip.js supports; UI surface needed). — FEATURES WORTH_CONSIDERING
-25. PWA/offline shell under strict CSP. — FEATURES WORTH_CONSIDERING
+22. ~~Retention/cleanup job for blobs (FEATURES WORTH_CONSIDERING).~~ → done — ROADMAP:110 records it SHIPPED (retention_days, T25); FEATURES.md:211 FULLY_FUNCTIONAL
+23. ~~Richer /healthz (store, gateway mode) for LBs.~~ → done — FEATURES.md:200: honest /healthz readiness FULLY_FUNCTIONAL (cqrshtmx.ReadinessHandler named legs); gateway-mode exposure never resurfaced
+24. ~~Video calls (sip.js supports; UI surface needed).~~ → resolved — routed to ROADMAP § Open ideas (video calls bullet) + the FEATURES WORTH_CONSIDERING row
+25. ~~PWA/offline shell under strict CSP.~~ → done — ROADMAP:113: manifest-LITE SHIPPED 2026-10-23; the offline shell ruled impossible (2026-09-22 PWA spike verdict)
 26. ~~cqrs-htmx Pareto plan: SSE Broadcaster collapse row (parallel
     session's, appears in progress — `aacae89` did part).~~ done at `aacae89`
 27. ~~cqrs-htmx plan: webhook hardening row.~~ done at `232795e`, `f35dbf3` (idempotency + fuzz)
@@ -264,24 +264,24 @@ honestly:
 35. History: date-range filter beyond `?q=`/`?dir=` (UI capacity
     exists server-side). → ROADMAP (raw ideas)
 36. Messages: unread badge TTL cache metrics (hit/miss) for tuning. → ROADMAP
-37. Contacts: vCard export of shared directory (currently personal
-    only) — product decision. → ROADMAP (open questions/ideas)
-38. NixOS module: add tests option / backup hooks (owner ops call). → ROADMAP
+37. ~~Contacts: vCard export of shared directory (currently personal
+    only) — product decision.~~ → resolved — routed to ROADMAP § Raw ideas (2026-10-01 harvest) M23: contacts depth incl. single-vCard export belongs to Ledger's ROADMAP, not this app
+38. ~~NixOS module: add tests option / backup hooks (owner ops call).~~ → done — backup hooks shipped as module backup.* options (AGENTS.md:17; ROADMAP:133 SHIPPED T18a); the drill rides flake-check VM tests (2026-11-11)
 39. NixOS module: document lmtp/webhook secret rotation runbook. → TODO_LIST (release runbook row covers the webhook secret note)
 40. ~~README: deployment matrix (module vs reverse-proxy) already exists
     — add a concrete `imports` snippet for the stack's actual wiring.~~ done (README NixOS module section carries the `imports` + `services.webphone` snippet)
-41. Accessibility pass on the island (focus order in incoming-call
-    panel; shortcuts cheat-sheet visible in UI, not just log). → ROADMAP (UX polish)
+41. ~~Accessibility pass on the island (focus order in incoming-call
+    panel; shortcuts cheat-sheet visible in UI, not just log).~~ → resolved — routed to ROADMAP § Harvested raw ideas (2026-09-19 docs-health sweep), Calls/UX a11y pass
 42. ~~i18n: island dictionary and views dictionary key-sync test
     exists — extend to cover dynamic templates (missedCall etc.).~~ → done 2026-09-18 — dynamic-template key-sync shipped: referenced-keys guard internal/web/views/i18n_test.go (T27d) + island en/de sync test; ROADMAP:643 SHIPPED
 43. ~~SSE: reconnect backoff tuning after tonight's Broadcaster
     collapse (verify heartbeat behavior under load).~~ → resolved — routed to ROADMAP § Harvested raw ideas (2026-09-19 docs-health sweep), Testing long tail (SSE wire-edge tests)
 44. ~~Rate limiting: expose 429 Retry-After to the island UI (server
     sends 429s now; island shows generic failure).~~ done (`d60c166`: island surfaces Retry-After)
-45. Load test: two-browser E2E under CPU-constrained VM (TCG). → ROADMAP (browser-level gates)
-46. Backup/restore drill: SQLite + blob store round trip. → ROADMAP
-47. Dependency sweep: templ-components / cqrs-htmx minor bumps through
-    the buildflow update flow. — standing ritual (buildflow owns it)
+45. ~~Load test: two-browser E2E under CPU-constrained VM (TCG).~~ → resolved — routed to ROADMAP § Harvested raw ideas (2026-09-19 docs-health sweep): browser-level gates (two-browser TCG)
+46. ~~Backup/restore drill: SQLite + blob store round trip.~~ → done — ROADMAP:634 marks the runbook + drill SHIPPED; webphone-backup-drill VM test green 2026-11-11 (TODO_LIST)
+47. ~~Dependency sweep: templ-components / cqrs-htmx minor bumps through
+    the buildflow update flow.~~ resolved — standing rule: AGENTS.md bump-preflight row (per-bump pre-read); the fleet-libs currency audit owns sweep cadence
 48. ~~Docs-health sweep of `docs/planning/2026-09-18_21-45_*` (parallel
     session's plan) against tonight's actual outcomes.~~ done at `44db922` (plan annotated inline, 60/62 rows)
 49. ~~Archive/annotate superseded 2026-09-18 status reports (docs-health
