@@ -85,7 +85,7 @@ inside its planned A+B scope (no verschlimmbessern).
 | ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Full buildflow gate           | RED on 7 erraudit findings — all in the CONCURRENT session's contacts/crm files (contactID context loss + blank-identifier ignores), 0 in mine. Attributed, not fixed (their in-flight files are off-limits). Needs one re-run after their train folds. |
 | Self-send protection coverage | Messages thread view only. The typed-composer path (new message), the fax lane, and retry-after-failure remain unprotected until trains C/F.                                                                                                            |
-| Double-submit verification    | Attribute presence pinned server-side; the htmx runtime behavior (form-level `find` selector → disabled button during request) not verified in a browser or in the served htmx.min.js source.                                                           |
+| ~~Double-submit verification~~ resolved — standing rule: docs/lessons.md htmx bump checklist (verify behavior at the served artifact)    | ~~Attribute presence pinned server-side; the htmx runtime behavior (form-level `find` selector → disabled button during request) not verified in a browser or in the served htmx.min.js source.~~                                                           |
 | Notice visual QA              | Shipped without a screenshot pass; contrast/placement reasoned from tokens, not seen.                                                                                                                                                                   |
 
 > Resolved 2026-09-22 (docs-health): buildflow re-greened after the CRM
@@ -97,10 +97,10 @@ inside its planned A+B scope (no verschlimmbessern).
 
 | Item                                                                                                                                                    | Note                                                                      |
 | ------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
-| Train C: pre-flight self-send 422 fast path (blocked on owner call, see g)                                                                              | instant refusal vs evidence-preserving failed row ← still open (TODO row) |
-| ~~Train E: provider refusal → 422 + honest log family (contract test + failure table + stack runbook sync move together)~~ done (docs-health pass provider refusals answer 422 + honest family= ladder (6ac8962a)) | ~~best bundled with D ← still open (TODO row)~~ |
+| ~~Train C: pre-flight self-send 422 fast path (blocked on owner call, see g)~~ done — shipped 2026-09-24: local 422 refusal, failed row kept as evidence (37ffc53d) | ~~instant refusal vs evidence-preserving failed row ← still open (TODO row)~~ |
+| ~~Train E: provider refusal → 422 + honest log family (contract test + failure table + stack runbook sync move together)~~ done — provider refusals answer 422 + honest family= ladder shipped 2026-09-23 (6ac8962a) | ~~best bundled with D ← still open (TODO row)~~ |
 | ~~Train D: bubble failure story (persist failure detail+kind; `wp-failed` treatment; reason disclosure; retry only where retryable)~~ done at `1bec154` | ~~store migration — the biggest remaining UX lever~~                      |
-| Train F: own-DID on the session payload + live composer warning                                                                                         | only if self-sends recur after B(+C) ← still open (demand-gated)          |
+| ~~Train F: own-DID on the session payload + live composer warning~~ moot — train C's local 422 refusal (37ffc53d) removed the silent-recurrence premise F was demand-gated on | ~~only if self-sends recur after B(+C) ← still open (demand-gated)~~          |
 | ~~Stack browser E2E re-run over this markup change~~ done (×2 green 19:55; ×2 again owed on the v2.6.0 chain = release TAIL)                            | ~~the declared gate I skipped; ~6-7 min in the stack repo (445s budget)~~ |
 
 ## d) TOTALLY FUCKED UP
@@ -142,7 +142,7 @@ Nothing product-breaking shipped. Process stumbles, honestly:
 | #      | Task                                                                                                                                                       | Impact   | Effort  |
 | ------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- | ------- |
 | ~~1~~  | ~~Stack browser E2E re-run over the A+B markup change (declared gate, skipped)~~ done — E2E ×2 green 19:55                                                 | ~~High~~ | ~~S~~   |
-~~| 2      | Verify + pin htmx disabled-elt `find` behavior (served htmx.min.js + a DOM-level island-style test if feasible)                                            | Med      | S       |~~ resolved — standing rule: docs/lessons.md htmx bump checklist (verify behavior at the served artifact)
+| 2      | ~~Verify + pin htmx disabled-elt `find` behavior (served htmx.min.js + a DOM-level island-style test if feasible)~~ resolved — standing rule: docs/lessons.md htmx bump checklist (verify behavior at the served artifact) | ~~Med~~      | ~~S~~       |
 | 3      | Owner call on train C, then implement pre-flight 422 (messages + fax lanes together, reusing `isSelfThread`)                                               | High     | S       |
 | ~~4~~  | ~~Re-green buildflow after the concurrent contacts/crm train folds (7 erraudit findings are theirs)~~ done — buildflow re-greened, 4320c7d + evening gates | ~~High~~ | ~~S~~   |
 | 5      | Fax-lane self-send caution (or fold into #3's pre-flight)                                                                                                  | Med      | S       |
@@ -152,7 +152,7 @@ Nothing product-breaking shipped. Process stumbles, honestly:
 | 9      | `role="note"`/a11y assertion for the notice in the existing pin test                                                                                       | Low      | XS      |
 | 10     | German copy native review of `thread.selfNotice`                                                                                                           | Low      | XS      |
 | 11     | Screenshot QA of the notice in both themes (auto/light/dark)                                                                                               | Low      | XS      |
-| 12     | If self-sends recur after #3: train F (own-DID on session payload, live composer warning)                                                                  | Low-Med  | M       |
+| ~~12~~     | ~~If self-sends recur after #3: train F (own-DID on session payload, live composer warning)~~ moot — train C's local 422 refusal (37ffc53d) removed the recurrence premise F waits on | ~~Low-Med~~  | ~~M~~       |
 | ~~13~~ | ~~TODO_LIST hygiene: fold items 1-4 above into rows if owner approves (HARVEST)~~ done — 2026-09-22 evening + 2026-09-23 docs-health sweeps                | ~~Low~~  | ~~XS~~  |
 
 (13 items, honestly scoped to this session's blast radius; the
