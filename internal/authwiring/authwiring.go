@@ -104,7 +104,7 @@ func AdminService(cfg config.Config) (*admin.Service, error) {
 	authMapped, err := authmap.New(mappedUsers(users, cfg.Identities), passwordFiles)
 	if err != nil {
 		if anyAdmin {
-			return nil, fmt.Errorf("wire admin surface: %w", err)
+			return nil, wrapf("wire admin surface: %w", err)
 		}
 		return nil, nil
 	}
@@ -114,3 +114,10 @@ func AdminService(cfg config.Config) (*admin.Service, error) {
 // Start launches the background loops: the dashboard pusher (when
 // mounted), the probe's refresh loop (when cached mode), and the
 // bounded retention sweep. ctx bounds them all — cancel it and they end.
+
+// wrapf is this package's home for family-neutral startup wraps: each
+// step wraps an inner error whose family varies by cause, so a
+// fixed-family wrap here would clobber the constructor's classification.
+func wrapf(format string, args ...any) error {
+	return fmt.Errorf(format, args...)
+}

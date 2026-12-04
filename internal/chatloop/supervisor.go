@@ -2,8 +2,6 @@ package chatloop
 
 import (
 	"context"
-	"errors"
-	"fmt"
 	"log/slog"
 	"strings"
 	"sync"
@@ -79,7 +77,24 @@ func (s *Supervisor) HealthCheck(context.Context) error {
 	if len(s.exited) == 0 {
 		return nil
 	}
-	return fmt.Errorf("chat receiver loop exited: %s", strings.Join(s.exited, ", "))
+	return deadLanesError{lanes: append([]string(nil), s.exited...)}
+}
+
+// deadLanesError names every receiver lane that exited while the app
+// lived; the probe reports one service ("chat-loops"), not per lane.
+type deadLanesError struct {
+	lanes []string
+}
+
+func (e deadLanesError) Error() string {
+	return "chat receiver loop exited: " + strings.Join(e.lanes, ", ")
+}
+
+// drainTimeoutError answers a Shutdown whose loops outlived LoopDrain.
+type drainTimeoutError struct{}
+
+func (drainTimeoutError) Error() string {
+	return "chat receiver loops did not stop within " + LoopDrain.String()
 }
 
 // Shutdown cancels the loops and waits for them, bounded.
@@ -100,6 +115,6 @@ func (s *Supervisor) Shutdown() error {
 	case <-done:
 		return nil
 	case <-time.After(LoopDrain):
-		return errors.New("chat receiver loops did not stop within " + LoopDrain.String())
+		return drainTimeoutError{}
 	}
 }
