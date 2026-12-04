@@ -33,10 +33,10 @@ The session set out to answer "are we using cqrs-htmx fully and properly?" (78/1
 
 | Work                            | Done                                                             | Missing                                                                                                                    |
 | ------------------------------- | ---------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| ~~**Superb goal (~100/100)**~~ done — resolved — score superseded; adoption deepened far past it (banner below) | ~~78 → ~95: five adoptions landed, one latent anti-pattern retired~~ | ~~idiomorph + CSRF rotation gated (below); score not re-audited after landing~~ |
-| ~~**CSRF hardening**~~ done — resolved — CSRF rotation shipped v2.1.0 (banner below) | ~~Wiring hardened + tested; constraints documented~~ | ~~Token rotation on login (needs island-side token refresh — server cannot do it alone)~~ |
-| ~~**Audit's CSRF recommendation**~~ done — resolved — the templ.JSONString regression test carries the correction (banner below) | ~~Superseded by a better, tested implementation~~ | ~~The snapshot report still prints the wrong recommendation (double-escape trap), corrected only downstream~~ |
-| ~~**Observability**~~ done — resolved — the user_id drop is the recorded re-scope (banner below) | ~~Request-ID end-to-end correlation~~ | ~~`user_id` mapping dropped (extensions are not ULIDs — correct, but the "1%" slice delivered smaller than first advertised)~~ |
+| ~~**Superb goal (~100/100)**~~ resolved — score superseded; adoption deepened far past it (banner below) | ~~78 → ~95: five adoptions landed, one latent anti-pattern retired~~ | ~~idiomorph + CSRF rotation gated (below); score not re-audited after landing~~ |
+| ~~**CSRF hardening**~~ resolved — CSRF rotation shipped v2.1.0 (banner below) | ~~Wiring hardened + tested; constraints documented~~ | ~~Token rotation on login (needs island-side token refresh — server cannot do it alone)~~ |
+| ~~**Audit's CSRF recommendation**~~ resolved — the templ.JSONString regression test carries the correction (banner below) | ~~Superseded by a better, tested implementation~~ | ~~The snapshot report still prints the wrong recommendation (double-escape trap), corrected only downstream~~ |
+| ~~**Observability**~~ resolved — the user_id drop is the recorded re-scope (banner below) | ~~Request-ID end-to-end correlation~~ | ~~`user_id` mapping dropped (extensions are not ULIDs — correct, but the "1%" slice delivered smaller than first advertised)~~ |
 
 > Resolved 2026-09-22 (docs-health): score superseded by the far-deeper
 > adoption since; CSRF rotation shipped v2.1.0 (`d815004`); the audit's
@@ -47,11 +47,11 @@ The session set out to answer "are we using cqrs-htmx fully and properly?" (78/1
 
 | Work                                                                                                           | Why it exists                                                      |
 | -------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
-| ~~**T6 — idiomorph experiment** (serve `HTMXExtIdiomorph`, morph-swap the transcript, kill the draft-wipe class)~~ done — resolved — idiomorph shipped v2.4.0 (banner below) | ~~Gated on the consuming stack's browser E2E~~ |
-| ~~**CSRF token rotation** (island adopts a fresh token post-login)~~ done — resolved — CSRF rotation shipped v2.1.0 (banner below) | ~~Same gate; server-only version proven harmful by the suite~~ |
-| ~~**Stack-side browser E2E re-run** after this session's header/attribute changes~~ done — resolved — stack browser E2E green across every train since (banner below) | ~~AGENTS.md rule: any markup-adjacent change re-runs it~~ |
-| ~~**`docs-health` HARVEST** of this report's section (f) into `TODO_LIST.md`/`ROADMAP.md`~~ done — resolved — HARVEST executed 2026-09-19/22 (banner below) | ~~The 50-item list below is otherwise entombed in a timestamped file~~ |
-| ~~**cqrs-htmx v4.10.0 bump watch** (retry hint, security consolidation — re-verify at the consumed tag)~~ done — resolved — v4.11.0 adopted (v2.4.0); v4.12.0 released upstream (banner below) | ~~Upstream is ~256 commits past v4.9.0, unreleased~~ |
+| ~~**T6 — idiomorph experiment** (serve `HTMXExtIdiomorph`, morph-swap the transcript, kill the draft-wipe class)~~ resolved — idiomorph shipped v2.4.0 (banner below) | ~~Gated on the consuming stack's browser E2E~~ |
+| ~~**CSRF token rotation** (island adopts a fresh token post-login)~~ resolved — CSRF rotation shipped v2.1.0 (banner below) | ~~Same gate; server-only version proven harmful by the suite~~ |
+| ~~**Stack-side browser E2E re-run** after this session's header/attribute changes~~ resolved — stack browser E2E green across every train since (banner below) | ~~AGENTS.md rule: any markup-adjacent change re-runs it~~ |
+| ~~**`docs-health` HARVEST** of this report's section (f) into `TODO_LIST.md`/`ROADMAP.md`~~ resolved — HARVEST executed 2026-09-19/22 (banner below) | ~~The 50-item list below is otherwise entombed in a timestamped file~~ |
+| ~~**cqrs-htmx v4.10.0 bump watch** (retry hint, security consolidation — re-verify at the consumed tag)~~ resolved — v4.11.0 adopted (v2.4.0); v4.12.0 released upstream (banner below) | ~~Upstream is ~256 commits past v4.9.0, unreleased~~ |
 
 > Resolved 2026-09-22 (docs-health): idiomorph shipped v2.4.0; CSRF
 > rotation v2.1.0; stack E2E green per-train; HARVEST executed

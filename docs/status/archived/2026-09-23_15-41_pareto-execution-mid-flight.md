@@ -127,7 +127,7 @@ stalled ~1h), ls-remote verified both.
     parenthetical).
   - The exploratory /tmp CDP harnesses and my loopback server were
     deleted; the server proven dead (runbook step 9).
-    ~~14. **C20+C18 groundwork, webphone side**: `services.webphone.~~ done at`2356ec8`environmentFiles` (listOf path, additive systemd EnvironmentFile
+    ~~14. **C20+C18 groundwork, webphone side**: `services.webphone.~~ done at `2356ec8` environmentFiles (listOf path, additive systemd EnvironmentFile
     seam for fronting-module secrets). Module eval + package build
     verified; treefmt caught (and I fixed) a double blank line.
     Commit `2356ec8` (pushed, == origin).

@@ -1,5 +1,10 @@
 # SUPERB: The UX raw-ideas train (2026-09-22)
 
+> ARCHIVED 2026-09-23 (retro-banner 2026-12-04, docs-health v11 sweep): closed history — SHIPPED: all six
+> implementable ideas landed on main and rode the v2.6.0 release (Verdict § below); the two deferred ideas
+> stay routed (ROADMAP § Composer/UX raw ideas). 0 item(s) still carry no verdict (pre-canon archive; NOT
+> open work — re-open only with new evidence). Per-item verdicts inline.
+
 Train owner: agent session. Trigger: the owner pasted the
 "Composer/UX raw ideas (2026-09-22 trains, unshipped)" list with an
 execute order. Six of the eight ideas are implementable without owner
