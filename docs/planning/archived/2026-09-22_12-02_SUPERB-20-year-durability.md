@@ -527,4 +527,4 @@ graph.
   the safe-by-construction reload (zero data-dial buttons after).
   (2) ElementClickInterceptedException: transient toasts (transfer
   verdicts) overlay the nav bar; click_tab now retries until the
-  click lands. Run 7 (the ×2-green) in flight.
+  click lands. ~~Run 7 (the ×2-green) in flight.~~ → done 2026-09-22 — run 7 finished ×2 green on the fixed driver (~19:55; `docs/status/archived/2026-09-22_19-55_the-list-finished-t26b-t26c-shipped-all-gates-green-e2e-x2.md`).

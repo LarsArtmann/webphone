@@ -1,5 +1,7 @@
 # Session Status — cqrs-htmx Deep Dive → Superb Adoption (78 → ~95/100)
 
+> ARCHIVED 2026-09-22 (retro-banner 2026-12-04, docs-health v11 sweep): closed history — archived snapshot of "Session Status — cqrs-htmx Deep Dive → Superb Adoption (78 → ~95/100)"; per-item verdicts inline where evidence was found. Every gated item carries a verdict.
+
 **Date:** 2026-09-19 10:02 · **Repo:** webphone @ `main` = `aed88dc` (pushed) · **Scope:** this session's work only
 **Thread:** utilization audit → adoption plan → execution → gates → docs → push
 **Format note:** user requested `.md`; the status-report skill's canonical format is a styled HTML dashboard. Explicit user instruction wins; override flagged here.

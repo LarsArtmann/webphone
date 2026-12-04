@@ -255,8 +255,8 @@ scope call).
 ~~31. CRM: manual browser pass (passkey registration + deal-owner~~ → resolved — routed to the CRM repo (its manual QA backlog)
 attribution).
 ~~32. CRM: manual print/dark-mode eyes pass.~~ → resolved — routed to the CRM repo (its manual QA backlog)
-~~33. CRM: credential-management UI decision (own templ page vs~~ superseded by ROADMAP § Open questions (owner calls), Contacts ownership CONFIRMED 2026-10-01 (ROADMAP.md:492-495) — the CRM management UI is Ledger domain; the webphone side shipped API-only (README.md:316-320, machine API with -api-token, deep links into the CRM own pages)
-API-only).
+~~33. CRM: credential-management UI decision (own templ page vs
+API-only).~~ superseded by ROADMAP § Open questions (owner calls), Contacts ownership CONFIRMED 2026-10-01 (ROADMAP.md:492-495) — the CRM management UI is Ledger domain; the webphone side shipped API-only (README.md:316-320, machine API with -api-token, deep links into the CRM own pages)
 ~~34. CRM: Google Contacts sync v1 (plan exists; shared dependency with~~ → resolved — routed to the CRM repo (its sync plan)
 email-less identity D1).
 ~~35. CRM: Twenty migration owner decisions D1/D2.~~ → resolved — routed to the CRM repo (its migration decisions)

@@ -1,5 +1,7 @@
 # Status: TODO-Sweep Closeout — Stack Gates, Contract Drift, and Honest Debris
 
+> ARCHIVED 2026-09-22 (retro-banner 2026-12-04, docs-health v11 sweep): closed history — archived snapshot of "Status: TODO-Sweep Closeout — Stack Gates, Contract Drift, and Honest Debris"; per-item verdicts inline where evidence was found. Every gated item carries a verdict.
+
 - **Timestamp:** 2026-09-19 10:55 CEST (session ran ~09:45–10:55)
 - **Scope:** execution of the remaining TODO_LIST rows (stack E2E, stack flake check,
   TODO-row cleanup, `--all-systems` trial, final gates) in this repo, plus the

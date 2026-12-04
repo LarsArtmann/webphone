@@ -294,6 +294,8 @@ picker (user-facing surface).
 
 ### Verification ledger (what "green" means right now)
 
+<!-- check-rows:ledger -->
+
 | Gate                                    | Result                                              |
 | --------------------------------------- | --------------------------------------------------- |
 | `nix develop -c go test -count=1 ./...` | 14 pkgs ok, 0 fail                                  |

@@ -1,5 +1,7 @@
 # Release Execution Session Status — v2.0.0 shipped, TODO_LIST emptied
 
+> ARCHIVED 2026-09-22 (retro-banner 2026-12-04, docs-health v11 sweep): closed history — archived snapshot of "Release Execution Session Status — v2.0.0 shipped, TODO_LIST emptied"; per-item verdicts inline where evidence was found. 49 numbered item(s) still carry no verdict (unverified on 2026-12-04 — treat as closed history; re-open only with new evidence).
+
 **Date:** 2026-09-19 (session ~06:30–07:20 CEST, report 07:43) · **Trigger:** user
 approved full execution of the pasted TODO_LIST ("Execute and Verify … until
 everything works") · **Scope:** the 8-row TODO_LIST as of `ac56060`, executed
@@ -286,7 +288,7 @@ skill — most non-top items are ROADMAP fuel, not commitments.
     or NOT-DO the row with a reason (no such report exists here). [S /
     Low / Decision]
 26. CSP: watch templ-components for a ThemeScript opt-out knob; take it
-    and drop the hash + `!important`s (standing AGENTS.md note). [S /
+    and drop the hash + `!important` declarations (standing AGENTS.md note). [S /
     Low / Maintenance]
 27. Upstream `ClientIP`-trust note in cqrs-htmx httputil if XFF turns
     out sanitized. [S / Low / Documentation]

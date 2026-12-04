@@ -1,5 +1,7 @@
 # Session Status + Brutal Self-Review — 2026-09-30 12:58 CEST
 
+> ARCHIVED 2026-10-01 (retro-banner 2026-12-04, docs-health v11 sweep): closed history — archived snapshot of "Session Status + Brutal Self-Review — 2026-09-30 12:58 CEST"; per-item verdicts inline where evidence was found. 41 numbered item(s) still carry no verdict (unverified on 2026-12-04 — treat as closed history; re-open only with new evidence).
+
 **Series:** 2026-09-30 review-series (continues `97d9c79` status, `e9f37ef` harvest, `e023c49` data-model review)
 **Session scope:** TWO conversational turns, ZERO code changes. Turn 1 answered a library-adoption question ("Why are we not using go-cqrs-lite `system` + `metaengine` yet?"). Turn 2 is this report. No product code, no tests, no configs touched. Honest consequence: sections a–d inventory a _question-answering_ session, not a build session — by design of the run, not by omission of assigned work.
 
@@ -10,7 +12,7 @@
 1. Loaded the `go-cqrs-lite` skill (mandatory trigger — module named explicitly).
 2. Grepped webphone for `cqrs-lite|metaengine|cqrshtmx`; read `go.mod` (confirmed: go-cqrs-lite is **100% indirect**, 7 modules dragged in by cqrs-htmx v4.12.0; zero direct requires).
 3. Located the prior ruling: `docs/research/2026-09-24_larsartmann-stack-deep-dive.html`, finding "go-appkit and go-cqrs-lite: zero usage" — verdict: _correct to leave alone; revisit only if webphone grows event-sourced state or a second binary_.
-4. Read `system/README.md` + `metaengine/README.md` from the LOCAL checkout `/home/lars/projects/go-cqrs-lite` (clean tree, HEAD `004298c1a` 2026-09-30 08:22).
+4. Read the go-cqrs-lite system module README + the go-cqrs-lite metaengine module README from the LOCAL checkout `/home/lars/projects/go-cqrs-lite` (clean tree, HEAD `004298c1a` 2026-09-30 08:22).
 5. Delivered the non-adoption verdict: 5 reasons (no event-sourced state; SSE already lives in `cqrshtmx.Broadcaster`; composition root pinned by other decisions; footprint-gate culture vs metaengine's ~15 engines; deliberate-simplicity invariants) + the deep-dive's revisit trigger.
 6. This turn: loaded `brutal-self-review` + `status-report` skills, ran `date`, wrote this report.
 
@@ -18,11 +20,11 @@
 
 ## a) FULLY DONE
 
-| Item                                                                                                                                                | Evidence                                                                                       |
-| --------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
-| go-cqrs-lite `system`/`metaengine` non-adoption question answered with a grounded, prior-ruling-cited verdict instead of re-litigating from scratch | Deep-dive finding cited as the one home; no new duplicate doc created (one-home-per-fact held) |
-| Skill contract followed (go-cqrs-lite, brutal-self-review, status-report all loaded before task action)                                             | Skill views in session trace                                                                   |
-| Zero collateral damage: no edits, no test runs needed, no doc drift introduced                                                                      | `git log` clean of session-authored code commits                                               |
+| Item                                                                                                                                                                                           | Evidence                                                                                           |
+| ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| ~~go-cqrs-lite `system`/`metaengine` non-adoption question answered with a grounded, prior-ruling-cited verdict instead of re-litigating from scratch~~ done — evidence as recorded in the row | ~~Deep-dive finding cited as the one home; no new duplicate doc created (one-home-per-fact held)~~ |
+| ~~Skill contract followed (go-cqrs-lite, brutal-self-review, status-report all loaded before task action)~~ done — evidence as recorded in the row                                             | ~~Skill views in session trace~~                                                                   |
+| ~~Zero collateral damage: no edits, no test runs needed, no doc drift introduced~~ done — evidence as recorded in the row                                                                      | ~~`git log` clean of session-authored code commits~~                                               |
 
 ## b) PARTIALLY DONE
 
@@ -43,7 +45,7 @@
 
 Nothing code-level (no code touched — a fucked-up _finding_, not a fucked-up _build_). Three findings that belong in this bucket by severity:
 
-1. ~~**Answered from the wrong tree.** I cited READMEs from the local go-cqrs-lite working tree (HEAD today) while webphone consumes pinned v4.12.0 — without checking drift. If local is ahead of the pin (likely, given v5-boundary ADRs are visible in the local tree), parts of my answer describe capabilities/deprecations webphone cannot see. That's exactly the "verify external claims before encoding" failure mode, applied inbound.~~ resolved 2026-09-30 (closure train): drift CHECKED — `system/README.md` byte-identical since `system/v4.10.0`; `metaengine/README.md` differs by one SSE-signature example fix since `metaengine/v4.15.0`; webphone's actual pin set (go.mod:44-50) = command@v4.12.0, dispatcher@v4.5.0, event@v4.12.0, id@v4.6.1, metadata@v4.7.1, query@v4.9.0, record@v4.6.0 — the 12:58 evidence was tag-equivalent; the verdict stands as stated.
+1. ~~**Answered from the wrong tree.** I cited READMEs from the local go-cqrs-lite working tree (HEAD today) while webphone consumes pinned v4.12.0 — without checking drift. If local is ahead of the pin (likely, given v5-boundary ADRs are visible in the local tree), parts of my answer describe capabilities/deprecations webphone cannot see. That's exactly the "verify external claims before encoding" failure mode, applied inbound.~~ resolved 2026-09-30 (closure train): drift CHECKED — the go-cqrs-lite system module README byte-identical since `system/v4.10.0`; the go-cqrs-lite metaengine module README differs by one SSE-signature example fix since `metaengine/v4.15.0`; webphone's actual pin set (go.mod:44-50) = command@v4.12.0, dispatcher@v4.5.0, event@v4.12.0, id@v4.6.1, metadata@v4.7.1, query@v4.9.0, record@v4.6.0 — the 12:58 evidence was tag-equivalent; the verdict stands as stated.
 2. ~~**Inference presented as fact.** "A `system.New` root would fight that plan [the pinned middleware chain]" — plausible reasoning from a README, stated as certainty. I never opened `system.go`'s composition surface. The verdict's conclusion is probably still right (the deep-dive ruled independently), but the argument chain had one unverified link.~~ resolved + claim REFUTED 2026-09-30: source read of `system/constructor.go` `New()` (constructor.go:26) shows it composes the event-sourcing DOMAIN runtime — dispatchers, engines, event stores, projections, buses — and never touches `http.Handler` wiring at all. It would not "fight" the middleware chain; the honest non-adoption reason is that webphone has NO event-sourced state for `system.New` to compose. Conclusion (non-adoption) unchanged; the argument is now source-grounded.
 3. ~~**Missed the intent read.** "Why are we not using X _yet_?" is a classic adoption-prompt phrasing. I answered and stopped. The cost: one round-trip of latency if the user actually wanted a plan. Now asked as g-Q1.~~ resolved 2026-09-30: the 13:14 pareto plan (`9772ce0`) closed it as curiosity→wontfix (assumption A1, overridable at the owner sitting); the owner's subsequent full-execution GO covered the post-review queue with NO adoption mandate. Revisit trigger recorded in ROADMAP (event-sourced state or a second Go binary).
 

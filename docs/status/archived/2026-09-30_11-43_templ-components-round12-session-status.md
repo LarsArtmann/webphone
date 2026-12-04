@@ -16,6 +16,8 @@ skill's HTML default — one-off, not propagated into the skill.
 
 ## Stat summary
 
+<!-- check-rows:ledger -->
+
 | Category          | Count | Notes                                                                       |
 | ----------------- | ----- | --------------------------------------------------------------------------- |
 | a) FULLY DONE     | 6     | all four library asks + guards + webphone verification                      |

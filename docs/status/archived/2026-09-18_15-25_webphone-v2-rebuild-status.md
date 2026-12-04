@@ -1,5 +1,7 @@
 # Status Report: WebPhone v2.0 Unified-Communications Rebuild
 
+> ARCHIVED 2026-09-19 (retro-banner 2026-12-04, docs-health v11 sweep): closed history — archived snapshot of "Status Report: WebPhone v2.0 Unified-Communications Rebuild"; per-item verdicts inline where evidence was found. 3 numbered item(s) still carry no verdict (unverified on 2026-12-04 — treat as closed history; re-open only with new evidence).
+
 **Date:** 2026-09-18 15:25
 **Scope:** This session — the full rebuild of the static SIP.js softphone
 into a Go unified-communications application (phone + SMS/MMS + fax +
@@ -21,7 +23,7 @@ everything" mandate with Go + templ-components + cqrs-htmx.
   tailwind guide), and the how-to-golang / buildflow / samber-do skill
   references before writing a line of code.
 - Pareto plan committed as a self-contained HTML report with a D2 execution
-  graph (`docs/planning/2026-09-18_08-31_webphone-uc-rebuild.html`).
+  graph (`docs/planning/archived/2026-09-18_08-31_webphone-uc-rebuild.html`).
 - **Architecture decision, documented:** Go service on cqrs-htmx root
   (embedded HTMX, CSRF, SSE broadcaster) + templ-components Base +
   go-sse per-extension hubs + SQLite (modernc, pure Go). **Rejected**
@@ -174,7 +176,7 @@ all green). The honest list of session mishaps:
 1. ~~Publish `thread` SSE events on message changes so open transcripts
    update live (and wire `VoicemailChanged` on webhook arrival).~~ done (16:21 report, §a SSE liveness)
 2. ~~Return the open thread view after a new-conversation send (better UX
-   than dropping to the list).~~ → ROADMAP (open question: new-conversation UX)
+   than dropping to the list).~~ → resolved — routed to ROADMAP § Harvested raw ideas (2026-09-19 docs-health sweep)
 3. ~~Dedicated `http.Client` (timeout, keep-alive) for the pbx proxy +
    client.~~ done (16:21 report)
 4. ~~Proxy + SSE handler tests.~~ done (16:21 report)
@@ -185,7 +187,7 @@ all green). The honest list of session mishaps:
 8. ~~Document the `__` env convention + full config reference in README.~~ done (16:21 docs overhaul)
 9. ~~aarch64 check in CI (`--all-systems`).~~ done as a local verification (16:21 report); a CI gate does not exist (no .github/workflows) — see ROADMAP browser-gate/CI ideas
 10. ~~Consider extracting the "HTMX tabs + island + session" shell into a
-    reusable pattern doc — it's the third LarsArtmann app with this shape.~~ → ROADMAP (raw ideas)
+    reusable pattern doc — it's the third LarsArtmann app with this shape.~~ → resolved — routed to ROADMAP § Harvested raw ideas (2026-09-19 docs-health sweep)
 
 ## f) Top things to get done next (impact-sorted)
 

@@ -1,5 +1,7 @@
 # Status Report — T14/T15/T16/T20 executed: owner decisions recorded, sanitization aligned, own-number identity shipped
 
+> ARCHIVED 2026-09-22 (retro-banner 2026-12-04, docs-health v11 sweep): closed history — archived snapshot of "Status Report — T14/T15/T16/T20 executed: owner decisions recorded, sanitization aligned, "; per-item verdicts inline where evidence was found. 3 numbered item(s) still carry no verdict (unverified on 2026-12-04 — treat as closed history; re-open only with new evidence).
+
 **Written:** 2026-09-20 11:39 CEST
 **Session scope:** the four pasted TODO rows (island sanitization, own-number
 visibility, owner decisions, standing watches) — mapped to the 10:14 SUPERB

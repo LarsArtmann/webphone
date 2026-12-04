@@ -1,5 +1,7 @@
 # UI Redesign — Verification & Polish Session (continuation)
 
+> ARCHIVED 2026-09-22 (retro-banner 2026-12-04, docs-health v11 sweep): closed history — archived snapshot of "UI Redesign — Verification & Polish Session (continuation)"; per-item verdicts inline where evidence was found. Every gated item carries a verdict.
+
 **When:** 2026-09-20 13:22 CEST
 **Scope:** This session continues the screenshot-driven UI redesign reported in
 `2026-09-20_12-14_ui-redesign-screenshot-review.md`. That report covered the

@@ -1,5 +1,7 @@
 # UI Redesign — Screenshot-Driven Review of pbx.artmann.tech (2026-09-20 12:14 CEST)
 
+> ARCHIVED 2026-09-22 (retro-banner 2026-12-04, docs-health v11 sweep): closed history — archived snapshot of "UI Redesign — Screenshot-Driven Review of pbx.artmann.tech (2026-09-20 12:14 CEST)"; per-item verdicts inline where evidence was found. Every gated item carries a verdict.
+
 Session scope: the user asked why https://pbx.artmann.tech/ is "still so fucking
 ugly" and demanded ACTUAL screenshots, a diagnosis, a fix, and verified
 re-screenshots. Helper: /home/lars/projects/vision-review-agent (CDP plumbing).

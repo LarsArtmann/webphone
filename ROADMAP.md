@@ -257,7 +257,7 @@ the stack browser E2E passed on the bumped tree. What remains:
   the file 2026-10-14, SUPERB train E2 — the declarative trains made
   its vocabulary load-bearing in code).
 - Should coverage have **teeth**? (routed 2026-11-06 from the
-  `docs/status/2026-09-18_16-52_tests-and-architecture-status.html` report,
+  `docs/status/archived/2026-09-18_16-52_tests-and-architecture-status.html` report,
   whose §f obligations were harvested in its own session and whose one open
   question was never homed.) The BuildFlow gate passes at ANY coverage level
   today. Options: enforce a floor (e.g. fail below 50% hand-written union

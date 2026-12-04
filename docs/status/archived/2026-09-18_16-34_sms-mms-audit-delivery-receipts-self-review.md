@@ -1,5 +1,7 @@
 # SMS/MMS Audit, Delivery Receipts, and Brutal Self-Review
 
+> ARCHIVED 2026-09-19 (retro-banner 2026-12-04, docs-health v11 sweep): closed history — archived snapshot of "SMS/MMS Audit, Delivery Receipts, and Brutal Self-Review"; per-item verdicts inline where evidence was found. 12 numbered item(s) still carry no verdict (unverified on 2026-12-04 — treat as closed history; re-open only with new evidence).
+
 Point-in-time snapshot: 2026-09-18 16:34 CEST. Scope: this session only
 (the "How are we doing on SMS/MMS?" question and the work it produced).
 No fresh research beyond what was read and verified in-session.
@@ -44,7 +46,7 @@ No fresh research beyond what was read and verified in-session.
 - ~~FEATURES wording on delivery receipts: I marked it FULLY_FUNCTIONAL,
   but loopback-mode messages can never reach `delivered` (loopback marks
   `sent` and stops). True only for webhook providers that implement the
-  callback. The row needs a caveat, or loopback needs a decision (see g2).~~ — caveat added to FEATURES 2026-09-19; loopback semantics → ROADMAP open questions (g2).
+  callback. The row needs a caveat, or loopback needs a decision (see g2).~~ → done 2026-09-19 — caveat in FEATURES delivery-receipts row (FEATURES.md:50, added ba2dd54e); loopback routed to ROADMAP § Open questions (ROADMAP.md:322)
 - ~~README "Bridging FreeSWITCH" example still says "or a message-status
   hook with that id" — I updated the hooks block but left this sentence
   vague instead of naming `/hooks/message/status`.~~ — fixed 2026-09-19: the example now names `/hooks/fax/status` / `/hooks/message/status`.
@@ -85,9 +87,9 @@ close. Two honest dents, neither fatal:
 2. ~~**Sibling-hook asymmetry (small split brains):** empty `provider_ref`
    → messages 400, faxes 404. Failure detail → faxes persist error text,
    messages only log it. Deliberate hardening on one side, drift on the
-   other; pick one contract per pair and align.~~ → TODO_LIST (`hookFaxStatus` row covers both the mapping split and empty-ref alignment); message failure-detail persistence → ROADMAP.
+   other; pick one contract per pair and align.~~ → done — hooks aligned: one shared contract (empty ref 400, unknown ref 404) in internal/server/hooks/webhooks.go:341; message failure text persisted (internal/messaging/service.go:384)
 3. ~~**Delivered vs. sent look identical** (`wp-status-sent` class serves
-   both).~~ → TODO_LIST (distinct delivered style).
+   both).~~ → done 2026-09-19 — distinct style shipped: delivered renders wp-status-delivered with its own check + label (internal/web/views/messages.templ:779), sent stays wp-status-sent (:777)
 4. **Prove receipts with the real binary.** — still open as written (cheap loopback curl; superseded in value by the in-repo smoke-suite TODO row).
 5. ~~**Test rigor:** run `-race` locally for the webhook paths~~ done (17:46 session: full suite green under `-race`); ~~assert the SSE event, not just the re-rendered partial~~ → ROADMAP.
 6. ~~**FEATURES caveat** for delivery receipts under loopback mode (see g2).~~ done 2026-09-19.

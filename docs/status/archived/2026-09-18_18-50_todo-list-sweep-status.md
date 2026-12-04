@@ -1,5 +1,7 @@
 # Status Report: WebPhone TODO_LIST Sweep (23 items, High → Low)
 
+> ARCHIVED 2026-09-19 (retro-banner 2026-12-04, docs-health v11 sweep): closed history — archived snapshot of "Status Report: WebPhone TODO_LIST Sweep (23 items, High → Low)"; per-item verdicts inline where evidence was found. 7 numbered item(s) still carry no verdict (unverified on 2026-12-04 — treat as closed history; re-open only with new evidence).
+
 **Date:** 2026-09-18 18:50
 **Scope:** This session only. One mandate: work the TODO_LIST top-down —
 READ, UNDERSTAND, RESEARCH, REFLECT, then execute and verify one task at
@@ -231,16 +233,16 @@ The honest mishap list:
 
 ## e) WHAT WE SHOULD IMPROVE! 🛠️
 
-1. ~~Nav labels don't switch language until a full page load~~ → TODO_LIST (nav-language row)
-2. ~~An SSE `thread` push resets an open transcript to page 0~~ → TODO_LIST (live-polish row)
+1. ~~Nav labels don't switch language until a full page load~~ done at `07330a4b`
+2. ~~An SSE `thread` push resets an open transcript to page 0~~ done at `07330a4b`
 3. ~~NixOS module has no runtime test~~ done (stack `telephony-webphone` NixOS VM test, 06:42 #15)
 4. Hooks rate limit is per-IP — improved: now `httputil.KeyedRateLimiter` (same per-host semantics, computed Retry-After); per-secret buckets remain the documented upgrade path (ROADMAP)
 5. countUnread TTL (5 s) is a deliberate staleness window — documented contract; unchanged.
-6. ~~Shortcut discoverability: A/H/M/P/Esc have no visible affordance~~ → ROADMAP (UX polish)
+6. ~~Shortcut discoverability: A/H/M/P/Esc have no visible affordance~~ → done 2026-10-15 — shipped in v2.9.0: Ctrl/Cmd-K command palette + "?" shortcut help + Settings cheat-sheet expose the shell's actions (CHANGELOG.md:2994, §[2.9.0] 2026-10-15; FEATURES.md:177 row FULLY_FUNCTIONAL)
 7. ~~German coverage boundary is undocumented for users~~ done (AGENTS.md language policy + FEATURES i18n row say validation reasons stay English)
 8. ~~`server_test.go` remainder (sse/proxy/session) should complete
    the split + dedupe the twin helpers~~ done (06:42 #5)
-9. ~~The smoke suite still lives in `/tmp`~~ → TODO_LIST (recreate in-repo; /tmp copy lost)
+9. ~~The smoke suite still lives in `/tmp`~~ done at `d125ceb8`
 10. ~~`RateLimit` defaults are code constants~~ **Won't implement for now —** no operator demand; revisit on request
 
 ## f) Top things to get done next (impact-sorted)
@@ -270,10 +272,10 @@ The honest mishap list:
 18. ~~German strings for service validation reasons (if g3 answers
     "keys").~~ **Won't implement —** policy: English, operator-facing (AGENTS.md)
 19. Voicemail nudge content-hash guard (prior finding, cheap). → ROADMAP
-20. ~~Smoke suite moved into the repo (prior finding).~~ → TODO_LIST
+20. ~~Smoke suite moved into the repo (prior finding).~~ done at `d125ceb8`
 21. `/events` endpoint Go test (prior finding). — partially closed (stream + rate-limit tests); 401/heartbeat → ROADMAP
 22. ~~Nav badges live-update (prior finding, now easier with the unread
-    cache + hubs lang plumbing as the pattern).~~ → PARKED (OOB verdict)
+    cache + hubs lang plumbing as the pattern).~~ Won't implement for now — parked by the OOB spike verdict (`docs/reviews/archived/2026-09-18_oob-badge-spike-verdict.md`; the badge already refreshes via TTL cache + drop-on-mutation invalidation)
 23. aarch64 runtime note for the module (StateDirectory/hardening on
     aarch64 — build-only verified today). — still build-only → TODO_LIST (aarch64 re-verify row)
 

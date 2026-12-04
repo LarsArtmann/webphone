@@ -1,5 +1,7 @@
 # Status Report — Executing the SUPERB Prod-Recovery & Hardening Plan
 
+> ARCHIVED 2026-09-22 (retro-banner 2026-12-04, docs-health v11 sweep): closed history — archived snapshot of "Status Report — Executing the SUPERB Prod-Recovery & Hardening Plan"; per-item verdicts inline where evidence was found. 3 numbered item(s) still carry no verdict (unverified on 2026-12-04 — treat as closed history; re-open only with new evidence).
+
 **Date:** 2026-09-19 17:06 (CEST)
 **Session scope:** execution of
 `docs/planning/2026-09-19_15-37_SUPERB-prod-recovery-and-hardening-plan.md`

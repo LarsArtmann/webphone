@@ -1,5 +1,7 @@
 # Status Report — art-dupl `-t 2` Re-run: Accepts-Only Re-attribution + Registry ONE-Home Consolidation
 
+> ARCHIVED 2026-10-01 (retro-banner 2026-12-04, docs-health v11 sweep): closed history — archived snapshot of "Status Report — art-dupl `-t 2` Re-run: Accepts-Only Re-attribution + Registry ONE-Home Co"; per-item verdicts inline where evidence was found. Every gated item carries a verdict.
+
 <!-- check-rows:ledger -->
 
 |                              |                                                                                                                                                                                                                                                                                       |

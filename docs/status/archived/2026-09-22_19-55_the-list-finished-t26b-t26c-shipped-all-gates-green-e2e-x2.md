@@ -110,7 +110,7 @@ the train.
 1. ~~v2.6.0 fold decision + release train (TODO row 1): [Unreleased]
    holds three coherent themes; every precondition I could satisfy is
    green (E2E ×2, aarch64, gates).~~ done (folded + signed tag
-   `807ca0c` pushed 2026-09-23) Then stack re-pin + pbx-artmann
+   tag v2.6.0 (commit `b162e22`) pushed 2026-09-23) Then stack re-pin + pbx-artmann
    relock #4 per docs/release-runbook.md. ← release-TAIL row
 2. Deploy + post-deploy smoke (owner terminal; command in TODO row 2). ← open
 3. T26b STACK half: coturn `static-auth-secret` sharing webphone's
@@ -121,8 +121,8 @@ the train.
 ## g) Owner questions (carried from 18:46, still open)
 
 1. ~~**v2.6.0 fold timing** — fold the three [Unreleased] themes and cut
-   now (everything is green), or hold for more?~~ answered by execution
-   (folded + tagged `807ca0c`, 2026-09-23) The plan is complete;
+   now (everything is green), or hold for more?~~ done at `b162e22`
+   (folded + tagged v2.6.0 (commit `b162e22`), 2026-09-23) The plan is complete;
    every day unreleased is a day prod serves v2.4.0.
 2. **Deploy cadence** — deploy the v2.5.0 chain that pbx-artmann
    already locked, or wait for v2.6.0 and deploy once? ← moot — deploy

@@ -1,5 +1,7 @@
 # Status Report — Strict-CSP Console Errors Fixed
 
+> ARCHIVED 2026-09-19 (retro-banner 2026-12-04, docs-health v11 sweep): closed history — archived snapshot of "Status Report — Strict-CSP Console Errors Fixed"; per-item verdicts inline where evidence was found. 29 numbered item(s) still carry no verdict (unverified on 2026-12-04 — treat as closed history; re-open only with new evidence).
+
 - **Timestamp:** 2026-09-18 22:08 CEST
 - **Session scope:** User pasted four browser-console errors from the
   deployed site (`pbx.artmann.tech` vhost). Root-cause, fix, verify, and
@@ -10,6 +12,8 @@
   real-browser re-verification are still open.
 
 The four reported errors and their dispositions:
+
+<!-- check-rows:ledger -->
 
 | # | Console error                                                                               | Cause found                                                                                                                                                                                                        | Disposition                                                                  |
 | - | ------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------- |
@@ -111,7 +115,7 @@ The four reported errors and their dispositions:
 
 1. **Upstream templ-components fix** — add a ThemeScript opt-out knob
    (zero-value = current behavior for backward compat), release, bump
-   here, then drop the CSP hash + the two `!important`s. — standing watch item (AGENTS.md CSP bullet); upstream knob as of v1.18.0 still absent.
+   here, then drop the CSP hash + the two `!important` declarations. — standing watch item (AGENTS.md CSP bullet); upstream knob as of v1.18.0 still absent.
 2. ~~**Stack-side browser E2E re-run** (mandated by AGENTS.md for markup
    changes; lives in nix-international-telephony, needs stack/PBX env).~~ done at `00f13fe` (green 06:42 report §a.14)
 3. **A browser-console cleanliness gate** — nothing in this repo's
@@ -231,7 +235,7 @@ Tier 1 — verify this fix (highest impact, small effort):
    confirm forced themes still win (the `!important` guard). → ROADMAP (browser-level gates)
 4. ~~Real-browser regression pass on the deferred htmx: nav tab swaps,
    SSE-driven transcript/fax/voicemail updates, composer POSTs.~~ done at `00f13fe` (E2E exercised the island + registration flows against the new head)
-5. ~~Add `"data-reload"` to TestStaticAssetsServe's shell.js assertion.~~ → TODO_LIST (contract-pinning tests row)
+5. ~~Add `"data-reload"` to TestStaticAssetsServe's shell.js assertion.~~ done at `e2f3f051`
 6. ~~Read island/style.css in full; settle whether the island honors
    `data-theme` (app.css comment says BOTH stylesheets — verify or fix
    the comment/code).~~ verified 2026-09-19: island/style.css has NO `data-theme` rules — app.css re-declares the island token variable names under `:root[data-theme=…]` blocks (app.css:31–60), so forced themes cascade; the comment is truthful.
@@ -246,11 +250,11 @@ Tier 2 — close the gate hole that let this ship:
    assert zero console errors/warnings; wire into buildflow or CI. → ROADMAP (browser-level gates)
 10. ~~Extend the served-page contract test to assert ORDER: htmx-config
     meta strictly before the htmx script tag (presence is tested;
-    order is what makes it work).~~ → TODO_LIST (contract-pinning tests row)
+    order is what makes it work).~~ done at `e2f3f051`
 11. Golden-file the CSP hash so a dependency bump produces a
     one-line deliberate diff instead of a test failure to interpret. → ROADMAP (CSP polish)
 12. ~~Add an error-path render test: exercise ErrorPanel markup (data-
-    reload button present, no inline handler) via a failing action.~~ → ROADMAP (testing long tail)
+    reload button present, no inline handler) via a failing action.~~ → done 2026-09-24 — internal/web/views/panels_test.go:51-92 renders every panel with a failing Error and pins the byte-exact escaped .wp-error banner (the htmx 4xx/5xx swap target); internal/server/contract_test.go:115 pins the data-reload reload path
 13. ~~Sweep the 4 `lo.SliceToMap` warnings as a policy decision: adopt
     samber/lo repo-wide, or document the loop idiom as a skip.~~ decided: keep the loop idiom (no `samber/lo`; see §b.4)
 14. Keep `TestServedPageSatisfiesStrictCSP` fast/stable (it renders
@@ -259,14 +263,14 @@ Tier 2 — close the gate hole that let this ship:
     (document-order guard) in the same contract test. → TODO_LIST (contract-pinning tests row)
 16. ~~Add the island's greppable-contract strings (dtmf-relay,
     reconnect watchdog, etc.) to a served-asset test so AGENTS.md's
-    "survive by construction" claim is actually enforced in Go tests.~~ → ROADMAP (testing long tail; DOM contract already pins the ids)
+    "survive by construction" claim is actually enforced in Go tests.~~ → resolved — routed to ROADMAP § cqrs-htmx adoption long tail
 
 Tier 3 — upstream + docs:
 
 17. Check out templ-components locally; implement the ThemeScript
     opt-out knob (zero value = current behavior) with tests. — standing watch item (needs owner authorization for an upstream release)
 18. Release templ-components (needs authorization), bump webphone,
-    then delete the CSP hash, the two `!important`s, and the AGENTS.md
+    then delete the CSP hash, the two `!important` declarations, and the AGENTS.md
     trio note together (the documented removal set). — standing (rides on 17)
 19. ~~Harvest this report into TODO_LIST.md (docs-health HARVEST) —
     Tier 1–3 items are actionable now, the rest routes to ROADMAP.~~ done (2026-09-19 sweep)
@@ -300,7 +304,7 @@ Tier 5 — small polish noticed in passing:
 
 31. ~~Verify the `Nonce` field (still `""`) in Shell's PageProps is worth
     keeping now that the hash approach is chosen — drop it or comment
-    why it stays.~~ minor; the hash approach is two-way-tested — leaving as-is
+    why it stays.~~ Won't implement — verified minor; the hash approach is two-way-tested, the field stays — leaving as-is
 32. Consider naming the CSP hash constant (e.g. `themeScriptHash`) and
     building `contentSecurityPolicy` from it — self-documenting const. → ROADMAP (CSP polish)
 33. The error panel's reload keeps the island-unload behavior of the

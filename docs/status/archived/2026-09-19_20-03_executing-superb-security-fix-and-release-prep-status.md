@@ -1,5 +1,7 @@
 # Status: executing the SUPERB hardening plan (continued) — 2026-09-19 20:03 CEST
 
+> ARCHIVED 2026-09-22 (retro-banner 2026-12-04, docs-health v11 sweep): closed history — archived snapshot of "Status: executing the SUPERB hardening plan (continued) — 2026-09-19 20:03 CEST"; per-item verdicts inline where evidence was found. 3 numbered item(s) still carry no verdict (unverified on 2026-12-04 — treat as closed history; re-open only with new evidence).
+
 Session continuation of
 `2026-09-19_15-37_SUPERB-prod-recovery-and-hardening-plan.md`
 execution (earlier snapshot: `2026-09-19_17-06_executing-superb-hardening-plan-status.md`).

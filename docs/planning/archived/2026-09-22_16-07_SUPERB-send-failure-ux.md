@@ -1,5 +1,7 @@
 # SUPERB: Send-failure UX hardening (2026-09-22)
 
+> ARCHIVED 2026-10-01 (retro-banner 2026-12-04, docs-health v11 sweep): closed history — archived snapshot of "SUPERB: Send-failure UX hardening (2026-09-22)"; per-item verdicts inline where evidence was found. Every gated item carries a verdict.
+
 Train owner: agent session, 2026-09-22 16:07. Trigger: live
 self-send test on pbx.artmann.tech (Telnyx HTTP 400, error 40310,
 "Source and destination cannot be the same number: +17287289311")

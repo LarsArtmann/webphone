@@ -155,10 +155,10 @@ closing report), including the mistakes, told straight.
 
 ## f) NEXT UP TO 50 (prioritized)
 
-1. Fix the stale plan-log "Run 7 in flight" line (one edit).
+~~1. Fix the stale plan-log "Run 7 in flight" line (one edit).~~ → done 2026-12-04 — the plan log now records run 7 ×2 green (`docs/planning/archived/2026-09-22_12-02_SUPERB-20-year-durability.md`)
 2. ~~Fix CHANGELOG `[Unreleased]` compare link → v2.5.0.~~ done (fixed by the 711fff5 fold (Unreleased compare now v2.6.0...HEAD))
 3. ~~OWNER: confirm the pma daemon is healthy again (it auto-committed~~ done (daemon recovered; pushes verified since)
-   ~~at 20:19) or restart it.~~
+~~at 20:19) or restart it.~~
 4. ~~OWNER: v2.6.0 fold decision → `scripts/release.sh` (signs tags).~~ done (folded + tagged 807ca0c, 2026-09-23)
 5. Push the signed tag; GitHub release object for v2.6.0.
 6. Stack re-pin to the released webphone; stack gates re-run.
@@ -167,18 +167,18 @@ closing report), including the mistakes, told straight.
 9. OWNER terminal: deploy (`nixos-rebuild test` → smoke → `switch`).
 10. Post-deploy: rejection-banner check with a real extension session.
 11. T26b stack half: coturn `static-auth-secret` = webphone
-    `turn_rest.secret`; E2E TURN-rest scenario in the VM.
+`turn_rest.secret`; E2E TURN-rest scenario in the VM.
 12. Browser E2E for the export download (zip lands, guard offline).
 13. Export rate limiting (reuse the keyed limiter pattern).
 14. Export blobs decision (see question 3) + optional inclusion.
 15. Stack repo: treefmt/format check over my browser-e2e.py edits.
 16. ~~Re-baseline the E2E budget (198/237s actual vs 445s documented).~~ done (data recorded (198/237 + 384/373 datapoints; 445s budget stands))
 17. Keep transfer_dbg armed for the next channel-count flake; if it
-    recurs twice, root-cause it properly.
+recurs twice, root-cause it properly.
 18. erraudit seam conversion: config.go (22 findings) → errorfamily.
 19. erraudit seam conversion: store/messages.go (20).
 20. erraudit seam conversion: pbx/client.go (8) or document crm-style
-    chokepoint divergence.
+chokepoint divergence.
 21. Re-measure tier-2 after conversions; confirm it shrinks from 113.
 22. FOUC screenshot pair (mechanism → evidence for the preload).
 23. German-native review of new copy (export + turn rows + specs).
@@ -200,21 +200,21 @@ closing report), including the mistakes, told straight.
 39. ~~Dedup contract pins: listRows error-shape test.~~ done (TestListRowsErrorShapes, 21:12)
 40. ~~Dedup contract pins: requireMultipartTo 422 test.~~ done (TestRequireMultipartToAnswersPerTab422, 21:12)
 41. ~~Dedup contract pins: pbx.do() disabled short-circuit + owner~~ done (TestNilClientReturnsErrDisabled + ListThreads subtest, 21:12)
-    ~~scoping over the new helper path.~~
+~~scoping over the new helper path.~~
 42. OpenAPI: document `/api/export` (spec-vs-handler test).
 43. Metrics: export/download counters (aggregate-only).
 44. devShell: add codespell + shellcheck (kill nix-run fallback).
 45. buildflow binary is 57h stale — `buildflow upgrade` + rerun.
 46. AGENTS: add the verify-the-run-happened E2E ritual + the
-    vm.runInThisContext island-test pattern.
+vm.runInThisContext island-test pattern.
 47. docs/lessons.md: phantom-run-7 + import-cache war stories.
 48. ~~ROADMAP harvest of tonight's verdicts (export manifest decision,~~ done (2026-09-22 evening + 2026-09-23 sweeps)
-    ~~TURN seam, daemon stall).~~
+~~TURN seam, daemon stall).~~
 49. Watch: sip.js 0.22 / templ-components v1.20.x quarterly re-check
-    (due 2026-12-20; ThemeScript knob shipped — keep the adoption
-    table honest).
+(due 2026-12-20; ThemeScript knob shipped — keep the adoption
+table honest).
 50. Consider `nix flake check --all-systems` coverage for aarch64
-    checks in CI-adjacent ritual.
+checks in CI-adjacent ritual.
 
 ## g) QUESTIONS (cannot figure these out myself)
 

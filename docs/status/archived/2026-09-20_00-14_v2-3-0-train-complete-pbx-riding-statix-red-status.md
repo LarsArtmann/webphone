@@ -1,5 +1,7 @@
 # Status — v2.3.0 train complete, pbx-artmann riding it, one statix gate red
 
+> ARCHIVED 2026-09-22 (retro-banner 2026-12-04, docs-health v11 sweep): closed history — archived snapshot of "Status — v2.3.0 train complete, pbx-artmann riding it, one statix gate red"; per-item verdicts inline where evidence was found. 9 numbered item(s) still carry no verdict (unverified on 2026-12-04 — treat as closed history; re-open only with new evidence).
+
 **Written:** 2026-09-20 00:14 CEST · **Scope:** continuation after the
 23:43 report — closing out the release train and the TODO_LIST tail.
 Point-in-time snapshot; annotate, never rewrite.

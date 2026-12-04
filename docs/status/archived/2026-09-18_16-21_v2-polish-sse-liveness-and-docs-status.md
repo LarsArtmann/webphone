@@ -1,5 +1,7 @@
 # Status Report: WebPhone v2.0 — SSE Liveness, Proxy Hardening, Docs Overhaul
 
+> ARCHIVED 2026-09-19 (retro-banner 2026-12-04, docs-health v11 sweep): closed history — archived snapshot of "Status Report: WebPhone v2.0 — SSE Liveness, Proxy Hardening, Docs Overhaul"; per-item verdicts inline where evidence was found. 24 numbered item(s) still carry no verdict (unverified on 2026-12-04 — treat as closed history; re-open only with new evidence).
+
 **Date:** 2026-09-18 16:21
 **Scope:** This session only (~16:00–16:21). It closed the named gaps
 from `docs/status/2026-09-18_15-25_webphone-v2-rebuild-status.md`
@@ -178,11 +180,11 @@ mishap list:
 1. ~~Nav badges don't live-update (unread messages, new voicemail):
    they render with the shell only. SSE events never touch them. New
    finding this session — now documented, needs a decision (badge swap
-   target vs badge-refresh endpoint).~~ → PARKED by verdict (docs/reviews/2026-09-18_oob-badge-spike-verdict.md)
-2. ~~Live transcripts don't mark threads read:~~ → TODO_LIST (live-polish row)
-3. ~~`connectLiveUpdates` assumes `window.htmx` exists~~ → ROADMAP (raw ideas)
+   target vs badge-refresh endpoint).~~ → PARKED by verdict (decided — `docs/reviews/archived/2026-09-18_oob-badge-spike-verdict.md`; carried by ROADMAP § cqrs-htmx adoption long tail)
+2. ~~Live transcripts don't mark threads read:~~ → done 2026-09-19 — explicit read endpoint marks the open thread read after an SSE swap (TestNavPartialAndLiveMarkRead, internal/server/messages_test.go:100)
+3. ~~`connectLiveUpdates` assumes `window.htmx` exists~~ → done — fixed: the call is guarded, `if (window.htmx) window.htmx.process(root)` (internal/web/assets/island/app/session.js:131)
 4. `/events` endpoint lacks a Go test — partially closed (stream-shape + rate-limit tests exist: `sse_test.go`, `ratelimit_test.go`); dedicated anonymous-401/heartbeat tests → ROADMAP
-5. ~~The smoke suite is ephemeral (`/tmp/webphone-smoke.py`)~~ → TODO_LIST (recreate in-repo; the /tmp copy is gone)
+5. ~~The smoke suite is ephemeral (`/tmp/webphone-smoke.py`)~~ → done 2026-09-19 — recreated in-repo as `scripts/webphone-smoke.py` (added in d125ceb8); still tracked today
 6. No browser-level test of tab SSE behavior anywhere → ROADMAP (browser-level gates)
 7. ~~Voicemail nudge fires on every successful island poll~~ → ROADMAP (raw ideas: content-hash guard)
 8. ~~README `nix run github:LarsArtmann/webphone` is shape-verified
@@ -200,7 +202,7 @@ mishap list:
 6. ~~Login rate limiting on `/api/session` (and hooks beyond the secret).~~ done (18:50 #4; now `httputil.KeyedRateLimiter`)
 7. ~~SMS delivery-receipt webhook (`provider_ref` column already exists).~~ done (16:34 session)
 8. `/events` Go tests: anonymous 401, heartbeat, cross-extension isolation. → ROADMAP (stream-shape + rate-limit tests exist)
-9. ~~Promote the 14-check smoke suite into the repo (script or Go integration test).~~ → TODO_LIST (the /tmp copy is gone)
+9. ~~Promote the 14-check smoke suite into the repo (script or Go integration test).~~ → done 2026-09-19 — promoted into the repo as `scripts/webphone-smoke.py` (added d125ceb8), grown well past 14 checks since
 10. ~~Session persistence decision (SQLite sessions vs documented in-memory + security note).~~ decided: in-memory by design (FEATURES WORTH_CONSIDERING)
 11. Browser E2E for tab SSE behavior (chromium in CI). → ROADMAP (browser-level gates)
 12. Harden `connectLiveUpdates` (retry until `htmx` is present). → ROADMAP
@@ -221,27 +223,27 @@ mishap list:
 27. ~~Idempotency keys on `/hooks/message` (dedupe provider retries).~~ done at `232795e` (`hooksIdem`, replay → 202)
 28. Attachment MIME sniffing server-side (don't trust declared type). → ROADMAP
 29. ~~Structured request logging (slog middleware) for operators.~~ done at `fa3bafd` (`cqrshtmx.RequestLoggingSlog`)
-30. Metrics endpoint (or JSON mode on /healthz). → ROADMAP
-31. ~~Shared i18n dictionary guard between island and tabs (prevent two drifting dictionaries).~~ done (18:50 #14: dictionary-sync test)
-32. Accessibility pass on tabs (focus order after HTMX swap, aria-live on SSE regions). → ROADMAP
-33. Draft persistence for composers (localStorage) — complements swap-safety. → ROADMAP
-34. Image attachment thumbnails inline in bubbles (link-only today). → ROADMAP
-35. Fax cover-page templating. → ROADMAP **→ ROADMAP § Composer/UX raw ideas — fax cover pages**
-36. SQLite backup/restore runbook (`.backup` procedure documented or exposed). → ROADMAP
-37. Per-extension data export (messages + faxes dump). → ROADMAP
-38. Multiple-tab glare warning (two tabs registering one extension). → ROADMAP
-39. ~~SSE connection-loss banner (the ext already retries with backoff).~~ done at `91d018c` (`#wp-sse-live` liveness pill)
-40. Webhook payload versioning header (`X-Webphone-Event-Version`). → ROADMAP
-41. Timezone-aware timestamp rendering (server-local today). → ROADMAP
-42. Server-side PDF page counting when the provider omits pages. → ROADMAP
-43. ~~Bridge the SSE voicemail nudge to the island's own badge refresh (one event, two consumers).~~ done (16:21 report: nudge wired into deletes + island polls)
-44. CSP nonce mode option for stricter deployments. → ROADMAP
-45. ~~Rate-limit response headers on hooks (transparency for providers).~~ done (computed `Retry-After`, `httputil.KeyedRateLimiter`)
-46. ~~Dependabot/buildflow update cadence as new deps land over time.~~ done (dependabot config generated during the rebuild; buildflow owns updates)
-47. ~~`docs/status` pruning policy (archive cadence for old reports).~~ done (2026-09-19 docs-health sweep: fully-resolved reports annotated inline and moved to `docs/status/archived/`)
-48. CONTRIBUTING: document the dev smoke loop once (9) lands. — pending the smoke-suite row in TODO_LIST
-49. Consider the `besteffort` helper if the 29 `//nolint:erraudit` sites ever feel noisy (deliberately untouched). — deliberate skip, unchanged
-50. Reusable pattern doc: "HTMX tabs + island + session shell" (third LarsArtmann app with this shape). → ROADMAP
+    ~~30. Metrics endpoint (or JSON mode on /healthz). → ROADMAP~~ → done 2026-09-23 — `/metrics` shipped (plan T26a): CHANGELOG v2.6.0 entry, ROADMAP "metrics endpoint (SHIPPED — `/metrics`, T26a)", FEATURES row FULLY_FUNCTIONAL; code at `internal/server/platform/metrics.go`
+30. ~~Shared i18n dictionary guard between island and tabs (prevent two drifting dictionaries).~~ done (18:50 #14: dictionary-sync test)
+31. Accessibility pass on tabs (focus order after HTMX swap, aria-live on SSE regions). → ROADMAP
+32. Draft persistence for composers (localStorage) — complements swap-safety. → ROADMAP
+33. Image attachment thumbnails inline in bubbles (link-only today). → ROADMAP
+34. Fax cover-page templating. → ROADMAP **→ ROADMAP § Composer/UX raw ideas — fax cover pages**
+35. SQLite backup/restore runbook (`.backup` procedure documented or exposed). → ROADMAP
+36. Per-extension data export (messages + faxes dump). → ROADMAP
+37. Multiple-tab glare warning (two tabs registering one extension). → ROADMAP
+38. ~~SSE connection-loss banner (the ext already retries with backoff).~~ done at `91d018c` (`#wp-sse-live` liveness pill)
+39. Webhook payload versioning header (`X-Webphone-Event-Version`). → ROADMAP
+40. Timezone-aware timestamp rendering (server-local today). → ROADMAP
+41. Server-side PDF page counting when the provider omits pages. → ROADMAP
+42. ~~Bridge the SSE voicemail nudge to the island's own badge refresh (one event, two consumers).~~ done (16:21 report: nudge wired into deletes + island polls)
+43. CSP nonce mode option for stricter deployments. → ROADMAP
+44. ~~Rate-limit response headers on hooks (transparency for providers).~~ done (computed `Retry-After`, `httputil.KeyedRateLimiter`)
+45. ~~Dependabot/buildflow update cadence as new deps land over time.~~ done (dependabot config generated during the rebuild; buildflow owns updates)
+46. ~~`docs/status` pruning policy (archive cadence for old reports).~~ done (2026-09-19 docs-health sweep: fully-resolved reports annotated inline and moved to `docs/status/archived/`)
+47. CONTRIBUTING: document the dev smoke loop once (9) lands. — pending the smoke-suite row in TODO_LIST
+48. Consider the `besteffort` helper if the 29 `//nolint:erraudit` sites ever feel noisy (deliberately untouched). — deliberate skip, unchanged
+49. Reusable pattern doc: "HTMX tabs + island + session shell" (third LarsArtmann app with this shape). → ROADMAP
 
 ## g) Questions I cannot figure out myself
 

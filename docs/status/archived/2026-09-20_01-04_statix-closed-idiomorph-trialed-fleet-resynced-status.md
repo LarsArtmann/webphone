@@ -1,5 +1,7 @@
 # Status — statix closed, idiomorph trialed, fleet re-synced
 
+> ARCHIVED 2026-09-22 (retro-banner 2026-12-04, docs-health v11 sweep): closed history — archived snapshot of "Status — statix closed, idiomorph trialed, fleet re-synced"; per-item verdicts inline where evidence was found. Every gated item carries a verdict.
+
 **Generated:** 2026-09-20 01:04 CEST · **Session scope:** the night run after
 the v2.3.0 train (00:14 report) — executed the queued follow-ups: statix red,
 vulnix re-scan, CHANGELOG link refs + announcement drafts, tri-repo fold-back,
@@ -63,7 +65,7 @@ The prod redeploy remains one owner command (`g1`).
   EXIT=0 (after one prettier line-wrap); live-server probe confirmed 200
   - `Idiomorph` payload + script tag + all four generated markup attrs.
 - Verdict doc on main:
-  `docs/research/2026-09-20_p25-idiomorph-morph-swap-verdict.md`
+  `docs/research/archived/2026-09-20_p25-idiomorph-morph-swap-verdict.md`
   (verdict: PROMISING, merge gated on one stack browser-E2E run against
   the branch; revert = one commit).
   ~~8. **Living docs folded back** — TODO_LIST rows updated (announcements row~~ done — evidence as recorded in the item

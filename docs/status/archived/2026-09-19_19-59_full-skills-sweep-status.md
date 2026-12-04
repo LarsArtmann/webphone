@@ -1,5 +1,7 @@
 # Status: 2026-09-19 Full-Skills Sweep (18 skills, one session)
 
+> ARCHIVED 2026-09-22 (retro-banner 2026-12-04, docs-health v11 sweep): closed history — archived snapshot of "Status: 2026-09-19 Full-Skills Sweep (18 skills, one session)"; per-item verdicts inline where evidence was found. 3 numbered item(s) still carry no verdict (unverified on 2026-12-04 — treat as closed history; re-open only with new evidence).
+
 **Report time:** 2026-09-19 19:59 · **Scope:** this session's run only (the 18-skill
 sweep ordered after the v2.1.0 release) · **Method:** executed, not planned — every
 claim below was verified by a tool run in this session. Point-in-time snapshot.

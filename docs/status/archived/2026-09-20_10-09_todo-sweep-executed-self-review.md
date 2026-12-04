@@ -1,5 +1,7 @@
 # Status Report — 2026-09-20 10:09: TODO-sweep execution session + self-review
 
+> ARCHIVED 2026-09-22 (retro-banner 2026-12-04, docs-health v11 sweep): closed history — archived snapshot of "Status Report — 2026-09-20 10:09: TODO-sweep execution session + self-review"; per-item verdicts inline where evidence was found. 3 numbered item(s) still carry no verdict (unverified on 2026-12-04 — treat as closed history; re-open only with new evidence).
+
 Point-in-time snapshot of ONE session (started after commit `2d10657`,
 2026-09-20 morning): the user pasted TODO_LIST.md and said "break it
 down, execute and verify, repeat until done". Scope of this report:

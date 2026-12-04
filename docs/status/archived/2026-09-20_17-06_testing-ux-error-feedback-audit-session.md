@@ -1,5 +1,7 @@
 # Status: Testing & Error-Feedback Audit Session
 
+> ARCHIVED 2026-09-22 (retro-banner 2026-12-04, docs-health v11 sweep): closed history — archived snapshot of "Status: Testing & Error-Feedback Audit Session"; per-item verdicts inline where evidence was found. Every gated item carries a verdict.
+
 - **Date/time:** 2026-09-20 17:06 CEST
 - **Scope:** This session only — an audit of automated testing and user-facing
   error feedback, plus the fixes the audit surfaced. No other trains included.

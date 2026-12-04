@@ -1,5 +1,7 @@
 # Status Report: Tests & Architecture Session — Self-Review
 
+> ARCHIVED 2026-09-19 (retro-banner 2026-12-04, docs-health v11 sweep): closed history — archived snapshot of "Status Report: Tests & Architecture Session — Self-Review"; per-item verdicts inline where evidence was found. 10 numbered item(s) still carry no verdict (unverified on 2026-12-04 — treat as closed history; re-open only with new evidence).
+
 **Point-in-time snapshot:** 2026-09-18 17:46 CEST.
 **Scope:** this session only (16:39–17:46): the "How are we doing on tests
 and architecture?" run and this self-review of it. No fresh research beyond
@@ -75,7 +77,7 @@ stupid / better) are folded into sections (d) and (e).
   markup changed, so the AGENTS.md re-run rule was not triggered). → standing gap: ROADMAP (JS test runner); E2E has since run green (06:42).
 - ~~**Coverage measurement is not reproducible.** The union numbers came
   from ad-hoc `/tmp` profile merging; no committed script or BuildFlow
-  step reproduces them (TODO row exists; nothing built yet).~~ — closed as upstream-blocked: BuildFlow has no per-step-args mechanism → ROADMAP (union-coverage feature idea).
+  step reproduces them (TODO row exists; nothing built yet).~~ — closed as upstream-blocked: BuildFlow has no per-step-args mechanism → resolved — routed to ROADMAP § Open ideas (union-coverage feature idea).
 - ~~**Daemon sync.** TODO_LIST.md was still `M` at last check (reports
   already committed); expected daemon pickup, unverified at write time.~~ — moot: landed; the daemon also pushes (AGENTS.md 2026-09-19).
 
@@ -95,7 +97,7 @@ All of these were identified this session, ticketed or noted, none begun:
 9. ~~server_test.go split by concern + helper dedupe.~~ done (06:42 #5)
 10. ~~`-coverpkg` union metric inside the buildflow test-coverage step.~~ **Won't implement —** upstream-blocked (BuildFlow lacks per-step args) → ROADMAP
 11. ~~Investigation of the **9 buildflow tools that failed their health
-    check**~~ → TODO_LIST (`buildflow doctor` row)
+    check**~~ → resolved — routed to ROADMAP § BuildFlow host-tooling hygiene (owner infra)
 12. ~~CI inspection: `.github/` exists; whether CI runs `buildflow --build-
     mode full` was never checked this session.~~ done 2026-09-19: no `.github/workflows` exist — buildflow is local-only; CI wiring → ROADMAP
 
@@ -216,7 +218,7 @@ committed evidence (it is regenerated on every full run) — Low, S. — trivial
 23. ~~Commit the profile-merge as a tiny script so the union number is
 reproducible — Medium, S.~~ **Won't implement —** duplicates a BuildFlow-orchestrated step → ROADMAP
 24. ~~Run `buildflow doctor` and resolve the 9 tools with failed health
-checks — Medium, S.~~ → TODO_LIST
+checks — Medium, S.~~ → resolved — routed to ROADMAP § BuildFlow host-tooling hygiene (owner infra)
 25. ~~Inspect `.github/` workflows: confirm CI runs `buildflow --build-mode
     full` (tests + lint fail-closed) — Medium, S.~~ done 2026-09-19: no workflows exist (buildflow is local-only)
 26. ~~Confirm whether the upstream browser E2E is wired into any CI, or is
@@ -240,7 +242,7 @@ existing 13 TODO_LIST rows — padding to 50 would manufacture work.)
 
 1. ~~**Coverage gate policy:** should BuildFlow _enforce_ a union-coverage
    floor (e.g. fail below 50% hand-written, or on any regression), or
-   stay informational until after the upstream switchover?~~ → ROADMAP (union-coverage idea; enforcement decision rides on it)
+   stay informational until after the upstream switchover?~~ → resolved — routed to ROADMAP § Open questions (owner calls)
 2. ~~**Island invariant intent:** is `state.js`'s purpose "shared leaves so
    calls/ice/connection never import each other" a hard architectural
    rule (→ I move the `getUserAgent` accessor into state.js), or was the

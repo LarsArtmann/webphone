@@ -1,5 +1,7 @@
 # Status Report — 2026-09-30 13:17 CEST — `-t 1` Dedup Sweep (Zero Harmful Duplication)
 
+> ARCHIVED 2026-10-01 (retro-banner 2026-12-04, docs-health v11 sweep): closed history — archived snapshot of "Status Report — 2026-09-30 13:17 CEST — `-t 1` Dedup Sweep (Zero Harmful Duplication)"; per-item verdicts inline where evidence was found. Every gated item carries a verdict.
+
 **Session scope:** one task — owner-requested `-t 1` art-dupl dedup sweep from a pasted
 report, judged against `docs/dedup-registry.md` (the ONE acceptance home). No other work.
 

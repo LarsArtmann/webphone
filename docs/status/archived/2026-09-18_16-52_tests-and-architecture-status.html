@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>WebPhone UC Rebuild — Pareto Plan 2026-09-18</title>
+    <title>Status — Tests <title>Report Title</title>amp; Architecture — webphone 2026-09-18</title>
     <style>
       /* =========================================================================
          BAUHAUS DARK — Dashboard template
@@ -825,12 +825,15 @@
       }
     </style>
   </head>
-
   <body>
+    <aside class="docs-health-banner" role="note" style="margin:12px 16px 0;padding:12px 16px;border:1px solid #c9a227;border-left:6px solid #c9a227;border-radius:8px;background:#fffbe6;color:#1f1a08;font:14px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;max-width:1100px">
+      <strong>ARCHIVED (docs-health v11 sweep, 2026-12-04):</strong> closed status snapshot; its open rows were harvested into ROADMAP.md and TODO_LIST.md; claims were not re-verified.
+    </aside>
+<!-- Full-bleed top bar -->
     <div class="top-bar">
-      <span>PARETO PLAN</span>
+      <span>STATUS REPORT — TESTS &amp; ARCHITECTURE</span>
       <span>2026-09-18</span>
-      <span>webphone → unified communications (Go rebuild)</span>
+      <span>webphone v2.0.0</span>
     </div>
 
     <div class="layout">
@@ -838,13 +841,13 @@
         <nav>
           <div class="label">Contents</div>
           <a href="#summary">Summary</a>
-          <a href="#decision">Stack decision</a>
-          <a href="#architecture">Target architecture</a>
-          <a href="#datamodel">Data model</a>
-          <a href="#tiers">Pareto tiers</a>
-          <a href="#plan">Comprehensive plan</a>
-          <a href="#graph">Execution graph</a>
-          <a href="#remaining">Everything else</a>
+          <a href="#done">a · Done</a>
+          <a href="#partial">b · Partial</a>
+          <a href="#notstarted">c · Not started</a>
+          <a href="#fucked">d · Fucked up</a>
+          <a href="#improve">e · Improve</a>
+          <a href="#next">f · Next 10</a>
+          <a href="#question">g · Question</a>
         </nav>
       </aside>
 
@@ -855,431 +858,214 @@
             <div class="square"></div>
             <div class="tri"></div>
           </div>
-          <div class="hero-badge">Rebuild plan</div>
-          <h1>WebPhone → Unified Communications</h1>
+          <div class="hero-badge">Point-in-time snapshot</div>
+          <h1>How are we doing on tests &amp; architecture?</h1>
           <p class="hero-subtitle">
-            Rebuild the static SIP.js softphone as a Go service: phone, SMS/MMS
-            threads, fax, voicemail, history, contacts and settings — one
-            binary, one page, zero page reloads.
+            Measured this session: full suite under the race detector, the
+            BuildFlow gate with the result cache disabled, true cross-package
+            union coverage, and a dependency-graph architecture review.
           </p>
         </div>
 
-        <section id="summary">
-          <h2>Summary</h2>
-          <p>
-            The current webphone is a static site: the browser speaks SIP/WebRTC
-            directly and reads voicemail/history from the PBX's phone-api. That
-            architecture cannot do SMS/MMS threads, fax documents or attachments
-            — there is no server to persist or broker them. The rebuild makes
-            the webphone a Go application (templ + HTMX + templ-components +
-            cqrs-htmx transport) that keeps the proven SIP.js call island
-            byte-for-byte where it matters (same DOM ids, same bundle contract)
-            and grows server-rendered tabs around it.
-          </p>
-          <div class="stat-grid">
-            <div class="stat-card">
-              <div class="label">Tasks</div>
-              <div class="num">16</div>
-            </div>
-            <div class="stat-card stat-good">
-              <div class="label">1% tier → parity</div>
-              <div class="num">3</div>
-            </div>
-            <div class="stat-card">
-              <div class="label">4% tier → SMS live</div>
-              <div class="num">5</div>
-            </div>
-            <div class="stat-card stat-warn">
-              <div class="label">20% tier → long tail</div>
-              <div class="num">8</div>
-            </div>
+        <h2 id="summary"><span class="num">00</span>Summary</h2>
+        <div class="stat-grid">
+          <div class="stat-card stat-good">
+            <div class="stat-value">22</div>
+            <div class="stat-label">Tests, all green under -race</div>
           </div>
-        </section>
-
-        <section id="decision">
-          <h2>Stack decision</h2>
-          <div class="card card-solution">
-            <h3>Adopted</h3>
-            <ul>
-              <li>
-                <strong>templ + templ-components</strong> — full UI kit (121
-                components, Tailwind v4, CSP-safe, dark mode)
-              </li>
-              <li>
-                <strong>cqrs-htmx root library</strong> — command/query HTTP
-                binding, CSRF, SSE broadcaster, embedded HTMX script, security
-                headers
-              </li>
-              <li>
-                <strong>go-cqrs-lite dispatchers</strong> — command/query seams
-                behind every tab action
-              </li>
-              <li>
-                <strong>samber/do</strong> DI composition root,
-                <strong>koanf</strong> config, <strong>slog</strong> logging
-              </li>
-              <li>
-                <strong>modernc.org/sqlite</strong> — pure-Go persistence
-                (threads, messages, faxes, contacts)
-              </li>
-              <li>
-                <strong>net/http ServeMux</strong> routing (cqrs-htmx's
-                documented native shape)
-              </li>
-            </ul>
+          <div class="stat-card stat-good">
+            <div class="stat-value">45</div>
+            <div class="stat-label">BuildFlow steps, 0 failed</div>
           </div>
-          <div class="card card-problem">
-            <h3>Rejected: cqrs-htmx <code>setup</code> bundle</h3>
-            <p>
-              <code>setup.New</code> wires event-sourced <em>usermgmt</em> users
-              (registration, WebAuthn/TOTP, admin panel, dashboard). The
-              softphone's identity is the PBX extension + directory password — a
-              second user database would be a split brain: two identity sources,
-              two passwords, two truths. The root library keeps the transport
-              value (handlers, CSRF, SSE, HTMX embed) without owning identity.
-              Session = extension credentials validated by the PBX itself
-              (successful SIP REGISTER via the island, phone-api 401s on
-              everything else).
-            </p>
+          <div class="stat-card">
+            <div class="stat-value">48.3%</div>
+            <div class="stat-label">Union coverage (57.0% hand-written)</div>
           </div>
-        </section>
-
-        <section id="architecture">
-          <h2>Target architecture</h2>
-          <pre class="code">
-Browser (one page, zero reloads — tab swaps are HTMX partials)
-├─ SIP call island (src/app/*.js, ported ~verbatim, same DOM contract)
-│    REGISTER/INVITE/REFER/DTMF direct to PBX over wss://…/sip
-│    calls survive tab switches (island never unloads)
-└─ templ shell + tabs: Phone · Messages · Fax · Voicemail · History · Contacts · Settings
-
-Go service (single binary)
-├─ session store (in-memory, cookie) — extension creds, gate middleware
-├─ /phone-api/* proxy (injects Basic auth from session) — island panels unchanged
-├─ messaging service — threads, SMS/MMS, attachments (SQLite)
-│    └─ MessageGateway: loopback (dev) | webhook (provider/PBX bridge)
-├─ fax service — jobs, PDF documents (SQLite + spool dir)
-│    └─ FaxGateway: loopback | webhook
-├─ phone-api client — voicemail, CDR history (server-side, for tabs)
-├─ inbound webhooks /hooks/message /hooks/fax (shared secret)
-└─ SSE /events — message, fax, voicemail events → live tab updates</pre>
-          <p>
-            Gateways are the plugin seam: FreeSWITCH bridges (mod_sms chatplan,
-            spandsp fax) or any HTTP provider implement one small JSON contract;
-            loopback mode makes the whole UI work locally with zero PBX.
-          </p>
-        </section>
-
-        <section id="datamodel">
-          <h2>Data model (first-principles pass)</h2>
-          <ul>
-            <li>
-              <strong>Thread</strong> — per extension × remote number;
-              lifecycle: created on first message; fields: last activity, unread
-              count. Conversation axis only.
-            </li>
-            <li>
-              <strong>Message</strong> — belongs to one thread;
-              <code>Channel</code> (SMS|MMS) derived from attachments (empty =
-              SMS); <code>Direction</code> (in|out); outbound carries
-              <code>Status</code> (queued|sent|delivered|failed) — inbound never
-              does (make impossible states unrepresentable: separate types).
-            </li>
-            <li>
-              <strong>Attachment</strong> — belongs to one message;
-              content-addressed file on disk + mime/size metadata.
-            </li>
-            <li>
-              <strong>FaxJob</strong> — document delivery, not a conversation:
-              direction, remote, status machine
-              (queued→sending→transmitted|failed | received), PDF path, provider
-              ref.
-            </li>
-            <li>
-              <strong>Contact</strong> — per-extension personal contact (name,
-              number); shared contacts stay server config.
-            </li>
-            <li>
-              Branded IDs (go-branded-id style) for Thread/Message/FaxJob; ULID
-              storage keys; E.164-normalized remote numbers as thread keys.
-            </li>
-          </ul>
-        </section>
-
-        <section id="tiers">
-          <h2>Pareto tiers</h2>
-          <div class="callout callout-solution">
-            <strong>1% → 51%</strong> — Go skeleton serves the island verbatim:
-            same page behavior, same E2E contract, new foundation. Everything
-            else stacks on this.
+          <div class="stat-card stat-warn">
+            <div class="stat-value">29</div>
+            <div class="stat-label">Findings, 0 at error severity</div>
           </div>
-          <div class="callout callout-solution">
-            <strong>4% → 64%</strong> — sessions + phone-api proxy + messaging
-            end-to-end with loopback gateway: the app now <em>answers</em> the
-            "everything" question (SMS threads live, MMS/fax seams in place).
-          </div>
-          <div class="callout">
-            <strong>20% → 80%</strong> — MMS attachments, fax send/inbox,
-            voicemail/history/contacts/settings tabs, SSE liveness, provider
-            webhooks, tests + gates + docs.
-          </div>
-        </section>
+        </div>
+        <div class="callout callout-solution">
+          <strong>One-paragraph answer</strong> The suite is green under the
+          race detector and the quality gate is green with warnings only.
+          Architecture is genuinely good (4.0/5, acyclic, direction-correct).
+          The honest weak spot is <em>where</em> coverage lives: one
+          integration suite carries everything, the config package is at
+          literal 0% anywhere, and boundary rules live in prose, not tooling.
+        </div>
 
-        <section id="plan">
-          <h2>Comprehensive plan</h2>
-          <table class="tbl">
-            <thead>
-              <tr>
-                <th>#</th>
-                <th>Task</th>
-                <th>Tier</th>
-                <th>Impact</th>
-                <th>Effort</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td>T1</td>
-                <td>
-                  Go module + flake: buildGoModule, vendor, GOEXPERIMENT=jsonv2,
-                  .buildflow.yml
-                </td>
-                <td>1%</td>
-                <td>foundational</td>
-                <td>M</td>
-              </tr>
-              <tr>
-                <td>T2</td>
-                <td>
-                  Island asset pipeline: esbuild stage → go:embed + served-page
-                  contract smoke test
-                </td>
-                <td>1%</td>
-                <td>keeps E2E contract</td>
-                <td>M</td>
-              </tr>
-              <tr>
-                <td>T3</td>
-                <td>
-                  App shell: templ Base, sidebar nav (HTMX partial swaps),
-                  island pane, Tailwind CSS build (teal accent)
-                </td>
-                <td>1%</td>
-                <td>the product surface</td>
-                <td>L</td>
-              </tr>
-              <tr>
-                <td>T4</td>
-                <td>
-                  Session service: /api/session POST/DELETE, cookie gate
-                  middleware, island session.js hook
-                </td>
-                <td>4%</td>
-                <td>auth spine</td>
-                <td>M</td>
-              </tr>
-              <tr>
-                <td>T5</td>
-                <td>
-                  PBX integration: /phone-api proxy with Basic injection +
-                  /config.js rendered from koanf
-                </td>
-                <td>4%</td>
-                <td>island parity</td>
-                <td>M</td>
-              </tr>
-              <tr>
-                <td>T6</td>
-                <td>
-                  Domain types + SQLite stores + migrations (threads, messages,
-                  attachments, faxes, contacts)
-                </td>
-                <td>4%</td>
-                <td>data spine</td>
-                <td>L</td>
-              </tr>
-              <tr>
-                <td>T7</td>
-                <td>
-                  Messaging service: send/receive, thread upsert, unread counts,
-                  loopback MessageGateway
-                </td>
-                <td>4%</td>
-                <td>SMS works</td>
-                <td>L</td>
-              </tr>
-              <tr>
-                <td>T8</td>
-                <td>
-                  Messages UI: thread list, thread view, composer, optimistic
-                  send, partial rendering
-                </td>
-                <td>4%</td>
-                <td>the headline feature</td>
-                <td>L</td>
-              </tr>
-              <tr>
-                <td>T9</td>
-                <td>
-                  MMS: attachment upload (multipart), content-addressed store,
-                  bubble rendering, download
-                </td>
-                <td>20%</td>
-                <td>MMS works</td>
-                <td>M</td>
-              </tr>
-              <tr>
-                <td>T10</td>
-                <td>
-                  Fax service: job state machine, PDF spool, loopback + webhook
-                  FaxGateway
-                </td>
-                <td>20%</td>
-                <td>fax works</td>
-                <td>M</td>
-              </tr>
-              <tr>
-                <td>T11</td>
-                <td>
-                  Fax UI: PDF upload form, inbox/outbox, status badges, document
-                  download
-                </td>
-                <td>20%</td>
-                <td>fax visible</td>
-                <td>M</td>
-              </tr>
-              <tr>
-                <td>T12</td>
-                <td>
-                  Voicemail / History / Contacts / Settings tabs via server-side
-                  phone-api client
-                </td>
-                <td>20%</td>
-                <td>parity + upgrade</td>
-                <td>L</td>
-              </tr>
-              <tr>
-                <td>T13</td>
-                <td>
-                  SSE hub + htmx sse ext: live threads, fax updates, voicemail
-                  badge
-                </td>
-                <td>20%</td>
-                <td>feels alive</td>
-                <td>M</td>
-              </tr>
-              <tr>
-                <td>T14</td>
-                <td>
-                  Inbound webhooks (/hooks/message, /hooks/fax) + outbound
-                  provider gateway, shared-secret auth
-                </td>
-                <td>20%</td>
-                <td>production path</td>
-                <td>M</td>
-              </tr>
-              <tr>
-                <td>T15</td>
-                <td>
-                  Tests: domain table tests, service tests (sqlite), handler
-                  httptest, contract smoke
-                </td>
-                <td>20%</td>
-                <td>trust</td>
-                <td>L</td>
-              </tr>
-              <tr>
-                <td>T16</td>
-                <td>
-                  Gates + docs: buildflow green, nix build, flake check,
-                  README/FEATURES/TODO/CHANGELOG/AGENTS
-                </td>
-                <td>20%</td>
-                <td>shippable</td>
-                <td>M</td>
-              </tr>
-            </tbody>
-          </table>
-        </section>
+        <h2 id="done"><span class="num">01</span>a · Fully done</h2>
+        <div class="card card-solution">
+          <h4>22 tests, all passing under <code>-race</code></h4>
+          <p>server 14 / store 4 / domain 4. Exit 0 this session
+          (<code>GOEXPERIMENT=jsonv2 go test -race -cover ./...</code>).
+          The server suite is real integration testing: httptest + in-memory
+          SQLite + loopback gateway, covering SSE swap-safety, webhook
+          flows, MMS attachment round-trips, and the 35-id DOM contract.</p>
+        </div>
+        <div class="card card-solution">
+          <h4>BuildFlow full gate green, result cache disabled</h4>
+          <p>45 steps success, 0 failed (BUILDFLOW_NO_RESULT_CACHE=1,
+          per the 2026-09-11 stale-cache incident rule). golangci-lint, vet,
+          samber-linter, go-humanize, templ gen, jscpd, vulnix, lychee,
+          nix checks all ran. 29 findings, none at error severity.</p>
+        </div>
+        <div class="card card-solution">
+          <h4>True union coverage measured for the first time</h4>
+          <p>Per-package reporting hid cross-package reach. Merged profiles
+          this session: 48.3% of all 2,700 statements; <strong>57.0% of the
+          1,206 hand-written statements</strong> (generated templ + embed:
+          41.3%). The integration suite alone reaches 47.5%.</p>
+        </div>
+        <div class="card card-solution">
+          <h4>Architecture verified, not assumed</h4>
+          <p>Import sweep proves: zero cycles (Go + island JS), domain
+          imports nothing internal, direction correct. Rubric 4.0/5.
+          Duplication 0.19%. Full review:
+          docs/architecture-understanding/2026-09-18_16-52_structural-health.html</p>
+        </div>
 
-        <section id="graph">
-          <h2>Execution graph</h2>
-          <img
-            src="2026-09-18_08-31_webphone-uc-rebuild.svg"
-            alt="D2 execution graph: three tiers, T1→T16 with dependencies"
-            style="
-              max-width: 100%;
-              height: auto;
-              border: 1px solid var(--border);
-            "
-          />
-        </section>
+        <h2 id="partial"><span class="num">02</span>b · Partially done</h2>
+        <div class="card card-warning">
+          <h4>Own-package unit coverage is moderate, not deep</h4>
+          <p>server 55.8% / store 62.4% / domain 54.7%. Zero-coverage
+          pockets inside tested packages: server SSE edge + several
+          actions/panels handlers, store contacts CRUD edges, domain
+          message/contact logic beyond ID parsing. <em>Remains: ~half of
+          each package's branches. Effort: M.</em></p>
+        </div>
+        <div class="card card-warning">
+          <h4>Island JS (1,773 LOC) has only indirect protection</h4>
+          <p>Greppable-bundle contract + Go DOM tripwire + upstream browser
+          E2E (external). No local JS unit tests, so island regressions
+          surface only in the consuming stack's E2E. <em>Remains: local
+          regression safety. Effort: M.</em></p>
+        </div>
+        <div class="card card-warning">
+          <h4>Upstream switchover not exercised</h4>
+          <p>The browser E2E in nix-international-telephony has not run
+          against this binary yet (TODO_LIST row exists). <em>Blocker:
+          none, just not started. Effort: M.</em></p>
+        </div>
 
-        <section id="remaining">
-          <h2>Everything else (explicitly out of this pass)</h2>
-          <ul>
-            <li>
-              Server-side SIP stack (Go REGISTER/MESSAGE) — the browser island
-              stays the SIP endpoint; a Go SIP UA is a separate project.
-            </li>
-            <li>
-              Browser E2E with a live PBX — owned by the consuming stack's
-              suite; this repo ships the contract smoke test instead.
-            </li>
-            <li>
-              German translations for the new tabs (island stays en/de) —
-              TODO_LIST.
-            </li>
-            <li>
-              Session persistence across restarts (SQLite sessions) — in-memory
-              v1, TODO_LIST.
-            </li>
-            <li>
-              FreeSWITCH ESL adapter implementation — the webhook contract
-              replaces it until a live-PBX verification loop exists
-              (verify-before-filing).
-            </li>
-          </ul>
-          <div class="footer">
-            <span>Pareto plan — point-in-time snapshot 2026-09-18 08:31</span>
-            <span>New durable tasks go to TODO_LIST.md, not here.</span>
-          </div>
-        </section>
+        <h2 id="notstarted"><span class="num">03</span>c · Not started</h2>
+        <table>
+          <thead>
+            <tr><th>Planned work</th><th>Why it matters</th><th>Priority</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>config package tests</td><td>0% anywhere — env <code>__</code> nesting + JSON lists + defaults are the boot path; a parse bug = runtime surprise at startup. Integration tests build config structs as literals, never the loader.</td><td><span class="badge badge-high">High</span></td></tr>
+            <tr><td>gateway webhook-mode outbound tests</td><td>Multipart, Bearer secret, provider_ref receipt parsing — only loopback mode is exercised.</td><td><span class="badge badge-high">High</span></td></tr>
+            <tr><td>pbx.Client error-path tests</td><td>Timeouts, 5xx, malformed bodies: 35% reachable via integration only.</td><td><span class="badge badge-low">Medium</span></td></tr>
+            <tr><td>Island JS unit tests</td><td>None exist; connection.js watchdog logic is load-bearing and untested locally.</td><td><span class="badge badge-low">Medium</span></td></tr>
+            <tr><td>Import-direction lint enforcement</td><td>go-structure-linter skipped; nothing fails if domain grows an internal import.</td><td><span class="badge badge-low">Medium</span></td></tr>
+          </tbody>
+        </table>
+
+        <h2 id="fucked"><span class="num">04</span>d · Totally fucked up</h2>
+        <div class="card card-problem">
+          <h4>No blockers — but four honest offenders</h4>
+          <p>Nothing is broken, failing, or blocking development. Ranked by
+          how much each would hurt when it eventually bites:</p>
+        </div>
+        <div class="issue issue-critical">
+          <span class="severity severity-critical">Worst offender</span>
+          <h3>config: 0% coverage in a package that can boot-fail the product</h3>
+          <div class="where">internal/config/config.go (150 LOC)</div>
+          <p>Env nesting (<code>WEBPHONE_GATEWAY__MODE → gateway.mode</code>),
+          single-underscore exceptions, JSON-file lists — the trickiest
+          parsing in the repo, and no test touches it anywhere (0.0% own,
+          0.0% via integration). Any regression here is discovered as a
+          startup failure in the field.</p>
+        </div>
+        <div class="issue issue-important">
+          <span class="severity severity-important">Release hygiene</span>
+          <h3>CHANGELOG links to a v2.0.0 that does not exist</h3>
+          <div class="where">CHANGELOG.md (lychee 404 × 2)</div>
+          <p>compare/v2.0.0...HEAD and releases/tag/v2.0.0 both 404 — the
+          version is documented but untagged on GitHub. Either tag it or the
+          changelog sells a release nobody can find.</p>
+        </div>
+        <div class="issue issue-important">
+          <span class="severity severity-important">Split brain</span>
+          <h3>AGENTS.md documents an invariant the code violates</h3>
+          <div class="where">calls.js:11 vs AGENTS.md island rule</div>
+          <p>"calls/ice/connection never import each other" — calls.js
+          imports getUserAgent from connection.js. Acyclic and one-way, but
+          the documented contract and the code have already diverged. Fix
+          code or fix doc; then enforce with tooling.</p>
+        </div>
+        <div class="issue issue-important">
+          <span class="severity severity-important">Supply chain</span>
+          <h3>14 build-chain CVEs in the nix closure (one 9.8 critical)</h3>
+          <div class="where">vulnix findings: glibc, binutils, gcc, coreutils...</div>
+          <p>Not app code — nixpkgs channel level. glibc CVE-2026-5450
+          (9.8 critical) ships inside the binary's build closure. A channel
+          bump closes the batch.</p>
+        </div>
+
+        <h2 id="improve"><span class="num">05</span>e · What we should improve</h2>
+        <div class="card card-warning">
+          <h4>Coverage reporting hides the truth it should reveal</h4>
+          <p>buildflow's test-coverage step writes per-package numbers; the
+          cross-package reach of the integration suite (the actual test
+          strategy here) is invisible. Add a
+          <code>-coverpkg=./...</code> union pass so the reported number is
+          the real one (48.3% / 57% hand-written), and consider a
+          regression threshold.</p>
+        </div>
+        <div class="card card-warning">
+          <h4>server_test.go is becoming a god file</h4>
+          <p>761 lines, 14 tests, every concern in one file — and it holds
+          the repo's only jscpd clone (14 duplicated helper lines). Split by
+          concern (sse_test, webhooks_test, proxy_test, session_test) before
+          it doubles; extract the helper while splitting.</p>
+        </div>
+
+        <h2 id="next"><span class="num">06</span>f · Top 10 next tasks</h2>
+        <table>
+          <thead>
+            <tr><th>#</th><th>Impact</th><th>Task</th><th>Effort</th><th>Category</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>1</td><td><span class="badge badge-high">High</span></td><td>Unit-test the config loader (env __ nesting, JSON lists, defaults, bad input)</td><td>S</td><td>Quality</td></tr>
+            <tr><td>2</td><td><span class="badge badge-high">High</span></td><td>Unit-test gateway webhook outbound (multipart, Bearer, provider_ref receipt)</td><td>M</td><td>Quality</td></tr>
+            <tr><td>3</td><td><span class="badge badge-high">High</span></td><td>Resolve island invariant drift: state.js accessor or AGENTS.md correction, then enforce</td><td>S</td><td>Bug</td></tr>
+            <tr><td>4</td><td><span class="badge badge-low">Med</span></td><td>Machine-enforce import direction (structure linter or depguard bans)</td><td>M</td><td>Quality</td></tr>
+            <tr><td>5</td><td><span class="badge badge-low">Med</span></td><td>Split server_test.go by concern; dedupe the 14-line helper</td><td>M</td><td>Quality</td></tr>
+            <tr><td>6</td><td><span class="badge badge-low">Med</span></td><td>Tag v2.0.0 on GitHub so CHANGELOG compare/release links resolve</td><td>S</td><td>Cleanup</td></tr>
+            <tr><td>7</td><td><span class="badge badge-low">Med</span></td><td>Add -coverpkg union metric to the buildflow test-coverage step</td><td>S</td><td>Quality</td></tr>
+            <tr><td>8</td><td><span class="badge badge-low">Med</span></td><td>pbx.Client error-path tests (timeout, 5xx, malformed bodies)</td><td>M</td><td>Quality</td></tr>
+            <tr><td>9</td><td><span class="badge badge-low">Med</span></td><td>Nixpkgs channel bump to clear the 14 build-chain CVEs</td><td>S</td><td>Cleanup</td></tr>
+            <tr><td>10</td><td><span class="badge badge-fixed">Low</span></td><td>Record cqrs-lint indirect-dep findings as a documented .buildflow.yml skip</td><td>S</td><td>Cleanup</td></tr>
+          </tbody>
+        </table>
+        <div class="callout callout-amber">
+          <strong>HARVEST</strong> These ten are pulled into TODO_LIST.md this
+          session (docs-health style) so they don't die in this timestamped
+          file.
+        </div>
+
+        <h2 id="question"><span class="num">07</span>g · Top question</h2>
+        <div class="card card-problem">
+          <h4>Should coverage have teeth?</h4>
+          <p>Should the BuildFlow gate <strong>enforce a minimum union
+          coverage</strong> (e.g. fail below 50% hand-written, or on any
+          regression), or stay informational while the product is
+          pre-switchover? I can implement either in the test-coverage step;
+          the policy is yours to set. Currently the gate passes at any
+          coverage level.</p>
+        </div>
+
+        <footer class="footer">
+          Generated 2026-09-18 16:52 &middot; All numbers captured this
+          session: go test -race, merged -coverpkg profiles (2,700
+          statements), BuildFlow full with BUILDFLOW_NO_RESULT_CACHE=1,
+          import-graph sweep. Companion:
+          docs/architecture-understanding/2026-09-18_16-52_structural-health.html
+        </footer>
       </main>
     </div>
-
-    <script>
-      document.addEventListener("DOMContentLoaded", function () {
-        var nav = document.querySelector("[data-nav]");
-        if (!nav) return;
-        var links = Array.prototype.slice.call(
-          nav.querySelectorAll("a[href^='#']"),
-        );
-        var sections = links
-          .map(function (l) {
-            return document.getElementById(l.getAttribute("href").slice(1));
-          })
-          .filter(Boolean);
-        if (!sections.length) return;
-        var observer = new IntersectionObserver(
-          function (entries) {
-            entries.forEach(function (entry) {
-              if (entry.isIntersecting) {
-                links.forEach(function (l) {
-                  l.classList.toggle(
-                    "active",
-                    l.getAttribute("href") === "#" + entry.target.id,
-                  );
-                });
-              }
-            });
-          },
-          { rootMargin: "-10% 0px -70% 0px" },
-        );
-        sections.forEach(function (s) {
-          observer.observe(s);
-        });
-      });
-    </script>
-  </body>
+</body>
 </html>

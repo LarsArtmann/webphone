@@ -1,5 +1,7 @@
 # Status Report — flake review + tri-repo integration audit
 
+> ARCHIVED 2026-09-22 (retro-banner 2026-12-04, docs-health v11 sweep): closed history — archived snapshot of "Status Report — flake review + tri-repo integration audit"; per-item verdicts inline where evidence was found. 8 numbered item(s) still carry no verdict (unverified on 2026-12-04 — treat as closed history; re-open only with new evidence).
+
 **Date:** 2026-09-19 11:02 (CEST)
 **Session scope:** read-only analysis in `/home/lars/projects/webphone` and its two
 consumer repos (`nix-international-telephony`, `pbx-artmann`). **No code was changed
@@ -155,10 +157,10 @@ Work performed:
 
 **stack repo (nix-international-telephony)**
 
-12. ~~Re-run browser E2E against `4a1266d` (markup changed since the tag: the~~ done at `28d4688`
+12. ~~Re-run browser E2E against `4a1266d` (markup changed since the tag: the~~ done in the consuming stack (commit 28d4688)
     ~~`messages.templ` rewrite).~~
-13. ~~Fix `contactsJson` double-escape in `web.nix` (`escapeJs` + `toJSON` together).~~ done at `28d4688`
-14. ~~Fix rendered `phoneApi` flag: mirror `cfg.webphone.phoneApi.enable` only, not~~ done at `28d4688`
+13. ~~Fix `contactsJson` double-escape in `web.nix` (`escapeJs` + `toJSON` together).~~ done in the consuming stack (commit 28d4688)
+14. ~~Fix rendered `phoneApi` flag: mirror `cfg.webphone.phoneApi.enable` only, not~~ done in the consuming stack (commit 28d4688)
     ~~`|| cfg.operator.enable` (else operator-only config yields erroring panels).~~
 15. Promote browser E2E CI from `workflow_dispatch` to periodic/per-push (their TODO
     row 31; owner's call).

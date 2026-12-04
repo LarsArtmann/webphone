@@ -1,5 +1,7 @@
 # SUPERB Pareto Plan — Testing & Error-Feedback Excellence
 
+> ARCHIVED 2026-09-22 (retro-banner 2026-12-04, docs-health v11 sweep): closed history — archived snapshot of "SUPERB Pareto Plan — Testing & Error-Feedback Excellence"; per-item verdicts inline where evidence was found. Every gated item carries a verdict.
+
 - **Created:** 2026-09-20 17:23 CEST (`date` CLI)
 - **Input:** status report
   `docs/status/2026-09-20_17-06_testing-ux-error-feedback-audit-session.md`

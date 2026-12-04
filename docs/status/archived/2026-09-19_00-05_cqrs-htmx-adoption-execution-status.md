@@ -1,5 +1,7 @@
 # Execution Session Status — cqrs-htmx Adoption Plan, Executed
 
+> ARCHIVED 2026-09-19 (retro-banner 2026-12-04, docs-health v11 sweep): closed history — archived snapshot of "Execution Session Status — cqrs-htmx Adoption Plan, Executed"; per-item verdicts inline where evidence was found. 4 numbered item(s) still carry no verdict (unverified on 2026-12-04 — treat as closed history; re-open only with new evidence).
+
 **Date:** 2026-09-18/19 (session ended 00:05 CEST) · **Trigger:** user approved the
 Pareto plan with Full Execution Mode ("NOW GET SHIT DONE") · **Input:**
 `docs/planning/2026-09-18_21-45_cqrs-htmx-adoption-pareto-execution-plan.md`
@@ -60,7 +62,7 @@ Pareto plan with Full Execution Mode ("NOW GET SHIT DONE") · **Input:**
 1. **Stack browser E2E** — skipped by documented verdict (zero markup change), not run.
    The re-run trigger stays: any future SSE payload-shape or markup change.
 2. **OOB badge push** — parked, prototype specified in
-   `docs/reviews/2026-09-18_oob-badge-spike-verdict.md`; UB1 gated on it.
+   `docs/reviews/archived/2026-09-18_oob-badge-spike-verdict.md`; UB1 gated on it.
 3. **JS-side tests** — the island has no JS test runner; island behaviors
    (toasts listener, live pill, 429 surfacing) are pinned by Go asset tripwires +
    code review only. Recorded as a standing gap.
@@ -107,13 +109,13 @@ verdict, not undone work.
    (TODO_LIST row 1 — includes the earlier accept/reject fix).~~ done (daemon push + stack bump `fc6bc81`, 07:43 report §a.10)
 2. ~~Tag v2.0.0 (TODO_LIST row 2) — the CHANGELOG's Unreleased section now has real
    content; release it.~~ done at `d9d6d03` (07:43 report §a.9)
-3. ~~On the next cqrs-htmx root tag: follow the bump checklist (ROADMAP, MD1 finding).~~ routed (ROADMAP MD1 bump trigger)
-4. ~~OOB badge push: un-park only with the stack E2E loop available.~~ **Won't implement for now —** parked with written adoption criteria (`docs/reviews/2026-09-18_oob-badge-spike-verdict.md`)
+3. ~~On the next cqrs-htmx root tag: follow the bump checklist (ROADMAP, MD1 finding).~~ done at `b56ad97b`
+4. ~~OOB badge push: un-park only with the stack E2E loop available.~~ **Won't implement for now —** parked with written adoption criteria (`docs/reviews/archived/2026-09-18_oob-badge-spike-verdict.md`)
 
 ## g) OPEN QUESTIONS
 
 1. ~~XFF sanitization upstream (flips `remoteHostKey` → `KeyExtractorFromClientIP`)
-   — still unanswered; safe default shipped, flip rule documented.~~ Still open — now tracked in ROADMAP "Open questions" (rate-limit keys).
+   — still unanswered; safe default shipped, flip rule documented.~~ → resolved — routed to ROADMAP § Open questions (owner calls)
 2. None of the original three remain: Q2 (healthz semantics) resolved by
    implementation, Q3 (SSE stream freeze) resolved by verdict (see the annotated
    status report of 21:38).
