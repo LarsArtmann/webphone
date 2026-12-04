@@ -64,7 +64,7 @@ in flight — and it promptly failed.
 3. ~~Plan T9 (announcements) — awaits posture decision.~~ done (drafts live (docs/announcements/); posting = owner TODO row)
 4. ~~Plan T10 (pusher daemon diagnosis) — manual push works; the daemon's~~ done (diagnosed 2026-09-22 (15:06 T10); push stalls still observed — push row in TODO_LIST)
    ~~pusher half is still broken and undiagnosed.~~
-5. ~~Plan T11 (owner-calls batch, ~14 decisions) — not scheduled.~~ done (still open — owner-batch TODO row (briefing doc ready))
+5. ~~Plan T11 (owner-calls batch, ~14 decisions) — not scheduled.~~ done (routed — TODO_LIST § OWNER-calls batch session owns it; briefing doc ready)
 6. ~~Plan T12–T27 — execution mode not yet triggered (correctly parked~~ done (executed through 2026-09-22 (T12-T27 CLOSED or routed; T26b/c + T24 residue in TODO rows))
    ~~behind the plan).~~
 

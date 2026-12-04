@@ -40,6 +40,8 @@ same config value the store was built with).
 
 ## 2. Consumer inventory (every reader of session state)
 
+<!-- check-rows:ledger -->
+
 | Consumer                             | What it reads                       | Restart impact if persisted                                                                             |
 | ------------------------------------ | ----------------------------------- | ------------------------------------------------------------------------------------------------------- |
 | `session.Store.Attach` / `Require`   | token → Session                     | none — same seam                                                                                        |
