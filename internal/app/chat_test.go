@@ -152,3 +152,55 @@ func TestChatLoopsAreOneHealthLeg(t *testing.T) {
 		}
 	}
 }
+
+// TestRejectedMatrixLaneFailsTheChatLoopsLeg pins the REAL receiver's
+// exit path end to end (the 2026-12-04 live-check gap: a revoked token
+// stopped the matrix loop with an Error line, the loop returned nil,
+// and the supervisor's health leg stayed green): a homeserver that
+// refuses the sync must end with the chat-loops check failing by name.
+func TestRejectedMatrixLaneFailsTheChatLoopsLeg(t *testing.T) {
+	mux := http.NewServeMux()
+	mux.HandleFunc("GET /_matrix/client/v3/account/whoami", func(w http.ResponseWriter, _ *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		_ = json.MarshalWrite(w, map[string]string{"user_id": "@webphone:example.org"})
+	})
+	mux.HandleFunc("GET /_matrix/client/v3/sync", func(w http.ResponseWriter, _ *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		w.WriteHeader(http.StatusUnauthorized)
+		_, _ = w.Write([]byte(`{"errcode":"M_UNKNOWN_TOKEN","error":"token revoked"}`))
+	})
+	homeserver := httptest.NewServer(mux)
+	t.Cleanup(homeserver.Close)
+
+	cfg := testConfig(t, false)
+	cfg.Matrix = config.Matrix{
+		Homeserver:  homeserver.URL,
+		UserID:      "@webphone:example.org",
+		AccessToken: "burned-token",
+		Owner:       domain.MustParseExtension("100"),
+	}
+	application, err := New(cfg, discardLogger())
+	if err != nil {
+		t.Fatalf("New: %v", err)
+	}
+	ctx, cancel := context.WithCancel(context.Background())
+	t.Cleanup(func() {
+		cancel()
+		if err := application.Shutdown(); err != nil {
+			t.Errorf("Shutdown: %v", err)
+		}
+	})
+	if err := application.Start(ctx); err != nil {
+		t.Fatalf("Start: %v", err)
+	}
+	//nolint:branching-flow // test-side resolution of the named supervisor
+	chats := do.MustInvokeNamed[*chatloop.Supervisor](application.injector, "chat-loops")
+	deadline := time.Now().Add(5 * time.Second)
+	for chats.HealthCheck(context.Background()) == nil && time.Now().Before(deadline) {
+		time.Sleep(10 * time.Millisecond)
+	}
+	err = chats.HealthCheck(context.Background())
+	if err == nil || !strings.Contains(err.Error(), "chat receiver loop exited: matrix") {
+		t.Fatalf("a rejected sync must fail the chat-loops leg by name, got %v", err)
+	}
+}

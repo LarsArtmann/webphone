@@ -84,10 +84,10 @@ func (r *Receiver) Run(ctx context.Context) error {
 		since, err := r.cursor.Load(ctx)
 		if err != nil {
 			r.log.Error("matrix: load sync cursor", "error", err)
-			var alive bool
-			attempt, alive = chatloop.Backoff(ctx, r.log, "matrix: retrying cursor load", err, attempt, 30*time.Second)
-			if !alive {
-				return nil
+			var stop error
+			attempt, stop = chatloop.Backoff(ctx, r.log, "matrix: retrying cursor load", err, attempt, 30*time.Second)
+			if stop != nil {
+				return stop
 			}
 			continue
 		}
@@ -122,17 +122,17 @@ func (r *Receiver) Run(ctx context.Context) error {
 			}
 			if since != "" && isTooLarge(err) {
 				r.resetCursor(ctx, "matrix: the sync answer exceeded the read cap — resetting to a fresh sync", err)
-				var alive bool
-				attempt, alive = chatloop.Backoff(ctx, r.log, "matrix: re-syncing fresh", err, attempt, 30*time.Second)
-				if !alive {
-					return nil
+				var stop error
+				attempt, stop = chatloop.Backoff(ctx, r.log, "matrix: re-syncing fresh", err, attempt, 30*time.Second)
+				if stop != nil {
+					return stop
 				}
 				continue
 			}
-			var alive bool
-			attempt, alive = chatloop.Backoff(ctx, r.log, "matrix: sync", err, attempt, 30*time.Second)
-			if !alive {
-				return nil
+			var stop error
+			attempt, stop = chatloop.Backoff(ctx, r.log, "matrix: sync", err, attempt, 30*time.Second)
+			if stop != nil {
+				return stop
 			}
 			continue
 		}

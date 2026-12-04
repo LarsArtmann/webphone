@@ -67,10 +67,10 @@ func (r *Receiver) Run(ctx context.Context) error {
 			return nil
 		}
 		if err := r.client.Ping(ctx); err != nil {
-			var alive bool
-			attempt, alive = chatloop.Backoff(ctx, r.log, "signal: daemon unreachable", err, attempt, 60*time.Second)
-			if !alive {
-				return nil
+			var stop error
+			attempt, stop = chatloop.Backoff(ctx, r.log, "signal: daemon unreachable", err, attempt, 60*time.Second)
+			if stop != nil {
+				return stop
 			}
 			continue
 		}

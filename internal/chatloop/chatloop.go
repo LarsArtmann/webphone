@@ -72,18 +72,20 @@ func Default(log *slog.Logger) *slog.Logger {
 
 // Backoff is the receivers' shared failure step. A Rejection stops the
 // loop LOUDLY (retrying changes nothing — a revoked token, a daemon
-// that refuses the method); every other family logs the reason, waits
-// out the attempt's jittered delay, and arms the next attempt. false
-// means the caller exits its loop — the context ended during the wait,
-// or the failure is permanent.
-func Backoff(ctx context.Context, log *slog.Logger, message string, err error, attempt int, max time.Duration) (int, bool) {
+// that refuses the method): the loop logs it and the cause comes back
+// as the error the receiver RETURNS, so the Supervisor learns the lane died and its
+// health leg fails. Every other family logs the reason, waits out the
+// attempt's jittered delay, and arms the next attempt. A nil error
+// means continue; a non-nil error (the rejection, or the context
+// ending mid-wait) means the caller returns it.
+func Backoff(ctx context.Context, log *slog.Logger, message string, err error, attempt int, max time.Duration) (int, error) {
 	if errorfamily.Classify(err) == errorfamily.Rejection {
 		log.Error(message+" (permanent; receiver stops)", "error", err)
-		return attempt, false
+		return attempt, err
 	}
 	log.Warn(message, "error", err)
 	if !Sleep(ctx, nextDelay(attempt, max)) {
-		return attempt, false
+		return attempt, ctx.Err()
 	}
-	return attempt + 1, true
+	return attempt + 1, nil
 }

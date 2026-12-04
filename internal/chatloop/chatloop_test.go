@@ -3,6 +3,7 @@ package chatloop
 import (
 	"bytes"
 	"context"
+	"errors"
 	"log/slog"
 	"testing"
 	"time"
@@ -38,17 +39,18 @@ func TestNextDelayJittersWithinTheLadder(t *testing.T) {
 }
 
 // TestBackoffStopsOnRejection pins the loud stop: a Rejection-classified
-// failure ends the loop immediately (alive=false, no attempt consumed,
-// no sleep) with an Error line naming the permanence.
+// failure ends the loop immediately (the cause is the returned error,
+// no attempt consumed, no sleep) with an Error line naming the
+// permanence — the Supervisor reads that error to fail its health leg.
 func TestBackoffStopsOnRejection(t *testing.T) {
 	var buf bytes.Buffer
 	log := slog.New(slog.NewTextHandler(&buf, nil))
 	err := errorfamily.NewRejection("matrix.token", "matrix: token revoked")
 
-	attempt, alive := Backoff(t.Context(), log, "matrix: sync", err, 3, 30*time.Second)
+	attempt, stop := Backoff(t.Context(), log, "matrix: sync", err, 3, 30*time.Second)
 
-	if alive {
-		t.Fatal("a Rejection must stop the loop")
+	if !errors.Is(stop, err) {
+		t.Fatalf("a Rejection must come back as the loop's error, got %v", stop)
 	}
 	if attempt != 3 {
 		t.Fatalf("attempt = %d, want 3 (a permanent failure consumes nothing)", attempt)
@@ -62,8 +64,9 @@ func TestBackoffStopsOnRejection(t *testing.T) {
 
 // TestBackoffArmsNextAttemptOnTransient pins the retry path: a
 // Transient-classified failure warns, waits the attempt's jittered
-// delay (shrunk here), and returns the next attempt number; a canceled
-// context during that wait ends the loop.
+// delay (shrunk here), and returns the next attempt number with no
+// error; a canceled context during that wait ends the loop with the
+// context's error.
 func TestBackoffArmsNextAttemptOnTransient(t *testing.T) {
 	oldWait := firstWait
 	firstWait = time.Millisecond
@@ -73,9 +76,9 @@ func TestBackoffArmsNextAttemptOnTransient(t *testing.T) {
 	log := slog.New(slog.NewTextHandler(&buf, nil))
 	err := errorfamily.WrapTransient(context.Canceled, "signal.connect", "signal: dial")
 
-	attempt, alive := Backoff(t.Context(), log, "signal: daemon unreachable", err, 1, 30*time.Second)
-	if !alive || attempt != 2 {
-		t.Fatalf("alive=%v attempt=%d, want true/2 after a transient failure", alive, attempt)
+	attempt, stop := Backoff(t.Context(), log, "signal: daemon unreachable", err, 1, 30*time.Second)
+	if stop != nil || attempt != 2 {
+		t.Fatalf("stop=%v attempt=%d, want nil/2 after a transient failure", stop, attempt)
 	}
 	if !bytes.Contains(buf.Bytes(), []byte("WARN")) {
 		t.Errorf("a retryable failure must warn: %s", buf.String())
@@ -83,9 +86,9 @@ func TestBackoffArmsNextAttemptOnTransient(t *testing.T) {
 
 	ctx, cancel := context.WithCancel(t.Context())
 	cancel()
-	attempt, alive = Backoff(ctx, log, "signal: daemon unreachable", err, attempt, 30*time.Second)
-	if alive {
-		t.Fatal("a canceled context must end the loop")
+	attempt, stop = Backoff(ctx, log, "signal: daemon unreachable", err, attempt, 30*time.Second)
+	if !errors.Is(stop, context.Canceled) {
+		t.Fatalf("a canceled context must end the loop with its error, got %v", stop)
 	}
 	if attempt != 2 {
 		t.Fatalf("attempt = %d, want 2 (a canceled wait consumes nothing)", attempt)
