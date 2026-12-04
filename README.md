@@ -956,6 +956,14 @@ matcher in the vhost's `extraConfig` instead of per-location blocks;
 histogram and status-class counter — aggregates only, never per-extension
 data or request paths) fences the same way.
 
+**When a chat receiver loop dies:** with `matrix` or `signal`
+configured, `/healthz` carries a `chat-loops` leg. A receiver that stops
+on a permanent rejection (revoked token, refused login) fails that leg by
+name (`chat receiver loop exited: matrix`), so `/healthz` answers 503:
+that is a MESSAGING outage, not a phone outage — calls keep working.
+Fix the credential or peer; the service does not restart the lane by
+itself.
+
 **Readiness vs systemd:** the service unit stays `Type=simple` by
 DELIBERATE decision — the module does NOT wire `Type=notify`.
 sd_notify would fire when the listener binds, which is a WEAKER
