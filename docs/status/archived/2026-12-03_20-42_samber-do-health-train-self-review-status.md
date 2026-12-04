@@ -1,5 +1,9 @@
 <!-- STATUS: point-in-time snapshot. Claims verified as of 20:42 CET, 2026-12-03. -->
 
+> ARCHIVED 2026-12-04 (health train self-review items landed): rows 1-10,
+> 15-17 are struck with evidence; the open owner calls (rows 11-14) and the
+> release cut (row 18) live on in the 2026-12-04 03:01 report (rows 5-9, 27).
+
 # samber/do + health train: self-review after the closeout, what was missed and what is next
 
 > Supplements
