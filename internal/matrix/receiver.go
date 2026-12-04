@@ -82,20 +82,23 @@ func (r *Receiver) Run(ctx context.Context) error {
 			return nil
 		}
 		since, err := r.cursor.Load(ctx)
-		if err != nil {
-			r.log.Error("matrix: load sync cursor", "error", err)
-			if stop := ladder.Backoff(ctx, r.log, "matrix: retrying cursor load", err); stop != nil {
-				return stop
+		message := "matrix: retrying cursor load"
+		if err == nil {
+			timeout := 30 * time.Second
+			if since == "" {
+				timeout = 0 // initial snapshot returns immediately
 			}
-
-			continue
-		}
-		timeout := 30 * time.Second
-		if since == "" {
-			timeout = 0 // initial snapshot returns immediately
-		}
-		resp, err := r.client.Sync(ctx, since, timeout)
-		if err != nil {
+			var resp syncResponse
+			resp, err = r.client.Sync(ctx, since, timeout)
+			message = "matrix: sync"
+			if err == nil {
+				ladder.Reset()
+				r.ingest(ctx, resp)
+				if saveErr := r.cursor.Save(ctx, resp.NextBatch); saveErr != nil {
+					r.log.Error("matrix: save sync cursor", "error", saveErr)
+				}
+				continue
+			}
 			if ctx.Err() != nil {
 				return nil
 			}
@@ -113,9 +116,7 @@ func (r *Receiver) Run(ctx context.Context) error {
 			//     same overflow forever, so drop it and re-sync fresh.
 			//     The reset rides the backoff ladder (a Transient) so a
 			//     pathological every-window-oversized homeserver cannot
-			//     hot-spin the loop; the ladder restarts from its first
-			//     rung after a reset.
-			message := "matrix: sync"
+			//     hot-spin the loop.
 			switch {
 			case since != "" && poisonedCursor(err):
 				r.resetCursor(ctx, "matrix: the homeserver refused the saved sync cursor — resuming from a fresh sync", err)
@@ -125,15 +126,11 @@ func (r *Receiver) Run(ctx context.Context) error {
 				r.resetCursor(ctx, "matrix: the sync answer exceeded the read cap — resetting to a fresh sync", err)
 				message = "matrix: re-syncing fresh"
 			}
-			if stop := ladder.Backoff(ctx, r.log, message, err); stop != nil {
-				return stop
-			}
-			continue
+		} else {
+			r.log.Error("matrix: load sync cursor", "error", err)
 		}
-		ladder.Reset()
-		r.ingest(ctx, resp)
-		if err := r.cursor.Save(ctx, resp.NextBatch); err != nil {
-			r.log.Error("matrix: save sync cursor", "error", err)
+		if stop := ladder.Backoff(ctx, r.log, message, err); stop != nil {
+			return stop
 		}
 	}
 }

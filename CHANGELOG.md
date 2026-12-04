@@ -9,6 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Receiver retry state is one object**: each chat receiver loop owns a
+  `chatloop.Ladder` (its retry attempts and delay cap) instead of
+  threading an attempt counter through every failure branch; a rejected
+  lane still stops loudly and a failed round still waits out the same
+  jittered delay.
 - **Chat receiver loops are supervised**: the matrix and signal
   receivers run under one `chatloop.Supervisor` — the container's
   shutdown waits for them (own cancellation, bounded) and the health
