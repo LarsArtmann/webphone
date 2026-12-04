@@ -1,5 +1,9 @@
 # SUPERB: Composer UX batch (2026-09-22 16:36)
 
+> ARCHIVED 2026-10-01 (retro-banner 2026-12-04, docs-health v11 sweep): closed history — the plan's own
+> verdict: EXECUTED 2026-09-22, complete (T1-T4 shipped). 0 item(s) still carry no verdict (pre-canon
+> archive; NOT open work — re-open only with new evidence). Per-item verdicts inline.
+
 Train owner: agent session, 2026-09-22 16:36. Trigger: owner asked for
 more UI/UX ideas after the send-failure train
 (`docs/planning/2026-09-22_16-07_SUPERB-send-failure-ux.md`); this

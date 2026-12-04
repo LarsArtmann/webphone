@@ -24,6 +24,8 @@
 
 ## a) Triage — all 16 groups
 
+<!-- check-rows:ledger -->
+
 | #     | Sites | Verdict                                                               | Why                             |
 | ----- | ----- | --------------------------------------------------------------------- | ------------------------------- |
 | ~~ ~~ | 1     | settings.templ:21+23 (dt/dd window)                                   | ACCEPT                          |
