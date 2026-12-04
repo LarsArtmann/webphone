@@ -83,7 +83,12 @@ var depthBudgetNames = map[string]depthCeiling{
 	// named provider, the eager invoke, Start's resolve+Arm, and the
 	// failed-build defer releasing a built flight recorder); the
 	// supervisor itself lives in internal/chatloop. Measured 1938.
-	"app": {loc: 1, exports: 40},
+	// 1945 -> 1925 on 2026-12-04: the push-device registry adapter
+	// (journal rows -> the fan-out's prune seam) moved home to
+	// readmodels, which already owns the gate, the view AND the push
+	// import — a pure translation that never needed the injector.
+	// Measured 1915.
+	"app": {loc: 1925, exports: 40},
 	// One struct, one loader, per-section validation: every optional
 	// seam adds its section + its validator (asr, push, chat, dial,
 	// lens…). Named pin 2026-11-21 at the lens seam (1532 measured),

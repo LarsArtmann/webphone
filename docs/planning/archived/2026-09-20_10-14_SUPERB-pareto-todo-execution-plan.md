@@ -107,7 +107,7 @@ task, execution order).
 | ~~T1.3~~ done — ran with parent T1 (parent verdict above) | ~~Spot-check lanes on prod console: call register, SMS send, fax list, /healthz+/livez+/startupz~~ | ~~⛔~~ |
 | ~~T1.4~~ done — ran with parent T1 (parent verdict above) | ~~`nixos-rebuild switch`; confirm webphone + webphone-backup units/timers active~~ | ~~⛔~~ |
 | ~~T1.5~~ done — ran with parent T1 (parent verdict above) | ~~Close the redeploy TODO row with probe evidence~~ | ~~⛔~~ |
-| ~~T2.1~~ done — ran with parent T2 (parent verdict above) | ~~`journalctl -u telnyx-webhooks --since today \| grep -iE "sms\|422\|error"`~~ | ~~⛔~~ |
+| ~~T2.1~~ done — ran with parent T2 (parent verdict above) | ~~journalctl triage of the telnyx-webhooks unit — grep today's log for sms / 422 / error~~ | ~~⛔~~ |
 | ~~T2.2~~ done — ran with parent T2 (parent verdict above) | ~~Classify finding: bridge down vs Telnyx creds vs upstream rejection~~ | ~~⛔~~ |
 | ~~T2.3~~ done — ran with parent T2 (parent verdict above) | ~~Restore (restart / creds / queue drain); send a test SMS from the webphone UI~~ | ~~⛔~~ |
 | ~~T2.4~~ done — ran with parent T2 (parent verdict above) | ~~Confirm the delivery receipt lands in the thread (SSE live update); close row~~ | ~~⛔~~ |

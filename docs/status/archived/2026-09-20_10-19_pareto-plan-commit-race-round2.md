@@ -89,8 +89,8 @@ tasks each carry their own gate in the micro-task list.
 
 | Work                                            | Done                                                                 | Missing                                     | Blocker                                               | Effort          |
 | ----------------------------------------------- | -------------------------------------------------------------------- | ------------------------------------------- | ----------------------------------------------------- | --------------- |
-| User instruction "REPORT BACK WITH TABLE VIEWS" | tables exist in the plan file; compact versions in this report's (f) | the ORIGINAL turn never showed them in chat | turn already ended — this report is the remedy        | done            |
-| Plan execution                                  | plan complete + gated tasks marked ⛔                                | all 20 tasks / 70 micro-tasks unexecuted    | waiting for owner go (Full Execution Mode) + ⛔ gates | 20–100% of plan |
+| ~~User instruction "REPORT BACK WITH TABLE VIEWS"~~ done — resolved — compact tables delivered in this report's (f) as the remedy | ~~tables exist in the plan file; compact versions in this report's (f)~~ | ~~the ORIGINAL turn never showed them in chat~~ | ~~turn already ended — this report is the remedy~~ | ~~done~~ |
+| ~~Plan execution~~ done — executed in the 09-20/09-22 trains (see § c) closure note) | ~~plan complete + gated tasks marked ⛔~~ | ~~all 20 tasks / 70 micro-tasks unexecuted~~ | ~~waiting for owner go (Full Execution Mode) + ⛔ gates~~ | ~~20–100% of plan~~ |
 
 ## c) NOT STARTED
 
