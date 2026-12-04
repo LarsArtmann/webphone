@@ -11,7 +11,7 @@ master:** `aaba732` · **branch:** `experiment/idiomorph` @ `8aaf1c7`.
 
 ## a) FULLY DONE
 
-1. **Statix red closed** — the v2.3.0 train's one red gate. The three
+~~1. **Statix red closed** — the v2.3.0 train's one red gate. The three~~ done — evidence as recorded in the item
    top-level `systemd` assignments in `package/nixos-module.nix` (service,
    backup service, backup timer) merged into one nested attrset
    (commit `8b39eab`, daemon-split). Eval-equivalent: the `mkIf cfg.backup.enable`
@@ -19,29 +19,29 @@ master:** `aaba732` · **branch:** `experiment/idiomorph` @ `8aaf1c7`.
    semantics. Verified: statix CLI zero findings, `nix fmt` no-op,
    `nix build .#checks.x86_64-linux.webphone-module --no-eval-cache` EXIT=0,
    **full `nix flake check` EXIT=0** (the gate that was red). Pushed.
-2. **vulnix re-scan on the post-2.3.0 closure** — `nix run .#vulnix` scanned
+~~2. **vulnix re-scan on the post-2.3.0 closure** — `nix run .#vulnix` scanned~~ done — evidence as recorded in the item
    the runtime closure (still 8 derivations; go-health/samber-do/cqrs-htmx
    v4.11.0 are compiled into the static Go binary and add NOTHING to the
    runtime closure). Same single flagged derivation: glibc-2.42-84 with the
    same 8 CVEs. Independently re-verified the triage this time (not carried
    over on trust): all 8 CVE IDs grepped **PATCHED** in the locked nixpkgs
    `pkgs/development/libraries/glibc/2.42-master.patch`. Zero real advisories.
-3. **CHANGELOG bottom link refs** — `[Unreleased]` now compares v2.3.0…HEAD;
+~~3. **CHANGELOG bottom link refs** — `[Unreleased]` now compares v2.3.0…HEAD;~~ done — evidence as recorded in the item
    dated refs added for 2.3.0 / 2.2.0 / 2.1.0 (plus a `[Unreleased]` "Fixed"
    entry for the statix merge). Commit `f4ef9a5` (daemon).
-4. **Announcement drafts written** —
+~~4. **Announcement drafts written** —~~ done — drafts shipped; posting stays the owner-gated TODO row
    `docs/announcements/2026-09-20_v2-1-0_v2-2-0_v2-3-0_drafts.md`: one
    recommended v2.3.0 headline post (names the v2.2.0 session-forgery fix
    accurately, verified against the CHANGELOG text before writing) plus
    per-release one-liners. Nothing posted; owner approves.
-5. **Stack fold-back** — `nix-international-telephony` relocked webphone
+~~5. **Stack fold-back** — `nix-international-telephony` relocked webphone~~ done — evidence as recorded in the item
    `7581858` → `f4ef9a5` (picks up the statix fix + release docs; all
    docs-only or eval-equivalent), committed `6ad8e51`, pushed. Tree clean.
-6. **pbx-artmann fold-back** — relocked (`telephony` input → stack `6ad8e51`),
+~~6. **pbx-artmann fold-back** — relocked (`telephony` input → stack `6ad8e51`),~~ done — evidence as recorded in the item
    prod toplevel (`nixosConfigurations.pbx.config.system.build.toplevel`)
    pre-build **EXIT=0**, lock committed `aaba732`, pushed to `origin/master`.
    The prod redeploy remains one owner command (`g1`).
-7. **P25 idiomorph experiment EXECUTED** (was queued, effort-class M):
+~~7. **P25 idiomorph experiment EXECUTED** (was queued, effort-class M):~~ done — superseded by the merge: the morph swap is the live-update contract
    - Branch `experiment/idiomorph` (head `8aaf1c7`, pushed).
    - Serves cqrs-htmx v4.11.0's bundled `idiomorph-ext.min.js` (idiomorph
      0.7.4 core + htmx `morph` extension in one file — **no new dependency**,
@@ -65,13 +65,13 @@ master:** `aaba732` · **branch:** `experiment/idiomorph` @ `8aaf1c7`.
      `docs/research/2026-09-20_p25-idiomorph-morph-swap-verdict.md`
      (verdict: PROMISING, merge gated on one stack browser-E2E run against
      the branch; revert = one commit).
-8. **Living docs folded back** — TODO_LIST rows updated (announcements row
+~~8. **Living docs folded back** — TODO_LIST rows updated (announcements row~~ done — evidence as recorded in the item
    slimmed to the owner-gated posting; P25 row now records the shipped
    branch + verdict and drops to effort S; redeploy row notes the relock is
    done), AGENTS intro pin refreshed (`f4ef9a5`/`6ad8e51`) and the
    cqrs-htmx "still open" line now points at the branch + verdict
    (commit `35946b4`).
-9. **Final sweep** — `git ls-remote` × 3 repos matches local HEADs;
+~~9. **Final sweep** — `git ls-remote` × 3 repos matches local HEADs;~~ done — evidence as recorded in the item
    experiment branch pushed; all three trees clean; a leftover smoke server
    (`/tmp/wp-p25-bin`, missed kill in the verify step) found by `pgrep` and
    killed; temp data dir removed.
@@ -81,7 +81,7 @@ master:** `aaba732` · **branch:** `experiment/idiomorph` @ `8aaf1c7`.
 1. ~~**P25 merge** — trial + verdict done; the stack browser E2E against the~~ done (branch E2E ran (148s data point); idiomorph merged to main)
    ~~branch (the island's real regression gate) has NOT run, so the branch~~
    ~~stays unmerged. Every locally-checkable property is verified.~~
-2. **Release announcements** — drafts done; posting is owner-gated
+~~2. **Release announcements** — drafts done; posting is owner-gated~~ → resolved — routed to TODO_LIST § Post the release announcements (owner posting + disclosure)
    (channel + wording + security-disclosure posture).
 3. ~~**Release ops for the 2.1–2.3 train** — everything except posting is~~ done (closed except the owner-gated posting (TODO_LIST row))
    ~~closed (link refs, objects, drafts).~~
@@ -93,14 +93,14 @@ master:** `aaba732` · **branch:** `experiment/idiomorph` @ `8aaf1c7`.
 
 ## c) NOT STARTED (standing, unchanged by this session)
 
-1. **g1 — prod deploy of the v2.3.0+ chain** (owner ssh; security fix is
+~~1. **g1 — prod deploy of the v2.3.0+ chain** (owner ssh; security fix is~~ → resolved by events — later trains deployed prod (v2.6.0 probes 19/0; the v2.8.0 deploy tail)
    the reason this is High; chain fully staged, toplevel pre-builds green).
-2. **g2 — release cadence / pin policy decision** (P8 memo).
-3. **g3 — SMS-bridge journal grep on prod** (owner command; webphone-side
+~~2. **g2 — release cadence / pin policy decision** (P8 memo).~~ → resolved — routed to ROADMAP § Open questions (release cadence / pin policy)
+~~3. **g3 — SMS-bridge journal grep on prod** (owner command; webphone-side~~ → resolved — routed to TODO_LIST § Outbound SMS bridge failure on prod (owner journal leg)
    502 classification already shipped).
 4. ~~**P20** — typed module options for `csrf.trusted_origins`/`trusted_proxies`~~ done (typed options + the stack-side rendered-config assertion shipped (webphone.nix))
    ~~- stack-side assertion.~~
-5. **1001-registration anomaly** — sofia dump instrumentation + ×2 green.
+~~5. **1001-registration anomaly** — sofia dump instrumentation + ×2 green.~~ done — root-caused + fixed in v2.5.0 (island watchdog rebuilds a dead Registerer; CHANGELOG [2.5.0])
 6. ~~**Island sanitization alignment** — owner decision (regex sides).~~ done (sanitization aligned + pinned (DECIDED 2026-09-20))
 7. ~~**Own-number visibility** — owner decision (DID feed choice).~~ done (identities config map shipped (DECIDED 2026-09-20))
 8. ~~**Standing watches** — sip.js 0.22, templ-components ThemeScript opt-out,~~ done (superseded by the T20 dated quarterly watch row; nanoid closed)
@@ -136,11 +136,11 @@ goals worth naming honestly:
 
 ## e) WHAT WE SHOULD IMPROVE
 
-1. **Commit per edit unit, immediately** — after every `edit`/`multiedit`
+~~1. **Commit per edit unit, immediately** — after every `edit`/`multiedit`~~ resolved — standing rule: AGENTS release section (commit in small units; stage+commit in ONE tool call)
    that completes a logical unit, `git add <paths> && git commit` in the
    NEXT tool call, before starting the next edit. The daemon is a teammate
    with a 60-second trigger; racing it is self-inflicted.
-2. **Use `view`, not `sed`, before edits** — the edit tool requires a
+~~2. **Use `view`, not `sed`, before edits** — the edit tool requires a~~ resolved — standing rule: AGENTS concurrency section (re-View before each Edit)
    tool-read; twice this session a sed-based "read" caused a
    modified-since-read rejection. Cheap to avoid, three round trips lost.
 3. **Try the gate before documenting it** — the idiomorph merge gate (stack
@@ -148,18 +148,18 @@ goals worth naming honestly:
    `--override-input webphone github:LarsArtmann/webphone/experiment/idiomorph`
    build of `.#telephony-browser` was plausibly runnable this session. Next
    time: attempt, and only fall back to documenting on hard failure.
-4. **Re-run lychee after CHANGELOG link edits** — the runbook's link check
+~~4. **Re-run lychee after CHANGELOG link edits** — the runbook's link check~~ resolved — standing rule: release-runbook step 9 (lychee after CHANGELOG link edits)
    ran in-train before I added the new `[2.1.0]`/`[2.2.0]`/`[2.3.0]` refs;
    they resolve (release objects exist) but were never machine-checked.
    One command next session.
-5. **Fold `BUILDFLOW_NO_RESULT_CACHE=1 buildflow` into the closing sweep**
+~~5. **Fold `BUILDFLOW_NO_RESULT_CACHE=1 buildflow` into the closing sweep**~~ resolved — standing rule: release-runbook step 9 (the post-train no-cache buildflow)
    — I reasoned flake check covers the statix gate, but buildflow runs
    gitleaks/codespell (full mode) and the go-licenses preflight that flake
    check does not. The post-statix tree never saw a full buildflow.
-6. **Process cleanup must be verified, not assumed** — any command that
+~~6. **Process cleanup must be verified, not assumed** — any command that~~ resolved — standing rule: release-runbook step 9 (prove the booted process dead)
    boots a server should end with a liveness check proving it is DOWN
    (`pgrep … || echo dead`), same fail-closed logic as the gates.
-7. **Cheap browser-level verification before declaring an experiment
+~~7. **Cheap browser-level verification before declaring an experiment~~ resolved — standing rule: AGENTS workflow-e2e (headless Chromium DOM assertions; blocking CI)
    "locally green"** — even a minimal headless-chromium check that a morph
    swap preserves focus/draft text would have upgraded the P25 verdict from
    "mechanically sound by construction" to "behavior observed". Candidate:
@@ -172,7 +172,7 @@ Ranked roughly by impact; the first block is this session's direct
 continuation, the tail is ROADMAP-fuel brainstorm (per the skill: extra
 items are brainstorm, not commitment).
 
-1. **Deploy v2.3.0-chain to prod** (`g1`, High): `nixos-rebuild test` on
+~~1. **Deploy v2.3.0-chain to prod** (`g1`, High): `nixos-rebuild test` on~~ → resolved by events — prod deployed on later trains (v2.6.0 probes 19/0; the v2.8.0 deploy tail)
    pbx-artmann `master` `aaba732` + `scripts/webphone-smoke.py --base
    https://pbx.artmann.tech` (must show `bogus credentials rejected`) +
    `switch`.
@@ -191,14 +191,14 @@ items are brainstorm, not commitment).
 7. ~~**aarch64 re-verify**: `nix build .#webphone --system aarch64-linux` on~~ done (aarch64 per train (release.sh step 8))
    ~~current main (module change shouldn't affect the package; the runbook~~
    ~~gate is explicit and cheap).~~
-8. **Announcements**: owner picks channel(s) + approves wording
+~~8. **Announcements**: owner picks channel(s) + approves wording~~ → resolved — routed to TODO_LIST § Post the release announcements (drafts done; owner posting)
    (`docs/announcements/2026-09-20_*`); post; add discussion links to the
    release objects.
-9. **g3 SMS bridge**: owner greps `journalctl -u telnyx-webhooks --since
+~~9. **g3 SMS bridge**: owner greps `journalctl -u telnyx-webhooks --since~~ → resolved — routed to TODO_LIST § Outbound SMS bridge failure on prod
    today | grep -iE "sms|422|error"`; restore the outbound SMS lane.
 10. ~~**P20**: typed `csrf.trusted_origins`/`trusted_proxies` module options~~ done (P20 shipped both sides - webphone flake check + stack webphone.nix rendered-config assertion)
     ~~(defaults preserved) + stack-side assertion of rendered `settings.csrf`.~~
-11. **1001 anomaly**: sofia registration dump on E2E reconnect; read the
+~~11. **1001 anomaly**: sofia registration dump on E2E reconnect; read the~~ done — root-caused + fixed in v2.5.0 (island watchdog rebuild; CHANGELOG [2.5.0] Fixed)
     island reload-fallback path; fix island or E2E; ×2 green runs.
 12. ~~**Island sanitization alignment** (owner decision): keep letters~~ done (sanitization aligned + pinned (CHANGELOG))
     ~~(extend island regex) or drop server-side; align + pinning test.~~
@@ -218,11 +218,11 @@ items are brainstorm, not commitment).
     ~~instead of riding `/` — with the flake check asserting them.~~
 19. ~~**Server-Timing in prod**: module option to enable the env-gated~~ done (serverTiming.enable option shipped (flake-checked env gate))
     ~~middleware for the live host.~~
-20. **Rate-limiter XFF flip**: revisit `KeyExtractorFromClientIP` once the
+~~20. **Rate-limiter XFF flip**: revisit `KeyExtractorFromClientIP` once the~~ → resolved — routed to ROADMAP § Open questions (rate-limit keys: XFF sanitization gates the flip)
     stack proves XFF sanitization (documented flip condition in AGENTS).
-21. **HSTS on prod** (owner call): the option ships opt-in; decide for
+~~21. **HSTS on prod** (owner call): the option ships opt-in; decide for~~ → resolved — routed to ROADMAP § Open questions (HSTS on prod, owner call)
     `pbx.artmann.tech` once https-only is proven.
-22. **Analyze the next E2E flake** with the shipped `transfer_dbg()`
+~~22. **Analyze the next E2E flake** with the shipped `transfer_dbg()`~~ resolved — standing rule: docs/lessons.md § E2E (slow-run flake verdict rule: re-run once before digging)
     timestamped dumps (standing instrumentation from P24/P5).
 23. ~~**E2E wall-time budget watch**: compare next stack E2E against the~~ done (superseded by the T20 dated watch; one 172.8s over-budget point recorded 2026-09-20)
     ~~151 s baseline; investigate drift.~~
@@ -249,22 +249,22 @@ items are brainstorm, not commitment).
 32. ~~**Contacts import/export UI**: `internal/vcard` exists server-side;~~ done (contacts import/export UI shipped (contacts.templ import row + /contacts/export))
     ~~surface an import button + export endpoint (check ROADMAP before~~
     ~~committing to scope).~~
-33. **Backup retention**: the module skeleton explicitly leaves retention
+~~33. **Backup retention**: the module skeleton explicitly leaves retention~~ done — backup.retentionDays module option shipped (ROADMAP T18a; AGENTS module options)
     to operator tooling; consider an optional `backup.retentionDays`
     (prune old snapshots) if the owner wants self-contained backups.
-34. **Backup off-machine note**: README documents the drill; add a short
+~~34. **Backup off-machine note**: README documents the drill; add a short~~ done — README Backups section points at off-machine restic/borg targets
     restic/borg pointer so operators don't treat destDir as a backup.
-35. **Startup probe wiring**: consider gating the systemd unit's
+~~35. **Startup probe wiring**: consider gating the systemd unit's~~ NOT-DO — the unit deliberately stays Type=simple; /startupz is readiness-only (ROADMAP T18c)
     `Type=notify`/health on `/startupz` semantics (documented contract
     first; the unit currently starts and stays up regardless).
-36. **nginx gzip for text assets** (app.css/shell.js/htmx bundles): micro
+~~36. **nginx gzip for text assets** (app.css/shell.js/htmx bundles): micro~~ done — nginx.gzip.enable module option shipped (ROADMAP)
     win, one module option.
-37. **Island DOM contract doc**: AGENTS lists the 35 ids; a generated
+~~37. **Island DOM contract doc**: AGENTS lists the 35 ids; a generated~~ done — docs/dom-contract.md single-sources the ids (TestServedPageHoldsTheDomContract derives the count)
     contract file (test output) would stop manual enumeration drift.
 38. ~~**Consider `im-preserve` audit**: if idiomorph merges, sweep partials~~ done (im-preserve ids shipped (TestVoicemailRowsCarryStableMorphIds))
     ~~for nodes that should opt out of morphing (audio elements, inputs with~~
     ~~focus).~~
-39. **Fleet health hub doc**: one paragraph in README showing how to scrape
+~~39. **Fleet health hub doc**: one paragraph in README showing how to scrape~~ done — README probes section documents fencing a fleet health hub (remote_ip)
     the probe triple (they were built for this; nobody documented it).
 40. ~~**Error-page parity**: error.templ vs templ-components errorpage —~~ done (styled 404 restored 2026-09-20 (TestNotFoundRendersTheShell; error.notfound i18n'd))
     ~~confirm the 404/500 paths render the shell style (was true pre-2.0;~~
@@ -274,7 +274,7 @@ items are brainstorm, not commitment).
     ~~AGENTS-documented but un-smoked.~~
 42. ~~**CHANGELOG**: start the `[Unreleased]` "Added" entry for whatever lands~~ done ([Unreleased] maintained; drift guard held through v2.4.0)
     ~~next (keep the drift guard happy; versionAheadOf + dated-section rule).~~
-43. **Release script**: add a post-train step that runs lychee automatically
+~~43. **Release script**: add a post-train step that runs lychee automatically~~ done — release.sh runs the lychee link check per train (runbook step 5)
     (step 5 exists manually; scripting removes the forget-class gap).
 44. ~~**Release script**: add the aarch64 cross-build + island-lint~~ done (release.sh step 8 does both cross-checks + the ELF machine guard)
     ~~cross-check from the runbook step 8 into the script (currently manual).~~
@@ -298,18 +298,18 @@ items are brainstorm, not commitment).
 
 ## g) Questions I can NOT figure out myself
 
-1. **Deploy sequencing (g1):** do you want prod deployed NOW on the current
+~~1. **Deploy sequencing (g1):** do you want prod deployed NOW on the current~~ → resolved by events — v2.4.0 cut 2026-09-20 rode the fix; prod deployed on later trains (CHANGELOG)
    staged chain (`aaba732` = v2.3.0 + statix fix + docs), or do you want the
    v2.4.0 train cut first (folding the backup timer + statix fix) so prod
    deploys once? The security fix argues for now; single-deploy argues for
    waiting. Your risk call.
-2. **Idiomorph merge policy:** may I mutate the stack checkout temporarily
+~~2. **Idiomorph merge policy:** may I mutate the stack checkout temporarily~~ decided — merge won: the branch E2E ran and idiomorph merged to main (this report b1/f2/f3)
    (`--override-input webphone …/experiment/idiomorph`) to run the ~151 s
    browser E2E against the branch myself, or do you prefer that gate run on
    the next scheduled stack session? And separately: do you even WANT the
    morph behavior (focus/draft preservation, no-flicker badges) on main, or
    is innerHTML swap semantics part of the contract you want kept?
-3. **Disclosure posture for the v2.2.0 security fix:** the login-bypass was
+~~3. **Disclosure posture for the v2.2.0 security fix:** the login-bypass was~~ decided — fix-acknowledged, no exploit detail (TODO_LIST announcements row)
    found by live-probing YOUR production deployment. Should the
    announcement name it plainly (my draft does), keep it to a one-liner, or
    stay silent publicly? This changes the announcement drafts and I cannot

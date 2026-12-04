@@ -74,9 +74,9 @@ green — all re-runnable. Everything else is honestly labeled unrun.
 | Item                                | What's missing                                                                                                                |
 | ----------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
 | ~~Island-lint gate~~ done — env.browser already covered DataTransfer; island-lint green on resume (no config change) | ~~`DataTransfer` must be added to `internal/web/assets/island/oxlint.json` globals; then run the oxlint command locally~~ |
-| ~~Full gates~~ done — at `5cce98d` — full gates green at the close-out | ~~`go test -count=1 ./...` (only views+server run), `nix fmt`, buildflow (check concurrent train's erraudit state first), smoke~~ |
-| ~~Paper trail~~ done — at `5cce98d` — CHANGELOG entries + plan verdict landed with the close-out | ~~CHANGELOG Unreleased entries, plan-doc verdict section~~ |
-| ~~Narrative commit + push + ls-remote~~ done — at `5cce98d` — narrative commit pushed + ls-remote verified | ~~Not yet (daemon chore-sweeps hold the code so far)~~ |
+| ~~Full gates~~ done at `5cce98d` — full gates green at the close-out | ~~`go test -count=1 ./...` (only views+server run), `nix fmt`, buildflow (check concurrent train's erraudit state first), smoke~~ |
+| ~~Paper trail~~ done at `5cce98d` — CHANGELOG entries + plan verdict landed with the close-out | ~~CHANGELOG Unreleased entries, plan-doc verdict section~~ |
+| ~~Narrative commit + push + ls-remote~~ done at `5cce98d` — narrative commit pushed + ls-remote verified | ~~Not yet (daemon chore-sweeps hold the code so far)~~ |
 | ~~Browser-truth verification~~ done — requestSubmit↔htmx + field-sizing covered by the ×2 green stack E2E (19:55) | ~~requestSubmit↔htmx interplay + field-sizing posture (E2E or served-artifact level)~~ |
 
 > Resolved 2026-09-22 (docs-health): island-lint ran green on resume
@@ -91,7 +91,7 @@ green — all re-runnable. Everything else is honestly labeled unrun.
 | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------- |
 | ~~Next-train ideas from the plan: dial typeahead (PBX_CONFIG contacts), jump-to-latest chip, per-thread drafts~~ done (all shipped in v2.6.0 — ux-raw-ideas train + T21d)                         | ~~planned, coarse table rows 6-8~~ |
 | ~~Carried from train 1: C (pre-flight self-send, owner call open), D (bubble failure story), E (422 semantics), F (live own-DID warning)~~ done — D only (`1bec154`); C/E/F still open (TODO row) | ~~TODO_LIST row~~                  |
-| ~~Stack browser E2E re-run — now covers TWO trains of markup changes~~ done (×2 green 19:55; ×2 owed on the v2.6.0 chain = release TAIL)                                                          | ~~declared gate, still skipped~~   |
+| ~~Stack browser E2E re-run — now covers TWO trains of markup changes~~ done — E2E ×2 green 19:55; the v2.6.0 chain's owed ×2 ran green at release (2026-09-23)                                                          | ~~declared gate, still skipped~~   |
 
 ## d) TOTALLY FUCKED UP
 
@@ -130,9 +130,9 @@ Nothing shipped broken (nothing final shipped yet at all). Stumbles:
 | ~~9~~  | ~~Dial typeahead train (PBX_CONFIG contacts, zero round-trips)~~ done — typeahead shipped, ux-raw-ideas D in v2.6.0                                        | ~~High~~            | ~~M~~   |
 | ~~10~~ | ~~Jump-to-latest chip on live pushes while scrolled up~~ done — jump chip shipped, ux-raw-ideas B in v2.6.0                                                | ~~Med~~             | ~~S~~   |
 | ~~11~~ | ~~Per-thread draft persistence (localStorage)~~ done — drafts shipped, T21d in v2.6.0                                                                      | ~~Med~~             | ~~S~~   |
-| ~~12~~ done — at `37ffc53d` — self-send refusal shipped (train C: failed row persists, then the 422 refusal) | ~~Train C decision + implementation (owner call, see g/1)~~ | ~~High~~ | ~~S~~ |
+| ~~12~~ done at `37ffc53d` — self-send refusal shipped (train C: failed row persists, then the 422 refusal) | ~~Train C decision + implementation (owner call, see g/1)~~ | ~~High~~ | ~~S~~ |
 | ~~13~~ | ~~Train D bubble failure story (persist reason+kind, retry-where-retryable)~~ done — train D shipped 1bec154                                               | ~~High~~            | ~~M-L~~ |
-| ~~14~~ done — at `6ac8962` — provider refusals answer 422 with their reason (send-failure train E) | ~~Train E: provider refusal → 422 + family vocabulary + runbook sync~~ | ~~Med~~ | ~~S-M~~ |
+| ~~14~~ done at `6ac8962` — provider refusals answer 422 with their reason (send-failure train E) | ~~Train E: provider refusal → 422 + family vocabulary + runbook sync~~ | ~~Med~~ | ~~S-M~~ |
 | ~~15~~ done — the train-C guard covers both lanes (message or fax to the own DID; commit 37ffc53d) | ~~Fax-lane self-send guard (with C)~~ | ~~Med~~ | ~~S~~ |
 | 16     | Contacts add/import in-flight guard decision (idempotent upsert — decide deliberately)                                                                     | Low                 | XS      |
 | ~~17~~ done — German-native review of the new copy ran 2026-09-30 (04-29 pareto plan F70) | ~~Native de review of new copy (none added this train — `thread.selfNotice` from train 1 still unreviewed)~~ | ~~Low~~ | ~~XS~~ |
