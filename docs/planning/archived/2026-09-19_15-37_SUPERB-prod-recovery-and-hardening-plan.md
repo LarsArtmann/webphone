@@ -12,12 +12,12 @@
 
 **Guard rails — DO NOT Verschlimmbesser (in order of holiness):**
 
-1. The DOM + bundle contract (35 island ids, verbatim-served island modules, English `#log`).
-2. Middleware chain order in `server.go` (enrichment → request log → timing → security → recovery → CSRF).
-3. The CSP hash test, Permissions-Policy calibration (`microphone=(self)`), and the login/hook limiter placement.
-4. The release runbook invariants (fold → bump → gates → tag → push → lychee → stack bump → stack gates → aarch64).
-5. Island reconnect watchdog in `connection.js` (load-bearing against the sip.js 0.21.2 reconnect hang).
-   Every execution step below ends with the relevant gate: `GOEXPERIMENT=jsonv2 go test -count=1 ./...`, `nix flake check`, `python3 scripts/webphone-smoke.py`; stack-side changes additionally with the browser E2E.
+1. ~~The DOM + bundle contract (35 island ids, verbatim-served island modules, English `#log`).~~ done — verified today: domContractIDs test pins the island ids (internal/server/server_test.go)
+2. ~~Middleware chain order in `server.go` (enrichment → request log → timing → security → recovery → CSRF).~~ done — verified today: chain still wired in that order (internal/server/server.go)
+3. ~~The CSP hash test, Permissions-Policy calibration (`microphone=(self)`), and the login/hook limiter placement.~~ done — verified today: microphone=(self) pinned in middleware_test.go; strict-CSP guarded by TestServedPageSatisfiesStrictCSP
+4. ~~The release runbook invariants (fold → bump → gates → tag → push → lychee → stack bump → stack gates → aarch64).~~ done — verified today: scripts/release.sh encodes fold→bump→gates→tag→push→lychee→stack→aarch64
+5. ~~Island reconnect watchdog in `connection.js` (load-bearing against the sip.js 0.21.2 reconnect hang).~~ done — verified today: reconnect watchdog still load-bearing (internal/web/assets/island/app/connection.js)
+   ~~Every execution step below ends with the relevant gate: `GOEXPERIMENT=jsonv2 go test -count=1 ./...`, `nix flake check`, `python3 scripts/webphone-smoke.py`; stack-side changes additionally with the browser E2E.~~
 
 ---
 
