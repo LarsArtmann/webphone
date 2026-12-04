@@ -55,9 +55,7 @@ func (s *Supervisor) Go(name string, run func(context.Context) error) {
 	if s.ctx == nil {
 		return
 	}
-	s.wg.Add(1)
-	go func() {
-		defer s.wg.Done()
+	s.wg.Go(func() {
 		err := run(s.ctx)
 		if err == nil || s.ctx.Err() != nil {
 			return
@@ -66,7 +64,7 @@ func (s *Supervisor) Go(name string, run func(context.Context) error) {
 		s.mu.Lock()
 		s.exited = append(s.exited, name)
 		s.mu.Unlock()
-	}()
+	})
 }
 
 // HealthCheck fails while any lane has died; the name rides the error
