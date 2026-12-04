@@ -76,21 +76,21 @@ in flight — and it promptly failed.
    with the full stack flake check IN FLIGHT — and it failed within
    minutes. Yesterday: forgot the check entirely. Today: ran it but
    pre-announced its conclusion. Same disease, better hygiene.
-2. **Pushed stack edits without running the stack's own cheap gates
+~~2. **Pushed stack edits without running the stack's own cheap gates~~ resolved — standing rule: `docs/release-runbook.md` preamble (diff + re-format a daemon-touched repo before gate runs; names the operator.js case)
    first.** I py_compile'd the python and trusted the nix edits by eye;
    the stack has `nix fmt`/treefmt and I did not run it on the whole
    tree before pushing `cb067b6`. (The red turned out to be
    pre-existing operator.js drift, not mine — but I did not KNOW that
    when I pushed; I got lucky on attribution, not on process.)
-3. **Asterisk compliance on the 12-minute constraint.** Several fine
+~~3. **Asterisk compliance on the 12-minute constraint.** Several fine~~ resolved — remedy shipped 2026-09-22: literal ≤12m re-split done (§b note: b3 done, 15:06 session; item 13)
    units are 15–45m work chunks marked `*` with a footnote reframing
    them. That is presenting compliance while scoping around it — under
    an explicit verschlimmbessern threat, the honest move is either a
    literal split or a plainly-labeled deviation.
-4. **Shipped unverified artifacts**: the mermaid graph (never rendered)
+~~4. **Shipped unverified artifacts**: the mermaid graph (never rendered)~~ resolved — remedy shipped 2026-09-22: mmdc render + typo fix + recount (§b note: b3/b4 done; items 12+14)
    and the coverage-proof counts (presented as exact, actually
    estimates) — plus a typo ("enourmous") in the plan's impact column.
-5. **Missed free parallelism**: b1's 40-minute check window sat idle
+~~5. **Missed free parallelism**: b1's 40-minute check window sat idle~~ resolved — the missed task landed later: plan T2 relock done, both archs green (plan row T2)
    next to an unblocked, independent T2 (pbx-artmann).
 
 ## e) WHAT WE SHOULD IMPROVE (my craft, this run)
@@ -108,56 +108,56 @@ in flight — and it promptly failed.
 5. **Fill watch-time with independent tasks** — the user's own
    execution boilerplate says "use multiple tasks at the same time";
    T2 was sitting right there.
-6. **The un-gated-commit class is systemic**: the daemon pushes nothing
+~~6. **The un-gated-commit class is systemic**: the daemon pushes nothing~~ resolved — standing rule: `docs/release-runbook.md` preamble (daemon commits AND pushes; explicit narrative commit at every phase boundary)
    and checks nothing; every narrative commit I make should carry its
    own gate run when it touches a repo with gates (this is T10's
    deeper point — record it in the runbook when T10 lands).
 
 ## f) Up to 50 things to get done next (impact-sorted)
 
-1. Read flake check #2's verdict (background shell 068) — close plan T1
+~~1. Read flake check #2's verdict (background shell 068) — close plan T1~~ done — plan T1 CLOSED: stack flake check green ×2 (plan row T1; §b resolution note)
    fully or triage.
-2. Plan T2: pbx-artmann relock + toplevel pre-build + push (~40m).
-3. Plan T3 (owner): prod `nixos-rebuild test` → smoke `--base` probes
+~~2. Plan T2: pbx-artmann relock + toplevel pre-build + push (~40m).~~ done — plan T2 CLOSED: pbx-artmann relock + toplevel, both archs green (plan row T2; §b note b2)
+~~3. Plan T3 (owner): prod `nixos-rebuild test` → smoke `--base` probes~~ done — owner deployed; prod premise corrected (plan row T3; §c item 1)
    (bogus-creds rejected, styled 404, `/version`) → `switch`.
-4. Plan T4: T18 post-switch verification (rejection banner E2E,
+~~4. Plan T4: T18 post-switch verification (rejection banner E2E,~~ done — erraudit 0 + rejection-banner E2E green ×2 (plan row T4)
    enforced erraudit on deployed tree).
-5. Plan T5 (owner): telnyx-webhooks journal grep; restore the SMS lane.
-6. Plan T6: v2.5.0 fold + local gates (after the train-cut call).
-7. Plan T7: `release.sh` run + closeout sweep.
-8. Plan T10: diagnose the pusher daemon (manual push proves the path
+~~5. Plan T5 (owner): telnyx-webhooks journal grep; restore the SMS lane.~~ → resolved — routed to TODO_LIST § Outbound SMS bridge failure on prod (owner journal leg still TODO; conflicts with plan row T5 "restored")
+~~6. Plan T6: v2.5.0 fold + local gates (after the train-cut call).~~ done — v2.5.0 folded + released 2026-09-22, tag v2.5.0 (plan row T6; §c item 2)
+~~7. Plan T7: `release.sh` run + closeout sweep.~~ done — release EXIT=0 + gh object live; v2.6.0 followed (plan row T7; closure banner)
+~~8. Plan T10: diagnose the pusher daemon (manual push proves the path~~ done — plan T10 CLOSED: pusher fixed + runbook discipline lines (plan row T10; TODO § push-stall forensics)
    works; the daemon's pusher half is the patient).
-9. Plan T11 prep: one-page briefing doc of the ~14 owner decisions
+~~9. Plan T11 prep: one-page briefing doc of the ~14 owner decisions~~ resolved — routed to TODO_LIST § OWNER-calls batch session; briefing shipped (`docs/planning/2026-09-22_13-50_owner-calls-briefing.md`)
    (≤15m, makes the session pure decisions).
-10. Plan T8: E2E wall-time re-baseline on a quiet machine.
-11. Plan T9: announcements (posture → drafts incl. v2.4.0/v2.5.0 →
+~~10. Plan T8: E2E wall-time re-baseline on a quiet machine.~~ done — forced runs 384s/373s; 445s budget in ROADMAP (plan row T8)
+~~11. Plan T9: announcements (posture → drafts incl. v2.4.0/v2.5.0 →~~ resolved — routed to TODO_LIST § Post the release announcements (drafts live; posting stays the owner)
     post → link objects).
-12. Verify the plan's mermaid graph renders (mmdc dry-run or GitHub
+~~12. Verify the plan's mermaid graph renders (mmdc dry-run or GitHub~~ done — mermaid render verified 2026-09-22 (§b note: b4 done, 15:06 session)
     render); fix if broken.
-13. Re-split the asterisked fine-table units into literal ≤12m steps.
-14. Fix the plan's "enourmous" typo + recount the coverage table.
-15. Plan T12: contacts API completion (limiter, OpenAPI, cap/pagination).
-16. Plan T13: SSE `contacts` nudge + island re-fetch.
-17. Plan T14: island adoption retry ×3 + CSRF-rotation-on-refresh verdict.
-18. Plan T15: drift guard in buildflow, GOEXPERIMENT sweep, auto-lychee.
-19. Plan T16: docs kernel (AGENTS size pass, HARVEST, 18-49, checkboxes).
-20. Plan T17: island test/smoke tail (re-entrancy test, wait_marker,
+~~13. Re-split the asterisked fine-table units into literal ≤12m steps.~~ done — literal ≤12m re-split shipped 2026-09-22 (§b note: b3 done)
+~~14. Fix the plan's "enourmous" typo + recount the coverage table.~~ done — typo fixed + coverage recount 2026-09-22 (§b note: b3/b4 done)
+~~15. Plan T12: contacts API completion (limiter, OpenAPI, cap/pagination).~~ done — contacts limiter + cap + OpenAPI shipped (plan row T12)
+~~16. Plan T13: SSE `contacts` nudge + island re-fetch.~~ done — contacts SSE nudge + island re-fetch shipped (plan row T13)
+~~17. Plan T14: island adoption retry ×3 + CSRF-rotation-on-refresh verdict.~~ → done 2026-09-22 — verdict doc records CSRF-rotation-on-refresh NOT-DO with threat model ("NOT-DO, recorded.", docs/planning/archived/2026-09-22_14-45_csrf-rotation-on-slide-verdict.md:56) and strikes the adoption-retry ladder done ("shipped; … AGENTS § CSRF", L62-66); island pin: internal/web/assets/island-tests/session.test.mjs:184 "(SUPERB T14a)"
+~~18. Plan T15: drift guard in buildflow, GOEXPERIMENT sweep, auto-lychee.~~ done — drift-gate NOT-DO recorded; jsonv2 sweep; self-heal shipped (plan row T15)
+~~19. Plan T16: docs kernel (AGENTS size pass, HARVEST, 18-49, checkboxes).~~ done — docs-health sweeps ran; AGENTS at cap; reports archived (plan row T16)
+~~20. Plan T17: island test/smoke tail (re-entrancy test, wait_marker,~~ done — island scenarios 10+11; smoke --expect-version; wait_marker (plan row T17)
     rebuilding pill, `--expect-version`).
-21. Plan T18: backup retention + off-machine pointer + /startupz contract.
-22. Plan T19: upstream tails (go-health doc.go, cqrs-htmx objects).
-23. Plan T20: UX/a11y pass + its three E2E scenarios.
-24. Plan T21: messaging polish batch.
-25. Plan T22: generated DOM-contract file.
-26. Plan T23: PWA evaluation spike (verdict-gated).
-27. Plan T24: recordings decision + panel.
-28. Plan T25: retention/cleanup job.
-29. Plan T26/T27: platform long-tail batches.
+~~21. Plan T18: backup retention + off-machine pointer + /startupz contract.~~ done — backup retentionDays + off-machine README pointer shipped; notify NOT-DO (plan row T18)
+~~22. Plan T19: upstream tails (go-health doc.go, cqrs-htmx objects).~~ done — go-health quick-start + 12 release objects (plan row T19)
+~~23. Plan T20: UX/a11y pass + its three E2E scenarios.~~ done — badge/a11y/data-dial/data-sms/star-save shipped + E2E pins (plan row T20)
+~~24. Plan T21: messaging polish batch.~~ done — trust batch: delivered badge + thumbnails shipped (plan row T21)
+~~25. Plan T22: generated DOM-contract file.~~ done — `docs/dom-contract.md` generated; AGENTS links it (plan row T22)
+~~26. Plan T23: PWA evaluation spike (verdict-gated).~~ done — PWA verdict archived; PWA-LITE shipped 2026-10-23 (plan row T23)
+~~27. Plan T24: recordings decision + panel.~~ resolved — routed — recordings stay owner-intent; ROADMAP owns the idea (plan row T24)
+~~28. Plan T25: retention/cleanup job.~~ done — internal/retention sweeper shipped (plan row T25)
+~~29. Plan T26/T27: platform long-tail batches.~~ done — /metrics, turn_rest, /api/export (T26); gzip, favicon, signed tags, i18n guard (T27) (plan rows)
 30. Add "target repo's cheap gates before push" to AGENTS git workflow
     (the lesson from d2 — one line, runbook checklist).
-31. Stack-side note for T10: the daemon bypasses the stack's pre-commit
+~~31. Stack-side note for T10: the daemon bypasses the stack's pre-commit~~ resolved — with parent T10 (plan row): pusher fixed; daemon discipline lines live in the `docs/release-runbook.md` preamble
     hooks (nix develop installs them) — the operator.js class will
     recur until the pusher/commit path runs gates.
-32. Standing rituals per the plan: quarterly watches (2026-12-20),
+~~32. Standing rituals per the plan: quarterly watches (2026-12-20),~~ resolved — standing rituals calendared in `docs/watches/2026-11-08_standing-watch-calendar.md` (quarterly watches; erraudit re-measure)
     monthly erraudit re-measure, per-train runbook — first instances
     scheduled by the plan, not memory.
 
@@ -166,16 +166,16 @@ plan with named triggers; padding to 50 would be noise.)
 
 ## g) Questions I can NOT figure out myself
 
-1. **Deploy sequencing (the plan's T3 vs T6/T7):** switch prod NOW on
+~~1. **Deploy sequencing (the plan's T3 vs T6/T7):** switch prod NOW on~~ decided — owner deployed; premise corrected (fix already live); v2.5.0+ followed (plan row T3)
    the `a8a05ba` chain (test → probe → switch; the forged-session fix
    has been live on prod for 3+ days), or cut v2.5.0 first so prod
    tracks a tagged release? My recommendation: deploy now — the train
    can follow within the hour.
-2. **Owner-calls batch (T11):** want the one-page briefing doc of the
+~~2. **Owner-calls batch (T11):** want the one-page briefing doc of the~~ resolved — routed to TODO_LIST § OWNER-calls batch session; the one answer surface + briefing shipped
    ~14 decisions prepared (≤15m, next session) so the sitting is pure
    decisions — and WHEN do you want to hold it? Four of the decisions
    gate other plan tasks.
-3. **Pusher daemon (T10):** my manual push went through instantly, so
+~~3. **Pusher daemon (T10):** my manual push went through instantly, so~~ resolved — root-caused 2026-10-27 (TODO § Daemon push-stall forensics); `scripts/push-stall-watch.sh` + pma push-heat gate shipped
    the remote path is fine and the daemon's pusher half is the
    patient. Diagnose/fix pma now, or is a runbook line ("push manually
    when origin lags >30m") enough until the next train?

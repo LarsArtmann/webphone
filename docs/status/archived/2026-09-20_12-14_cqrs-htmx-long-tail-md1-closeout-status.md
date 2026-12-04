@@ -127,9 +127,9 @@ _(38 items — under the 50 ceiling; every item is specific enough for HARVEST r
 
 ## g) QUESTIONS ONLY YOU CAN ANSWER (3)
 
-1. **E2E sufficiency (gates items 4+6):** Is the 2026-09-20 branch-run stack browser E2E (148 s green on the v4.11.0 tree, merged as 6bb792e) sufficient to close MD1's E2E leg for you — or do you want a fresh run on current main before the v2.4.0/v2.5.0 deploy? (I could not decide this: it needs your stack-host time budget and your risk appetite for "evidence-based vs fresh-run".)
-2. **Train cut:** Cut v2.5.0 now so the [Unreleased] pile (styled 404, module options, backup VM test, htmx bundle, identities, the v4.11.0 wire change) ships in the SAME owner deploy as the v2.4.0 security fix — or hold per the train-on-a-theme rule? (Owner call per TODO_LIST; it also determines whether my CHANGELOG entry rides this train.)
-3. **Island JS test runner:** Should the standing gap become real tooling (if so: node:test under Nix vs vitest+jsdom — I can spike either), or should it be recorded as a deliberate NOT-DO with the stack browser E2E declared the DOM gate? (Two days of reports keep re-listing it; only you can end the drift.)
+~~1. **E2E sufficiency (gates items 4+6):** Is the 2026-09-20 branch-run stack browser E2E (148 s green on the v4.11.0 tree, merged as 6bb792e) sufficient to close MD1's E2E leg for you — or do you want a fresh run on current main before the v2.4.0/v2.5.0 deploy? (I could not decide this: it needs your stack-host time budget and your risk appetite for "evidence-based vs fresh-run".)~~ duplicate — §f 37 carries the verdict (E2E ×2 accepted as the closing evidence)
+~~2. **Train cut:** Cut v2.5.0 now so the [Unreleased] pile (styled 404, module options, backup VM test, htmx bundle, identities, the v4.11.0 wire change) ships in the SAME owner deploy as the v2.4.0 security fix — or hold per the train-on-a-theme rule? (Owner call per TODO_LIST; it also determines whether my CHANGELOG entry rides this train.)~~ duplicate — §f 6 carries the verdict (v2.5.0 cut + released 2026-09-22)
+~~3. **Island JS test runner:** Should the standing gap become real tooling (if so: node:test under Nix vs vitest+jsdom — I can spike either), or should it be recorded as a deliberate NOT-DO with the stack browser E2E declared the DOM gate? (Two days of reports keep re-listing it; only you can end the drift.)~~ duplicate — §f 19 carries the verdict (island-js node:test runner shipped)
 
 ---
 
