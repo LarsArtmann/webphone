@@ -249,7 +249,7 @@ That red is the live fire right now.
    edit nothing until the verdict is read.
 3. **Hash discipline**: a rev/hash goes into a file ONLY as a
    shell-substituted `git rev-parse` value, never typed.
-4. **Daemon contention protocol**: when a multi-file narrative commit
+4. **Daemon contention protocol**: when a multi-file narrative commit **→ resolved — routed to ROADMAP § Open questions (owner calls) — the daemon ask cites the runbook mitigation**
    matters, `git commit` IMMEDIATELY after staging (the daemon's sweep
    window is ~seconds), and re-check `git show --stat` after every
    commit; amend unpushed daemon commits that stole the batch.

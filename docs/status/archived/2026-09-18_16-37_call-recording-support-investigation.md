@@ -81,10 +81,10 @@ grep/view at the cited locations), scope.
 (Nothing in this session's mandate; listing what the investigation
 revealed as unwritten-but-implied work.)
 
-1. **Recording surface in the webphone UI** — list/play/delete recordings
-   inside the island (mirroring the voicemail pattern). → ROADMAP raw ideas (product intent pending — g1).
-2. **Live "REC" indicator during calls** — → ROADMAP raw ideas (tied to 1; consent dimension — g2).
-3. **Per-extension recording access** — → ROADMAP raw ideas (design decision — g3).
+1. ~~**Recording surface in the webphone UI** — list/play/delete recordings
+   inside the island (mirroring the voicemail pattern).~~ → resolved — routed to ROADMAP § Harvested raw ideas (2026-09-19 docs-health sweep) — Recording integration bullet (Recordings panel/in-island playback; product intent — g1, owner sitting pack §A6).
+2. ~~**Live "REC" indicator during calls**~~ → resolved — routed to ROADMAP § Harvested raw ideas (2026-09-19 docs-health sweep) — Recording integration bullet (live REC indicator; consent dimension — g2).
+3. ~~**Per-extension recording access**~~ → resolved — routed to ROADMAP § Harvested raw ideas (2026-09-19 docs-health sweep) — Recording integration bullet (per-extension access via the phone-api proxy; design decision — g3).
 4. ~~**Harvest of this report into TODO_LIST/ROADMAP**~~ done (2026-09-19 docs-health sweep: recording cluster routed to ROADMAP; docs items done).
 
 ## d) TOTALLY FUCKED UP 💥
@@ -111,30 +111,30 @@ were runnable/relevant — read-only session), no lost work.
 
 ## e) WHAT WE SHOULD IMPROVE 🔧
 
-1. **Scope answers to the product, not the checkout.** Pattern: questions
+1. ~~**Scope answers to the product, not the checkout.** Pattern: questions
    phrased as "do we…" in a repo that is a _component_ of a documented
    larger stack must start from the stack. Fix: a session habit (and a
    line in webphone AGENTS.md): before answering a capability question,
    enumerate the levels (island / Go server / consuming PBX stack) and
-   answer per level.
+   answer per level.~~ resolved — standing rule found: AGENTS.md § Conventions bullet "Product-level questions get answered per level (island / server / stack)".
 2. **Verify cited test files, not just cited claims.** I echoed
    "VM-proven in tests/pbx.nix" from upstream FEATURES.md without opening
    the file. Fix: one extra `view`/`glob` when a claim names a specific
    test — verify-before-echoing, the inbound cousin of
    verify-before-filing.
-3. **Write discovered durable facts immediately.** The two-level
+3. ~~**Write discovered durable facts immediately.** The two-level
    recording story took a whole session to assemble and exists only in
    chat history. Fix: update webphone AGENTS.md "Hard-won knowledge" the
-   moment a cross-repo fact is confirmed (item f.6).
+   moment a cross-repo fact is confirmed (item f.6).~~ resolved — the fact landed: AGENTS.md carries the two-level recording bullet since 2026-09-19 (b.3 above).
 4. **Surface integration gaps as findings, not footnotes.** "Recordings
    exist upstream but have no UI surface" is arguably the most valuable
    output of the session and appeared only in the final summary line.
    Fix: lead with gaps discovered during capability audits, and route
    them into (f).
-5. **Docs drift between siblings is structural here.** webphone README's
+5. ~~**Docs drift between siblings is structural here.** webphone README's
    capability table is written as if this repo were the whole product.
    Fix: add one README row noting PBX-side features that consume the UI
-   (recordings today; whatever comes next), or a "stack context" note.
+   (recordings today; whatever comes next), or a "stack context" note.~~ resolved — the README capability row landed 2026-09-19 (row 5 above names it; README Recording row carries the stack context).
 
 ## f) Up to 50 things we should get done next
 
@@ -219,9 +219,9 @@ TODO_LIST candidates; the rest are ROADMAP fuel pending the answers to (g).
 
 ## g) Questions I cannot figure out myself
 
-1. ~~**Do you want recordings surfaced inside the webphone UI at all?**~~ → ROADMAP open questions (product intent).
-2. ~~**What is the legal/consent posture for recording?**~~ → ROADMAP open questions (consent/jurisdiction).
-3. ~~**Should recording access stay one shared operator credential, or become per-extension?**~~ → ROADMAP open questions (access model).
+1. ~~**Do you want recordings surfaced inside the webphone UI at all?**~~ → resolved — routed to ROADMAP § Open questions (owner calls) — recordings bullet (line 327; since consolidated into the owner sitting pack §A6, still open).
+2. ~~**What is the legal/consent posture for recording?**~~ → resolved — routed to ROADMAP § Open questions (owner calls) — recordings bullet (line 327; since consolidated into the owner sitting pack §A6, still open).
+3. ~~**Should recording access stay one shared operator credential, or become per-extension?**~~ → resolved — routed to ROADMAP § Open questions (owner calls) — recordings bullet (line 327; since consolidated into the owner sitting pack §A6, still open).
 
 ---
 

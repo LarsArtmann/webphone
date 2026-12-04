@@ -123,7 +123,7 @@ The "GET SHIT DONE, the whole list" session (resumed ~16:05 after the
   key-sync guard), T25 (retention job — unblocked since T18a).~~ done
   (metrics `9f93537`+19:11, TURN `c1971c4`, export `37aae5a`,
   timezone+favicon+key-sync `d131e11`, sniffing `5ae71b1`, retention
-  `d857568`, gzip `9f93537`/`44c0b8e`, signed tags `4f067f8`)
+  `d857568`, gzip `9f93537`/`44c0b8e`, signed tags in commit `4f067f8`)
 - ~~CHANGELOG bullets for T16a/T22/T21d (T21d and T22 deserve entries).~~
   done (`4c4b36b` + the 2.6.0 fold)
 - **Owner-console items** (deploy, T4a banner check, T5 SMS lane, T11

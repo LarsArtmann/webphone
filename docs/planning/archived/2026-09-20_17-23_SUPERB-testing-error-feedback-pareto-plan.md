@@ -58,8 +58,8 @@ users about it — persistence DELETES the problem instead of narrating it.
 
 | Task                                                                   | Why it is the 1%                                                                                                                                                      |
 | ---------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| ~~T11Session-persistence design spike (decision gate D2)~~             | ~~Turns the whole "dead session" failure class — silent 401s, toast throttles, restart UX — into a non-issue. Every other feedback task is a bandage on this wound.~~ |
-| ~~T12Session-persistence implementation (gated on D2 approval + T11)~~ | ~~Ships the fix: sessions survive restarts, cookie unchanged, owner scoping unchanged, fail-closed posture unchanged.~~                                               |
+| ~~T11Session-persistence design spike (decision gate D2)~~ done — spike verdict archived (docs/planning/archived/2026-09-20_17-41_session-persistence-spike-verdict.md); D2 persist (§7) | ~~Turns the whole "dead session" failure class — silent 401s, toast throttles, restart UX — into a non-issue. Every other feedback task is a bandage on this wound.~~ |
+| ~~T12Session-persistence implementation (gated on D2 approval + T11)~~ done at `f0cd8689` — SQLite store shipped; restart pinned by TestSQLiteSessionStoreSurvivesRestart | ~~Ships the fix: sessions survive restarts, cookie unchanged, owner scoping unchanged, fail-closed posture unchanged.~~                                               |
 
 ### 4% → 64% (adds ~13%)
 
@@ -68,9 +68,9 @@ incremental wins, no product decisions required, each individually shippable.
 
 | Task                                                                             | Why it is the 4%                                                                                                                                                 |
 | -------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| ~~T01Toast accessibility (aria-live, role, keyboard dismissal)~~                 | ~~The entire feedback channel is currently INVISIBLE to screen-reader users. One attribute closes it.~~                                                          |
-| ~~T02Error-body swap via htmx responseHandling (+ 502 toast pairing assertion)~~ | ~~The server already renders correct panel errors — htmx discards the bodies today. Wiring responseHandling turns transient toasts into durable inline errors.~~ |
-| ~~T03Toast feedback-map completion (login-fail, 429, SSE-drop toasts)~~          | ~~Three error paths still end in `#log`-only or pill-only feedback.~~                                                                                            |
+| ~~T01Toast accessibility (aria-live, role, keyboard dismissal)~~ done at `2bf56cde` — toasts keyboard-dismissable + live-region contract | ~~The entire feedback channel is currently INVISIBLE to screen-reader users. One attribute closes it.~~                                                          |
+| ~~T02Error-body swap via htmx responseHandling (+ 502 toast pairing assertion)~~ done at `2178896b` — responseHandling swap; HX-Trigger pairing pinned (toast_test.go) | ~~The server already renders correct panel errors — htmx discards the bodies today. Wiring responseHandling turns transient toasts into durable inline errors.~~ |
+| ~~T03Toast feedback-map completion (login-fail, 429, SSE-drop toasts)~~ done at `74412d04` — login-fail, 429, dead-SSE toasts shipped | ~~Three error paths still end in `#log`-only or pill-only feedback.~~                                                                                            |
 
 ### 20% → 80% (adds ~16%)
 
