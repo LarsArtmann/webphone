@@ -76,7 +76,7 @@ func NewReceiver(client *Client, owner domain.Extension, sink chatloop.Sink, cur
 // chatloop.Backoff); every successful round persists the cursor
 // BEFORE the next long-poll, so a crash loses at most the live batch.
 func (r *Receiver) Run(ctx context.Context) error {
-	attempt := 1
+	ladder := chatloop.NewLadder(30 * time.Second)
 	for {
 		if err := ctx.Err(); err != nil {
 			return nil
@@ -84,11 +84,10 @@ func (r *Receiver) Run(ctx context.Context) error {
 		since, err := r.cursor.Load(ctx)
 		if err != nil {
 			r.log.Error("matrix: load sync cursor", "error", err)
-			var stop error
-			attempt, stop = chatloop.Backoff(ctx, r.log, "matrix: retrying cursor load", err, attempt, 30*time.Second)
-			if stop != nil {
+			if stop := ladder.Backoff(ctx, r.log, "matrix: retrying cursor load", err); stop != nil {
 				return stop
 			}
+
 			continue
 		}
 		timeout := 30 * time.Second
@@ -114,29 +113,24 @@ func (r *Receiver) Run(ctx context.Context) error {
 			//     same overflow forever, so drop it and re-sync fresh.
 			//     The reset rides the backoff ladder (a Transient) so a
 			//     pathological every-window-oversized homeserver cannot
-			//     hot-spin the loop.
-			if since != "" && poisonedCursor(err) {
+			//     hot-spin the loop; the ladder restarts from its first
+			//     rung after a reset.
+			message := "matrix: sync"
+			switch {
+			case since != "" && poisonedCursor(err):
 				r.resetCursor(ctx, "matrix: the homeserver refused the saved sync cursor — resuming from a fresh sync", err)
-				attempt = 1
+				ladder.Reset()
 				continue
-			}
-			if since != "" && isTooLarge(err) {
+			case since != "" && isTooLarge(err):
 				r.resetCursor(ctx, "matrix: the sync answer exceeded the read cap — resetting to a fresh sync", err)
-				var stop error
-				attempt, stop = chatloop.Backoff(ctx, r.log, "matrix: re-syncing fresh", err, attempt, 30*time.Second)
-				if stop != nil {
-					return stop
-				}
-				continue
+				message = "matrix: re-syncing fresh"
 			}
-			var stop error
-			attempt, stop = chatloop.Backoff(ctx, r.log, "matrix: sync", err, attempt, 30*time.Second)
-			if stop != nil {
+			if stop := ladder.Backoff(ctx, r.log, message, err); stop != nil {
 				return stop
 			}
 			continue
 		}
-		attempt = 1
+		ladder.Reset()
 		r.ingest(ctx, resp)
 		if err := r.cursor.Save(ctx, resp.NextBatch); err != nil {
 			r.log.Error("matrix: save sync cursor", "error", err)

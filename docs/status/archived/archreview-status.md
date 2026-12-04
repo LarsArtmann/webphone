@@ -1,5 +1,7 @@
 # Architecture review #7 — session status
 
+> ARCHIVED 2026-12-04 (docs-health v11 sweep): pre-drain verified (check-rows --strict + bare-rows green), drained for cadence.
+
 > Claims verified as of **01:04 CET 2026-11-25** (push/CI statements rot
 > fastest). Session: one order, "review this project and create a .html
 > report from a Software Architect perspective", executed with the

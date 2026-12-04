@@ -33,12 +33,12 @@ A checklist-driven nix-review (skill: nix-review) over all 20 `.nix` files (2,77
 
 ## b) PARTIALLY DONE
 
-| #  | Item | What's missing                                |
-| -- | ---- | --------------------------------------------- |
-| ~~ | 1    | buildflow at train START (AGENTS.md rule)     |
-| ~~ | 2    | buildflow timing-regression attribution       |
-| ~~ | 3    | The 3 transient buildflow failures from run 1 |
-| ~~ | 4    | aarch64 verification                          |
+| #     | Item | What's missing                                |
+| ----- | ---- | --------------------------------------------- |
+| ~~ ~~ | 1    | buildflow at train START (AGENTS.md rule)     |
+| ~~ ~~ | 2    | buildflow timing-regression attribution       |
+| ~~ ~~ | 3    | The 3 transient buildflow failures from run 1 |
+| ~~ ~~ | 4    | aarch64 verification                          |
 
 ## c) NOT STARTED (identified this session, deliberately deferred)
 

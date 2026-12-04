@@ -2,6 +2,8 @@
 
 # Health train closeout: the self-review's eighteen items worked off, one CI red caught, what is still open
 
+> ARCHIVED 2026-12-04 (docs-health v11 sweep): pre-drain verified (check-rows --strict + bare-rows green), drained for cadence.
+
 Scope: this session executed the self-review's §f list
 (`2026-12-03_20-42_samber-do-health-train-self-review-status.md`) after the
 owner's "get this all done". HEAD `64d0ada7`, pushed, CI GREEN

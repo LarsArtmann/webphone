@@ -70,22 +70,42 @@ func Default(log *slog.Logger) *slog.Logger {
 	return log
 }
 
+// Ladder is one receiver loop's retry state: the attempt counter the
+// jittered delays climb and the cap they saturate at. A loop owns one,
+// calls Backoff after every failed round and Reset after every
+// successful one.
+type Ladder struct {
+	max     time.Duration
+	attempt int
+}
+
+// NewLadder arms a ladder whose delays saturate at max.
+func NewLadder(max time.Duration) *Ladder {
+	return &Ladder{max: max, attempt: 1}
+}
+
+// Reset returns the ladder to its first rung (the round succeeded).
+func (l *Ladder) Reset() {
+	l.attempt = 1
+}
+
 // Backoff is the receivers' shared failure step. A Rejection stops the
 // loop LOUDLY (retrying changes nothing — a revoked token, a daemon
 // that refuses the method): the loop logs it and the cause comes back
 // as the error the receiver RETURNS, so the Supervisor learns the lane died and its
 // health leg fails. Every other family logs the reason, waits out the
-// attempt's jittered delay, and arms the next attempt. A nil error
-// means continue; a non-nil error (the rejection, or the context
-// ending mid-wait) means the caller returns it.
-func Backoff(ctx context.Context, log *slog.Logger, message string, err error, attempt int, max time.Duration) (int, error) {
+// attempt's jittered delay, and arms the next attempt. A nil return
+// means continue; a non-nil one (the rejection, or the context ending
+// mid-wait) means the caller returns it.
+func (l *Ladder) Backoff(ctx context.Context, log *slog.Logger, message string, err error) error {
 	if errorfamily.Classify(err) == errorfamily.Rejection {
 		log.Error(message+" (permanent; receiver stops)", "error", err)
-		return attempt, err
+		return err
 	}
 	log.Warn(message, "error", err)
-	if !Sleep(ctx, nextDelay(attempt, max)) {
-		return attempt, ctx.Err()
+	if !Sleep(ctx, nextDelay(l.attempt, l.max)) {
+		return ctx.Err()
 	}
-	return attempt + 1, nil
+	l.attempt++
+	return nil
 }

@@ -49,8 +49,6 @@ const (
 
 // NewReceiver builds the receiver; attachmentsDir is signal-cli's
 // received-attachment directory ("" keeps the attachment fence).
-
-// NewReceiver builds the receiver.
 func NewReceiver(client *Client, owner domain.Extension, sink chatloop.Sink, receipts ReceiptSink, attachmentsDir string, log *slog.Logger) *Receiver {
 	return &Receiver{client: client, owner: owner, sink: sink, receipts: receipts, attachmentsDir: attachmentsDir, log: chatloop.Default(log)}
 }
@@ -61,20 +59,18 @@ func NewReceiver(client *Client, owner domain.Extension, sink chatloop.Sink, rec
 // anything the socket missed while down).
 func (r *Receiver) Run(ctx context.Context) error {
 	r.client.OnEnvelope(r.handle)
-	attempt := 1
+	ladder := chatloop.NewLadder(60 * time.Second)
 	for {
 		if ctx.Err() != nil {
 			return nil
 		}
 		if err := r.client.Ping(ctx); err != nil {
-			var stop error
-			attempt, stop = chatloop.Backoff(ctx, r.log, "signal: daemon unreachable", err, attempt, 60*time.Second)
-			if stop != nil {
+			if stop := ladder.Backoff(ctx, r.log, "signal: daemon unreachable", err); stop != nil {
 				return stop
 			}
 			continue
 		}
-		attempt = 1
+		ladder.Reset()
 		if !chatloop.Sleep(ctx, 30*time.Second) {
 			return nil
 		}

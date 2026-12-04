@@ -47,13 +47,15 @@ func TestBackoffStopsOnRejection(t *testing.T) {
 	log := slog.New(slog.NewTextHandler(&buf, nil))
 	err := errorfamily.NewRejection("matrix.token", "matrix: token revoked")
 
-	attempt, stop := Backoff(t.Context(), log, "matrix: sync", err, 3, 30*time.Second)
+	ladder := NewLadder(30 * time.Second)
+
+	stop := ladder.Backoff(t.Context(), log, "matrix: sync", err)
 
 	if !errors.Is(stop, err) {
 		t.Fatalf("a Rejection must come back as the loop's error, got %v", stop)
 	}
-	if attempt != 3 {
-		t.Fatalf("attempt = %d, want 3 (a permanent failure consumes nothing)", attempt)
+	if ladder.attempt != 1 {
+		t.Fatalf("attempt = %d, want 1 (a permanent failure consumes nothing)", ladder.attempt)
 	}
 	for _, want := range []string{"ERROR", "matrix: sync", "permanent"} {
 		if !bytes.Contains(buf.Bytes(), []byte(want)) {
@@ -64,9 +66,9 @@ func TestBackoffStopsOnRejection(t *testing.T) {
 
 // TestBackoffArmsNextAttemptOnTransient pins the retry path: a
 // Transient-classified failure warns, waits the attempt's jittered
-// delay (shrunk here), and returns the next attempt number with no
-// error; a canceled context during that wait ends the loop with the
-// context's error.
+// delay (shrunk here), and arms the next attempt with no error; a
+// canceled context during that wait ends the loop with the context's
+// error; Reset returns the ladder to its first rung.
 func TestBackoffArmsNextAttemptOnTransient(t *testing.T) {
 	oldWait := firstWait
 	firstWait = time.Millisecond
@@ -76,9 +78,10 @@ func TestBackoffArmsNextAttemptOnTransient(t *testing.T) {
 	log := slog.New(slog.NewTextHandler(&buf, nil))
 	err := errorfamily.WrapTransient(context.Canceled, "signal.connect", "signal: dial")
 
-	attempt, stop := Backoff(t.Context(), log, "signal: daemon unreachable", err, 1, 30*time.Second)
-	if stop != nil || attempt != 2 {
-		t.Fatalf("stop=%v attempt=%d, want nil/2 after a transient failure", stop, attempt)
+	ladder := NewLadder(30 * time.Second)
+	stop := ladder.Backoff(t.Context(), log, "signal: daemon unreachable", err)
+	if stop != nil || ladder.attempt != 2 {
+		t.Fatalf("stop=%v attempt=%d, want nil/2 after a transient failure", stop, ladder.attempt)
 	}
 	if !bytes.Contains(buf.Bytes(), []byte("WARN")) {
 		t.Errorf("a retryable failure must warn: %s", buf.String())
@@ -86,12 +89,16 @@ func TestBackoffArmsNextAttemptOnTransient(t *testing.T) {
 
 	ctx, cancel := context.WithCancel(t.Context())
 	cancel()
-	attempt, stop = Backoff(ctx, log, "signal: daemon unreachable", err, attempt, 30*time.Second)
+	stop = ladder.Backoff(ctx, log, "signal: daemon unreachable", err)
 	if !errors.Is(stop, context.Canceled) {
 		t.Fatalf("a canceled context must end the loop with its error, got %v", stop)
 	}
-	if attempt != 2 {
-		t.Fatalf("attempt = %d, want 2 (a canceled wait consumes nothing)", attempt)
+	if ladder.attempt != 2 {
+		t.Fatalf("attempt = %d, want 2 (a canceled wait consumes nothing)", ladder.attempt)
+	}
+	ladder.Reset()
+	if ladder.attempt != 1 {
+		t.Fatalf("attempt = %d after Reset, want 1", ladder.attempt)
 	}
 }
 
