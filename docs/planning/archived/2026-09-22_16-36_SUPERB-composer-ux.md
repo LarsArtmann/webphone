@@ -16,24 +16,24 @@ has four daily-felt gaps, all visible in the owner's own live
 transcript from the 40310 session:
 
 ~~1. **The reply field is a single-line `<input>`** — long SMS bodies~~ → resolved — T1 shipped: both composers are auto-growing textareas (Verdict below)
-   scroll sideways; no line breaks possible at all.
+scroll sideways; no line breaks possible at all.
 ~~2. **No SMS segment awareness** — SMS bills per 160-char GSM-7 segment~~ → resolved — T2 shipped: GSM-7/UCS-2 segment counter (Verdict below)
-   (70/67 for UCS-2); users composing long texts fly blind.
+(70/67 for UCS-2); users composing long texts fly blind.
 ~~3. **Timestamps are English-shaped in both languages** — bubbles use~~ → resolved — T3 shipped: formatClock/formatStamp, de 24h (Verdict below)
-   `time.Kitchen` ("4:09PM") regardless of `wp-lang=de`; German users
-   expect 24h ("16:09"). Row fallbacks ("Jan 2, 15:04") are already
-   24h but month-first-English.
+`time.Kitchen` ("4:09PM") regardless of `wp-lang=de`; German users
+expect 24h ("16:09"). Row fallbacks ("Jan 2, 15:04") are already
+24h but month-first-English.
 ~~4. **Attachment selection shows only the native "No file chosen"** —~~ → resolved — T4 shipped: attachment chips with remove (Verdict below)
-   no filenames, no way to remove one of several chosen files.
+no filenames, no way to remove one of several chosen files.
 
 ## Pareto breakdown
 
-| Layer     | Items                                                                    | Rationale                                              |
-| --------- | ------------------------------------------------------------------------ | ------------------------------------------------------ |
-| ~~20% → 80%~~ done — shipped (see the Verdict below; the deferred trio landed in v2.6.0) | ~~T1 textarea composers · T2 segment counter · T3 de 24h times~~ | ~~The three corrections users feel on every single visit~~ |
-| ~~4% → 64%~~ done — shipped (see the Verdict below; the deferred trio landed in v2.6.0) | ~~T1 + T2~~ | ~~Composer = highest-frequency surface~~ |
-| ~~1% → 51%~~ done — shipped (see the Verdict below; the deferred trio landed in v2.6.0) | ~~T1 alone~~ | ~~Enter-to-send kills the biggest daily friction~~ |
-| ~~other 20%~~ done — shipped (see the Verdict below; the deferred trio landed in v2.6.0) | ~~T4 attachment chips (+ deferred: dial typeahead, jump-to-latest, drafts)~~ | ~~Remaining polish~~ |
+| Layer                                                                                    | Items                                                                        | Rationale                                                  |
+| ---------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- | ---------------------------------------------------------- |
+| ~~20% → 80%~~ done — shipped (see the Verdict below; the deferred trio landed in v2.6.0) | ~~T1 textarea composers · T2 segment counter · T3 de 24h times~~             | ~~The three corrections users feel on every single visit~~ |
+| ~~4% → 64%~~ done — shipped (see the Verdict below; the deferred trio landed in v2.6.0)  | ~~T1 + T2~~                                                                  | ~~Composer = highest-frequency surface~~                   |
+| ~~1% → 51%~~ done — shipped (see the Verdict below; the deferred trio landed in v2.6.0)  | ~~T1 alone~~                                                                 | ~~Enter-to-send kills the biggest daily friction~~         |
+| ~~other 20%~~ done — shipped (see the Verdict below; the deferred trio landed in v2.6.0) | ~~T4 attachment chips (+ deferred: dial typeahead, jump-to-latest, drafts)~~ | ~~Remaining polish~~                                       |
 
 ## Decisions this train
 
@@ -68,38 +68,38 @@ transcript from the 40310 session:
 
 ## Coarse plan (30–100 min), impact/effort-sorted
 
-| #     | Task                                                 | Impact                                            | Effort | Status     |
-| ----- | ---------------------------------------------------- | ------------------------------------------------- | ------ | ---------- |
-| ~~ ~~ | 1                                                    | T1 textarea composers + Enter/Shift+Enter         | High   | S          |
-| ~~ ~~ | 2                                                    | T2 segment counter (server span + shell.js math)  | High   | S          |
-| ~~ ~~ | 3                                                    | T3 formatClock/formatStamp + 4 call sites + tests | Med    | S          |
-| ~~ ~~ | 4                                                    | T4 attachment chips (reply + fax) + tests         | Med    | S          |
-| ~~ ~~ | 5                                                    | Plan doc, CHANGELOG, gates, commit+push           | Med    | S          |
-| ~~6~~ → done — dial typeahead shipped in v2.6.0 (CHANGELOG; ux-raw-ideas D) | ~~Dial typeahead (contacts from PBX_CONFIG)~~ | ~~High~~ | ~~M~~ | ~~next train~~ |
-| ~~7~~ → done — jump-to-latest chip shipped in v2.6.0 (CHANGELOG; ux-raw-ideas B) | ~~Jump-to-latest chip on live pushes while scrolled up~~ | ~~Med~~ | ~~S-M~~ | ~~next train~~ |
-| ~~8~~ → done — per-thread composer drafts shipped in v2.6.0 (CHANGELOG; plan T21d) | ~~Per-thread draft persistence (localStorage)~~ | ~~Med~~ | ~~S~~ | ~~next train~~ |
+| #                                                                                  | Task                                                     | Impact                                            | Effort  | Status         |
+| ---------------------------------------------------------------------------------- | -------------------------------------------------------- | ------------------------------------------------- | ------- | -------------- |
+| ~~ ~~                                                                              | 1                                                        | T1 textarea composers + Enter/Shift+Enter         | High    | S              |
+| ~~ ~~                                                                              | 2                                                        | T2 segment counter (server span + shell.js math)  | High    | S              |
+| ~~ ~~                                                                              | 3                                                        | T3 formatClock/formatStamp + 4 call sites + tests | Med     | S              |
+| ~~ ~~                                                                              | 4                                                        | T4 attachment chips (reply + fax) + tests         | Med     | S              |
+| ~~ ~~                                                                              | 5                                                        | Plan doc, CHANGELOG, gates, commit+push           | Med     | S              |
+| ~~6~~ → done — dial typeahead shipped in v2.6.0 (CHANGELOG; ux-raw-ideas D)        | ~~Dial typeahead (contacts from PBX_CONFIG)~~            | ~~High~~                                          | ~~M~~   | ~~next train~~ |
+| ~~7~~ → done — jump-to-latest chip shipped in v2.6.0 (CHANGELOG; ux-raw-ideas B)   | ~~Jump-to-latest chip on live pushes while scrolled up~~ | ~~Med~~                                           | ~~S-M~~ | ~~next train~~ |
+| ~~8~~ → done — per-thread composer drafts shipped in v2.6.0 (CHANGELOG; plan T21d) | ~~Per-thread draft persistence (localStorage)~~          | ~~Med~~                                           | ~~S~~   | ~~next train~~ |
 
 ## Fine plan (≤ 12 min each)
 
-| #   | Task                                                                                               | Verifies via                   |
-| --- | -------------------------------------------------------------------------------------------------- | ------------------------------ |
-| ~~1.1~~ done — ran with parent 1 (parent verdict above) | ~~helpers.go: formatClock/formatStamp (+time import)~~ | ~~helpers unit tests~~ |
-| ~~1.2~~ done — ran with parent 1 (parent verdict above) | ~~helpers_test.go: both langs, fixed instants, EN byte-stability~~ | ~~`go test ./internal/web/views`~~ |
-| ~~2.1~~ done — ran with parent 2 (parent verdict above) | ~~messages.templ: Bubble uses formatClock; relativeTime(t, lang); ThreadRow~~ | ~~go test + render tests~~ |
-| ~~2.2~~ done — ran with parent 2 (parent verdict above) | ~~fax.templ FaxRow + voicemail.templ vmWhen → formatStamp~~ | ~~go test~~ |
-| ~~3.1~~ done — ran with parent 3 (parent verdict above) | ~~messages.templ: both composers body→textarea.wp-compose-body; segcount span; reply form attach div~~ | ~~server test~~ |
-| ~~3.2~~ done — ran with parent 3 (parent verdict above) | ~~fax.templ: attach div~~ | ~~server test~~ |
-| ~~3.3~~ done — ran with parent 3 (parent verdict above) | ~~templ generate~~ | ~~build~~ |
-| ~~4.1~~ done — ran with parent 4 (parent verdict above) | ~~app.css: textarea sizing, segcount, chips~~ | ~~nix fmt + served asset~~ |
-| ~~4.2~~ done — ran with parent 4 (parent verdict above) | ~~shell.js §4: smsSegments + keydown + input + change/click~~ | ~~island node tests~~ |
-| ~~4.3~~ done — ran with parent 4 (parent verdict above) | ~~helpers.mjs: closest()/querySelector() element support + DataTransfer stub~~ | ~~island node tests~~ |
-| ~~4.4~~ done — ran with parent 4 (parent verdict above) | ~~island-tests/composer.test.mjs: segments math table, Enter routing, chips~~ | ~~`node --test`~~ |
-| ~~5.1~~ done — ran with parent 5 (parent verdict above) | ~~Server test: de bubble clock (cookie wp-lang=de → no AM/PM, 2-digit hour)~~ | ~~go test~~ |
-| ~~5.2~~ done — ran with parent 5 (parent verdict above) | ~~Full `go test -count=1 ./...`~~ | ~~green~~ |
-| ~~5.3~~ done — ran with parent 5 (parent verdict above) | ~~island tests + `nix fmt`~~ | ~~green/clean~~ |
-| ~~5.4~~ done — ran with parent 5 (parent verdict above) | ~~buildflow + smoke~~ | ~~green (attribution check)~~ |
-| ~~5.5~~ done — ran with parent 5 (parent verdict above) | ~~CHANGELOG Unreleased~~ | ~~review~~ |
-| ~~5.6~~ done — ran with parent 5 (parent verdict above) | ~~Explicit commit + push + ls-remote verify~~ | ~~ls-remote == HEAD~~ |
+| #                                                       | Task                                                                                                   | Verifies via                       |
+| ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ | ---------------------------------- |
+| ~~1.1~~ done — ran with parent 1 (parent verdict above) | ~~helpers.go: formatClock/formatStamp (+time import)~~                                                 | ~~helpers unit tests~~             |
+| ~~1.2~~ done — ran with parent 1 (parent verdict above) | ~~helpers_test.go: both langs, fixed instants, EN byte-stability~~                                     | ~~`go test ./internal/web/views`~~ |
+| ~~2.1~~ done — ran with parent 2 (parent verdict above) | ~~messages.templ: Bubble uses formatClock; relativeTime(t, lang); ThreadRow~~                          | ~~go test + render tests~~         |
+| ~~2.2~~ done — ran with parent 2 (parent verdict above) | ~~fax.templ FaxRow + voicemail.templ vmWhen → formatStamp~~                                            | ~~go test~~                        |
+| ~~3.1~~ done — ran with parent 3 (parent verdict above) | ~~messages.templ: both composers body→textarea.wp-compose-body; segcount span; reply form attach div~~ | ~~server test~~                    |
+| ~~3.2~~ done — ran with parent 3 (parent verdict above) | ~~fax.templ: attach div~~                                                                              | ~~server test~~                    |
+| ~~3.3~~ done — ran with parent 3 (parent verdict above) | ~~templ generate~~                                                                                     | ~~build~~                          |
+| ~~4.1~~ done — ran with parent 4 (parent verdict above) | ~~app.css: textarea sizing, segcount, chips~~                                                          | ~~nix fmt + served asset~~         |
+| ~~4.2~~ done — ran with parent 4 (parent verdict above) | ~~shell.js §4: smsSegments + keydown + input + change/click~~                                          | ~~island node tests~~              |
+| ~~4.3~~ done — ran with parent 4 (parent verdict above) | ~~helpers.mjs: closest()/querySelector() element support + DataTransfer stub~~                         | ~~island node tests~~              |
+| ~~4.4~~ done — ran with parent 4 (parent verdict above) | ~~island-tests/composer.test.mjs: segments math table, Enter routing, chips~~                          | ~~`node --test`~~                  |
+| ~~5.1~~ done — ran with parent 5 (parent verdict above) | ~~Server test: de bubble clock (cookie wp-lang=de → no AM/PM, 2-digit hour)~~                          | ~~go test~~                        |
+| ~~5.2~~ done — ran with parent 5 (parent verdict above) | ~~Full `go test -count=1 ./...`~~                                                                      | ~~green~~                          |
+| ~~5.3~~ done — ran with parent 5 (parent verdict above) | ~~island tests + `nix fmt`~~                                                                           | ~~green/clean~~                    |
+| ~~5.4~~ done — ran with parent 5 (parent verdict above) | ~~buildflow + smoke~~                                                                                  | ~~green (attribution check)~~      |
+| ~~5.5~~ done — ran with parent 5 (parent verdict above) | ~~CHANGELOG Unreleased~~                                                                               | ~~review~~                         |
+| ~~5.6~~ done — ran with parent 5 (parent verdict above) | ~~Explicit commit + push + ls-remote verify~~                                                          | ~~ls-remote == HEAD~~              |
 
 ## Execution graph
 
@@ -144,7 +144,7 @@ flowchart TD
 ~~2. `nix develop -c go test -count=1 ./...` green.~~ done — green (Verdict: go 14/14 packages)
 ~~3. `nix run nixpkgs#nodejs -- --test --test-force-exit internal/web/assets/island-tests/*.test.mjs` green.~~ done — green (Verdict: 49/49 node tests)
 ~~4. `nix fmt` clean; buildflow green or ATTRIBUTED external red~~ done — nix fmt clean, smoke 38/0; buildflow RED attributed to the concurrent CRM train
-   (concurrent contacts/crm train); smoke 38/0.
+(concurrent contacts/crm train); smoke 38/0.
 ~~5. `git ls-remote origin main` == local HEAD after push.~~ done — pushed; narrative commit landed at this boundary (Verdict below)
 
 ## Verdict

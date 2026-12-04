@@ -83,18 +83,18 @@ tasks each carry their own gate in the micro-task list.
 
 ## a) FULLY DONE (10:14–10:19 turn + immediate remediation)
 
-| # | Work                                                                                                                                                                                                                                                                                                                                           | Evidence                                               |
-| - | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------ |
-~~| 1 | Pareto plan written: `docs/planning/archived/2026-09-20_10-14_SUPERB-pareto-todo-execution-plan.md` — 1%/4%/20%/other-20% tiers, 20 medium tasks (30–100min), 70 micro-tasks (each ≤12min, user's cap honored over the skill's 15min), all 17 TODO rows + 2 new items mapped, mermaid execution graph, concurrency map, verschlimmbesserung guard rails | committed in `f74e8ee` (daemon); file verified in-repo |~~ done at `f74e8ee`
-~~| 2 | 2 plan-surfaced tasks added to TODO_LIST (train-cut decision T3, stack-tree reconciliation T13)                                                                                                                                                                                                                                                | explicit commit `d7249bf` with detailed message        |~~ done at `d7249bf`
-~~| 3 | Push (remediated at 10:19): local commits + TODO_LIST commit pushed to origin/main, verified via `ls-remote`                                                                                                                                                                                                                                   | see this report's footer note after the push below     |~~ done 2026-09-20 10:19 — push verified via ls-remote (`f74e8ee` still on origin/main)
+| #  | Work | Evidence                                                                                                                                                                                                                                                                                                                                                |
+| -- | ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| ~~ | 1    | Pareto plan written: `docs/planning/archived/2026-09-20_10-14_SUPERB-pareto-todo-execution-plan.md` — 1%/4%/20%/other-20% tiers, 20 medium tasks (30–100min), 70 micro-tasks (each ≤12min, user's cap honored over the skill's 15min), all 17 TODO rows + 2 new items mapped, mermaid execution graph, concurrency map, verschlimmbesserung guard rails |
+| ~~ | 2    | 2 plan-surfaced tasks added to TODO_LIST (train-cut decision T3, stack-tree reconciliation T13)                                                                                                                                                                                                                                                         |
+| ~~ | 3    | Push (remediated at 10:19): local commits + TODO_LIST commit pushed to origin/main, verified via `ls-remote`                                                                                                                                                                                                                                            |
 
 ## b) PARTIALLY DONE
 
-| Work                                            | Done                                                                 | Missing                                     | Blocker                                               | Effort          |
-| ----------------------------------------------- | -------------------------------------------------------------------- | ------------------------------------------- | ----------------------------------------------------- | --------------- |
-| ~~User instruction "REPORT BACK WITH TABLE VIEWS"~~ done — resolved: compact tables delivered in this report's (f) as the remedy | ~~tables exist in the plan file; compact versions in this report's (f)~~ | ~~the ORIGINAL turn never showed them in chat~~ | ~~turn already ended — this report is the remedy~~ | ~~done~~ |
-| ~~Plan execution~~ done — executed in the 09-20/09-22 trains (see § c) closure note) | ~~plan complete + gated tasks marked ⛔~~ | ~~all 20 tasks / 70 micro-tasks unexecuted~~ | ~~waiting for owner go (Full Execution Mode) + ⛔ gates~~ | ~~20–100% of plan~~ |
+| Work                                                                                                                             | Done                                                                     | Missing                                         | Blocker                                                   | Effort              |
+| -------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ | ----------------------------------------------- | --------------------------------------------------------- | ------------------- |
+| ~~User instruction "REPORT BACK WITH TABLE VIEWS"~~ done — resolved: compact tables delivered in this report's (f) as the remedy | ~~tables exist in the plan file; compact versions in this report's (f)~~ | ~~the ORIGINAL turn never showed them in chat~~ | ~~turn already ended — this report is the remedy~~        | ~~done~~            |
+| ~~Plan execution~~ done — executed in the 09-20/09-22 trains (see § c) closure note)                                             | ~~plan complete + gated tasks marked ⛔~~                                | ~~all 20 tasks / 70 micro-tasks unexecuted~~    | ~~waiting for owner go (Full Execution Mode) + ⛔ gates~~ | ~~20–100% of plan~~ |
 
 ## c) NOT STARTED
 
@@ -120,51 +120,51 @@ resolved-or-routed (prod premise corrected; SMS/decisions/announcements = live o
 
 ## d) TOTALLY FUCKED UP
 
-| # | What                                                                                                                                    | Severity                                                 | Root cause                          | Status                                                                                                                                       |
-| - | --------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------- | ----------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
-~~| 1 | Lost the explicit detailed commit for the 10:09 report + the plan to the daemon race — AGAIN, ~10 minutes after writing the lesson down | medium (history noise; user-visible instruction failure) | write-write-write-commit sequencing | unfixable retroactively (daemon commit already local; amending = rewriting pushed-adjacent history, not done); process rule hardened (see e) |~~ resolved — standing rule: AGENTS.md § Release runbook (stage+commit in ONE tool call)
-~~| 2 | Push never executed in the original turn despite explicit instruction                                                                   | medium                                                   | turn ended mid-flow                 | FIXED at 10:19 (push + ls-remote verify)                                                                                                     |~~ fixed 2026-09-20 10:19 — push + ls-remote verify (row a/3)
-~~| 3 | No chat table views in the original turn (caps-demanded, twice)                                                                         | medium (instruction failure)                             | turn ended mid-flow                 | remediated in this report (f)                                                                                                                |~~ resolved — remedied by this report's (f) compact tables
-~~| 4 | No closing message at all in the original turn                                                                                          | low                                                      | same                                | this report closes it                                                                                                                        |~~ resolved — closed by this report itself
+| #  | What | Severity                                                                                                                                | Root cause                                               | Status                              |
+| -- | ---- | --------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------- | ----------------------------------- |
+| ~~ | 1    | Lost the explicit detailed commit for the 10:09 report + the plan to the daemon race — AGAIN, ~10 minutes after writing the lesson down | medium (history noise; user-visible instruction failure) | write-write-write-commit sequencing |
+| ~~ | 2    | Push never executed in the original turn despite explicit instruction                                                                   | medium                                                   | turn ended mid-flow                 |
+| ~~ | 3    | No chat table views in the original turn (caps-demanded, twice)                                                                         | medium (instruction failure)                             | turn ended mid-flow                 |
+| ~~ | 4    | No closing message at all in the original turn                                                                                          | low                                                      | same                                |
 
 ## e) WHAT WE SHOULD IMPROVE (new this turn; carries the repeat lesson)
 
 ~~1. **Commit immediately after every file write** — the daemon's window~~ resolved — standing rule: AGENTS.md § Release runbook (commit per write; split calls lose the race)
-   is ~3 minutes; batching writes ahead of commits has now lost the
-   detailed message twice in one morning. (Same as 10:09 §e/1 — REPEAT,
-   therefore process-mandatory from here on.)
+is ~3 minutes; batching writes ahead of commits has now lost the
+detailed message twice in one morning. (Same as 10:09 §e/1 — REPEAT,
+therefore process-mandatory from here on.)
 2. **End-of-turn checklist against the user's numbered instructions**
-   before yielding — catches missing chat deliverables and missing
-   pushes.
+before yielding — catches missing chat deliverables and missing
+pushes.
 ~~3. **Verify pushes with `ls-remote`**, never with push logs or~~ resolved — standing rule: AGENTS.md § Conventions (verify with ls-remote + CI verdict, not push logs)
-   assumptions about the daemon.
+assumptions about the daemon.
 
 ## f) Next tasks (the plan IS the ranked list — compact views; full detail in the plan file)
 
 Medium granularity (30–100min), sorted by importance/impact/effort/customer-value:
 
-| #   | Task                                                                     | Gate            | Effort | Impact   |
-| --- | ------------------------------------------------------------------------ | --------------- | ------ | -------- |
-~~| T1  | Deploy v2.4.0 to prod + bogus-creds probe + switch                       | ⛔ owner ssh    | 30m    | Critical |~~ done — prod verified on v2.4.0 2026-09-20 (§ c) closure note; premise corrected)
-~~| T2  | Restore prod SMS lane (journalctl triage → fix → test SMS)               | ⛔ owner ssh    | 30m    | Critical |~~ resolved — routed to TODO_LIST "Outbound SMS bridge failure on prod" (live owner row)
-~~| T3  | Train-cut decision (v2.5.0 rides same deploy?) → DECIDED line            | ⛔ owner        | 30m    | High     |~~ decided — separate trains: v2.4.0 shipped 2026-09-20, v2.5.0 shipped 2026-09-22 (CHANGELOG)
-~~| T4  | 1001 anomaly: sofia reg dump in stack E2E reconnect phase                | E               | 60m    | High     |~~ done 2026-09-22 — 1001 anomaly closed by the 2.5.0 watchdog rebuild fix (CHANGELOG § 2.5.0)
-~~| T5  | 1001 anomaly: island rebuild-on-Unregistered fix + tripwire              | E               | 90m    | High     |~~ done 2026-09-22 — watchdog rebuilds on Unregistered/Terminated + E2E contract arms (CHANGELOG § 2.5.0)
-~~| T6  | E2E verify ×2 green + wall-time record                                   | E               | 60m    | High     |~~ done 2026-09-22 — E2E green x2 in the 2.5.0 train (§ c) closure note)
-~~| T7  | release.sh step-8 ELF-machine guard (`b7 00` assertion)                  | E               | 30m    | Medium   |~~ done 2026-09-22 — step 8 asserts ELF machine bytes b700 (`scripts/release.sh`)
-~~| T8  | vulnix triage extraction + fixture test                                  | E               | 60m    | Medium   |~~ done 2026-09-22 — webphone-vulnix-triage CLI + fixture check (CHANGELOG § 2.5.0)
-~~| T9  | Smoke styled-404 check (foreign-mode safe)                               | E               | 30m    | Medium   |~~ done 2026-09-22 — styled 404 shipped (CHANGELOG § 2.5.0); bogus-path probe live 2026-11-24
-~~| T10 | Module csrf typed+raw conflict pin + README precedence                   | E               | 30m    | Medium   |~~ done 2026-09-22 — typed services.webphone.csrf module options (CHANGELOG § 2.5.0)
-~~| T11 | i18n-404 decision + impl                                                 | ⛔ tiny, then E | 30m    | Low      |~~ done 2026-09-22 — styled 404 + error.notfound en/de via NotFoundPanel(lang) (CHANGELOG § 2.5.0)
-~~| T12 | Stack-side csrf assertion in stack VM test                               | E (stack repo)  | 45m    | Low      |~~ done — csrf assertion landed in the consuming stack's VM test 2026-09-22 (§ c) closure note)
-| T13 | Stack-tree reconciliation (keep/discard uncommitted changes)             | ⛔ owner        | 30m    | High     |
-~~| T14 | Owner decision batch (pin policy · input type · sanitization · DID feed) | ⛔ owner        | 45m    | Medium   |~~ decided — sanitization + DID shipped (CHANGELOG § 2.5.0); pin policy → ROADMAP § Open questions
-~~| T15 | Sanitization alignment impl                                              | ⛔ T14          | 60m    | Low      |~~ done 2026-09-22 — island sanitize regex pinned to the server's sanitizeDialable (CHANGELOG § 2.5.0)
-~~| T16 | Own-number DID surface                                                   | ⛔ T14          | 90m    | Medium   |~~ done 2026-09-22 — own-number identities shipped (CHANGELOG § 2.5.0; TestIdentitySurfacesOwnNumber)
-~~| T17 | docs-health ANNOTATE over docs/status                                    | ⛔ owner range  | 60m    | Low      |~~ done — ANNOTATE sweeps executed 2026-09-20/22 (docs/status reports archived + annotated)
-~~| T18 | Post v2.1–v2.3.0 announcements                                           | ⛔ owner        | 45m    | Low      |~~ resolved — routed to TODO_LIST § Post the release announcements (live owner row)
-~~| T19 | Flake-analysis ritual (transfer_dbg-first) into AGENTS                   | E               | 30m    | Low      |~~ duplicate — parent plan's T19 row carries the verdict (done — AGENTS + lessons)
-~~| T20 | Watches cadence: dated quarterly re-check row                            | E               | 30m    | Low      |~~ done — quarterly cadence rows live in `docs/watches/2026-11-08_standing-watch-calendar.md`
+| #   | Task                                                         | Gate                                                                     | Effort          | Impact |
+| --- | ------------------------------------------------------------ | ------------------------------------------------------------------------ | --------------- | ------ |
+| ~~  | T1                                                           | Deploy v2.4.0 to prod + bogus-creds probe + switch                       | ⛔ owner ssh    | 30m    |
+| ~~  | T2                                                           | Restore prod SMS lane (journalctl triage → fix → test SMS)               | ⛔ owner ssh    | 30m    |
+| ~~  | T3                                                           | Train-cut decision (v2.5.0 rides same deploy?) → DECIDED line            | ⛔ owner        | 30m    |
+| ~~  | T4                                                           | 1001 anomaly: sofia reg dump in stack E2E reconnect phase                | E               | 60m    |
+| ~~  | T5                                                           | 1001 anomaly: island rebuild-on-Unregistered fix + tripwire              | E               | 90m    |
+| ~~  | T6                                                           | E2E verify ×2 green + wall-time record                                   | E               | 60m    |
+| ~~  | T7                                                           | release.sh step-8 ELF-machine guard (`b7 00` assertion)                  | E               | 30m    |
+| ~~  | T8                                                           | vulnix triage extraction + fixture test                                  | E               | 60m    |
+| ~~  | T9                                                           | Smoke styled-404 check (foreign-mode safe)                               | E               | 30m    |
+| ~~  | T10                                                          | Module csrf typed+raw conflict pin + README precedence                   | E               | 30m    |
+| ~~  | T11                                                          | i18n-404 decision + impl                                                 | ⛔ tiny, then E | 30m    |
+| ~~  | T12                                                          | Stack-side csrf assertion in stack VM test                               | E (stack repo)  | 45m    |
+| T13 | Stack-tree reconciliation (keep/discard uncommitted changes) | ⛔ owner                                                                 | 30m             | High   |
+| ~~  | T14                                                          | Owner decision batch (pin policy · input type · sanitization · DID feed) | ⛔ owner        | 45m    |
+| ~~  | T15                                                          | Sanitization alignment impl                                              | ⛔ T14          | 60m    |
+| ~~  | T16                                                          | Own-number DID surface                                                   | ⛔ T14          | 90m    |
+| ~~  | T17                                                          | docs-health ANNOTATE over docs/status                                    | ⛔ owner range  | 60m    |
+| ~~  | T18                                                          | Post v2.1–v2.3.0 announcements                                           | ⛔ owner        | 45m    |
+| ~~  | T19                                                          | Flake-analysis ritual (transfer_dbg-first) into AGENTS                   | E               | 30m    |
+| ~~  | T20                                                          | Watches cadence: dated quarterly re-check row                            | E               | 30m    |
 
 Fine granularity: 70 micro-tasks (each ≤12min; 40 executable, 30 gated)
 — full table in the plan file §Step 3. No new tasks surfaced by THIS
@@ -175,11 +175,11 @@ turn beyond what is already rowed; HARVEST state: complete.
 1. **Stack tree**: keep or discard the uncommitted `flake.lock` repin +
    `operator.js` edits in nix-international-telephony? (Not authored by
    me; blocks T13, and T1 wants a clean consumption path.)
-~~2. **Train-cut**: does v2.5.0 ride the SAME owner deploy as the v2.4.0~~ decided — v2.5.0 shipped as its own train 2026-09-22 (CHANGELOG § 2.5.0; g2 cadence held)
+   ~~2. **Train-cut**: does v2.5.0 ride the SAME owner deploy as the v2.4.0~~ decided — v2.5.0 shipped as its own train 2026-09-22 (CHANGELOG § 2.5.0; g2 cadence held)
    security fix (one deploy), or does v2.4.0 go out immediately and
    [Unreleased] waits? (The g2 cadence rule says wait for a theme; an
    exposed prod argues for immediacy — owner call, T3.)
-~~3. **Dial-string letters**: island regex keeps letters, or server drops~~ decided — dial alphabet keeps letters end to end (CHANGELOG § 2.5.0 dial-alphabet row)
+   ~~3. **Dial-string letters**: island regex keeps letters, or server drops~~ decided — dial alphabet keeps letters end to end (CHANGELOG § 2.5.0 dial-alphabet row)
    them? (T14.3; one-line change either way + pinning test + E2E.)
 
 ---

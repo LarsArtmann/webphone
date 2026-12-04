@@ -27,45 +27,45 @@ research below confirms there is no better option, with **JsSIP 3.13.8
 
 What already exists (the "not integrated at all" feeling is overstated):
 
-| Surface                  | Mechanism                                                          | Stable names                                                       |
-| ------------------------ | ------------------------------------------------------------------ | ------------------------------------------------------------------ |
-| ~~Identity~~ done — verified — requireSession + session TTL store live in the server today (audit row, still true) | ~~island POSTs `/api/session`; server verifies against PBX directory~~ | ~~`requireSession`, session TTL store~~ |
-| ~~Config~~ done — verified — /config.js still renders window.PBX_CONFIG; the configjs test pins it | ~~server renders `/config.js` → `window.PBX_CONFIG`~~ | ~~`sipDomain`, `websocketPath`, `iceServers`, `phoneApi`, `contacts`~~ |
-| ~~Click-to-call (contacts)~~ done — verified — data-dial delegation still in shell.js; P1 below extended it to every tab | ~~`data-dial` buttons → shell.js pushes into island dial form~~ | ~~`#dest`, `#dial-form`, shell.js delegated listener~~ |
-| ~~CSRF live adoption~~ done — verified — adoptFreshCsrfToken and GET /api/csrf live today | ~~`GET /api/csrf` after login/logout rotation~~ | ~~`adoptFreshCsrfToken`~~ |
-| ~~PBX proxy~~ done — verified — /phone-api/* still rides PhoneAPI.HTTPClient() (pbx client) | ~~`/phone-api/*` session-gated, rides `PhoneAPI.HTTPClient()`~~ | ~~`phone-api/history`, `phone-api/voicemail`~~ |
-| ~~Events~~ done — verified — SSE on the .wp-root and the CustomEvent bridge live in session.js/shell.js today | ~~SSE on `.wp-root`; island ↔ shell via CustomEvents~~ | ~~`wp:lang-changed`, `wp:calls-changed`, `sse-connect`~~ |
+| Surface                                                                                                                  | Mechanism                                                              | Stable names                                                           |
+| ------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| ~~Identity~~ done — verified — requireSession + session TTL store live in the server today (audit row, still true)       | ~~island POSTs `/api/session`; server verifies against PBX directory~~ | ~~`requireSession`, session TTL store~~                                |
+| ~~Config~~ done — verified — /config.js still renders window.PBX_CONFIG; the configjs test pins it                       | ~~server renders `/config.js` → `window.PBX_CONFIG`~~                  | ~~`sipDomain`, `websocketPath`, `iceServers`, `phoneApi`, `contacts`~~ |
+| ~~Click-to-call (contacts)~~ done — verified — data-dial delegation still in shell.js; P1 below extended it to every tab | ~~`data-dial` buttons → shell.js pushes into island dial form~~        | ~~`#dest`, `#dial-form`, shell.js delegated listener~~                 |
+| ~~CSRF live adoption~~ done — verified — adoptFreshCsrfToken and GET /api/csrf live today                                | ~~`GET /api/csrf` after login/logout rotation~~                        | ~~`adoptFreshCsrfToken`~~                                              |
+| ~~PBX proxy~~ done — verified — /phone-api/* still rides PhoneAPI.HTTPClient() (pbx client)                              | ~~`/phone-api/*` session-gated, rides `PhoneAPI.HTTPClient()`~~        | ~~`phone-api/history`, `phone-api/voicemail`~~                         |
+| ~~Events~~ done — verified — SSE on the .wp-root and the CustomEvent bridge live in session.js/shell.js today            | ~~SSE on `.wp-root`; island ↔ shell via CustomEvents~~                 | ~~`wp:lang-changed`, `wp:calls-changed`, `sse-connect`~~               |
 
 What is genuinely missing (verified in code today):
 
 ~~1. **History tab rows have no call-back** (`CDRRow` renders dir/target/when/~~ done at `dacdb6db` — data-dial renders on CDR rows today
-   duration only — no `data-dial`).
+duration only — no `data-dial`).
 ~~2. **Voicemail tab rows have no call-back** (`VoicemailRow` shows~~ done at `dacdb6db` — voicemail rows dial guarded on msg.CIDNumber today
-   `vmCaller(msg)` label; `CIDNumber` is available but unused for dialing).
+`vmCaller(msg)` label; `CIDNumber` is available but unused for dialing).
 ~~3. **Messages thread view has no call affordance** (thread remote is a~~ done at `dacdb6db` — thread rows and views carry data-dial today
-   `domain.PhoneNumber`; no dial button).
+`domain.PhoneNumber`; no dial button).
 ~~4. **`data-dial` dead-ends silently when the island is logged out**: shell.js~~ done at `6e122417` — logged-out toast into #toasts plus focus #ext shipped
-   submits `#dial-form` inside the hidden `#phone-view`; the user sees nothing.
+submits `#dial-form` inside the hidden `#phone-view`; the user sees nothing.
 ~~5. **No live-call presence in the shell**: `wp:calls-changed` is dispatched by~~ done at `6e122417` — header call badge on wp:calls-changed shipped
-   `calls.js` but only `ice.js` listens — nav/header show nothing while calls
-   run.
+`calls.js` but only `ice.js` listens — nav/header show nothing while calls
+run.
 ~~6. **Personal contacts split brain (the real one)**: island~~ done at `91c2da8c` — /api/contacts is the one home; one-time migration shipped
-   `localStorage["pbx-contacts"]` (`CONTACTS_KEY` in panels.js, written by the
-   history row ☆ button) vs the Contacts tab's per-extension SQLite store —
-   two homes for the same fact, never synced. (History is NOT a split brain:
-   island = local session log + same server CDR via `/phone-api/history`.)
+`localStorage["pbx-contacts"]` (`CONTACTS_KEY` in panels.js, written by the
+history row ☆ button) vs the Contacts tab's per-extension SQLite store —
+two homes for the same fact, never synced. (History is NOT a split brain:
+island = local session log + same server CDR via `/phone-api/history`.)
 
 ## Part 2 — SDK / library research (all claims primary-source verified 2026-09-19)
 
-| Candidate                       | Role                            | Verified state                                                                                                                                                                                                                       | Verdict                                                                                                                                                                                                                                                                                                                                                                                                      |
-| ------------------------------- | ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| ~~**sip.js** `onsip/SIP.js`~~ done — decided — keep vendored sip.js 0.21.2; AGENTS.md hard-won rules pin it today | ~~browser SIP stack (current)~~ | ~~npm `latest` = **0.21.2** (published 2022-10-27); repo not archived, pushed 2026-06-15, 2097 stars, MIT. No release in ~4 years.~~ | ~~**KEEP.** Proven island, raw `UserAgent` API, watchdog covers the 0.x reconnect hang.~~ |
-| ~~**JsSIP** `versatica/JsSIP`~~ done — decided — JsSIP 3.13.8 stays the named fallback with explicit swap triggers (AGENTS.md hard-won rules) | ~~browser SIP stack (alternative)~~ | ~~npm `latest` = **3.13.8** (published ~2026-05-06, npm metadata; registry tarball `jssip-3.13.8.tgz`); repo pushed 2026-05-06, 2603 stars; npm license MIT (GitHub license field is `NOASSERTION` — MIT-with-exception historically).~~ | ~~**Documented fallback.** This is NEW information vs the 2026-09-18 sip.js-0.22 evaluation (which only checked sip.js): JsSIP is the actively maintained stack. Swap trigger: sip.js breaks in modern Chromium (WebRTC API removals), a security advisory lands, or a needed capability (e.g. video) forces it. Swapping = rewrite of the island call path + full stack E2E re-run; never done speculatively.~~ |
-| ~~sipML5 `DoubangoTelecom/sipml5`~~ **NOT-DO — archived upstream since 2020-12-18; excluded by the decision record below.** | ~~browser SIP stack (legacy)~~ | ~~GitHub API: `archived: true`, last push 2020-12-18.~~ | ~~Dead. Excluded.~~ |
-| ~~Other browser SIP stacks~~ done — decided — no third maintained browser stack exists; two-stack ecosystem confirmed | ~~—~~ | ~~Web sweep (AI search, labeled lead): everything else viable is an _app_ built on sip.js/JsSIP (SaraPhone/niliphone, CloudSIP, Browser-Phone v0.3). No third maintained stack exists.~~ | ~~Confirms the two-stack ecosystem.~~ |
-| ~~**emiago/sipgo**~~ **NOT-DO — a Go-side UA still terminates media in the browser; rejected in ROADMAP Open ideas.** | ~~Go SIP signaling~~ | ~~GitHub API: BSD-2-Clause, 1068 stars, pushed 2026-09-17 — very active.~~ | ~~Rejected for this product: a Go-side UA still terminates media in the browser (Go has no microphone), so it only adds a stateful signaling proxy in the hottest path.~~ |
-| ~~**pion/webrtc**~~ **NOT-DO — would turn webphone into a B2BUA/SBC; rejected in ROADMAP Open ideas.** | ~~Go WebRTC (media)~~ | ~~GitHub API: MIT, 16786 stars, pushed 2026-09-18.~~ | ~~Rejected: would turn webphone into a B2BUA/SBC — codec work, bandwidth, latency, and a rebuild of the proven island.~~ |
-| ~~FreeSWITCH ESL (Go)~~ **NOT-DO — no maintained Go ESL client; if originate is ever needed, build at the stack/PBX layer (ROADMAP Open ideas).** | ~~server-side call orchestration~~ | ~~GitHub search "freeswitch esl": top clients are Java (`esl-client/esl-client`, pushed 2022), Python (`switchio`), Node (`node-esl`). No prominent maintained Go client in top results.~~ | ~~Not adopted. If server-initiated calls (originate/click-to-call from other systems) ever become a product need, prefer the stack/PBX layer (it already records + bridges webhooks), not ESL inside webphone. ROADMAP idea.~~ |
+| Candidate                                                                                                                                         | Role                                | Verified state                                                                                                                                                                                                                           | Verdict                                                                                                                                                                                                                                                                                                                                                                                                          |
+| ------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| ~~**sip.js** `onsip/SIP.js`~~ done — decided — keep vendored sip.js 0.21.2; AGENTS.md hard-won rules pin it today                                 | ~~browser SIP stack (current)~~     | ~~npm `latest` = **0.21.2** (published 2022-10-27); repo not archived, pushed 2026-06-15, 2097 stars, MIT. No release in ~4 years.~~                                                                                                     | ~~**KEEP.** Proven island, raw `UserAgent` API, watchdog covers the 0.x reconnect hang.~~                                                                                                                                                                                                                                                                                                                        |
+| ~~**JsSIP** `versatica/JsSIP`~~ done — decided — JsSIP 3.13.8 stays the named fallback with explicit swap triggers (AGENTS.md hard-won rules)     | ~~browser SIP stack (alternative)~~ | ~~npm `latest` = **3.13.8** (published ~2026-05-06, npm metadata; registry tarball `jssip-3.13.8.tgz`); repo pushed 2026-05-06, 2603 stars; npm license MIT (GitHub license field is `NOASSERTION` — MIT-with-exception historically).~~ | ~~**Documented fallback.** This is NEW information vs the 2026-09-18 sip.js-0.22 evaluation (which only checked sip.js): JsSIP is the actively maintained stack. Swap trigger: sip.js breaks in modern Chromium (WebRTC API removals), a security advisory lands, or a needed capability (e.g. video) forces it. Swapping = rewrite of the island call path + full stack E2E re-run; never done speculatively.~~ |
+| ~~sipML5 `DoubangoTelecom/sipml5`~~ **NOT-DO — archived upstream since 2020-12-18; excluded by the decision record below.**                       | ~~browser SIP stack (legacy)~~      | ~~GitHub API: `archived: true`, last push 2020-12-18.~~                                                                                                                                                                                  | ~~Dead. Excluded.~~                                                                                                                                                                                                                                                                                                                                                                                              |
+| ~~Other browser SIP stacks~~ done — decided — no third maintained browser stack exists; two-stack ecosystem confirmed                             | ~~—~~                               | ~~Web sweep (AI search, labeled lead): everything else viable is an _app_ built on sip.js/JsSIP (SaraPhone/niliphone, CloudSIP, Browser-Phone v0.3). No third maintained stack exists.~~                                                 | ~~Confirms the two-stack ecosystem.~~                                                                                                                                                                                                                                                                                                                                                                            |
+| ~~**emiago/sipgo**~~ **NOT-DO — a Go-side UA still terminates media in the browser; rejected in ROADMAP Open ideas.**                             | ~~Go SIP signaling~~                | ~~GitHub API: BSD-2-Clause, 1068 stars, pushed 2026-09-17 — very active.~~                                                                                                                                                               | ~~Rejected for this product: a Go-side UA still terminates media in the browser (Go has no microphone), so it only adds a stateful signaling proxy in the hottest path.~~                                                                                                                                                                                                                                        |
+| ~~**pion/webrtc**~~ **NOT-DO — would turn webphone into a B2BUA/SBC; rejected in ROADMAP Open ideas.**                                            | ~~Go WebRTC (media)~~               | ~~GitHub API: MIT, 16786 stars, pushed 2026-09-18.~~                                                                                                                                                                                     | ~~Rejected: would turn webphone into a B2BUA/SBC — codec work, bandwidth, latency, and a rebuild of the proven island.~~                                                                                                                                                                                                                                                                                         |
+| ~~FreeSWITCH ESL (Go)~~ **NOT-DO — no maintained Go ESL client; if originate is ever needed, build at the stack/PBX layer (ROADMAP Open ideas).** | ~~server-side call orchestration~~  | ~~GitHub search "freeswitch esl": top clients are Java (`esl-client/esl-client`, pushed 2022), Python (`switchio`), Node (`node-esl`). No prominent maintained Go client in top results.~~                                               | ~~Not adopted. If server-initiated calls (originate/click-to-call from other systems) ever become a product need, prefer the stack/PBX layer (it already records + bridges webhooks), not ESL inside webphone. ROADMAP idea.~~                                                                                                                                                                                   |
 
 **Decision record:** stay on vendored sip.js 0.21.2; JsSIP 3.13.8 is the named
 fallback with explicit triggers; all Go-side telephony remains rejected —
@@ -85,13 +85,13 @@ strongest killer of the "two apps" feeling.
 ### The 4% that delivers 64%
 
 ~~1. **Live-call presence in the shell** — shell.js listens to the existing~~ done at `6e122417` — shipped as P3 below (header badge)
-   `wp:calls-changed` CustomEvent and badges the header ("on call", count).
-   Zero server changes; the shell finally _reacts_ to the phone.
+`wp:calls-changed` CustomEvent and badges the header ("on call", count).
+Zero server changes; the shell finally _reacts_ to the phone.
 ~~2. **Personal contacts single-home** — new session-gated JSON endpoints~~ done at `91c2da8c` — shipped as P4 below (/api/contacts + migration)
-   (`/api/contacts`) over the existing per-extension store; island panel reads
-   and writes them; one-time idempotent migration imports
-   `localStorage["pbx-contacts"]` then clears it. Kills the only true data
-   split brain.
+(`/api/contacts`) over the existing per-extension store; island panel reads
+and writes them; one-time idempotent migration imports
+`localStorage["pbx-contacts"]` then clears it. Kills the only true data
+split brain.
 
 ### The 20% that delivers 80%
 
@@ -126,33 +126,33 @@ Sorted by importance → impact → effort → customer value.
 
 Sorted by importance → impact → effort → customer value.
 
-| #   | Task (≤12 min)                                                                                                                     | Maps to |
-| --- | ---------------------------------------------------------------------------------------------------------------------------------- | ------- |
-| ~~f1~~ done — ran with parent P1 (parent verdict above) | ~~`history.templ` `CDRRow`: add `data-dial` button (reuse `contacts.call` key)~~ | ~~P1~~ |
-| ~~f2~~ done — ran with parent P1 (parent verdict above) | ~~`voicemail.templ` `VoicemailRow`: `data-dial` guarded on `msg.CIDNumber`~~ | ~~P1~~ |
-| ~~f3~~ done — ran with parent P1 (parent verdict above) | ~~`messages.templ` thread view header: dial button with `Remote.String()`~~ | ~~P1~~ |
-| ~~f4~~ done — ran with parent P1 (parent verdict above) | ~~i18n keys in BOTH maps (en/de) if new; `templ generate ./internal/web/views/`; views tests~~ | ~~P1~~ |
-| ~~f5~~ done — ran with parent P2 (parent verdict above) | ~~shell.js: `data-dial` guard — `#phone-view` hidden → toast into `#toasts` + focus `#ext`~~ | ~~P2~~ |
-| ~~f6~~ done — ran with parent P3 (parent verdict above) | ~~shell.js: `wp:calls-changed` listener → header badge (count of live calls)~~ | ~~P3~~ |
-| ~~f7~~ done — ran with parents P2/P3 (parent verdicts above) | ~~`app.css`: badge/dot + toast styles (shell territory; no island style.css edits)~~ | ~~P2/P3~~ |
-| ~~f8~~ done — ran with parents P2/P3 (parent verdicts above) | ~~island/shell format + no-undef gate: prettier scope check, `nix flake check` island-lint~~ | ~~P2/P3~~ |
-| ~~f9~~ done — ran with parent P4 (parent verdict above) | ~~server: `GET /api/contacts` JSON `{personal, shared}` via `requireSession`, extension-scoped store reads~~ | ~~P4~~ |
-| ~~f10~~ done — ran with parent P4 (parent verdict above) | ~~server: `POST /api/contacts`, `DELETE /api/contacts?id=` (JSON mirror of store ops; CSRF via island `authedFetch`)~~ | ~~P4~~ |
-| ~~f11~~ done — ran with parent P4 (parent verdict above) | ~~island `panels.js`: `loadContacts()` from `/api/contacts` post-login; config `sharedContacts` stays as failure fallback~~ | ~~P4~~ |
-| ~~f12~~ done — ran with parent P4 (parent verdict above) | ~~island `panels.js`: ☆ save + delete buttons call the API (optimistic update + re-fetch on next render)~~ | ~~P4~~ |
-| ~~f13~~ done — ran with parent P4 (parent verdict above) | ~~island: one-time migration `pbx-contacts` → server (dedupe name+number; `removeItem` only after confirmed import; one `#log` line)~~ | ~~P4~~ |
-| ~~f14~~ done — ran with parent P5 (parent verdict above) | ~~Go tests: `/api/contacts` 401 anonymous, cross-extension isolation, JSON shape~~ | ~~P5~~ |
-| ~~f15~~ done — ran with parent P5 (parent verdict above) | ~~Go tests: history/voicemail/thread partials render `data-dial` (count per row)~~ | ~~P5~~ |
-| ~~f16~~ done — ran with parent P6 (parent verdict above) | ~~`GOEXPERIMENT=jsonv2 go test -count=1 ./...` green~~ | ~~P6~~ |
-| ~~f17~~ done — ran with parent P6 (parent verdict above) | ~~`nix develop` → `BUILDFLOW_NO_RESULT_CACHE=1 buildflow` green~~ | ~~P6~~ |
-| ~~f18~~ done — ran with parent P6 (parent verdict above) | ~~`nix flake check` + `python3 scripts/webphone-smoke.py` green~~ | ~~P6~~ |
-| ~~f19~~ done — ran with parent P7 (parent verdict above) | ~~stack checkout: `nix build -L .#telephony-browser` green; record wall-time vs 151s baseline~~ | ~~P7~~ |
-| ~~f20~~ done — ran with parent P8 (parent verdict above) | ~~CHANGELOG `Unreleased`: dial everywhere, presence, contacts single-home~~ | ~~P8~~ |
-| ~~f21~~ done — ran with parent P8 (parent verdict above) | ~~FEATURES.md: integration rows upgraded (PARTIALLY → FULLY where true)~~ | ~~P8~~ |
-| ~~f22~~ done — ran with parent P8 (parent verdict above) | ~~TODO_LIST: harvest + mark done items~~ | ~~P8~~ |
-| ~~f23~~ done — ran with parent P8 (parent verdict above) | ~~AGENTS.md: JsSIP 3.13.8 fallback decision + contacts single-home invariant~~ | ~~P8~~ |
-| ~~f24~~ done — ran with parent P8 (parent verdict above) | ~~ROADMAP.md: server-side telephony (originate/ESL) rejected-for-now note with research pointers~~ | ~~P8~~ |
-| ~~f25~~ done — ran with parents P1–P8 (parent verdicts above) | ~~explicit commits per task group; push; verify `git ls-remote`~~ | ~~all~~ |
+| #                                                             | Task (≤12 min)                                                                                                                         | Maps to   |
+| ------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- | --------- |
+| ~~f1~~ done — ran with parent P1 (parent verdict above)       | ~~`history.templ` `CDRRow`: add `data-dial` button (reuse `contacts.call` key)~~                                                       | ~~P1~~    |
+| ~~f2~~ done — ran with parent P1 (parent verdict above)       | ~~`voicemail.templ` `VoicemailRow`: `data-dial` guarded on `msg.CIDNumber`~~                                                           | ~~P1~~    |
+| ~~f3~~ done — ran with parent P1 (parent verdict above)       | ~~`messages.templ` thread view header: dial button with `Remote.String()`~~                                                            | ~~P1~~    |
+| ~~f4~~ done — ran with parent P1 (parent verdict above)       | ~~i18n keys in BOTH maps (en/de) if new; `templ generate ./internal/web/views/`; views tests~~                                         | ~~P1~~    |
+| ~~f5~~ done — ran with parent P2 (parent verdict above)       | ~~shell.js: `data-dial` guard — `#phone-view` hidden → toast into `#toasts` + focus `#ext`~~                                           | ~~P2~~    |
+| ~~f6~~ done — ran with parent P3 (parent verdict above)       | ~~shell.js: `wp:calls-changed` listener → header badge (count of live calls)~~                                                         | ~~P3~~    |
+| ~~f7~~ done — ran with parents P2/P3 (parent verdicts above)  | ~~`app.css`: badge/dot + toast styles (shell territory; no island style.css edits)~~                                                   | ~~P2/P3~~ |
+| ~~f8~~ done — ran with parents P2/P3 (parent verdicts above)  | ~~island/shell format + no-undef gate: prettier scope check, `nix flake check` island-lint~~                                           | ~~P2/P3~~ |
+| ~~f9~~ done — ran with parent P4 (parent verdict above)       | ~~server: `GET /api/contacts` JSON `{personal, shared}` via `requireSession`, extension-scoped store reads~~                           | ~~P4~~    |
+| ~~f10~~ done — ran with parent P4 (parent verdict above)      | ~~server: `POST /api/contacts`, `DELETE /api/contacts?id=` (JSON mirror of store ops; CSRF via island `authedFetch`)~~                 | ~~P4~~    |
+| ~~f11~~ done — ran with parent P4 (parent verdict above)      | ~~island `panels.js`: `loadContacts()` from `/api/contacts` post-login; config `sharedContacts` stays as failure fallback~~            | ~~P4~~    |
+| ~~f12~~ done — ran with parent P4 (parent verdict above)      | ~~island `panels.js`: ☆ save + delete buttons call the API (optimistic update + re-fetch on next render)~~                             | ~~P4~~    |
+| ~~f13~~ done — ran with parent P4 (parent verdict above)      | ~~island: one-time migration `pbx-contacts` → server (dedupe name+number; `removeItem` only after confirmed import; one `#log` line)~~ | ~~P4~~    |
+| ~~f14~~ done — ran with parent P5 (parent verdict above)      | ~~Go tests: `/api/contacts` 401 anonymous, cross-extension isolation, JSON shape~~                                                     | ~~P5~~    |
+| ~~f15~~ done — ran with parent P5 (parent verdict above)      | ~~Go tests: history/voicemail/thread partials render `data-dial` (count per row)~~                                                     | ~~P5~~    |
+| ~~f16~~ done — ran with parent P6 (parent verdict above)      | ~~`GOEXPERIMENT=jsonv2 go test -count=1 ./...` green~~                                                                                 | ~~P6~~    |
+| ~~f17~~ done — ran with parent P6 (parent verdict above)      | ~~`nix develop` → `BUILDFLOW_NO_RESULT_CACHE=1 buildflow` green~~                                                                      | ~~P6~~    |
+| ~~f18~~ done — ran with parent P6 (parent verdict above)      | ~~`nix flake check` + `python3 scripts/webphone-smoke.py` green~~                                                                      | ~~P6~~    |
+| ~~f19~~ done — ran with parent P7 (parent verdict above)      | ~~stack checkout: `nix build -L .#telephony-browser` green; record wall-time vs 151s baseline~~                                        | ~~P7~~    |
+| ~~f20~~ done — ran with parent P8 (parent verdict above)      | ~~CHANGELOG `Unreleased`: dial everywhere, presence, contacts single-home~~                                                            | ~~P8~~    |
+| ~~f21~~ done — ran with parent P8 (parent verdict above)      | ~~FEATURES.md: integration rows upgraded (PARTIALLY → FULLY where true)~~                                                              | ~~P8~~    |
+| ~~f22~~ done — ran with parent P8 (parent verdict above)      | ~~TODO_LIST: harvest + mark done items~~                                                                                               | ~~P8~~    |
+| ~~f23~~ done — ran with parent P8 (parent verdict above)      | ~~AGENTS.md: JsSIP 3.13.8 fallback decision + contacts single-home invariant~~                                                         | ~~P8~~    |
+| ~~f24~~ done — ran with parent P8 (parent verdict above)      | ~~ROADMAP.md: server-side telephony (originate/ESL) rejected-for-now note with research pointers~~                                     | ~~P8~~    |
+| ~~f25~~ done — ran with parents P1–P8 (parent verdicts above) | ~~explicit commits per task group; push; verify `git ls-remote`~~                                                                      | ~~all~~   |
 
 ## Part 6 — Execution graph
 
@@ -179,27 +179,27 @@ first of them lands; P6→P7→P8 are strictly sequential.
 ## Part 7 — Verschlimmbessern guards (hard)
 
 ~~1. **No pinned DOM id changes**: all 35 contract ids (`reg-status`,~~ verified — TestServedPageHoldsTheDomContract still guards the ids today
-   `vm-wrap`, `history-list`, `contacts-wrap`, `#toasts`, …) and E2E-greppable
-   strings stay byte-identical; `TestServedPageHoldsTheDomContract` must stay
-   green untouched.
+`vm-wrap`, `history-list`, `contacts-wrap`, `#toasts`, …) and E2E-greppable
+strings stay byte-identical; `TestServedPageHoldsTheDomContract` must stay
+green untouched.
 ~~2. **No sip.js changes**: no bundle swap, no `update.sh` run, no reconnect~~ verified — sip.js stays vendored 0.21.2; AGENTS.md hard-won rules pin it
-   logic edits. The media/signaling path is frozen for this plan.
+logic edits. The media/signaling path is frozen for this plan.
 ~~3. **Island module graph stays acyclic**: new listeners live in shell.js~~ verified — the internal/arch arch test still guards the graph today
-   (shell territory) or existing island modules; `internal/arch/arch_test.go`
-   and island-lint (no-undef) must stay green.
+(shell territory) or existing island modules; `internal/arch/arch_test.go`
+and island-lint (no-undef) must stay green.
 ~~4. **Migration is idempotent and non-destructive**: localStorage is cleared~~ done — ran with P4 below (f13): removeItem only after confirmed import
-   only after the server confirmed the import; a failed import keeps the local
-   list working (config fallback path stays).
+only after the server confirmed the import; a failed import keeps the local
+list working (config fallback path stays).
 ~~5. **Existing routes unchanged**: `/contacts/save|import|delete|export` keep~~ verified — /contacts/save|delete|import|export keep their HTML contract today
-   their HTML-partial contract; `/api/contacts` is additive JSON.
+their HTML-partial contract; `/api/contacts` is additive JSON.
 ~~6. **No new inline scripts / CSP changes**: everything rides shell.js,~~ verified — the strict-CSP server tests still run today
-   app.css, templ — the strict-CSP test must stay green without edits.
+app.css, templ — the strict-CSP test must stay green without edits.
 ~~7. **`#log` stays English**; island i18n additions go in the island's own~~ verified — TestDictionariesStayInSync still enforces en+de parity today
-   dictionary, tab strings in `views/i18n.go` (both en + de — the sync test
-   enforces).
+dictionary, tab strings in `views/i18n.go` (both en + de — the sync test
+enforces).
 ~~8. **Rollback**: every task group is an independent commit; reverting any one~~ done — task groups landed as independent commits during execution
-   must not break the others (affordances, presence, contacts API are
-   orthogonal).
+must not break the others (affordances, presence, contacts API are
+orthogonal).
 
 ## Part 8 — Verification gates (definition of done)
 

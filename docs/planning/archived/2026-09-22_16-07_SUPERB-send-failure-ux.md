@@ -47,12 +47,12 @@ evidence:
 
 ## Pareto breakdown
 
-| Layer     | Items                                                                                | Rationale                                                             |
-| --------- | ------------------------------------------------------------------------------------ | --------------------------------------------------------------------- |
-| ~~20% → 80%~~ done — A and B shipped this train; C followed 2026-09-24 (update above) | ~~A. Double-submit guard · B. Self-send notice · C. Pre-flight self-send rejection~~ | ~~All three kill doomed round-trips or duplicate sends at ~zero risk~~ |
-| ~~4% → 64%~~ done — commit `56caf373` (2026-09-22, the A+B train) | ~~A + B (THIS TRAIN)~~ | ~~Pure view-layer work, no store/model change, no contract change~~ |
-| ~~1% → 51%~~ done — included in the A+B train (`56caf373`) | ~~A alone~~ | ~~One htmx attribute × 3 forms; eliminates an evidence-backed bug class~~ |
-| ~~other 20%~~ done — resolved — train E shipped (`6ac8962a`); D's failure-kind persistence shipped; F deferred by its own rule (no recurrence) | ~~D. Bubble failure story · E. Honest 422 semantics · F. Own-DID live composer warning~~ | ~~The remaining durability/retry/operator-clarity work~~ |
+| Layer                                                                                                                                          | Items                                                                                    | Rationale                                                                 |
+| ---------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| ~~20% → 80%~~ done — A and B shipped this train; C followed 2026-09-24 (update above)                                                          | ~~A. Double-submit guard · B. Self-send notice · C. Pre-flight self-send rejection~~     | ~~All three kill doomed round-trips or duplicate sends at ~zero risk~~    |
+| ~~4% → 64%~~ done — commit `56caf373` (2026-09-22, the A+B train)                                                                              | ~~A + B (THIS TRAIN)~~                                                                   | ~~Pure view-layer work, no store/model change, no contract change~~       |
+| ~~1% → 51%~~ done — included in the A+B train (`56caf373`)                                                                                     | ~~A alone~~                                                                              | ~~One htmx attribute × 3 forms; eliminates an evidence-backed bug class~~ |
+| ~~other 20%~~ done — resolved — train E shipped (`6ac8962a`); D's failure-kind persistence shipped; F deferred by its own rule (no recurrence) | ~~D. Bubble failure story · E. Honest 422 semantics · F. Own-DID live composer warning~~ | ~~The remaining durability/retry/operator-clarity work~~                  |
 
 Deferred items and why:
 
@@ -72,40 +72,40 @@ Deferred items and why:
 
 ## Coarse plan (tasks 30–100 min), sorted by impact/effort
 
-| #     | Task                                                                               | Impact                                                                              | Effort | Status    |
-| ----- | ---------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- | ------ | --------- |
-| ~~ ~~ | 1                                                                                  | Double-submit guard: `hx-disabled-elt` on the three send forms                      | High   | XS        |
-| ~~ ~~ | 2                                                                                  | Self-send notice in ThreadView (helper + i18n + CSS + tests)                        | High   | S         |
-| ~~ ~~ | 3                                                                                  | Plan doc, CHANGELOG, TODO_LIST, AGENTS.md durable knowledge                         | Med    | S         |
-| ~~ ~~ | 4                                                                                  | Gates: templ generate, go test -count=1 ./…, nix fmt, buildflow, smoke, commit+push | Med    | S         |
-| ~~5~~ done at `37ffc53d` | ~~C: pre-flight self-send 422 fast path (owner decision: keep failed-row evidence?)~~ | ~~Med-High~~ | ~~S~~ | ~~next~~ |
-| ~~6~~ done at `6ac8962a` | ~~E: provider refusal → 422 + family vocabulary; contract + runbook sync~~ | ~~Med~~ | ~~S-M~~ | ~~next~~ |
-| ~~7~~ done — FailureKind persistence shipped (internal/cqrs/threads*); the retry-affordance question lives in ROADMAP § Open questions | ~~D: persist failure detail+kind; wp-failed bubble, disclosure, retry-when-retryable~~ | ~~High~~ | ~~M-L~~ | ~~next~~ |
-| ~~8~~ done — moot per its own rule — no self-send recurrence observed (09-24 update) | ~~F: own-DID on session payload + live composer warning~~ | ~~Low-Med~~ | ~~M~~ | ~~on demand~~ |
+| #                                                                                                                                      | Task                                                                                   | Impact                                                                              | Effort  | Status        |
+| -------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- | ------- | ------------- |
+| ~~ ~~                                                                                                                                  | 1                                                                                      | Double-submit guard: `hx-disabled-elt` on the three send forms                      | High    | XS            |
+| ~~ ~~                                                                                                                                  | 2                                                                                      | Self-send notice in ThreadView (helper + i18n + CSS + tests)                        | High    | S             |
+| ~~ ~~                                                                                                                                  | 3                                                                                      | Plan doc, CHANGELOG, TODO_LIST, AGENTS.md durable knowledge                         | Med     | S             |
+| ~~ ~~                                                                                                                                  | 4                                                                                      | Gates: templ generate, go test -count=1 ./…, nix fmt, buildflow, smoke, commit+push | Med     | S             |
+| ~~5~~ done at `37ffc53d`                                                                                                               | ~~C: pre-flight self-send 422 fast path (owner decision: keep failed-row evidence?)~~  | ~~Med-High~~                                                                        | ~~S~~   | ~~next~~      |
+| ~~6~~ done at `6ac8962a`                                                                                                               | ~~E: provider refusal → 422 + family vocabulary; contract + runbook sync~~             | ~~Med~~                                                                             | ~~S-M~~ | ~~next~~      |
+| ~~7~~ done — FailureKind persistence shipped (internal/cqrs/threads*); the retry-affordance question lives in ROADMAP § Open questions | ~~D: persist failure detail+kind; wp-failed bubble, disclosure, retry-when-retryable~~ | ~~High~~                                                                            | ~~M-L~~ | ~~next~~      |
+| ~~8~~ done — moot per its own rule — no self-send recurrence observed (09-24 update)                                                   | ~~F: own-DID on session payload + live composer warning~~                              | ~~Low-Med~~                                                                         | ~~M~~   | ~~on demand~~ |
 
 ## Fine plan (tasks ≤ 12 min each) — this train
 
-| #   | Task                                                                                                        | Verifies via                   |
-| --- | ----------------------------------------------------------------------------------------------------------- | ------------------------------ |
-| ~~1.1~~ done — ran with parent 2 (parent verdict above) | ~~Add `thread.selfNotice` to en+de dictionaries (i18n.go)~~ | ~~i18n parity test~~ |
-| ~~2.1~~ done — ran with parent 2 (parent verdict above) | ~~Add `isSelfThread(identity, remote)` to views/helpers.go (ParsePhone both sides; "" and undialable → false)~~ | ~~helpers unit test~~ |
-| ~~2.2~~ done — ran with parent 2 (parent verdict above) | ~~Unit-test isSelfThread: empty, mismatch, match-with-spaces, undialable~~ | ~~`go test ./internal/web/views`~~ |
-| ~~2.3~~ done — ran with parent 2 (parent verdict above) | ~~ThreadView: render `.wp-notice` (role="note") after the error banner when isSelfThread~~ | ~~server test~~ |
-| ~~2.4~~ done — ran with parent 2 (parent verdict above) | ~~app.css: `.wp-notice` quiet warn line (token vars only, class not style)~~ | ~~served-asset test unchanged~~ |
-| ~~1.1~~ done — ran with parent 1 (parent verdict above) | ~~`hx-disabled-elt="find button[type=submit]"` on NewMessageForm~~ | ~~server test pin~~ |
-| ~~1.2~~ done — ran with parent 1 (parent verdict above) | ~~Same on the ThreadView reply composer~~ | ~~server test pin~~ |
-| ~~1.3~~ done — ran with parent 1 (parent verdict above) | ~~Same on the fax compose form (fax.templ)~~ | ~~server test pin~~ |
-| ~~4.1~~ done — ran with parent 4 (parent verdict above) | ~~`templ generate ./internal/web/views/` and inspect the diff~~ | ~~build~~ |
-| ~~4.2~~ done — ran with parent 4 (parent verdict above) | ~~Server test: notice shown when thread remote == identities[ext]; hidden otherwise (newTestServerWithConfig)~~ | ~~go test~~ |
-| ~~4.3~~ done — ran with parent 4 (parent verdict above) | ~~Server test: all three send forms carry the disable directive~~ | ~~go test~~ |
-| ~~4.4~~ done — ran with parent 4 (parent verdict above) | ~~`nix fmt` (prettier owns app.css) and re-check diff~~ | ~~treefmt clean~~ |
-| ~~3.1~~ done — ran with parent 3 (parent verdict above) | ~~CHANGELOG Unreleased entries~~ | ~~review~~ |
-| ~~3.2~~ done — ran with parent 3 (parent verdict above) | ~~TODO_LIST: add trains C/D/E/F with the deferral rationale~~ | ~~review~~ |
-| ~~3.3~~ done — ran with parent 3 (parent verdict above) | ~~AGENTS.md: durable insight (focal mismatch + double-submit evidence + notice contract)~~ | ~~review~~ |
-| ~~4.5~~ done — ran with parent 4 (parent verdict above) | ~~`nix develop -c go test -count=1 ./...`~~ | ~~green~~ |
-| ~~4.6~~ done — ran with parent 4 (parent verdict above) | ~~`BUILDFLOW_NO_RESULT_CACHE=1 buildflow` (via scripts/buildflow.sh)~~ | ~~green~~ |
-| ~~4.7~~ done — ran with parent 4 (parent verdict above) | ~~`python3 scripts/webphone-smoke.py`~~ | ~~32 checks~~ |
-| ~~4.8~~ done — ran with parent 4 (parent verdict above) | ~~Explicit detailed commit + push + `git ls-remote` verification~~ | ~~ls-remote == HEAD~~ |
+| #                                                       | Task                                                                                                            | Verifies via                       |
+| ------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- | ---------------------------------- |
+| ~~1.1~~ done — ran with parent 2 (parent verdict above) | ~~Add `thread.selfNotice` to en+de dictionaries (i18n.go)~~                                                     | ~~i18n parity test~~               |
+| ~~2.1~~ done — ran with parent 2 (parent verdict above) | ~~Add `isSelfThread(identity, remote)` to views/helpers.go (ParsePhone both sides; "" and undialable → false)~~ | ~~helpers unit test~~              |
+| ~~2.2~~ done — ran with parent 2 (parent verdict above) | ~~Unit-test isSelfThread: empty, mismatch, match-with-spaces, undialable~~                                      | ~~`go test ./internal/web/views`~~ |
+| ~~2.3~~ done — ran with parent 2 (parent verdict above) | ~~ThreadView: render `.wp-notice` (role="note") after the error banner when isSelfThread~~                      | ~~server test~~                    |
+| ~~2.4~~ done — ran with parent 2 (parent verdict above) | ~~app.css: `.wp-notice` quiet warn line (token vars only, class not style)~~                                    | ~~served-asset test unchanged~~    |
+| ~~1.1~~ done — ran with parent 1 (parent verdict above) | ~~`hx-disabled-elt="find button[type=submit]"` on NewMessageForm~~                                              | ~~server test pin~~                |
+| ~~1.2~~ done — ran with parent 1 (parent verdict above) | ~~Same on the ThreadView reply composer~~                                                                       | ~~server test pin~~                |
+| ~~1.3~~ done — ran with parent 1 (parent verdict above) | ~~Same on the fax compose form (fax.templ)~~                                                                    | ~~server test pin~~                |
+| ~~4.1~~ done — ran with parent 4 (parent verdict above) | ~~`templ generate ./internal/web/views/` and inspect the diff~~                                                 | ~~build~~                          |
+| ~~4.2~~ done — ran with parent 4 (parent verdict above) | ~~Server test: notice shown when thread remote == identities[ext]; hidden otherwise (newTestServerWithConfig)~~ | ~~go test~~                        |
+| ~~4.3~~ done — ran with parent 4 (parent verdict above) | ~~Server test: all three send forms carry the disable directive~~                                               | ~~go test~~                        |
+| ~~4.4~~ done — ran with parent 4 (parent verdict above) | ~~`nix fmt` (prettier owns app.css) and re-check diff~~                                                         | ~~treefmt clean~~                  |
+| ~~3.1~~ done — ran with parent 3 (parent verdict above) | ~~CHANGELOG Unreleased entries~~                                                                                | ~~review~~                         |
+| ~~3.2~~ done — ran with parent 3 (parent verdict above) | ~~TODO_LIST: add trains C/D/E/F with the deferral rationale~~                                                   | ~~review~~                         |
+| ~~3.3~~ done — ran with parent 3 (parent verdict above) | ~~AGENTS.md: durable insight (focal mismatch + double-submit evidence + notice contract)~~                      | ~~review~~                         |
+| ~~4.5~~ done — ran with parent 4 (parent verdict above) | ~~`nix develop -c go test -count=1 ./...`~~                                                                     | ~~green~~                          |
+| ~~4.6~~ done — ran with parent 4 (parent verdict above) | ~~`BUILDFLOW_NO_RESULT_CACHE=1 buildflow` (via scripts/buildflow.sh)~~                                          | ~~green~~                          |
+| ~~4.7~~ done — ran with parent 4 (parent verdict above) | ~~`python3 scripts/webphone-smoke.py`~~                                                                         | ~~32 checks~~                      |
+| ~~4.8~~ done — ran with parent 4 (parent verdict above) | ~~Explicit detailed commit + push + `git ls-remote` verification~~                                              | ~~ls-remote == HEAD~~              |
 
 ## Execution graph
 

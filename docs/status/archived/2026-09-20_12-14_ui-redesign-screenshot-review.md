@@ -10,24 +10,24 @@ No other research was done.
 Verified via real screenshots (light/dark × desktop/mobile):
 
 ~~1. **Visible "Skip to main content" link on every page.** templ-components'~~ fixed — app.css owns .sr-only/.sr-only:focus; verified gone in the re-shoots (§a)
-   Base emits the skip link with Tailwind `sr-only focus:not-sr-only`
-   utilities, but webphone never loads Tailwind — so `sr-only` was dead CSS
-   and the link rendered as plain blue underlined text at the top of every
-   screenshot. Single biggest "unpolished" tell.
+Base emits the skip link with Tailwind `sr-only focus:not-sr-only`
+utilities, but webphone never loads Tailwind — so `sr-only` was dead CSS
+and the link rendered as plain blue underlined text at the top of every
+screenshot. Single biggest "unpolished" tell.
 ~~2. **Box-in-box-in-box hierarchy.** Page bg → panel card → gray row cards →~~ resolved — app.css rewrite: one elevation model, elevated panels + flat row tiles (§a)
-   island container card → login card inside it. One border+radius+bg recipe
-   everywhere = no hierarchy, no focal point.
+island container card → login card inside it. One border+radius+bg recipe
+everywhere = no hierarchy, no focal point.
 ~~3. **Three nearly identical grays** in the light theme (#edf1f2 / #fbfdfd /~~ resolved — new token block: deeper dark palette, teal-cast light theme (§a)
-   #f1f5f6) — washed out, flat, no depth.
+#f1f5f6) — washed out, flat, no depth.
 ~~4. **Anemic signed-out state.** The whole right column was one dashed box~~ resolved — SignInHint → full welcome panel with capability points + CTA hint (§a)
-   with a single muted sentence. First impression = empty page, not product.
+with a single muted sentence. First impression = empty page, not product.
 ~~5. **Compose-first information architecture** on Messages (compose bar above~~ resolved — compose moved below the list; fax/CDR/vm rows → wp-row grid + mini buttons (§a)
-   the inbox), raw native "Choose Files" browser chrome, full-size solid
-   Call + red Remove buttons on every contacts row (button wall), fax rows as
-   an undecipherable one-line text soup, transcript bubbles up to 78% of an
-   1100px-wide card.
+the inbox), raw native "Choose Files" browser chrome, full-size solid
+Call + red Remove buttons on every contacts row (button wall), fax rows as
+an undecipherable one-line text soup, transcript bubbles up to 78% of an
+1100px-wide card.
 ~~6. **No avatars/visual anchors** in any list; numbers only; timestamps and~~ resolved — avatarFor/avatarHue helpers + avatar slots in thread/contact rows (§a)
-   previews all the same size.
+previews all the same size.
 
 ## Tooling built this session (in /tmp/wpshoot/, throwaway)
 
@@ -140,50 +140,50 @@ Verified via real screenshots (light/dark × desktop/mobile):
 ## d) TOTALLY FUCKED UP (and how it was recovered)
 
 ~~1. **Stale-server shambles (cost ~2 full shoot rounds).** `kill` by~~ resolved — recovery ritual + release runbook §9 closing sweep: dead-proof boot + served-marker check (§f 45)
-   pid-file did not stop the old binary (graceful shutdown keeps waiting —
-   SIGTERM swallowed); new servers then failed to bind :18099 while the
-   OLD binary kept serving OLD embedded assets. Two reshoot rounds
-   "verified" nothing. Recovery: `pkill -9 -f webphone-bin` + served-CSS
-   content check before trusting any round.
+pid-file did not stop the old binary (graceful shutdown keeps waiting —
+SIGTERM swallowed); new servers then failed to bind :18099 while the
+OLD binary kept serving OLD embedded assets. Two reshoot rounds
+"verified" nothing. Recovery: `pkill -9 -f webphone-bin` + served-CSS
+content check before trusting any round.
 ~~2. **`;`-chains masked failures.** A chained `templ generate` failed~~ resolved — standing rule: docs/lessons.md (PIPESTATUS[0]/set -euo pipefail for every scripted gate)
-   (exit 1), `&&` skipped the rebuild silently, but the `;`-separated
-   boot+seed+shoot still ran — another round of old-markup screenshots.
-   Recovery: fail-fast chains + `rg "↓" fax_templ.go` style post-condition
-   checks; lesson matches the AGENTS.md "pipeline masking" entry — I
-   repeated it anyway.
+(exit 1), `&&` skipped the rebuild silently, but the `;`-separated
+boot+seed+shoot still ran — another round of old-markup screenshots.
+Recovery: fail-fast chains + `rg "↓" fax_templ.go` style post-condition
+checks; lesson matches the AGENTS.md "pipeline masking" entry — I
+repeated it anyway.
 ~~3. **templ attribute if-expressions are illegal.** My first fax fix put~~ resolved — faxDirGlyph/faxDirLabel helper funcs shipped (fax + CDR rows)
-   `aria-label={ if … }` in the attribute — compile error at generate.
-   Recovery: `faxDirGlyph`/`faxDirLabel` helper funcs (same for CDR).
+`aria-label={ if … }` in the attribute — compile error at generate.
+Recovery: `faxDirGlyph`/`faxDirLabel` helper funcs (same for CDR).
 ~~4. **Edit-without-re-read collisions with a PARALLEL SESSION.** Another~~ resolved — standing rule: AGENTS § Concurrent sessions (re-read shared files; re-View before each Edit)
-   session added an Identity feature mid-flight (fax.templ Identity prop +
-   `wp-identity` block, panels.go `identityFor`, i18n `identity.from`
-   en+de). My stale old_strings bounced off the mod-time guard three
-   times; I re-read and rebased my edits on the current file each time and
-   did NOT touch the foreign work.
+session added an Identity feature mid-flight (fax.templ Identity prop +
+`wp-identity` block, panels.go `identityFor`, i18n `identity.from`
+en+de). My stale old_strings bounced off the mod-time guard three
+times; I re-read and rebased my edits on the current file each time and
+did NOT touch the foreign work.
 5. **Dirty demo data in early rounds** (badge "12", duplicate MMS threads)
-   because seed.py ran against surviving old servers — early judgment made
-   on noisy data; later rounds wiped the data dir and seeded exactly once.
+because seed.py ran against surviving old servers — early judgment made
+on noisy data; later rounds wiped the data dir and seeded exactly once.
 
 ## e) WHAT WE SHOULD IMPROVE (process/code, in priority order)
 
 ~~1. One fail-fast driver script for the whole loop~~ resolved — spec-driven wpshoot.py driver built this session; stayed throwaway (§f 31)
-   (generate→test→build→boot-on-fresh-port→seed→shoot→verify-by-content)
-   instead of hand-chained shell; verify server identity by fetching a
-   build-specific marker (e.g. CSS content hash) before shooting.
+(generate→test→build→boot-on-fresh-port→seed→shoot→verify-by-content)
+instead of hand-chained shell; verify server identity by fetching a
+build-specific marker (e.g. CSS content hash) before shooting.
 ~~2. Never kill by pid-file: `pkill -9 -f` by binary name + `ss -ltn` port~~ resolved — pkill -9 + served-content check applied in-session; runbook §9 closing sweep carries dead-proof + served-marker
-   owner check; or boot each round on a NEW port (17991+) to make stale
-   servers structurally irrelevant.
+owner check; or boot each round on a NEW port (17991+) to make stale
+servers structurally irrelevant.
 ~~3. Add go unit tests for avatarFor/avatarHue (table-driven; "/" blank~~ done — internal/web/views/helpers_test.go ships the table-driven avatarFor/avatarHue tests
-   edge cases).
+edge cases).
 4. Review the de locale + remaining tabs (voicemail/history/settings
-   empty states) in the FINAL shot round before declaring done.
+empty states) in the FINAL shot round before declaring done.
 ~~5. Contacts import/export row: group file+Import on one row, export link~~ done — import-row grouping shipped (13:22 polish fix 1; §f 2)
-   right-aligned (small templ+CSS change).
+right-aligned (small templ+CSS change).
 ~~6. Island dial placeholder truncation (shorten placeholder or grow input).~~ done — dial placeholder shortened en+de (13:22 polish fix 2; §f 3)
 ~~7. Avatar chroma/lightness tuning (currently very subtle in light mode).~~ resolved — avatar hue contrast verified in both themes (13:22 report §f 47)
 ~~8. Consider a `prefers-contrast` / focus-ring contrast audit pass.~~ → resolved — routed to ROADMAP § Raw ideas (2026-10-02 harvest): prefers-contrast pass + focus-visible normalization
 ~~9. Fold the session into AGENTS.md (sr-only ownership, wp-fax-row~~ done — AGENTS carries the sr-only ownership, wp-fax-row contract, dir-chip pattern, avatar helper facts
-   contract, dir-chip pattern, fake-SIP-in-CDP testing trick).
+contract, dir-chip pattern, fake-SIP-in-CDP testing trick).
 ~~10. Commit per task with explicit messages (daemon history is noise).~~ resolved — superseded: auto-commit daemon + narrative-commit convention (AGENTS § Release runbook; §f 6)
 
 ## f) UP TO 50 THINGS TO GET DONE NEXT (ordered, actionable)
@@ -284,16 +284,16 @@ Verified via real screenshots (light/dark × desktop/mobile):
 ## g) QUESTIONS I CANNOT ANSWER MYSELF
 
 ~~1. **Live credentials**: can you give me a test extension + password on~~ moot — registered state proven by the stack browser E2E (green ×2, 2026-09-22); no live credentials needed
-   pbx.artmann.tech (or spin a staging PBX) so the final sign-off includes
-   the REAL registered island (green pill, real voicemail/history)? Local
-   loopback + fake SIP covers layout but not those live states.
+pbx.artmann.tech (or spin a staging PBX) so the final sign-off includes
+the REAL registered island (green pill, real voicemail/history)? Local
+loopback + fake SIP covers layout but not those live states.
 ~~2. **Release train**: should this redesign ship as v2.5.0 after the stack~~ decided — the redesign shipped whole in v2.5.0 (released 2026-09-22; §f 13)
-   browser E2E passes, or do you want it split (CSS-system commit now,
-   templ structure behind review later)?
+browser E2E passes, or do you want it split (CSS-system commit now,
+templ structure behind review later)?
 ~~3. **The parallel session's Identity feature** (fax "sending as" +~~ resolved — Identity settled; fax identity surfaces verified + pinned (13:22 report §f 15)
-   `identityFor` in panels.go): is that yours and still in flux? My final
-   reshoot may interleave with it — should I wait for it to settle or
-   just verify around it?
+`identityFor` in panels.go): is that yours and still in flux? My final
+reshoot may interleave with it — should I wait for it to settle or
+just verify around it?
 
 ---
 

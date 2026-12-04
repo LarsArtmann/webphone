@@ -24,13 +24,13 @@ input; two are owner-gated by design and get refined TODO rows instead.
 
 ## Pareto breakdown
 
-| Layer     | Items                                            | Rationale                                        |
-| --------- | ------------------------------------------------ | ------------------------------------------------ |
-| ~~1% → 51%~~ done — shipped with the train (Fine plan rows above; Verdict section) | ~~A hover timestamps (XS) + B jump-to-latest (S)~~ | ~~Instant polish on the two hottest surfaces~~ |
-| ~~4% → 64%~~ done — shipped with the train (Fine plan rows above; Verdict section) | ~~+ C missed-call badge (S)~~ | ~~The only missed-call signal today is a transient~~ |
-| ~~20% → 80%~~ done — shipped with the train (Fine plan rows above; Verdict section) | ~~+ D dial typeahead (M, the recommended train)~~ | ~~Highest daily value, zero round-trips~~ |
-| ~~the rest~~ done — shipped with the train (Fine plan rows above; Verdict section) | ~~E thread search (M), F audio output picker (S-M)~~ | ~~Complete the list~~ |
-| deferred **→ resolved — routed to ROADMAP § Composer/UX raw ideas (peer hub row; Tailwind spike RESOLVED 2026-09-24)** | Peer hub (M-L view), Tailwind spike (owner call) | TODO_LIST rows, not code |
+| Layer                                                                                                                  | Items                                                | Rationale                                            |
+| ---------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------- | ---------------------------------------------------- |
+| ~~1% → 51%~~ done — shipped with the train (Fine plan rows above; Verdict section)                                     | ~~A hover timestamps (XS) + B jump-to-latest (S)~~   | ~~Instant polish on the two hottest surfaces~~       |
+| ~~4% → 64%~~ done — shipped with the train (Fine plan rows above; Verdict section)                                     | ~~+ C missed-call badge (S)~~                        | ~~The only missed-call signal today is a transient~~ |
+| ~~20% → 80%~~ done — shipped with the train (Fine plan rows above; Verdict section)                                    | ~~+ D dial typeahead (M, the recommended train)~~    | ~~Highest daily value, zero round-trips~~            |
+| ~~the rest~~ done — shipped with the train (Fine plan rows above; Verdict section)                                     | ~~E thread search (M), F audio output picker (S-M)~~ | ~~Complete the list~~                                |
+| deferred **→ resolved — routed to ROADMAP § Composer/UX raw ideas (peer hub row; Tailwind spike RESOLVED 2026-09-24)** | Peer hub (M-L view), Tailwind spike (owner call)     | TODO_LIST rows, not code                             |
 
 ## Decisions this train
 

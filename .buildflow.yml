@@ -218,12 +218,17 @@ exclude:
 #   actions.go); N distinct files ARE the work, nothing to hoist or
 #   batch. ACCEPT (inherent per-item I/O); re-litigate only if a loop
 #   ever re-reads the SAME path per iteration.
-#   EXPECTED SCOPED COUNTS (re-pinned 2026-12-02 after the F003/F004/F007
-#   adoption; previously 2026-12-01; a scoped run reading
+#   EXPECTED SCOPED COUNTS (re-pinned 2026-12-04 after three unsuppressed
+#   C009 panics were given their per-site directives — the
+#   threadsregister package-var snapshot strategy and the routetable
+#   boot-fatal pattern, both the ruled boot-time fail-fast class; the
+#   17 of 2026-12-02 was 14 ruled + 3 undocumented, hiding behind the
+#   count the F003/F004/F007 adoption had just vacated; previously
+#   2026-12-02 and 2026-12-01; a scoped run reading
 #   MORE than these means a lost directive or a new finding — diff
 #   before assuming anything; the F031 loss hid because the total
-#   coincidentally stayed 12): cqrs-lint 17 under the EMBEDDED v4.21.0
-#   analyzer (C014x2, D006, E023x6, F005, F009, F021x3) and 13 under the
+#   coincidentally stayed 12): cqrs-lint 14 under the EMBEDDED v4.21.0
+#   analyzer (C014x2, D006, E023x6, F005, F009, F021x3) and 10 under the
 #   standalone binary (same minus the embedded-only F005);
 #   standalone check: `cqrs-lint --fail-on-stale-suppressions` exits 0
 #   (no stale directive) — BuildFlow's toolspec path takes no extra flags,

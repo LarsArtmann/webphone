@@ -125,8 +125,8 @@ type Archiver interface {
 ~~- Outbound archiving on `transmitted` (direction-flavored title/tag).~~
 
 ~~- Archive visibility: `archive_status` column + a boot-time sweep that
-  re-offers unarchived jobs (turns the SIGTERM limitation into a
-  self-healing queue).~~ → routed to ROADMAP § Paperless archive follow-ups — resolved 2026-10-06 (docs-health v7 harvest).
+re-offers unarchived jobs (turns the SIGTERM limitation into a
+self-healing queue).~~ → routed to ROADMAP § Paperless archive follow-ups — resolved 2026-10-06 (docs-health v7 harvest).
 
 ## Gates
 

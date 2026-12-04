@@ -49,14 +49,14 @@ Plus the unflagged family pre-judgment the 15:58 report asked for: **`wp-identit
 
 ## b) Verification
 
-| Gate                                      | Result                                                                                                                                                  |
-| ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| ~~`nix develop -c go test -count=1 ./...`~~ done — evidence as recorded in the row | ~~13 test-bearing packages ok (server incl. DOM-contract + strict-CSP pins; views incl. golden + 3 new micro-tests + panelHead backfill; arch invariants)~~ |
-| ~~`golangci-lint run ./internal/web/...`~~ done — evidence as recorded in the row | ~~0 issues~~ |
-| ~~gofmt + treefmt on touched files~~ done — evidence as recorded in the row | ~~clean, 0 reformats (b.3 data point: treefmt DOES process `.templ` sources here)~~ |
-| ~~art-dupl re-run at the user's exact flags~~ done — evidence as recorded in the row | ~~16 groups held (the 15:58 "rebalanced shapes" effect); wp-error cross-file groups gone; remainder attributed in §a~~ |
-| ~~Old-vs-new binary render diff~~ done — evidence as recorded in the row | ~~7/7 partials byte-identical (modulo per-server nanoid), error banner + identity lines exercised live~~ |
-| ~~`python3 scripts/webphone-smoke.py`~~ done — evidence as recorded in the row | ~~41 + 4 green~~ |
+| Gate                                                                                 | Result                                                                                                                                                      |
+| ------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| ~~`nix develop -c go test -count=1 ./...`~~ done — evidence as recorded in the row   | ~~13 test-bearing packages ok (server incl. DOM-contract + strict-CSP pins; views incl. golden + 3 new micro-tests + panelHead backfill; arch invariants)~~ |
+| ~~`golangci-lint run ./internal/web/...`~~ done — evidence as recorded in the row    | ~~0 issues~~                                                                                                                                                |
+| ~~gofmt + treefmt on touched files~~ done — evidence as recorded in the row          | ~~clean, 0 reformats (b.3 data point: treefmt DOES process `.templ` sources here)~~                                                                         |
+| ~~art-dupl re-run at the user's exact flags~~ done — evidence as recorded in the row | ~~16 groups held (the 15:58 "rebalanced shapes" effect); wp-error cross-file groups gone; remainder attributed in §a~~                                      |
+| ~~Old-vs-new binary render diff~~ done — evidence as recorded in the row             | ~~7/7 partials byte-identical (modulo per-server nanoid), error banner + identity lines exercised live~~                                                    |
+| ~~`python3 scripts/webphone-smoke.py`~~ done — evidence as recorded in the row       | ~~41 + 4 green~~                                                                                                                                            |
 
 Instrument mechanics for the render diff (reusable): partials only — the shell carries a per-session CSRF token and would false-diff; the live error path comes from webhook-gateway mode with a dead URL (`POST /messages/send` → 502 re-renders the panel with its banner); a dead `phone_api_url` does NOT work as the error instrument because it blocks loopback login verification with 502 before any panel renders, and a tokenless login POST is a pinned 403 (smoke §5), not a usable probe.
 

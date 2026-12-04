@@ -37,7 +37,7 @@ func (t routeTable) HandleFunc(pattern string, handler func(http.ResponseWriter,
 // bare function name cannot tell (middleware-wrapped composites).
 func (t routeTable) Describe(pattern string, handler http.Handler, summary string) {
 	if err := t.routes.Handle(t.ServeMux, pattern, handler, summary); err != nil {
-		panic(err)
+		panic(err) //cqrs-lint:ignore(C009) boot-time fail-fast on a miswritten route pattern (DO-1; the raw ServeMux panic it replaced behaved the same)
 	}
 }
 

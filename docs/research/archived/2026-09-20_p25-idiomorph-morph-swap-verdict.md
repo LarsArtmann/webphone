@@ -20,13 +20,13 @@ idiomorph morphing (v0.7.4, bundled inside cqrs-htmx's
 `extensions/idiomorph-ext.min.js` — no new dependency, one new script
 tag):
 
-| Surface                                                   | Mechanism               | Change                               |
-| --------------------------------------------------------- | ----------------------- | ------------------------------------ |
-| ~~Thread list (`sse-swap="threads"`)~~ done — morph is the standing swap mode (AGENTS § Live-update surfaces; see banner) | ~~SSE push~~ | ~~`hx-swap="morph:innerHTML"`~~ |
-| ~~Transcript (`#thread-transcript`, `sse-swap="thread"`)~~ done — morph is the standing swap mode (AGENTS § Live-update surfaces; see banner) | ~~SSE push~~ | ~~`hx-swap="morph:innerHTML"`~~ |
-| ~~Fax list (`sse-swap="fax"`)~~ done — morph is the standing swap mode (AGENTS § Live-update surfaces; see banner) | ~~SSE push~~ | ~~`hx-swap="morph:innerHTML"`~~ |
+| Surface                                                                                                                                          | Mechanism                   | Change                                   |
+| ------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------- | ---------------------------------------- |
+| ~~Thread list (`sse-swap="threads"`)~~ done — morph is the standing swap mode (AGENTS § Live-update surfaces; see banner)                        | ~~SSE push~~                | ~~`hx-swap="morph:innerHTML"`~~          |
+| ~~Transcript (`#thread-transcript`, `sse-swap="thread"`)~~ done — morph is the standing swap mode (AGENTS § Live-update surfaces; see banner)    | ~~SSE push~~                | ~~`hx-swap="morph:innerHTML"`~~          |
+| ~~Fax list (`sse-swap="fax"`)~~ done — morph is the standing swap mode (AGENTS § Live-update surfaces; see banner)                               | ~~SSE push~~                | ~~`hx-swap="morph:innerHTML"`~~          |
 | ~~Voicemail panel re-fetch (`hx-get="/partials/voicemail"`)~~ done — morph is the standing swap mode (AGENTS § Live-update surfaces; see banner) | ~~`sse:voicemail` trigger~~ | ~~swap `innerHTML` → `morph:innerHTML`~~ |
-| ~~Nav badge refresh (`refreshNav` in shell.js)~~ done — morph is the standing swap mode (AGENTS § Live-update surfaces; see banner) | ~~`htmx.ajax`~~ | ~~`swap: "morph:innerHTML"`~~ |
+| ~~Nav badge refresh (`refreshNav` in shell.js)~~ done — morph is the standing swap mode (AGENTS § Live-update surfaces; see banner)              | ~~`htmx.ajax`~~             | ~~`swap: "morph:innerHTML"`~~            |
 
 Server side: two route registrations
 (`cqrshtmx.HTMXExtensionHandler(cqrshtmx.HTMXExtIdiomorph)` on the open

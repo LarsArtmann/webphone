@@ -38,11 +38,11 @@ const (
 func boundedSnapshotStrategy(aggregate string, everyN, readPressure int) snapshot.SnapshotStrategy {
 	every, err := snapshot.EveryNEvents(everyN)
 	if err != nil {
-		panic(fmt.Sprintf("cqrs: %s snapshot strategy: %v", aggregate, err))
+		panic(fmt.Sprintf("cqrs: %s snapshot strategy: %v", aggregate, err)) //cqrs-lint:ignore(C009) package-var initialization: a bad constant has no caller to return to, fail loudly at boot (DO-1)
 	}
 	rp, err := snapshot.NewReadPressure(readPressure, snapshot.WithInnerStrategy(every))
 	if err != nil {
-		panic(fmt.Sprintf("cqrs: %s snapshot strategy: %v", aggregate, err))
+		panic(fmt.Sprintf("cqrs: %s snapshot strategy: %v", aggregate, err)) //cqrs-lint:ignore(C009) package-var initialization: a bad constant has no caller to return to, fail loudly at boot (DO-1)
 	}
 	return rp
 }

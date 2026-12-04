@@ -54,59 +54,60 @@ two release.sh precondition runs correctly refused to run.**
 ## a) FULLY DONE
 
 ~~1. **Fold (release runbook step 1)**: `CHANGELOG.md` [Unreleased] →~~ done — evidence as recorded in the item
-   `## [2.6.0] - 2026-09-22` (kept an empty Unreleased on top, matching
-   the v2.5.0 fold shape). Completed the link refs the v2.5.0 fold
-   forgot: added `[2.6.0]` and `[2.5.0]` tag links, moved the
-   `[Unreleased]` compare to `v2.6.0...HEAD` — the lychee gate can
-   resolve them. Committed as `711fff5` with a narrative message and
-   pushed by hand after the stalled daemon left it local.
+`## [2.6.0] - 2026-09-22` (kept an empty Unreleased on top, matching
+the v2.5.0 fold shape). Completed the link refs the v2.5.0 fold
+forgot: added `[2.6.0]` and `[2.5.0]` tag links, moved the
+`[Unreleased]` compare to `v2.6.0...HEAD` — the lychee gate can
+resolve them. Committed as `711fff5` with a narrative message and
+pushed by hand after the stalled daemon left it local.
 ~~2. **Dedup-train contract pins — all four requested tests shipped**:~~ done — evidence as recorded in the item
-   - `internal/pbx`: `TestNilClientReturnsErrDisabled` — a nil
-     `*Client` short-circuits every method (incl. `VerifyCredentials`)
-     to `ErrDisabled` without panicking; proves the `do()` chokepoint
-     covers the "Deps field nobody wired" case.
-   - `internal/store/db_test.go`: `TestListRowsErrorShapes` — pins the
-     helper's documented error contract: query failures wrap the op
-     (`walk nums: …`), ITERATION failures wrap the op-rows shape
-     (`walk nums rows: …`) via a deterministic modernc UDF
-     (`wp_test_boom_second_call`), scan failures pass through
-     UNWRAPPED (deliberate contract, now pinned so nobody "fixes" it by
-     accident), and empty result sets return non-nil empty slices.
-   - `internal/store/owner_scoping_test.go`: added the `ListThreads`
-     owner/foreign subtest — the one `listRows`-driven list method the
-     owner-scoping suite did not cover.
-   - `internal/server/send_form_test.go`:
-     `TestRequireMultipartToAnswersPerTab422` — drives BOTH send routes
-     (`/messages/send`, `/fax/send`) with an undialable "to" (`&&&`;
-     letters are deliberately VALID — short codes — so "not-a-number"
-     was a wrong first guess that the probe run exposed) and asserts
-     422 + the per-tab i18n reason, with negative assertions that
-     neither tab's reason leaks into the other's body.
-~~3. **crm.Client disabled-policy split brain RESOLVED** (`internal/crm/~~ done — evidence as recorded in the item
+
+- `internal/pbx`: `TestNilClientReturnsErrDisabled` — a nil
+  `*Client` short-circuits every method (incl. `VerifyCredentials`)
+  to `ErrDisabled` without panicking; proves the `do()` chokepoint
+  covers the "Deps field nobody wired" case.
+- `internal/store/db_test.go`: `TestListRowsErrorShapes` — pins the
+  helper's documented error contract: query failures wrap the op
+  (`walk nums: …`), ITERATION failures wrap the op-rows shape
+  (`walk nums rows: …`) via a deterministic modernc UDF
+  (`wp_test_boom_second_call`), scan failures pass through
+  UNWRAPPED (deliberate contract, now pinned so nobody "fixes" it by
+  accident), and empty result sets return non-nil empty slices.
+- `internal/store/owner_scoping_test.go`: added the `ListThreads`
+  owner/foreign subtest — the one `listRows`-driven list method the
+  owner-scoping suite did not cover.
+- `internal/server/send_form_test.go`:
+  `TestRequireMultipartToAnswersPerTab422` — drives BOTH send routes
+  (`/messages/send`, `/fax/send`) with an undialable "to" (`&&&`;
+  letters are deliberately VALID — short codes — so "not-a-number"
+  was a wrong first guess that the probe run exposed) and asserts
+  422 + the per-tab i18n reason, with negative assertions that
+  neither tab's reason leaks into the other's body.
+  ~~3. **crm.Client disabled-policy split brain RESOLVED** (`internal/crm/~~ done — evidence as recorded in the item
    client.go`): both methods now funnel through one `do()` chokepoint
-   with the same shape as `pbx.Client.do` — Enabled guard first (no URL
-   built when disabled), single URL-join home, bearer header cannot be
-   forgotten, Content-Type only with a body. Wire paths, status
-   mapping, and sentinel errors unchanged; the package's tests pass
-   unmodified except the strengthened nil-client pin in
-   `TestClientDisabledByDefault`.
-~~4. **crm.Resolver single-flight** (`internal/crm/resolver.go`):~~ done — evidence as recorded in the item
-   concurrent `Resolve` calls for one number share ONE upstream
-   lookup (leader + `lookupFlight` joiners, in-flight map retired on
-   settle). Waiting callers honor their own ctx (bail out without
-   corrupting the leader's flight); cache semantics untouched
-   (failures still uncached); misses/failures still degrade silently.
-~~5. **crm.Resolver lookup counters**: `hit`/`miss`/`failure` atomics~~ done — evidence as recorded in the item
-   counting UPSTREAM round-trips only (cache hits don't count — they
-   aren't CRM traffic), per-resolver (no cross-talk), nil-safe
-   `LookupCounters()`.
-~~6. **New crm tests, all green under `-race`**:~~ done — evidence as recorded in the item
-   `TestResolveSingleFlightsConcurrentLookups` (10 racers, one number →
-   exactly 1 upstream hit, counters 1/0/0) and
-   `TestResolverLookupCounters` (hit+miss+failure classification,
-   cache-hit-doesn't-count, per-resolver isolation).
-~~7. **Repo hygiene**: all work is committed (the auto-daemon swept the~~ done — evidence as recorded in the item
-   tree clean at report time); nothing of mine is dangling uncommitted.
+  with the same shape as `pbx.Client.do` — Enabled guard first (no URL
+  built when disabled), single URL-join home, bearer header cannot be
+  forgotten, Content-Type only with a body. Wire paths, status
+  mapping, and sentinel errors unchanged; the package's tests pass
+  unmodified except the strengthened nil-client pin in
+  `TestClientDisabledByDefault`.
+  ~~4. **crm.Resolver single-flight** (`internal/crm/resolver.go`):~~ done — evidence as recorded in the item
+  concurrent `Resolve` calls for one number share ONE upstream
+  lookup (leader + `lookupFlight` joiners, in-flight map retired on
+  settle). Waiting callers honor their own ctx (bail out without
+  corrupting the leader's flight); cache semantics untouched
+  (failures still uncached); misses/failures still degrade silently.
+  ~~5. **crm.Resolver lookup counters**: `hit`/`miss`/`failure` atomics~~ done — evidence as recorded in the item
+  counting UPSTREAM round-trips only (cache hits don't count — they
+  aren't CRM traffic), per-resolver (no cross-talk), nil-safe
+  `LookupCounters()`.
+  ~~6. **New crm tests, all green under `-race`**:~~ done — evidence as recorded in the item
+  `TestResolveSingleFlightsConcurrentLookups` (10 racers, one number →
+  exactly 1 upstream hit, counters 1/0/0) and
+  `TestResolverLookupCounters` (hit+miss+failure classification,
+  cache-hit-doesn't-count, per-resolver isolation).
+  ~~7. **Repo hygiene**: all work is committed (the auto-daemon swept the~~ done — evidence as recorded in the item
+  tree clean at report time); nothing of mine is dangling uncommitted.
 
 ## b) PARTIALLY DONE
 
@@ -184,26 +185,26 @@ guard round-trips. All fixed; every package I touched is green under
 ## e) WHAT WE SHOULD IMPROVE
 
 ~~1. **Release precondition checklist before launching release.sh**:~~ resolved — standing rule: AGENTS preflight batch + release.sh assert_clean_tree/load_gate (a24496a)
-   `git ls-remote origin main` == local HEAD, tree clean, AND a
-   concurrency check (no uncommitted foreign files; if a concurrent
-   train is active, wait or coordinate).
+`git ls-remote origin main` == local HEAD, tree clean, AND a
+concurrency check (no uncommitted foreign files; if a concurrent
+train is active, wait or coordinate).
 ~~2. **A written quiet-point protocol** for concurrent sessions: who~~ resolved — standing rule: AGENTS concurrency protocol + the runbook wait-or-fold note
-   folds whose work into the release changelog, and what the release
-   waits for. Tonight's collisions were all avoidable with one rule:
-   "release only when the tree has been quiet for N minutes and
-   origin == HEAD".
+folds whose work into the release changelog, and what the release
+waits for. Tonight's collisions were all avoidable with one rule:
+"release only when the tree has been quiet for N minutes and
+origin == HEAD".
 3. **Deterministic fault injection as the default test design** — the
-   modernc UDF trick (register a scalar function that fails on call N)
-   is a reusable pattern for ANY iteration-error pin in this repo;
-   worth a docs/lessons.md entry.
+modernc UDF trick (register a scalar function that fails on call N)
+is a reusable pattern for ANY iteration-error pin in this repo;
+worth a docs/lessons.md entry.
 ~~4. **Re-read before every edit** while the mtime-touching watcher is~~ resolved — standing rule: AGENTS concurrency section (re-View before each Edit)
-   active (three wasted tool calls tonight).
+active (three wasted tool calls tonight).
 5. **Counter-test design**: assert each counter on the exact resolver
-   instance that performed the action (tonight's failure was an
-   assertion aimed at the wrong instance).
+instance that performed the action (tonight's failure was an
+assertion aimed at the wrong instance).
 6. **Fold-then-code ordering**: my CRM hardening extended the train
-   after the fold — harmless because no tag exists yet, but the
-   cleaner order is: finish all train work → fold once → release.
+after the fold — harmless because no tag exists yet, but the
+cleaner order is: finish all train work → fold once → release.
 
 ## f) UP TO 50 NEXT THINGS (ordered: finish tonight's work first)
 
@@ -240,91 +241,91 @@ guard round-trips. All fixed; every package I touched is green under
     ~~- counters + idempotency contract one-liners.~~
 15. ~~Update FEATURES.md CRM row (single-flight, counters, idempotency).~~ done (02:47 — CRM row updated)
 16. ~~Run `nix flake check` (module eval, island-lint, treefmt gates).~~ done (release gates: flake check ALL PASS)
-~~17. Cross-build aarch64 sanity EARLY if the stack gates will rebuild~~ done — the v2.6.0 TAIL ran aarch64 (release.sh step 8; released 2026-09-23)
+    ~~17. Cross-build aarch64 sanity EARLY if the stack gates will rebuild~~ done — the v2.6.0 TAIL ran aarch64 (release.sh step 8; released 2026-09-23)
     anyway (release.sh does it; avoid duplicate full builds).
-~~18. Explicit narrative commits per doc group (daemon beats me~~ resolved — standing rule: AGENTS release section (narrative commit per phase boundary; ls-remote verify)
+    ~~18. Explicit narrative commits per doc group (daemon beats me~~ resolved — standing rule: AGENTS release section (narrative commit per phase boundary; ls-remote verify)
     otherwise); verify `git log -1` carries MY message at each phase
     boundary.
-~~19. Push by hand if the daemon is still stalled; verify ls-remote.~~ moot — the daemon recovered; hand-push stood only until then (f49)
-~~20. Wait for tree quiet (concurrent session), then run~~ done — tag v2.6.0 (commit `b162e22`) + the TAIL completed 2026-09-23
+    ~~19. Push by hand if the daemon is still stalled; verify ls-remote.~~ moot — the daemon recovered; hand-push stood only until then (f49)
+    ~~20. Wait for tree quiet (concurrent session), then run~~ done — tag v2.6.0 (commit `b162e22`) + the TAIL completed 2026-09-23
     `scripts/release.sh 2.6.0` to completion (gates → signed tag →
     push → lychee → stack relock → stack gates incl. browser E2E →
     aarch64 with the b700 ELF guard → gh release).
-~~21. Post-release: `python3 scripts/webphone-smoke.py --expect-version~~ done — the TAIL smoke ran --expect-version 2.6.0 (2026-09-23)
+    ~~21. Post-release: `python3 scripts/webphone-smoke.py --expect-version~~ done — the TAIL smoke ran --expect-version 2.6.0 (2026-09-23)
     2.6.0` (positive AND a negative probe against a wrong version).
-~~22. pbx-artmann relock #4 per the ritual (rev via `git rev-parse`,~~ done — relock #4 ran in the v2.6.0 TAIL (2026-09-23)
+    ~~22. pbx-artmann relock #4 per the ritual (rev via `git rev-parse`,~~ done — relock #4 ran in the v2.6.0 TAIL (2026-09-23)
     `nix flake update telephony`, `nix run .#lock-drift-probe`, BOTH
     toplevels, ExecStart store path moved, narrative commit).
-23. ~~TODO_LIST harvest: close the dedup-train pins row and CRM~~ done (2026-09-23 sweep — pins row closed, CRM row shrunk to e-h, release row = TAIL)
+17. ~~TODO_LIST harvest: close the dedup-train pins row and CRM~~ done (2026-09-23 sweep — pins row closed, CRM row shrunk to e-h, release row = TAIL)
     ~~follow-ups (a)–(d); annotate (e)–(h) status; close the~~
     ~~release-train row after the tag lands.~~
-24. ~~Update docs/status/ with the release-outcome report.~~ done (02:47 report)
-~~25. Closing sweep per runbook: prove any booted process dead, final~~ resolved — standing rule: release-runbook step 9 (the closing sweep)
+18. ~~Update docs/status/ with the release-outcome report.~~ done (02:47 report)
+    ~~25. Closing sweep per runbook: prove any booted process dead, final~~ resolved — standing rule: release-runbook step 9 (the closing sweep)
     ls-remote verify, gitleaks/codespell via `scripts/buildflow.sh`.
-26. Document the UDF fault-injection pattern in docs/lessons.md.
-~~27. CRM follow-up (e): stack-side `crm.url`/`crm.token` secrets-dir~~ done in the consuming stack (commit 937b94f) — crm.{enable,url,tokenFile} module options (04-26 audit f14)
+19. Document the UDF fault-injection pattern in docs/lessons.md.
+    ~~27. CRM follow-up (e): stack-side `crm.url`/`crm.token` secrets-dir~~ done in the consuming stack (commit 937b94f) — crm.{enable,url,tokenFile} module options (04-26 audit f14)
     wiring (stack repo).
-~~28. CRM follow-up (f): cross-doc the CRM surfaces into the stack~~ done in the consuming stack (commit be876ae) — CRM surfaces cross-doced into the stack runbook
+    ~~28. CRM follow-up (f): cross-doc the CRM surfaces into the stack~~ done in the consuming stack (commit be876ae) — CRM surfaces cross-doced into the stack runbook
     runbook (keep both error-contract sides in sync).
-~~29. CRM follow-up (g): restore-drill proving `call_logged` entries~~ done — the restore-drill proves call_logged round-trips (crm commit 1358e6f; 04-26 audit f14)
+    ~~29. CRM follow-up (g): restore-drill proving `call_logged` entries~~ done — the restore-drill proves call_logged round-trips (crm commit 1358e6f; 04-26 audit f14)
     survive a CRM journal restore.
-~~30. CRM follow-up (h): settle the island→server→CRM integration level~~ done at `29e0d95` — island→CRM wire-contract test (04-26 audit f14)
+    ~~30. CRM follow-up (h): settle the island→server→CRM integration level~~ done at `29e0d95` — island→CRM wire-contract test (04-26 audit f14)
     (contract test here vs stack E2E).
-~~31. Send-failure UX (E): provider refusal → 422 + honest log family;~~ done at `6ac8962` — provider refusals answer 422 (send-failure train E)
+    ~~31. Send-failure UX (E): provider refusal → 422 + honest log family;~~ done at `6ac8962` — provider refusals answer 422 (send-failure train E)
     test + error-contract table + stack runbook move together.
-~~32. Fax-lane self-send guard (rides C).~~ done — found already shipped (13-14 plan verdict; 2026-09-30 sweep)
-~~33. Send-failure UX (C): OWNER decision — instant self-send refusal vs~~ decided — self-sends refuse locally: gateway.SelfSendRejection (AGENTS § Gateway seam)
+    ~~32. Fax-lane self-send guard (rides C).~~ done — found already shipped (13-14 plan verdict; 2026-09-30 sweep)
+    ~~33. Send-failure UX (C): OWNER decision — instant self-send refusal vs~~ decided — self-sends refuse locally: gateway.SelfSendRejection (AGENTS § Gateway seam)
     evidence-preserving failed row.
-~~34. Send-failure UX (F): own-DID on the session payload + composer~~ done — found already shipped (13-14 plan verdict; 2026-09-30 sweep)
+    ~~34. Send-failure UX (F): own-DID on the session payload + composer~~ done — found already shipped (13-14 plan verdict; 2026-09-30 sweep)
     warning — only if self-sends recur after B(+C).
-~~35. Theme-knob: FOUC headless first-paint screenshot pair.~~ done — deterministic E2E FOUC scenario in the consuming stack (commit c2220d3)
-~~36. Theme-knob: German-native review of the new copy.~~ → done 2026-09-23 — "done — FOUC scenario landed stack `c2220d3`; German review clean" (`docs/status/archived/2026-09-23_15-41_pareto-execution-mid-flight.md` L107); SUPERB plan rows C17/F70 struck done (`docs/planning/archived/2026-09-23_04-29_SUPERB-pareto-execution-plan.md` L82,168)
-~~37. Theme-knob: screenshot QA of the four composer affordances.~~ done — SUPERB plan F71 struck done: ui-capture QA of the four composer affordances (both themes)
-~~38. After the owner deploys: post-deploy probes — smoke~~ → resolved — routed to TODO_LIST § Outbound SMS bridge failure on prod (rejection-banner leg; smoke probes ran)
+    ~~35. Theme-knob: FOUC headless first-paint screenshot pair.~~ done — deterministic E2E FOUC scenario in the consuming stack (commit c2220d3)
+    ~~36. Theme-knob: German-native review of the new copy.~~ → done 2026-09-23 — "done — FOUC scenario landed stack `c2220d3`; German review clean" (`docs/status/archived/2026-09-23_15-41_pareto-execution-mid-flight.md` L107); SUPERB plan rows C17/F70 struck done (`docs/planning/archived/2026-09-23_04-29_SUPERB-pareto-execution-plan.md` L82,168)
+    ~~37. Theme-knob: screenshot QA of the four composer affordances.~~ done — SUPERB plan F71 struck done: ui-capture QA of the four composer affordances (both themes)
+    ~~38. After the owner deploys: post-deploy probes — smoke~~ → resolved — routed to TODO_LIST § Outbound SMS bridge failure on prod (rejection-banner leg; smoke probes ran)
     `--base https://pbx.artmann.tech --expect-version <deployed>` +
     the rejection-banner check (needs a real extension session).
-~~39. Outbound SMS bridge root cause: owner journals the telnyx-webhooks~~ → resolved — routed to TODO_LIST § Outbound SMS bridge failure on prod (owner journal leg)
+    ~~39. Outbound SMS bridge root cause: owner journals the telnyx-webhooks~~ → resolved — routed to TODO_LIST § Outbound SMS bridge failure on prod (owner journal leg)
     unit; record the cause here + in the stack runbook.
-~~40. OWNER-calls batch session (~15 decisions; briefing doc exists at~~ → resolved — routed to TODO_LIST § OWNER-calls batch session (briefing doc)
+    ~~40. OWNER-calls batch session (~15 decisions; briefing doc exists at~~ → resolved — routed to TODO_LIST § OWNER-calls batch session (briefing doc)
     docs/planning/2026-09-22_13-50_owner-calls-briefing.md).
-~~41. Post the release announcements (drafts exist; owner picks channels~~ → resolved — routed to TODO_LIST § Post the release announcements
+    ~~41. Post the release announcements (drafts exist; owner picks channels~~ → resolved — routed to TODO_LIST § Post the release announcements
     - disclosure posture).
-~~42. OWNER ratify the oops non-fix (T15).~~ → resolved — routed to TODO_LIST § OWNER-calls batch session (briefing row 13: ratify non-fix)
-~~43. T26b TURN REST stack half (coturn static-auth-secret wiring).~~ done in the consuming stack (commits 937b94f, be876ae) — turn_rest derivation + the env-file seam
-~~44. Quarterly standing watches re-check (2026-12-20; sip.js 0.22,~~ → resolved — routed to TODO_LIST § Standing watches (dated calendar; quarterly buildflow 2026-12-20)
-    templ-components upstream, oxlint globals, E2E budget 445s).
-~~45. Re-measure erraudit tier-2 monthly (next 2026-10-22) — tonight's~~ → resolved — routed to TODO_LIST § Standing watches (erraudit monthly; re-measured 0 violations 2026-11-08)
-    crm work shrinks the family-adoption backlog slightly.
-46. ~~After the concurrent UX train lands: verify `templ generate` ran~~ done (21:43 gates green on the train)
+      ~~42. OWNER ratify the oops non-fix (T15).~~ → resolved — routed to TODO_LIST § OWNER-calls batch session (briefing row 13: ratify non-fix)
+      ~~43. T26b TURN REST stack half (coturn static-auth-secret wiring).~~ done in the consuming stack (commits 937b94f, be876ae) — turn_rest derivation + the env-file seam
+      ~~44. Quarterly standing watches re-check (2026-12-20; sip.js 0.22,~~ → resolved — routed to TODO_LIST § Standing watches (dated calendar; quarterly buildflow 2026-12-20)
+      templ-components upstream, oxlint globals, E2E budget 445s).
+      ~~45. Re-measure erraudit tier-2 monthly (next 2026-10-22) — tonight's~~ → resolved — routed to TODO_LIST § Standing watches (erraudit monthly; re-measured 0 violations 2026-11-08)
+      crm work shrinks the family-adoption backlog slightly.
+20. ~~After the concurrent UX train lands: verify `templ generate` ran~~ done (21:43 gates green on the train)
     ~~(committed `*_templ.go`) and its island tests pass.~~
-47. ~~Consider an idempotency-key note in the AGENTS gateway-seam~~ done (02:47 — island UUID key contract noted in the CRM seam paragraph)
+21. ~~Consider an idempotency-key note in the AGENTS gateway-seam~~ done (02:47 — island UUID key contract noted in the CRM seam paragraph)
     ~~paragraph (the calls endpoint now has the hooks' dedupe semantics).~~
-48. ~~Keep [Unreleased] accumulating after the tag (post-2.6.0 work~~ done (empty [Unreleased] sits on top per the fold shape)
+22. ~~Keep [Unreleased] accumulating after the tag (post-2.6.0 work~~ done (empty [Unreleased] sits on top per the fold shape)
     ~~starts with an empty section, per the fold shape).~~
-49. ~~Watch for the push daemon recovering; keep hand-pushing at phase~~ done (daemon recovered; pushes verified since)
+23. ~~Watch for the push daemon recovering; keep hand-pushing at phase~~ done (daemon recovered; pushes verified since)
     ~~boundaries until confirmed.~~
-~~50. When v2.6.0 ships: update the stack browser-E2E budget watch if~~ → resolved — routed to ROADMAP § Standing watches (E2E budget 445s; 195s/184s green)
+    ~~50. When v2.6.0 ships: update the stack browser-E2E budget watch if~~ → resolved — routed to ROADMAP § Standing watches (E2E budget 445s; 195s/184s green)
     the forced rebuild lands outside 445s (two consecutive over-budget
     runs trigger action).
 
 ## g) QUESTIONS I CANNOT ANSWER MYSELF (max 3)
 
 ~~1. **Fold policy for the concurrent train**: the UX raw-ideas session~~ decided — answered by the executed default: the concurrent train folded into 2.6.0 (banner; f12)
-   is landing commits right now (hover timestamps, typeahead, …).
-   Should v2.6.0 WAIT for that train to finish and fold its items into
-   the 2.6.0 section (one honest release), or ship v2.6.0 with the
-   three announced themes + my CRM hardening and let their train be
-   2.7.0? I can wait out the tree, but the changelog decision is yours.
+is landing commits right now (hover timestamps, typeahead, …).
+Should v2.6.0 WAIT for that train to finish and fold its items into
+the 2.6.0 section (one honest release), or ship v2.6.0 with the
+three announced themes + my CRM hardening and let their train be
+2.7.0? I can wait out the tree, but the changelog decision is yours.
 ~~2. **Idempotency contract shape**: is a browser-generated UUID `key`~~ decided — implemented as designed: the browser UUID key is the dedupe contract (banner; b1 done 02:47)
-   acceptable as the sole dedupe contract for `POST /api/calls`
-   (server trusts the client's key, absent key = no dedupe), or do you
-   want a server-side fingerprint fallback (extension + number +
-   direction + a coarse time bucket) so even keyless double-posts
-   cannot double-journal?
+acceptable as the sole dedupe contract for `POST /api/calls`
+(server trusts the client's key, absent key = no dedupe), or do you
+want a server-side fingerprint fallback (extension + number +
+direction + a coarse time bucket) so even keyless double-posts
+cannot double-journal?
 ~~3. **Push daemon**: it stalled earlier tonight (my fold sat unpushed~~ resolved — the daemon recovered; hand-push at phase boundaries stood until then (f49)
-   until I pushed by hand — the `e57faf6` precedent). Is the daemon
-   supposed to be alive right now (i.e., should I investigate/restart
-   it), or is hand-pushing at phase boundaries the expected mode until
-   you say otherwise?
+until I pushed by hand — the `e57faf6` precedent). Is the daemon
+supposed to be alive right now (i.e., should I investigate/restart
+it), or is hand-pushing at phase boundaries the expected mode until
+you say otherwise?
 
 — Waiting for instructions.

@@ -100,21 +100,22 @@ standing directive kept execution going after it). This report covers
 ## b) Partially done
 
 ~~1. **T26a metrics endpoint**: `internal/server/metrics.go` written~~ → resolved — same evening (blockquote below): module /metrics location + flake-check list + leak-pin test in 9f93537
-   (AGGREGATES ONLY by design: build info, uptime,
-   threads/messages/faxes/contacts/sessions counts), `DisplayVersion`
-   extracted, `store.Counts` added, `/metrics` route wired (open,
-   like the probe triple). MISSING: the module's `/metrics` nginx
-   location + the flake-check location list + the metrics test (incl.
-   the no-extension-strings pin) + commit.
+(AGGREGATES ONLY by design: build info, uptime,
+threads/messages/faxes/contacts/sessions counts), `DisplayVersion`
+extracted, `store.Counts` added, `/metrics` route wired (open,
+like the probe triple). MISSING: the module's `/metrics` nginx
+location + the flake-check location list + the metrics test (incl.
+the no-extension-strings pin) + commit.
 ~~2. **E2E ×2 green with the fixed script**: the first fixed-script run~~ → resolved — same evening: ×2 green 19:55 (f1 above); the blockquote keeps the E2E TODO row for the release-tail runs
-   was still in flight when this report was requested; the ×2-green
-   requirement for T20f/g/h is NOT yet met.
+was still in flight when this report was requested; the ×2-green
+requirement for T20f/g/h is NOT yet met.
 ~~3. **go.mod tidy normalization** (the `go 1.27` → `go 1.27.1`~~ → resolved — same evening: committed (blockquote below)
-   directive): applied and building green; uncommitted.
+directive): applied and building green; uncommitted.
 ~~4. **Final gates**: buildflow's full run mid-session caught my own~~ → resolved — same evening: closing gates green 18:55 — suite 14/14, smoke 38/38, flake check (blockquote below)
-   mid-edit tree (the multipart import race — see d6) — the closing
-   gate run on the FINAL tree is still owed (buildflow + flake check
-   - full suite + smoke).
+mid-edit tree (the multipart import race — see d6) — the closing
+gate run on the FINAL tree is still owed (buildflow + flake check
+
+- full suite + smoke).
 
 > Resolved 2026-09-22 evening (docs-health): b1 metrics completed
 > (9f93537 — module /metrics location + leak-pin test); b3 go.mod tidy
@@ -221,39 +222,39 @@ standing directive kept execution going after it). This report covers
     ~~accumulate? (owner call adjacent — see g2)~~
 19. ~~After the fold+release: stack re-pin + E2E + pbx-artmann relock~~ done (stack relocked in the resumes; E2E x2 + pbx-artmann relock #4 = release TAIL row)
     ~~#4 (the full runbook dance).~~
-~~20. Owner console: deploy v2.5.0 (command in TODO_LIST).~~ moot — overtaken: prod took the 2.6.0 deploy (1d53f44 live per the outbound-SMS TODO row); releases rolled past v2.5.0
-~~21. Owner console: T4a rejection-banner live check (self-send →~~ → resolved — routed to TODO_LIST § Outbound SMS bridge failure on prod (the rejection-banner live check rides the owner journal leg)
+    ~~20. Owner console: deploy v2.5.0 (command in TODO_LIST).~~ moot — overtaken: prod took the 2.6.0 deploy (1d53f44 live per the outbound-SMS TODO row); releases rolled past v2.5.0
+    ~~21. Owner console: T4a rejection-banner live check (self-send →~~ → resolved — routed to TODO_LIST § Outbound SMS bridge failure on prod (the rejection-banner live check rides the owner journal leg)
     40310 reason) — NOTE: with T21a shipped on main, the NEXT deploy
     shows the reason in the bubble too.
-~~22. Owner console: T5 SMS lane journalctl check.~~ → resolved — routed to TODO_LIST § Outbound SMS bridge failure on prod (journal-the-unit instruction + owner triage pack)
-~~23. Owner console: T11 14-decision batch (briefing doc).~~ → resolved — routed to TODO_LIST § OWNER-calls batch session (briefing folded into the sitting pack, the one answer surface)
-~~24. Owner console: announcement drafts approval.~~ → resolved — routed to TODO_LIST § Post the release announcements (drafts at docs/announcements/; owner posts)
-~~25. Daemon disposition (docs/status+planning exclusion ask).~~ → resolved — routed to ROADMAP § Harvested raw ideas (2026-09-19 docs-health sweep): daemon-config exclusion of docs/status/
-~~26. Monthly erraudit re-measure (2026-10-22; also after any new~~ resolved — standing rule: AGENTS.md erraudit note owns the monthly tiers 1+2 re-measure; the watch calendar owns the due date
+    ~~22. Owner console: T5 SMS lane journalctl check.~~ → resolved — routed to TODO_LIST § Outbound SMS bridge failure on prod (journal-the-unit instruction + owner triage pack)
+    ~~23. Owner console: T11 14-decision batch (briefing doc).~~ → resolved — routed to TODO_LIST § OWNER-calls batch session (briefing folded into the sitting pack, the one answer surface)
+    ~~24. Owner console: announcement drafts approval.~~ → resolved — routed to TODO_LIST § Post the release announcements (drafts at docs/announcements/; owner posts)
+    ~~25. Daemon disposition (docs/status+planning exclusion ask).~~ → resolved — routed to ROADMAP § Harvested raw ideas (2026-09-19 docs-health sweep): daemon-config exclusion of docs/status/
+    ~~26. Monthly erraudit re-measure (2026-10-22; also after any new~~ resolved — standing rule: AGENTS.md erraudit note owns the monthly tiers 1+2 re-measure; the watch calendar owns the due date
     train).
-~~27. Quarterly watches re-check (2026-12-20).~~ → resolved — routed to TODO_LIST § Standing watches (`docs/watches/2026-11-08_standing-watch-calendar.md`: quarterly buildflow 2026-12-20)
-28. ~~Review the CRM session's landing end-to-end once both sessions~~ done (4320c7d + 19:11 re-verification)
+    ~~27. Quarterly watches re-check (2026-12-20).~~ → resolved — routed to TODO_LIST § Standing watches (`docs/watches/2026-11-08_standing-watch-calendar.md`: quarterly buildflow 2026-12-20)
+20. ~~Review the CRM session's landing end-to-end once both sessions~~ done (4320c7d + 19:11 re-verification)
     ~~are quiet (their /api/calls limiter wiring, contacts cap~~
     ~~interplay, config validation).~~
-29. Consider teaching island-tests helpers to export makeEl.
-30. Runbook line: E2E retry-path lies (from e).
-31. ~~The PWA manifest-lite stays parked behind demand (no action).~~ done (parked as designed, ROADMAP line stands)
-32. Session lessons → docs/lessons.md (inline-style CSP-class edit
+21. Consider teaching island-tests helpers to export makeEl.
+22. Runbook line: E2E retry-path lies (from e).
+23. ~~The PWA manifest-lite stays parked behind demand (no action).~~ done (parked as designed, ROADMAP line stands)
+24. Session lessons → docs/lessons.md (inline-style CSP-class edit
     incidents: string surgery).
 
 ## g) Questions I cannot answer myself
 
 ~~1. **Deploy cadence, again, now sharper**: prod runs v2.4.0; the~~ resolved — by events: v2.6.0 folded + tagged (tag v2.6.0, commit `b162e22`); the cadence posture lives in ROADMAP § Open questions (owner calls)
-   v2.5.0 chain is locked and verified (pbx-artmann `24cb90d`), but
-   today's main has grown ANOTHER release-worthy theme (failed-bubble
-   story, thumbnails, affordances, retention, the dial-field fix).
-   Deploy v2.5.0 now, or fold v2.6.0 first and deploy once?
+v2.5.0 chain is locked and verified (pbx-artmann `24cb90d`), but
+today's main has grown ANOTHER release-worthy theme (failed-bubble
+story, thumbnails, affordances, retention, the dial-field fix).
+Deploy v2.5.0 now, or fold v2.6.0 first and deploy once?
 ~~2. **`backup.retentionDays` prod value**: shipped null (= today's~~ → resolved — routed to TODO_LIST § OWNER-calls batch session (the T11 batch owns it; briefing row 14 recommends the 30d default)
-   single-snapshot behavior); your briefing recommendation on record
-   is 30d. Set 30 on the pbx now, or decide inside the T11 batch?
+single-snapshot behavior); your briefing recommendation on record
+is 30d. Set 30 on the pbx now, or decide inside the T11 batch?
 ~~3. **Plan E (provider refusal → 422)** is owner-gated and now the~~ → done 2026-09-23 — provider refusals answer 422 with their reason, done at `6ac8962` (send-failure train E; TODO outbound-SMS row)
-   only missing piece of the send-failure story (D shipped as T21a;
-   the retry affordance already distinguishes kinds). Approve E as
-   its own small train, or leave refusals at 502 with refusal copy?
+only missing piece of the send-failure story (D shipped as T21a;
+the retry affordance already distinguishes kinds). Approve E as
+its own small train, or leave refusals at 502 with refusal copy?
 
 — Session paused here per instruction. Waiting.
