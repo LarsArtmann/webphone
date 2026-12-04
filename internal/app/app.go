@@ -87,6 +87,12 @@ var (
 // pre-container live-mode behavior.
 const probeRefresh = time.Second
 
+// criticalServices names the registered services whose failed health
+// check fails /healthz. The names are the providers' registration
+// keys (contract), and this slice is the ONE list the probe and its
+// tests are built from.
+var criticalServices = []string{"sqlite", "blob-dir", cqrsProviderName}
+
 // userauthBootTimeout bounds the usermgmt startup drain (projection
 // workers replaying the event journal into the SQL read models). The
 // journal of a phone-system user list is tiny; the bound exists so a
@@ -223,7 +229,7 @@ func New(cfg config.Config, log *slog.Logger) (*App, error) {
 
 	// --- infrastructure ------------------------------------------------
 	// The critical resources carry the check names the probe classifies by
-	// (health.WithCriticalServices below) — the names are contract. All
+	// (criticalServices below) — the names are contract. All
 	// are constructed during New (the service providers and the handler
 	// below MustInvokeNamed them), so HW-4's lazy-registration warning
 	// cannot apply — the linter cannot see transitive resolution.
@@ -428,7 +434,7 @@ func New(cfg config.Config, log *slog.Logger) (*App, error) {
 	// (server.Deps for /livez + /startupz, the dashboard for its cards)
 	// — rebuilding it per consumer would fork the readiness truth.
 	probe := health.New(injector,
-		health.WithCriticalServices("sqlite", "blob-dir", cqrsProviderName),
+		health.WithCriticalServices(criticalServices...),
 		health.WithHealthRecorder(diAudit),
 		health.WithRefreshInterval(probeRefreshIf(cfg.Dashboard.Enable)),
 	)
@@ -602,6 +608,10 @@ func asrLocality(cfg config.Config) asr.Locality {
 	return asr.LocalityOf(cfg.ASR.URL)
 }
 
+// Start launches the background loops: the dashboard pusher (when
+// mounted), the probe's refresh loop (when cached mode), the armed
+// chat receiver lanes, and the bounded retention sweep. ctx bounds
+// them all — cancel it and they end.
 func (a *App) Start(ctx context.Context) error {
 	if a.cfg.Dashboard.Enable {
 		dash, err := do.InvokeNamed[*dashboard.Dashboard](a.injector, "dashboard") //nolint:branching-flow // composition-root resolution (AGENTS.md): Start fail-fast resolves the named dashboard; no business logic touches the container

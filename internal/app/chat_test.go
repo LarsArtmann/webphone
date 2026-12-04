@@ -136,7 +136,7 @@ func TestChatLoopsAreOneHealthLeg(t *testing.T) {
 				time.Sleep(10 * time.Millisecond)
 			}
 		}
-		probe := health.New(injector, health.WithCriticalServices("sqlite", "blob-dir", cqrsProviderName))
+		probe := health.New(injector, health.WithCriticalServices(criticalServices...))
 		response := probe.Evaluate(context.Background())
 		failed := ""
 		for name, check := range response.Checks {

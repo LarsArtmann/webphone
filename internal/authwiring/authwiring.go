@@ -111,10 +111,6 @@ func AdminService(cfg config.Config) (*admin.Service, error) {
 	return admin.New(authMapped, cfg.Identities)
 }
 
-// Start launches the background loops: the dashboard pusher (when
-// mounted), the probe's refresh loop (when cached mode), and the
-// bounded retention sweep. ctx bounds them all — cancel it and they end.
-
 // wrapf is this package's home for family-neutral startup wraps: each
 // step wraps an inner error whose family varies by cause, so a
 // fixed-family wrap here would clobber the constructor's classification.

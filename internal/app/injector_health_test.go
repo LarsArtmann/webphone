@@ -68,7 +68,8 @@ func TestInjectorHealthIsBounded(t *testing.T) {
 // site: the probe a real New builds journals its health batches through
 // the DI audit plugin, exactly when that plugin is on. (The plugin
 // hand-off itself is pinned by TestHealthRecorderIsTheAuditPlugin;
-// this is the line that proves New passes it.)
+// this is the line that proves New passes it: a compiling mutant that
+// hands the probe a no-op recorder fails this test.)
 func TestNewHandsTheProbeItsRecorder(t *testing.T) {
 	for _, on := range []string{"1", ""} {
 		t.Setenv("DO_AUDITLOG_ENABLED", on)

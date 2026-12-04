@@ -1,8 +1,9 @@
 // Package chatloop is the shared skeleton of the chat-network
 // receivers (matrix sync, signal socket): the inbound sink contract
-// both feed, and the backoff-bounded loop helpers both run. One home,
-// two consumers — the receivers stay wire-specific, this package stays
-// wire-free.
+// both feed, the backoff-bounded loop helpers both run, and the
+// Supervisor that owns their lifetime (one Shutdowner for the container,
+// one health leg naming a dead lane). One home, three consumers — the
+// receivers stay wire-specific, this package stays wire-free.
 package chatloop
 
 import (
