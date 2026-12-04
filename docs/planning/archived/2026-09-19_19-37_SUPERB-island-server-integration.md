@@ -1,5 +1,10 @@
 # SUPERB: Island ↔ Server Integration (the seam deepens, never dissolves)
 
+> ARCHIVED 2026-09-22 (retro-banner 2026-12-04, docs-health v11 sweep): closed history — the file's own
+> Status records "EXECUTED 2026-09-19 (P1–P8 complete; all local gates + stack browser E2E green)".
+> 0 item(s) still carry no verdict (pre-canon archive; NOT open work — re-open only with new evidence).
+> Per-item verdicts inline.
+
 - **Date:** 2026-09-19 19:37
 - **Trigger:** owner reaction after the architecture Q&A: the sip.js island
   feels "VERY bad, basically not integrated at all" with the Go side.
