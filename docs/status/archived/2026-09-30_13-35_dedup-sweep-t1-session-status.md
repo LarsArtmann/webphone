@@ -168,7 +168,7 @@ HTML. See question 3 — one answer retires this note forever.
 | ~~ ~~ | 9    | One addendum sweep-log line recording the a7 sibling-greps (log symmetry with 12:59)                                     | Low    | S        |
 | ~~ ~~ | 10   | Upstream (verify-first): art-dupl flag to enumerate/break down the filtered-suppressed bucket                            | Low    | M        |
 | ~~ ~~ | 11   | One-time suppression audit: flip filter, read the 123, record "clean" in the sweep log                                   | Medium | M        |
-| ~~ ~~ | 12   | `scripts/dedup-sweep.sh` canonical-flags wrapper (post-ratification only)                                                | Low    | S        |
+| ~~ ~~ | 12   | canonical-flags wrapper for the CI-pinned art-dupl sweep (superseded by ratified `docs/dedup-registry.md`)       | Low    | S        |
 | ~~ ~~ | 13   | Cross-link the three same-day sweep docs (related/supersedes lines) so HARVEST can't triple-count                        | Low    | S        |
 | ~~ ~~ | 14   | Record art-dupl version in each sweep-log line (reproducibility)                                                         | Low    | S        |
 | ~~ ~~ | 15   | Decide sweep-report format policy (.md vs HTML) — see question 3                                                         | Low    | S        |

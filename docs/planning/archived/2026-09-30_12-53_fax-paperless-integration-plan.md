@@ -122,12 +122,11 @@ type Archiver interface {
 
 ## Named follow-ups (post-v1, own trains)
 
-~~- Outbound archiving on `transmitted` (direction-flavored title/tag).
+~~- Outbound archiving on `transmitted` (direction-flavored title/tag).~~
 
-- Archive visibility: `archive_status` column + a boot-time sweep that
+~~- Archive visibility: `archive_status` column + a boot-time sweep that
   re-offers unarchived jobs (turns the SIGTERM limitation into a
-  self-healing queue).~~ routed 2026-10-06 — both live in ROADMAP
-  "Paperless archive follow-ups" (docs-health v7 harvest).
+  self-healing queue).~~ → routed to ROADMAP § Paperless archive follow-ups — resolved 2026-10-06 (docs-health v7 harvest).
 
 ## Gates
 

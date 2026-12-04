@@ -207,7 +207,7 @@ actions** — not hours before. Concretely: before ANY tag/fold, `git fetch --ta
   `--no-verify` with justification must open a TODO row (or file an upstream issue)
   in the same commit.
   ~~6. **Footprint gates belong in CI, not in prose.** My ≤ +8 MB / ≤ +20% gate lived in~~ routed — ROADMAP 2026-10-02 stragglers (binary-size-gate.sh)
-  AGENTS.md prose and my head. A `scripts/binary-size-gate.sh` (nix build, compare
+  AGENTS.md prose and my head. A binary-size-gate script (nix build, compare
   vs recorded baseline, fail on regression) would have made the NO-GO mechanical and
   would keep future dep bloat honest. webphone TODO already has adjacent items; this
   is the concrete shape.
