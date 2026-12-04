@@ -1,5 +1,10 @@
 # Status — cqrs-htmx adoption long tail (P5-P7) verification + MD1 bump-trigger close-out
 
+> ARCHIVED 2026-09-22 (retro-banner 2026-12-04, docs-health v11 sweep): closed history — the file's own
+> closure line ("Section (f) is HARVEST-ready on your go-ahead") is discharged: harvested and struck
+> inline, and the three §(g) questions were answered by later trains. 0 item(s) still carry no verdict
+> (pre-canon archive; NOT open work — re-open only with new evidence). Per-item verdicts inline.
+
 **Date:** 2026-09-20 12:14 CEST · **Session scope:** the pasted ROADMAP section
 "cqrs-htmx adoption long tail (plan P5-P7, 2026-09-18)" — READ / UNDERSTAND /
 RESEARCH / REFLECT / EXECUTE / VERIFY. Docs-only + benchmark session; zero

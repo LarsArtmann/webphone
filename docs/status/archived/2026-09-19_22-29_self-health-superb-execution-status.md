@@ -1,5 +1,11 @@
 # Status — SUPERB Self-Health Execution (upstream-first lib fixes, F1/F2/F3)
 
+> ARCHIVED 2026-09-22 (retro-banner 2026-12-04, docs-health v11 sweep): closed history — all 15 plan
+> tasks executed; the outcome record lives in the 20-01 plan § "EXECUTED — outcome record"
+> (`docs/planning/archived/2026-09-19_20-01_SUPERB-honest-self-health-upstream-first-plan.md`). 16
+> item(s) still carry no verdict (pre-canon archive; NOT open work — re-open only with new evidence).
+> Per-item verdicts inline.
+
 **Written:** 2026-09-19 22:29 · **Session scope:** execution of
 `docs/planning/2026-09-19_20-01_SUPERB-honest-self-health-upstream-first-plan.md`
 (T1–T15) across three repos: webphone (this repo), cqrs-htmx, go-health.

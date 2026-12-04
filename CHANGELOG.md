@@ -15,8 +15,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   probe carries a non-critical `chat-loops` leg that names a lane which
   exited while the app lived, instead of one Error line.
 - **Identity wiring lives in `internal/authwiring`**: the passkey, SSO
-  and admin config adapters moved out of the composition root (same
-  behavior; the composition root's depth pin fell 2010 → 1945 after R6).
+  and admin config adapters moved out of the composition root, and the
+  push-device registry adapter moved home to `internal/readmodels`
+  (same behavior; the composition root's depth pin fell 2010 → 1945
+  after R6 and to 1925 with the registry move).
 - **A failed boot releases what it opened**: when the composition
   root dies mid-build (a half-constructed container, a journal that
   composed and then failed), every service and handle opened so far is

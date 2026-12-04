@@ -1,5 +1,10 @@
 # Status Report — Testing & Error-Feedback Pareto Train Execution
 
+> ARCHIVED 2026-09-22 (retro-banner 2026-12-04, docs-health v11 sweep): closed history — the file's own
+> End state: "webphone `260fbee` pushed (origin/main == HEAD), stack `de0feec` pushed, stack `nix flake
+> check` ALL GREEN same day". 2 item(s) still carry no verdict (pre-canon archive; NOT open work —
+> re-open only with new evidence). Per-item verdicts inline.
+
 - **Created:** 2026-09-20 22:02 CEST (`date`)
 - **Session scope:** execution of the full 27-task plan
   `docs/planning/2026-09-20_17-23_SUPERB-testing-error-feedback-pareto-plan.md`
