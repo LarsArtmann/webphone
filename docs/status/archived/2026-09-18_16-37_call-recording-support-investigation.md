@@ -184,14 +184,14 @@ PLANNED/WORTH_CONSIDERING inventory (read this session).
 | 24 | ~~Message pagination/virtualization (200-per-thread window)~~ done (18:50 #13)                    | Low    | M      | Quality  |
 | 25 | ~~vCard contact import/export~~ done (18:50 #12)                                                  | Low    | M      | Feature  |
 | 26 | ~~History search/filter~~ done (18:50 #10)                                                        | Medium | M      | Feature  |
-| 27 | Retention/cleanup job (blobs grow unbounded) — FEATURES WORTH_CONSIDERING                         | Medium | M      | Quality  |
+~~| 27 | Retention/cleanup job (blobs grow unbounded) — FEATURES WORTH_CONSIDERING                         | Medium | M      | Quality  |~~ → done — retention sweep shipped: retention_days daily journal+blob sweep (FEATURES Retention sweep row FULLY_FUNCTIONAL; ROADMAP § WORTH_CONSIDERING cluster marks it SHIPPED)
 | 28 | ~~Richer `/healthz` (store, gateway mode)~~ done (store side: `cqrshtmx.ReadinessHandler`)        | Low    | S      | Quality  |
 | 29 | ~~Manual theme override toggle~~ done (18:50 #9)                                                  | Low    | S      | Feature  |
 | 30 | ~~Keyboard shortcuts / media keys~~ done (18:50 #11)                                              | Low    | M      | Feature  |
-| 31 | Video calls (sip.js supports; UI needs a video surface) — FEATURES WORTH_CONSIDERING              | Low    | L      | Feature  |
-| 32 | PWA offline shell (service worker must respect strict CSP) — FEATURES WORTH_CONSIDERING           | Low    | L      | Feature  |
+~~| 31 | Video calls (sip.js supports; UI needs a video surface) — FEATURES WORTH_CONSIDERING              | Low    | L      | Feature  |~~ → resolved — routed to ROADMAP § WORTH_CONSIDERING cluster Video-calls bullet (only on demand; FEATURES WORTH_CONSIDERING row still open)
+~~| 32 | PWA offline shell (service worker must respect strict CSP) — FEATURES WORTH_CONSIDERING           | Low    | L      | Feature  |~~ NOT-DO — its service worker is a recorded NOT-DO (stale cached island bug class; ROADMAP § WORTH_CONSIDERING PWA bullet; manifest-lite shipped 2026-10-23 instead)
 | 33 | ~~sip.js 0.22 evaluation~~ done (evaluation report — stay on 0.21.2)                              | Medium | M      | Quality  |
-| 34 | Voicemail transcripts (only if the PBX API ever provides them) — FEATURES WORTH_CONSIDERING       | Low    | S      | Feature  |
+~~| 34 | Voicemail transcripts (only if the PBX API ever provides them) — FEATURES WORTH_CONSIDERING       | Low    | S      | Feature  |~~ → done — webphone's own ASR seam transcribes voicemail audio (FEATURES § Voicemail & history Live-transcription row; the PBX API never needed)
 | 35 | ~~Fax richer page-count parsing from status payloads~~ done (18:50 #7)                            | Low    | S      | Feature  |
 
 **Follow-on ideas grounded in this session's observations:**
