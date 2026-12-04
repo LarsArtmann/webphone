@@ -312,24 +312,24 @@ That red is the live fire right now.
 35. ~~T27e webhook idempotency durability decision record.~~ done (0afe26d)
 36. ~~T27f OpenAPI boundary decision record.~~ done (0afe26d)
 37. ~~T27g limiter-key widening runbook line.~~ done (0afe26d + error-contract section)
-38. release.sh self-heal into nix develop (the e/6 improvement).
+38. ~~release.sh self-heal into nix develop (the e/6 improvement).~~ done — 2026-09-25 — release.sh preflight re-execs inside nix develop when ambient go is below the floor
 39. ~~T25a-c retention/cleanup job (after T18a).~~ done (d857568)
 
 **Owner console (one sitting):**
-40. T3: run the deploy command (in the TODO row) + smoke
-`--base … --expect-version 2.5.0`.
-41. T4a: rejection-banner check (needs a real extension session).
-42. T5: `journalctl -u telnyx-webhooks` grep + SMS lane restore.
-43. T11: the 14-decision batch (briefing doc; recommendations ready).
-44. T9: pick channels + posture, post the drafts.
+40. ~~T3: run the deploy command (in the TODO row) + smoke~~ done — the owner deployed (prod served v2.6.0 by 2026-09-26; v2.15.0 switch 2026-11-22, TODO_LIST ledger)
+~~`--base … --expect-version 2.5.0`.~~
+41. T4a: rejection-banner check (needs a real extension session). **→ resolved — routed to TODO_LIST § Outbound SMS bridge failure on prod (post-deploy rejection-banner browser check)**
+42. T5: `journalctl -u telnyx-webhooks` grep + SMS lane restore. **→ resolved — routed to TODO_LIST § Outbound SMS bridge failure on prod (owner journals telnyx-webhooks + restores the lane)**
+43. T11: the 14-decision batch (briefing doc; recommendations ready). **→ resolved — routed to TODO_LIST § OWNER-calls batch session (the 14-decision briefing rows)**
+44. T9: pick channels + posture, post the drafts. **→ resolved — routed to TODO_LIST § Post the release announcements (owner picks channels + approves wording)**
 
 **Standing (dated):**
-45. Monthly erraudit tiers-1+2 re-measure (next: 2026-10-22).
-46. Quarterly watches re-check (next: 2026-12-20).
-47. Per-train runbook incl. aarch64 named checks + closing sweep.
-48. E2E budget watch from the new 445s baseline (two consecutive
+45. ~~Monthly erraudit tiers-1+2 re-measure (next: 2026-10-22).~~ done — standing rule — AGENTS erraudit bullet (monthly tier re-measure; the watch calendar owns the due date)
+46. Quarterly watches re-check (next: 2026-12-20). **→ resolved — routed to TODO_LIST § Standing watches (the dated watch calendar owns the quarterly rows)**
+47. ~~Per-train runbook incl. aarch64 named checks + closing sweep.~~ done — standing rule — AGENTS release-runbook bullet (aarch64 cross-build verified by ELF bytes, never exit code)
+48. E2E budget watch from the new 445s baseline (two consecutive **→ resolved — routed to TODO_LIST § Standing watches (watch calendar E2E wall-time budget row, 445s trigger-only)**
 over-budget runs before digging).
-49. Decide/act on the daemon docs/status exclusion ask (ROADMAP line).
+49. Decide/act on the daemon docs/status exclusion ask (ROADMAP line). **→ resolved — routed to ROADMAP § Open questions (owner calls) — the teach-the-daemon docs exclusion ask**
 50. ~~Next train fold: the accumulating [Unreleased] (T12-T17 + whatever~~ done (v2.6.0 folded and tagged 807ca0c)
 ~~lands) — g2 theme already forming ("live surfaces + honesty").~~
 

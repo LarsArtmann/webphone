@@ -27,7 +27,7 @@ gate protocol.
 
 ## a) FULLY DONE (implemented + verified green this session)
 
-1. **CRM call-journal idempotency, end to end.** Server: `POST /api/calls` accepts a UUID
+~~1. **CRM call-journal idempotency, end to end.** Server: `POST /api/calls` accepts a UUID~~ done — evidence as recorded in the item
    `key` (≤128 chars, extension-namespaced, own 1h `callsIdem` idemStore with its own TTL
    constant). Replay = inert 204; the key is recorded only on delivered outcomes (both 204
    shapes, including the unknown-number drop); a 502 stays retryable; an absent/empty key
@@ -37,7 +37,7 @@ gate protocol.
    journals again), 502→retry→succeed→replay-deduped, absent-key-never-dedupes (two
    keyless reports journal twice), drop-consumes-the-key (unknown number first, known
    number with the same key after → still zero journals). All green under `-race`.
-2. **Island side.** `recordCrmCall` (`internal/web/assets/island/app/panels.js`) sends
+~~2. **Island side.** `recordCrmCall` (`internal/web/assets/island/app/panels.js`) sends~~ done — evidence as recorded in the item
    `crypto.randomUUID()` per ended call; oxlint `no-undef` passes (`browser` env covers
    `crypto` — no new globals needed). New `panels-crm.test.mjs` exists BECAUSE
    `config.js` reads `PBX_CONFIG.crm` once per module registry — a second test file gives
@@ -45,7 +45,7 @@ gate protocol.
    outcome/key), fresh-UUID-per-call, and the 502 warn-toast copy carrying `HTTP 502`;
    `panels.test.mjs` gained the crm-off no-op assertion on its own crm-absent instance.
    6/6 green.
-3. **`/metrics` CRM family.** `webphone_crm_lookups_total{outcome="hit|miss|failure"}`
+~~3. **`/metrics` CRM family.** `webphone_crm_lookups_total{outcome="hit|miss|failure"}`~~ done — evidence as recorded in the item
    (counter) rendered only when `h.deps.CRM.Enabled()`; the family is ABSENT entirely when
    off — a disabled deploy must not publish zero-lines that read as "CRM broken". Pinned
    both directions: `TestMetricsRendersCRMLookupCounters` drives one real hit (known
@@ -53,25 +53,25 @@ gate protocol.
    error) and asserts the three sample lines + HELP/TYPE + aggregates-only leak guard
    (no numbers, no contact names); `TestMetricsServesAggregatesOnly` asserts absence with
    the integration off.
-4. **Full gates over my changes:** `nix develop -c go test -count=1 ./...` green (14 pkgs);
+~~4. **Full gates over my changes:** `nix develop -c go test -count=1 ./...` green (14 pkgs);~~ done — evidence as recorded in the item
    island suite 79/79; `BUILDFLOW_NO_RESULT_CACHE=1 buildflow` = 53 success / 0 failed
    (5 oxfmt line-wrap findings in my new .mjs files auto-fixed via
    `buildflow -s oxfmt --fix`, re-verified, committed); `nix flake check` = all checks
    passed (incl. the KVM-gated webphone-backup VM test and island-lint/oxlint).
-5. **Docs:** CHANGELOG 2.6.0 addendum — five CRM entries (idempotent journal, resolver
+~~5. **Docs:** CHANGELOG 2.6.0 addendum — five CRM entries (idempotent journal, resolver~~ done — evidence as recorded in the item
    single-flight + counters, metrics family) plus the concurrent ux-raw-ideas train's two
    features (thread search E, audio output picker F) folded per the default fold policy,
    and the `crm.Client` `do()` chokepoint under Changed; AGENTS.md CRM-seam paragraph
    extended with the hardening facts (chokepoint closes the split brain, single-flight,
    counters → metrics gating, island UUID key contract); FEATURES.md — CRM row updated
    (single-flight, idempotency, metrics), Thread search + Audio output picker rows added.
-6. **Concurrent-session cooperation held all night:** landed their uncommitted 21:46
+~~6. **Concurrent-session cooperation held all night:** landed their uncommitted 21:46~~ done — evidence as recorded in the item
    markdown/formatter sweep with attribution (8956fa9 — verified formatting-only first:
    `git diff -w` collapsed 709/711 to 94/96, all emphasis/list-marker normalization);
    re-verified the whole server suite green over their `recordCallIdem` /
    `apiContactSaved` refactor train (e8939b7, race on); landed their uncommitted
    follow-up doc updates (e01f75d). Never reverted anything of theirs.
-7. **Release progress through step 5/9:** `release: v2.6.0` bump commit (b162e22) pushed;
+~~7. **Release progress through step 5/9:** `release: v2.6.0` bump commit (b162e22) pushed;~~ done — evidence as recorded in the item
    **signed tag `v2.6.0` created, pushed, and verified on origin (`807ca0c`)**; the FULL
    gate suite inside release.sh — buildflow full, `go test -count=1 ./...`, nix flake
    check, live smoke, vulnix over the runtime closure (every finding triaged
@@ -131,18 +131,18 @@ hand-pushing at phase boundaries).
 
 ## d) TOTALLY FUCKED UP
 
-1. **I fired release attempt 2 while my own background `nix flake check` was still
+~~1. **I fired release attempt 2 while my own background `nix flake check` was still~~ resolved — standing rule: docs/release-runbook.md "Hard-won release rules" (nothing of yours runs during a release E2E)
    running** (started ~23:40 for pre-verification, still building VM tests when the
    release E2E ran at 01:45). The E2E VM competed with my own KVM backup VM test + builds
    for CPU. Self-inflicted contention, plausibly the whole cause of that stall. From
    attempt 3 onward: nothing of mine runs during a release.
-2. **Two of three attempts launched without a load check.** The host carries multiple
+~~2. **Two of three attempts launched without a load check.** The host carries multiple~~ resolved — standing rule: release.sh load gate (commit `a24496a`) + runbook "Load precondition" bullet
    parallel agent sessions tonight — 58 users, load 60–174; I directly observed
    `golangci-lint run` at 250% CPU, `go mod vendor`, `providers.test`, and an unrelated
    `nsfw-classifier-go` build. Attempt 3 started into a 20-minute quiet window that
    closed mid-E2E (load 149 during the run). The fix — require SUSTAINED quiet before
    starting — is in the live chained attempt, one attempt too late.
-3. **Monitoring blind spot, twice:** release attempts ran behind `| tail -40`, which
+~~3. **Monitoring blind spot, twice:** release attempts ran behind `| tail -40`, which~~ resolved — standing rule: docs/release-runbook.md "Hard-won release rules" (release-attempt logging, never pipe through tail)
    buffers ALL output until process exit — I was blind mid-run and reconstructed progress
    from git state and 7000-line logs instead of watching a file. From attempt 3: output
    redirects to `/tmp/release26d.log` and I tail the file.
@@ -160,7 +160,7 @@ hand-pushing at phase boundaries).
    = host load, wait for quiet and retry." Tonight I had to derive this from two full
    logs; it should be a one-line rule.~~ done at `a24496a` — "Hard-won release rules
    (2026-09-23 tail)" in docs/release-runbook.md.
-3. **Cross-session load protocol:** nothing tells a session "another session is running
+~~3. **Cross-session load protocol:** nothing tells a session "another session is running~~ → resolved — routed to ROADMAP § Open questions (owner calls): the flock-convention ask
    gates right now". A tiny flock convention (`/tmp/webphone-gates.lock` holding pid +
    scope) would let concurrent sessions yield instead of colliding.
 4. ~~**The auto-commit daemon sweeping mid-release is a live hazard:** it committed f50e825

@@ -142,7 +142,7 @@ Nothing product-breaking shipped. Process stumbles, honestly:
 | #      | Task                                                                                                                                                       | Impact   | Effort  |
 | ------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- | ------- |
 | ~~1~~  | ~~Stack browser E2E re-run over the A+B markup change (declared gate, skipped)~~ done — E2E ×2 green 19:55                                                 | ~~High~~ | ~~S~~   |
-| 2      | Verify + pin htmx disabled-elt `find` behavior (served htmx.min.js + a DOM-level island-style test if feasible)                                            | Med      | S       |
+~~| 2      | Verify + pin htmx disabled-elt `find` behavior (served htmx.min.js + a DOM-level island-style test if feasible)                                            | Med      | S       |~~ resolved — standing rule: docs/lessons.md htmx bump checklist (verify behavior at the served artifact)
 | 3      | Owner call on train C, then implement pre-flight 422 (messages + fax lanes together, reusing `isSelfThread`)                                               | High     | S       |
 | ~~4~~  | ~~Re-green buildflow after the concurrent contacts/crm train folds (7 erraudit findings are theirs)~~ done — buildflow re-greened, 4320c7d + evening gates | ~~High~~ | ~~S~~   |
 | 5      | Fax-lane self-send caution (or fold into #3's pre-flight)                                                                                                  | Med      | S       |
