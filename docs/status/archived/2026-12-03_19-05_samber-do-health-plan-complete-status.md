@@ -1,5 +1,9 @@
 <!-- STATUS: point-in-time snapshot. Claims verified as of 19:05 CET, 2026-12-03. -->
 
+> ARCHIVED 2026-12-04 (health follow-up cadence drain): all six f) rows are struck with
+> evidence; the owner calls (probe fence, cqrs-lite asks, release cut) live on in
+> TODO_LIST.md and the 2026-12-04 19-20 report f).
+
 # samber/do + health plan: all five waves landed, verification tail green
 
 > Supersedes
@@ -93,14 +97,14 @@ and one deferred finding (R6, app depth pin).
 
 ## f) Next (ordered)
 
-| # | Task                                                                                               | Pred | Done |
-| - | -------------------------------------------------------------------------------------------------- | ---- | ---- |
-| 1 | Read the CI verdict for `a224728b` and `3c3a8d0a` once the daemon pushes (`scripts/ci-verdict.sh`) | 5    |      |
-| 2 | Owner: public probes at the stack's nginx, `limit_req` + scrub or a loopback fence                 | call |      |
-| 3 | Owner: file the two cqrs-lite asks or keep the drafts                                              | call |      |
-| 4 | Stack runbook: a FAILED projection worker now holds `/healthz` at 503, so `telephony-health` pages | 10   |      |
-| 5 | R6 loops under a `Shutdowner`, after the `internal/server` carve frees app depth                   | 40   |      |
-| 6 | Release: the lag false-alarm fix is worth a patch cut (plan § 9, question 4)                       | call |      |
+| #     | Task                                                                                                                                                                                                                                                              | Pred     | Done  |
+| ----- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- | ----- |
+| ~~1~~ | ~~Read the CI verdict for `a224728b` and `3c3a8d0a` once the daemon pushes (`scripts/ci-verdict.sh`)~~ → done 2026-12-04 — both shas were superseded before any CI run recorded them (NO-RUNS); the train's later tips verified green via `scripts/ci-verdict.sh` | ~~5~~    | ~~ ~~ |
+| ~~2~~ | ~~Owner: public probes at the stack's nginx, `limit_req` + scrub or a loopback fence~~ → done 2026-12-04 — harvested into TODO_LIST.md (P2 cross-repo row, plan T12); the fence choice stays an owner call                                                        | ~~call~~ | ~~ ~~ |
+| ~~3~~ | ~~Owner: file the two cqrs-lite asks or keep the drafts~~ → done 2026-12-04 — harvested into TODO_LIST.md (P2 cross-repo row, plan T13); owner call                                                                                                               | ~~call~~ | ~~ ~~ |
+| ~~4~~ | ~~Stack runbook: a FAILED projection worker now holds `/healthz` at 503, so `telephony-health` pages~~ → done 2026-12-04 — stack `docs/ops-runbook.md` Probe failures names the FAILED-worker 503 and the dead chat-lane 503                                      | ~~10~~   | ~~ ~~ |
+| ~~5~~ | ~~R6 loops under a `Shutdowner`, after the `internal/server` carve frees app depth~~ → done 2026-12-04 — `chatloop.Supervisor` Shutdowner registered, `chat-loops` health leg (architecture review EXECUTION block)                                               | ~~40~~   | ~~ ~~ |
+| ~~6~~ | ~~Release: the lag false-alarm fix is worth a patch cut (plan § 9, question 4)~~ → done 2026-12-04 — carried as an owner call by the 2026-12-04 19-20 report f) (release cut)                                                                                     | ~~call~~ | ~~ ~~ |
 
 ## g) Questions I cannot answer from the repo
 
