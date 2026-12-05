@@ -96,10 +96,10 @@ end-to-end (plan written+pushed `4b59be5`, then N1–N18 executed).
 2. ~~**N9 upstream filings** — the seven candidates are recorded with
    their filing gates (pinned-version repro + dupe search +
    github-voice) but the dupe SEARCH (minutes) was skipped with the
-   filings (hours).~~ → routed 2026-11-13: the catalog Exporter asks live in docs/contracts/README.md + AGENTS' machine-contract bullet (the Retry-After prose workaround is pinned); filings stay owner-gated per verify-before-filing.
+   filings (hours).~~ → resolved — routed 2026-11-13: the catalog Exporter asks live in docs/contracts/README.md + AGENTS' machine-contract bullet (the Retry-After prose workaround is pinned); filings stay owner-gated per verify-before-filing.
 3. ~~**N14 android** — TODO row only; the repo was not opened, so the
    row's four sub-tasks are unassessed against the actual bootstrap
-   code.~~ → routed 2026-11-13: `~/projects/webphone-android` exists (P1 shell scaffold per the 2026-10-23 platform decision); spec-consumption rides the android handover-pack TODO rows.
+   code.~~ → resolved — routed 2026-11-13: `~/projects/webphone-android` exists (P1 shell scaffold per the 2026-10-23 platform decision); spec-consumption rides the android handover-pack TODO rows.
 4. ~~**buildflow advisories** — baseline staleness (47 dead entries) and
    the timing-regression list: observed, reported here, not actioned.~~ → done 2026-10-28: the baseline file was RETIRED (its 47 host-absolute ids matched nothing — AGENTS § erraudit bullet); the triage row owns the residue.
 5. ~~**CHANGELOG** — the machine-API entry landed; the contracts-fresh

@@ -62,14 +62,14 @@ closed). Gaps 2 and 3 are closed.
 
 ## c) NOT STARTED
 
-1. ~~NixOS VM test for the OIDC lane (`checks.x86_64-linux.webphone-oauth2`-style).~~ → routed 2026-11-13: still an open ask (with the second oauth2 golden + typed passkey options); eval-time assertions + module-check-oauth2 are the standing fence — reopen via the TODO_LIST residuals row.
+1. ~~NixOS VM test for the OIDC lane (`checks.x86_64-linux.webphone-oauth2`-style).~~ → resolved — routed to TODO_LIST "OIDC lane residuals" row 1; shipped 2026-11-18 — `webphone-oauth2` VM test green (plan T09).
 2. ~~Full `nix flake check` with builds (package, island tests, KVM-gated backup/VM tests).~~ → done 2026-10-25 (green across the interim trains, most recently the v2.14.0 dance).
 3. ~~`buildflow` (full quality gate) and the `docs/agents-md-size` / markdown preflights.~~ → done 2026-10-25 (68/68-class runs since).
 4. ~~`scripts/whitespace-drift.sh` after staging.~~ → done 2026-10-27: it IS now pre-commit GATE 1.
 5. ~~CI watch after the daemon push.~~ → done 2026-10-25 (name-verified verdicts are the standing rule since).
 6. ~~Fix of the stack's oauth2-only boot failure (other repo).~~ → done: the stack relocked through webphone main across the v2.11-v2.14 dances with green boots.
-7. ~~Migration of the stack from raw `settings.auth.oauth2` to the typed options.~~ → routed 2026-11-13: the stack's pbx-prod documents the typed lane (activation remains an owner call — the block sits commented).
-8. ~~Typed passkey options in this module (so passkey-only configs also get derived rp).~~ → routed 2026-11-13: open ask, rides the residuals row with the VM test.
+7. ~~Migration of the stack from raw `settings.auth.oauth2` to the typed options.~~ → resolved — routed to the stack owner (pbx-prod documents the typed lane); typed lane verified green in the stack fixture 2026-11-21 (TODO_LIST T21).
+8. ~~Typed passkey options in this module (so passkey-only configs also get derived rp).~~ → resolved — routed to TODO_LIST "OIDC lane residuals"; shipped 2026-11-15 — `package/passkey.nix` (`passkey.enable` derives rp).
 9. ~~A README Nix snippet for the typed lane (prose + tables only today).~~ → superseded by the full `auth.oauth2.*` README table + module documentation (in substance).
 10. ~~Rotation runbook note in `docs/release-runbook.md` (README/option docs carry it).~~ → superseded by README's rotation semantics ("read per exchange so rotation needs no restart").
 

@@ -48,11 +48,11 @@ including the three "optional" tails. Execution window ~19:54–20:45 CET.
   with reason, or superseded as above).
 - ~~**FEATURES.md rows** for the new behavior (projections healthz leg, hub
   pre-drain shutdown) were NOT written — a genuine one-home gap I noticed
-  only at closeout (candidate list in f).~~ → routed 2026-11-13: the 2026-11-13 pareto session's docs-truth batch (T22) carries the FEATURES rows.
+  only at closeout (candidate list in f).~~ → resolved — the FEATURES rows landed: the /healthz readiness row carries the projections leg and the samber/do row the hub pre-drain (FEATURES.md).
 
 ## d) TOTALLY FUCKED UP (and what it cost)
 
-1. **The M13 branch hijack (worst call of the session).** I branched in
+1. **The M13 branch hijack (worst call of the session).** I branched in **→ resolved — standing rule: AGENTS.md § Concurrent sessions (attribute and re-read every repo's concurrent state before branch or commit there)**
    cqrs-htmx without a Gate-0-style pulse of THAT repo's daemon/concurrent
    state. The daemon followed my checkout and committed a concurrent
    session's 19 in-flight files onto my branch. Recovery was careful
@@ -60,28 +60,28 @@ including the three "optional" tails. Execution window ~19:54–20:45 CET.
    no lost work), but for a window their session could have been sabotaged.
    Lesson: the concurrent-session pulse belongs to EVERY repo I touch, not
    just the primary one.
-2. **I clobbered the generated asyncapi.yaml with a global `dprint fmt`**
+2. **I clobbered the generated asyncapi.yaml with a global `dprint fmt`** **→ resolved — fixed by the dprint exclusion of docs/contracts (the generator owns its bytes, done at `946fa56`)**
    after regenerating it — the formatter reformatted the generator's bytes,
    the daemon committed the clobbered version, and the contracts-fresh check
    went red for THREE consecutive buildflow runs before I diagnosed the
    collision. Cost: ~15 min + two wasted full buildflow runs. Root cause was
    latent (the bump introduced dprint-unstable shapes), but my global fmt
    pulled the trigger.
-3. **Daemon commit races lost THREE stage+commit calls** ("nothing to
+3. **Daemon commit races lost THREE stage+commit calls** ("nothing to **→ resolved — standing rule: AGENTS.md § Concurrent sessions (stage + commit per task in the same call as its verification)**
    commit"), and worse: one race committed my cluster BEFORE `nix fmt` ran —
    which is precisely what red-ed CI run 40224322289. Formatting should have
    run immediately after each edit cluster, not after the whole batch.
-4. **Five edit-tool rejections for unread files** (packages.nix, CHANGELOG,
+4. **Five edit-tool rejections for unread files** (packages.nix, CHANGELOG, **→ resolved — standing rule: AGENTS.md § Concurrent sessions (re-View before each Edit or write atomically)**
    TODO_LIST, AGENTS.md, dprint.json) + one malformed edit call (missing
    old_string) — pure round-trip waste; the AGENTS.md one also caught a
    concurrent-session modification mid-flight (which the failure mode is
    FOR).
-5. **Ran the full Go suite TWICE back-to-back** (two greps over two
+5. **Ran the full Go suite TWICE back-to-back** (two greps over two **→ moot — one-off waste on the 2026-10-25 night; the one-run discipline is recorded in the §e list below, no standing rule on record**
    invocations) — wasteful.
-6. **Buildflow failure diagnosis took 3 reruns** because my grep patterns
+6. **Buildflow failure diagnosis took 3 reruns** because my grep patterns **→ moot — one-off diagnosis waste; the failed-step names were in the output all along, nothing left open**
    didn't capture step names — the failed-step names were in the output all
    along.
-7. **Started nix build 047 before its prerequisite edit landed** (the edit
+7. **Started nix build 047 before its prerequisite edit landed** (the edit **→ moot — one-off sequencing slip; the premature build was killed the same night (per the row), nothing left open**
    was rejected for unread file) — had to kill it.
 
 ## e) WHAT TO IMPROVE (process)
@@ -99,45 +99,45 @@ including the three "optional" tails. Execution window ~19:54–20:45 CET.
 
 ## f) NEXT (candidate backlog, owner-prioritized)
 
-1. FEATURES.md rows: projections healthz leg + hub pre-drain shutdown
-2. Independent re-derivation of the 100/100 score by a fresh session
-3. cqrs-htmx #32: implement bounded AuditLog (cap + eviction) upstream
-4. Re-audit AuditLog adoption row once #32 ships (N/A → adoptable)
-5. loginpage next-tag bump when tagged (favicon + NewPageData ride it)
-6. tw.css freshness CI grep (open TODO row)
-7. Forced-theme `/login` OS-theme bleed (open TODO row)
-8. Notify/coordinate with the cqrs-htmx concurrent session (their 19 files
-   landed as daemon commits a7d2836b/c4249401 on master)
-9. erraudit tier-1+2 re-measure (due 2026-11-05)
-10. art-dupl quarterly baseline audit
-11. The `internal/server` carve (live TODO row, pre-armed blueprint)
-12. Consider an upstream cqrs-htmx ask: generator emitting pretty_yaml-stable
+1. ~~FEATURES.md rows: projections healthz leg + hub pre-drain shutdown~~ done — the FEATURES rows landed: the /healthz readiness row carries the projections leg and the samber/do row the hub pre-drain (FEATURES.md)
+2. ~~Independent re-derivation of the 100/100 score by a fresh session~~ done — affirmed 100/100 by the 2026-11-04 fleet-libs audit; the 2026-11-22 re-verify re-derived every citation (docs/review/libs/cqrs-htmx.md)
+3. cqrs-htmx #32: implement bounded AuditLog (cap + eviction) upstream **→ resolved — upstream cqrs-htmx #32 closed shipped 2026-10-28; the bound rides webphone's usermgmt v4.21.0 pin (AGENTS.md cqrs-htmx bullet)**
+4. Re-audit AuditLog adoption row once #32 ships (N/A → adoptable) **→ resolved — decided: the AuditLog read projection stays unwired by choice; bounded-ring trigger fired 2026-11-22, declined (AGENTS.md + TODO_LIST registry)**
+5. ~~loginpage next-tag bump when tagged (favicon + NewPageData ride it)~~ done — loginpage bumps landed: v4.16.0 rode the 2026-11-05 templ wave; the pin is now v4.19.0 (AGENTS.md fleet-libs + passkey bullets)
+6. ~~tw.css freshness CI grep (open TODO row)~~ done — the tw-freshness CI lane names drift and scripts/build-tw-css.sh --check byte-compares locally (AGENTS.md formatting bullet; TODO_LIST 2026-11-11)
+7. Forced-theme `/login` OS-theme bleed (open TODO row) **→ resolved — decided: /login follows prefers-color-scheme and forced-theme users see the OS theme there, documented as intended (AGENTS.md passkey bullet)**
+   ~~8. Notify/coordinate with the cqrs-htmx concurrent session (their 19 files~~
+   ~~landed as daemon commits a7d2836b/c4249401 on master)~~ moot — decayed: a same-night coordination note for a concurrent cqrs-htmx session; that work is on master and the train closed
+8. ~~erraudit tier-1+2 re-measure (due 2026-11-05)~~ done — the tier re-measure ran 2026-11-11: BuildFlow erraudit step green, next watch due 2026-12-08 (TODO_LIST release-green rows)
+9. art-dupl quarterly baseline audit **→ resolved — routed to the standing watch calendar: quarterly dedup ritual + baseline audit, next 2027-01-11 (docs/watches/2026-11-08_standing-watch-calendar.md)**
+10. ~~The `internal/server` carve (live TODO row, pre-armed blueprint)~~ done — the carve landed 2026-11-12 as internal/server/auth + server/platform; the html carve was ruled out (TODO_LIST carve section)
+11. Consider an upstream cqrs-htmx ask: generator emitting pretty_yaml-stable **→ moot — the collision class was eliminated locally by the dprint exclusion of docs/contracts (done at `946fa56`); no upstream ask on record**
     output (would have prevented tonight's collision class entirely)
-13. Stack browser E2E re-run at next release train (no markup changed this
+12. Stack browser E2E re-run at next release train (no markup changed this **→ resolved — routed to TODO_LIST § 2026-12-03 number-first lines residue: the stack browser E2E on the served markup is still owed there**
     train — not owed now)
-14. Push end-to-end ring verification (webphone-android P1 + stack dialplan)
-15. Consider `scripts/build-tw-css.sh` diff-gate (same doctrine as
+13. Push end-to-end ring verification (webphone-android P1 + stack dialplan) **→ resolved — routed to ROADMAP § WORTH_CONSIDERING: the push seam shipped (/hooks/ring); the P1 shell + dialplan POST are consuming-stack work tracked there**
+14. Consider `scripts/build-tw-css.sh` diff-gate (same doctrine as **→ resolved — delivered as the advisory tw-freshness CI lane + scripts/build-tw-css.sh --check local byte-compare (AGENTS.md formatting bullet)**
     contracts-fresh — CI-diff committed artifacts)
-16. voicemail transcribe-button test #37, 429-combined-load #5 (older open
-    rows)
-17. ASR retry/backoff + toast #43/#44 (older open rows)
-18. webphone-android P1 shell next milestone (separate repo)
-19. `.buildflow-baseline.json` staleness refresh (47 entries matched nothing,
+15. ~~voicemail transcribe-button test #37, 429-combined-load #5 (older open~~ done — both closed 2026-10-18: the transcribe-button test was verified pre-shipped and the 429 combined load is pinned by the flood spec (TODO_LIST test-debt row)
+    ~~rows)~~
+16. ~~ASR retry/backoff + toast #43/#44 (older open rows)~~ done — retry/backoff + toast were verified already-shipped, closed 2026-10-25 (TODO_LIST provider-hardening row)
+17. webphone-android P1 shell next milestone (separate repo) **→ resolved — routed to ROADMAP § WORTH_CONSIDERING: the P1 Android shell lives in ~/projects/webphone-android, v0.1 buildable; device-train testing is the open work**
+18. `.buildflow-baseline.json` staleness refresh (47 entries matched nothing, **→ resolved — routed to the standing watch calendar: quarterly buildflow re-check incl. the .buildflow-baseline.json audit, next 2026-12-20**
     3 stale runs — warned tonight)
-20. Review whether Deps.ProjectionStatus override should graduate to a
-    documented testing idiom in AGENTS (it mirrors Deps.Probe)
+19. ~~Review whether Deps.ProjectionStatus override should graduate to a~~ done — AGENTS.md now documents the Deps.ProjectionStatus test override (the /healthz readiness bullet and the wiring-parity pin)
+    ~~documented testing idiom in AGENTS (it mirrors Deps.Probe)~~
 
 ## g) QUESTIONS (cannot figure out myself)
 
-1. **The cqrs-htmx concurrent session**: its 19 in-flight files (docs-truth-
-   quartet, e2e refactor) landed on master tonight as daemon commits via my
-   branch fold-back. Is that session still active, and do you want a note in
-   that repo (or a ping) so it learns where its work landed?
-2. **The 100/100 re-score is self-derived.** Want an independent fresh-session
-   re-derivation from the rubric before the report row is treated as
-   authoritative, or do you accept it as-is?
-3. **M13 follow-up**: the README pointer landed via daemon-push, unreviewed by
-   PR. Leave it, or do you want it re-landed through a review flow once the
-   concurrent session's noise settles?
+~~1. **The cqrs-htmx concurrent session**: its 19 in-flight files (docs-truth-~~
+~~quartet, e2e refactor) landed on master tonight as daemon commits via my~~
+~~branch fold-back. Is that session still active, and do you want a note in~~
+~~that repo (or a ping) so it learns where its work landed?~~ moot — decayed owner question about a same-night concurrent cqrs-htmx session (§e 8 carries the same verdict)
+2. **The 100/100 re-score is self-derived.** Want an independent fresh-session **→ resolved — answered: the 2026-11-04 fleet-libs audit affirmed 100/100 independently; the 2026-11-22 re-verify re-derived every citation (docs/review/libs/cqrs-htmx.md)**
+re-derivation from the rubric before the report row is treated as
+authoritative, or do you accept it as-is?
+~~3. **M13 follow-up**: the README pointer landed via daemon-push, unreviewed by~~
+~~PR. Leave it, or do you want it re-landed through a review flow once the~~
+~~concurrent session's noise settles?~~ decided — the daemon push IS the landing flow here (AGENTS.md § Conventions: the auto-commit daemon commits AND pushes); no review re-landing is owed
 
 — Executed by Crush (GLM-5.3), 2026-10-25.

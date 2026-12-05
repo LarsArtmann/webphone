@@ -145,58 +145,58 @@ HW-4 infos on `internal/app/app.go` (the named services ARE eagerly invoked in
 
 ## f) Up to 50 things to get done next (priority-ordered)
 
-| #     | Task | Parent                                                                   |
-| ----- | ---- | ------------------------------------------------------------------------ |
-| ~~ ~~ | 1    | Confirm island suite green (host node, changed files)                    |
-| ~~ ~~ | 2    | T08: `aria-current` nav-partial pin                                      |
-| ~~ ~~ | 3    | T08: skeleton reveal/hide island pin                                     |
-| ~~ ~~ | 4    | T08: optimistic-bubble-morph-removed edge pin                            |
-| ~~ ~~ | 5    | T08: fix `#wp-live` over-promising comment (`layout.templ`)              |
-| ~~ ~~ | 6    | T08: release-runbook stack-E2E obligation note                           |
-| ~~ ~~ | 7    | T20: dispatch 3 errcheck findings                                        |
-| ~~ ~~ | 8    | T20: `nix run .#vulnix` verdict via `webphone-vulnix-triage`             |
-| ~~ ~~ | 9    | T20: aarch64 ELF `e_machine=183` verify                                  |
-| ~~ ~~ | 10   | T20: root-cause the KVM VM-test timeout                                  |
-| ~~ ~~ | 11   | T10: ETag+304 for `/assets/*` (reconcile `server.go` comment)            |
-| ~~ ~~ | 12   | T10: scoped gzip for static handlers (never `/events`)                   |
-| ~~ ~~ | 13   | T10: curls timing baseline before/after                                  |
-| ~~ ~~ | 14   | T11: `modulepreload` for the island ESM graph                            |
-| ~~ ~~ | 15   | T11: outgoing-call mic warm (mirror incoming)                            |
-| ~~ ~~ | 16   | T11: ICE panel gathering-duration + time-to-first-media                  |
-| ~~ ~~ | 17   | T11: `iceServers` trimming evaluation                                    |
-| ~~ ~~ | 18   | T12: M9 dial affordances (A4/A5/A8/A9/K5)                                |
-| ~~ ~~ | 19   | T12: M12 over-limit segment countdown                                    |
-| ~~ ~~ | 20   | T13: M11 history filters (D8–D10)                                        |
-| ~~ ~~ | 21   | T13: M16 URL state (E2/E3/E7/E8)                                         |
-| ~~ ~~ | 22   | T14: M13 voicemail playback (C1–C3/C9/C10)                               |
-| ~~ ~~ | 23   | T14: M14 fax depth (C4–C6)                                               |
-| ~~ ~~ | 24   | T15: M17 feedback/trust (J2/J3/J4/J7/J8/J9)                              |
-| ~~ ~~ | 25   | T16: M15 visual tokens + M20 theming + M26 sizing                        |
-| ~~ ~~ | 26   | T17: M18 onboarding + M19 mobile extras                                  |
-| ~~ ~~ | 27   | T18: M21 messaging richness + M22 pin/archive/mute (server design first) |
-| ~~ ~~ | 28   | T19: M24 i18n/RTL/status dots + M25 call depth                           |
-| ~~ ~~ | 29   | T21: module-output golden fixture + check entry                          |
-| ~~ ~~ | 30   | T21: `release.sh` `webphoneVersion`↔`git describe` guard                 |
-| ~~ ~~ | 31   | T21: run KVM backup VM + drill post-split                                |
-| ~~ ~~ | 32   | T21: `actionlint` over CI workflow                                       |
-| ~~ ~~ | 33   | T21: dedupe `devShells.ci`/`default` Go env                              |
-| ~~ ~~ | 34   | T21: record accepted exceptions + declined `go-standard`                 |
-| ~~ ~~ | 35   | T22: commit `health.css` build script + CI rebuild wiring                |
-| ~~ ~~ | 36   | T22: `family_test.go` pins for new error codes                           |
-| ~~ ~~ | 37   | T22: investigate local-main-ahead-of-remote divergence                   |
-| ~~ ~~ | 38   | T23: persist `scripts/ui-capture.py` + 12-shot matrix                    |
-| ~~ ~~ | 39   | T23: AGENTS "visual gate" note                                           |
-| ~~ ~~ | 40   | Fix `docs/status/dedup-registry.md` broken links (or remove duplicate)   |
-| ~~ ~~ | 41   | `chmod +x scripts/render-diff.py` (ruff EXE001)                          |
-| ~~ ~~ | 42   | Fix 8 `mypy` findings in `scripts/webphone-smoke.py`                     |
-| ~~ ~~ | 43   | Clear 7 `oxlint` unused-var warnings in island tests                     |
-| ~~ ~~ | 44   | Suppress 2 `samber-linter` HW-4 infos with reasoned comment              |
-| ~~ ~~ | 45   | T26: compact `AGENTS.md` 705 → ≤377 lines (war stories → lessons)        |
-| ~~ ~~ | 46   | T26: markdownlint posture ratification                                   |
-| ~~ ~~ | 47   | T25: document `schema_version` trigger (gate on first ALTER)             |
-| ~~ ~~ | 48   | T25: `internal/server` carve (trigger: next file added)                  |
-| ~~ ~~ | 49   | T27: annotate/archive recent status reports                              |
-| ~~ ~~ | 50   | Final gates: buildflow full + flake check + smoke after all edits        |
+| #                                                                                                                                               | Task   | Parent                                                                       |
+| ----------------------------------------------------------------------------------------------------------------------------------------------- | ------ | ---------------------------------------------------------------------------- |
+| ~~ ~~ done — island suite confirmed green: 120/120 node test + full go test (session-2 addendum)                                                | ~~1~~  | ~~Confirm island suite green (host node, changed files)~~                    |
+| ~~ ~~ done — the aria-current nav mirror pinned (shell spec + DOM-contract server test, addendum)                                               | ~~2~~  | ~~T08: `aria-current` nav-partial pin~~                                      |
+| ~~ ~~ done — the tab skeleton reveal/hide spec landed (addendum)                                                                                | ~~3~~  | ~~T08: skeleton reveal/hide island pin~~                                     |
+| ~~ ~~ done — the settled-send morph edge pinned: a settled send is never rolled back (addendum)                                                 | ~~4~~  | ~~T08: optimistic-bubble-morph-removed edge pin~~                            |
+| ~~ ~~ done — the over-promising #wp-live comment corrected (addendum)                                                                           | ~~5~~  | ~~T08: fix `#wp-live` over-promising comment (`layout.templ`)~~              |
+| ~~ ~~ done — the release runbook gained the served-markup-owes-stack-E2E rule (addendum)                                                        | ~~6~~  | ~~T08: release-runbook stack-E2E obligation note~~                           |
+| ~~ ~~ done — the 3 errcheck defer-Close findings fixed (fax, paperless, version tests; addendum)                                                | ~~7~~  | ~~T20: dispatch 3 errcheck findings~~                                        |
+| ~~ ~~ done — vulnix ran in the T22 close-out, zero real advisories (session3 report row 31); rides the release.sh gates since 2026-09-20        | ~~8~~  | ~~T20: `nix run .#vulnix` verdict via `webphone-vulnix-triage`~~             |
+| ~~ ~~ done — aarch64 ELF-verified in the T22 close-out (session3 report row 31); standing rule: verify by ELF machine bytes (`docs/lessons.md`) | ~~9~~  | ~~T20: aarch64 ELF `e_machine=183` verify~~                                  |
+| ~~ ~~ → resolved — routed to TODO_LIST § OWNER-calls batch session (g2 KVM-timeout); the backup VM ran green same-day (T03 above)               | ~~10~~ | ~~T20: root-cause the KVM VM-test timeout~~                                  |
+| ~~ ~~ done — strong content ETag + bodyless 304 on If-None-Match; TestAssetsCarryContentETag (addendum)                                         | ~~11~~ | ~~T10: ETag+304 for `/assets/*` (reconcile `server.go` comment)~~            |
+| ~~ ~~ done — scoped gzip on the static handlers, never the events stream; TestAssetsGzipWhenAccepted (addendum)                                 | ~~12~~ | ~~T10: scoped gzip for static handlers (never `/events`)~~                   |
+| ~~ ~~ done — the timing baseline landed as `scripts/perf-baseline.py` (T10.6): cold vs gzip vs 304 revalidation                                 | ~~13~~ | ~~T10: curls timing baseline before/after~~                                  |
+| ~~ ~~ done — modulepreload for the island module graph (CHANGELOG v2.9.0, T11 bullet)                                                           | ~~14~~ | ~~T11: `modulepreload` for the island ESM graph~~                            |
+| ~~ ~~ done — outgoing-call mic warm + the timing baseline (CHANGELOG v2.9.0, T11 bullet)                                                        | ~~15~~ | ~~T11: outgoing-call mic warm (mirror incoming)~~                            |
+| ~~ ~~ done — the ICE gathering-time panel in the advanced area (CHANGELOG v2.9.0, T11 bullet)                                                   | ~~16~~ | ~~T11: ICE panel gathering-duration + time-to-first-media~~                  |
+| ~~ ~~ done — evaluated in `docs/planning/2026-10-01_23-50_iceservers-trimming-evaluation.md` (T11.4); trimming not adopted                      | ~~17~~ | ~~T11: `iceServers` trimming evaluation~~                                    |
+| ~~ ~~ done — M9 dial affordances shipped (CHANGELOG v2.9.0, T12 bullet)                                                                         | ~~18~~ | ~~T12: M9 dial affordances (A4/A5/A8/A9/K5)~~                                |
+| ~~ ~~ done — M12 SMS segment countdown shipped (CHANGELOG v2.9.0, T12 bullet)                                                                   | ~~19~~ | ~~T12: M12 over-limit segment countdown~~                                    |
+| ~~ ~~ done — M11 history filters shipped; the filter state is URL-addressable (CHANGELOG v2.9.0; 06-59 report)                                  | ~~20~~ | ~~T13: M11 history filters (D8–D10)~~                                        |
+| ~~ ~~ duplicate — the 2026-10-01_06-59 ui-ux report rows 31-32 carry the verdicts (filter URL-addressable; breadcrumb not adopted)              | ~~21~~ | ~~T13: M16 URL state (E2/E3/E7/E8)~~                                         |
+| ~~ ~~ done — M13 voicemail playback shipped (CHANGELOG v2.9.0, T14 bullet)                                                                      | ~~22~~ | ~~T14: M13 voicemail playback (C1–C3/C9/C10)~~                               |
+| ~~ ~~ done — M14 fax depth shipped (CHANGELOG v2.9.0, T14 bullet)                                                                               | ~~23~~ | ~~T14: M14 fax depth (C4–C6)~~                                               |
+| ~~ ~~ done — M17 feedback/trust shipped (CHANGELOG v2.9.0, T15 bullet)                                                                          | ~~24~~ | ~~T15: M17 feedback/trust (J2/J3/J4/J7/J8/J9)~~                              |
+| ~~ ~~ done — M15/M20/M26 visual tokens, theming, shell sizing shipped (CHANGELOG v2.9.0, T16 bullet)                                            | ~~25~~ | ~~T16: M15 visual tokens + M20 theming + M26 sizing~~                        |
+| ~~ ~~ done — M18/M19 onboarding + mobile shipped (CHANGELOG v2.9.0, T17 bullet)                                                                 | ~~26~~ | ~~T17: M18 onboarding + M19 mobile extras~~                                  |
+| ~~ ~~ done — M21/M22 thread organization + reply snippets shipped (CHANGELOG v2.9.0, T18 bullet)                                                | ~~27~~ | ~~T18: M21 messaging richness + M22 pin/archive/mute (server design first)~~ |
+| ~~ ~~ done — M24 RTL/logical properties + M25 A6/A10 focus and device self-test shipped 2026-10-02 (ROADMAP)                                    | ~~28~~ | ~~T19: M24 i18n/RTL/status dots + M25 call depth~~                           |
+| ~~ ~~ duplicate — the 2026-10-02_11-43 T21-T22 report §a row 1 carries the verdict (module golden check)                                        | ~~29~~ | ~~T21: module-output golden fixture + check entry~~                          |
+| ~~ ~~ duplicate — the 2026-10-02_11-43 T21-T22 report §a row 2 carries the verdict (release-time version guard)                                 | ~~30~~ | ~~T21: `release.sh` `webphoneVersion`↔`git describe` guard~~                 |
+| ~~ ~~ done 2026-11-11 — the webphone-backup + webphone-backup-drill VM legs ran green on KVM (TODO_LIST KVM row)                                | ~~31~~ | ~~T21: run KVM backup VM + drill post-split~~                                |
+| ~~ ~~ duplicate — the 2026-10-02_11-43 T21-T22 report §a row 4 carries the verdict (actionlint over ci.yml, exit 0)                             | ~~32~~ | ~~T21: `actionlint` over CI workflow~~                                       |
+| ~~ ~~ duplicate — the 2026-10-02_11-43 T21-T22 report §a row 3 carries the verdict (shared goTools/goEnv devshells)                             | ~~33~~ | ~~T21: dedupe `devShells.ci`/`default` Go env~~                              |
+| ~~ ~~ duplicate — the 2026-10-02_11-43 T21-T22 report §a row 5 carries the verdict (exceptions recorded in CHANGELOG)                           | ~~34~~ | ~~T21: record accepted exceptions + declined `go-standard`~~                 |
+| ~~ ~~ done — the health.css build script + checks.health-css canary landed (CHANGELOG v2.9.0; session3 report row 28)                           | ~~35~~ | ~~T22: commit `health.css` build script + CI rebuild wiring~~                |
+| ~~ ~~ duplicate — the 2026-10-02_08-26 session3 report row 29 carries the verdict (family pins: thread_flag, count_archived, snippets)          | ~~36~~ | ~~T22: `family_test.go` pins for new error codes~~                           |
+| ~~ ~~ decided — daemon push lag breaks only after 1 h (sitting pack §F row 19); the divergence is documented live daemon behavior               | ~~37~~ | ~~T22: investigate local-main-ahead-of-remote divergence~~                   |
+| ~~ ~~ done — `scripts/ui-capture.py` + the 14-shot light/dark matrix (CHANGELOG v2.9.0, T23 bullet)                                             | ~~38~~ | ~~T23: persist `scripts/ui-capture.py` + 12-shot matrix~~                    |
+| ~~ ~~ done — the visual-harness posture recorded: local-only by budget decision (AGENTS § Commands)                                             | ~~39~~ | ~~T23: AGENTS "visual gate" note~~                                           |
+| ~~ ~~ done — the stale copy was already gone by the addendum; the live registry is `docs/dedup-registry.md`                                     | ~~40~~ | ~~Fix `docs/status/dedup-registry.md` broken links (or remove duplicate)~~   |
+| ~~ ~~ done — chmod +x applied in the session-2 addendum; `scripts/render-diff.py` is executable today                                           | ~~41~~ | ~~`chmod +x scripts/render-diff.py` (ruff EXE001)~~                          |
+| ~~ ~~ done — the 8 mypy tuple shapes were lying annotations, fixed truthful; smoke is mypy-clean (CHANGELOG v2.9.0)                             | ~~42~~ | ~~Fix 8 `mypy` findings in `scripts/webphone-smoke.py`~~                     |
+| ~~ ~~ done — the 8 oxlint unused-var warnings fixed across theme-preload.js + island tests (addendum)                                           | ~~43~~ | ~~Clear 7 `oxlint` unused-var warnings in island tests~~                     |
+| ~~ ~~ done — the 2 HW-4 infos suppressed with a reason at the ProvideNamed sites (addendum)                                                     | ~~44~~ | ~~Suppress 2 `samber-linter` HW-4 infos with reasoned comment~~              |
+| ~~ ~~ done — AGENTS.md compacted 705 → 364 in the addendum, under the 377 cap                                                                   | ~~45~~ | ~~T26: compact `AGENTS.md` 705 → ≤377 lines (war stories → lessons)~~        |
+| ~~ ~~ → resolved — routed to TODO_LIST § Round-5 plan tail (markdownlint posture execution, post-sitting row-18 verdict)                        | ~~46~~ | ~~T26: markdownlint posture ratification~~                                   |
+| ~~ ~~ done — schema_version v2 shipped with T18; migrations run as ordered steps, never ad-hoc ALTERs (CHANGELOG v2.9.0)                        | ~~47~~ | ~~T25: document `schema_version` trigger (gate on first ALTER)~~             |
+| ~~ ~~ done — the internal/server auth-package carve executed 2026-11-12, extended to platform; html carve ruled out (TODO_LIST)                 | ~~48~~ | ~~T25: `internal/server` carve (trigger: next file added)~~                  |
+| ~~ ~~ done — the docs-health sweeps continued (v6/v7/v8 named in TODO_LIST; this file re-annotated in the v11 sweep)                            | ~~49~~ | ~~T27: annotate/archive recent status reports~~                              |
+| ~~ ~~ done — the addendum verification: fresh-binary smoke 47+4 green, full go test green, golangci-lint 0 issues, buildflow logged             | ~~50~~ | ~~Final gates: buildflow full + flake check + smoke after all edits~~        |
 
 ---
 
