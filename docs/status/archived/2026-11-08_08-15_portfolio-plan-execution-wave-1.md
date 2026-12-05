@@ -1,5 +1,9 @@
 # Status: portfolio-plan execution wave 1 (2026-11-08 08:1x)
 
+> ARCHIVED 2026-11-08 (retro-banner 2026-12-04, docs-health v11 sweep): closed history — wave 1 of the
+> portfolio pareto plan executed; every row since landed, routed or verified. 0 item(s) still carry no verdict
+> (pre-canon archive; NOT open work — re-open only with new evidence). Per-item verdicts inline.
+
 **Snapshot:** claims verified as of this minute; CI on HEAD `65017926` in
 flight (run 42457585934 — conclusion read explicitly below before this
 report is trusted as final). Push/CI statements rot fastest.
@@ -63,7 +67,7 @@ stayed blocked, correctly. This wave took the assistant-executable band.
 | ~~2~~ | ~~P2-3 annotate drain: the archived corpus's verdict-shape findings 205 → ≤180, pin DOWN only.~~ v: verified: the annotate drains executed across 2026-11-09..21 (live corpus 66 to 54); the 260 pin raise carries evidence 5e4dc514 |
 | ~~3~~ | ~~P2-8..P2-10 stack legs (ring hook first — it gates the device train P4-8).~~ v: verified: ringhook shim + health leg landed (stack 2026-11-21); mod_enum superseded by the flake-inputs remediation; crm.caFile landed 2026-11-06  |
 | ~~4~~ | ~~P3-4 latency beacon train per the 2026-11-08 design note.~~ v: verified: the island latency beacons landed 2026-11-08 (AGENTS section of the same name)                                                                            |
-| ~~5~~ | ~~P3-6 add-to-CRM link.~~ r: routed to the portfolio plan row P3-6 (TODO CRM tail 1)                                                                                                                                                 |
+| ~~5~~ | ~~P3-6 add-to-CRM link.~~ → done 2026-11-08 — commit `809c24ad` wired the CRM create-form link into the thread head; TODO_LIST "Add to CRM" row now reads done (create_url ×4)                                                       |
 | ~~6~~ | ~~P4-7 upstream filings batch (one verify-before-filing cycle each).~~ v: verified 2026-11-21: go-idempotency#15 filed; max_file_size 1500 landed as the reversible default; the other drafts live in docs/drafts pending owner      |
 | ~~7~~ | ~~P4-9/P4-10 sibling-repo housekeeping (android PRs; hub re-pin after the next webphone push settles).~~ v: verified: android trains landed; the hub re-pin rode the 2026-11-21 hub work                                             |
 

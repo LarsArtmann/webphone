@@ -55,7 +55,7 @@ Three artifacts, each verified by running it:
    (25 lines today). A gate that silently stopped covering a file shows up in the build log
    instead of being trusted. **Proven to bite**: a one-character identifier typo in a checked
    module failed the check with 26 errors; reverting made it green.
-2. **`internal/web/assets/typecheck_pin_test.go`** — five assertions, each **proven to bite**:
+2. **`internal/web/assets/typecheck_pin_test.go`** — five assertions, each **proven to bite** — done at `21edbed0`: the pin test runs 8 gate tests today; AGENTS.md § Island TYPE gate bullet is the standing rule
    | ~~Assertion~~                                              | ~~How it was proven~~                     |
    | ---------------------------------------------------------- | ----------------------------------------- |
    | ~~`checkJs`/`strict`/`noEmit`/`allowJs` still true~~       | ~~flipped `checkJs` to false → FAIL~~     |
