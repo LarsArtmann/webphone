@@ -157,7 +157,7 @@
   only when the stored tab is one of the RENDERED nav links
   (garbage can never 404 the boot), never over the sign-in hint
   (`.wp-welcome` guard), fetches partial + nav morph and
-  `replaceState`s the address to match the content (all guards
+  calls `replaceState` on the address to match the content (all guards
   defensive: `window.location`/`window.history` may be absent).
   E8: `refreshNav` scrolls the active link into view with
   `scrollIntoView({block:"nearest", inline:"nearest"})` after morph

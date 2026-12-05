@@ -111,7 +111,7 @@ _un-held_. Fixed in-place (assert `holdPending === "resuming"` instead of the
 card's `data-state`), **but the fix is unverified**.
 ~~2. **Two background `node --test` runs never returned** (shell IDs `001` and~~ process record — host node is the documented iteration path (AGENTS)
 `007`). Possibly the `nix run nixpkgs#nodejs` fetch is slow, or a test leaves
-an open handle (`ringToneStart`/`ringbackStart` install `setInterval`s;
+an open handle (`ringToneStart` / `ringbackStart` install `setInterval` timers;
 `--test-force-exit` should reap them). **Verification latency is a real
 process defect in this session** — I should have run host `node` (v24.20.0 is
 on PATH) on the _changed files only_ first.

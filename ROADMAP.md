@@ -545,6 +545,9 @@ the stack browser E2E passed on the bumped tree. What remains:
   Ledger's domain (M23 reassigned; an in-train workstream reverted
   `6989b99`). Webphone keeps only its per-extension store + `/api/contacts`.
   No longer an owner call; recorded here as the boundary.
+- **Durable host binfmt fix** (owner call, 09-26 self-review row 19): the emulation directory under /run vanished again on 2026-09-25 and was repaired by hand; the durable fix is a host-config change (docs/lessons.md records the outage and the candidates) — owner action on the host (docs-health v11 harvest: 2026-09-26_19-24_session-post-heal-gate-battery-self-review.md L238)
+- **Multi-contact "+N more" display** (owner call, 09-26 self-review row 38): when a caller has several contact matches, show the extra matches behind a "+N more" affordance or keep the current single-match display? (docs-health v11 harvest: 2026-09-26_19-24_session-post-heal-gate-battery-self-review.md L257)
+- **Probe retention / alerting** (09-19 item 45): who gets paged when `/startupz` 503s, and how long are probe states retained — owner call (docs-health v11 harvest: 2026-09-19_22-29_self-health-superb-execution-status.md L163)
 
 ## Raw ideas (2026-10-12 harvest — SUPERB brokering train tails)
 
@@ -643,6 +646,8 @@ these named post-v1 follow-ups are unstarted fuel:
 Source: `docs/planning/archived/2026-09-30_12-53_fax-paperless-integration-plan.md`
 § Named follow-ups (routed here by the 2026-10-06 docs-health sweep).
 
+- Deep-link "open in Paperless" affordance from the fax panel (plan row 27, Low, M): needs the document ID round-trip from the archive upload — unstarted (docs-health v11 harvest: 2026-09-30_13-09_fax-paperless-plan-session-status.md L171)
+
 ## Raw ideas (2026-09-29 harvest)
 
 - `/metrics` scraper fencing helper: a module-level `allow`/`deny`
@@ -713,6 +718,7 @@ is committed work — refine into TODO_LIST only on demand.
   `report-uri /csp-report` + `report-to`, `POST /csp-report` intake), `/assets/*`
   unknown-path 404 parity with the styled 404, smoke `--expect-csp`
   assertion.
+- Voicemail nudge content-hash guard: the SSE nudge fires on every successful island poll of the voicemail box; publish only when the box content hash changed (09-18 v2-polish item 7) (docs-health v11 harvest: 2026-09-18_16-21_v2-polish-sse-liveness-and-docs-status.md L189)
 
 ## Composer/UX raw ideas (2026-09-22 trains, unshipped)
 

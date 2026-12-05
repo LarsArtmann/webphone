@@ -45,7 +45,7 @@
      the switch POST on a background thread, verdict landed via
      `runOnUiThread`; `applySwitchVerdict`: SWITCHED dismisses the
      sheet, toasts the landed line, stops the ntfy lane, reloads the
-     web surface, and `CallLayer.rewire`s; refusals keep the sheet and
+     web surface, and calls `CallLayer.rewire`; refusals keep the sheet and
      say WHICH refusal (file-level `switchToastText` table, 8 new
      strings, English-only per the house convention).
    - Tests: `WireContractTest` +4 (the typed `lines[]` wire active-first

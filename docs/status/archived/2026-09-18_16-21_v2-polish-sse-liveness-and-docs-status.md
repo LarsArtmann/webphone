@@ -186,7 +186,7 @@ mishap list:
 4. `/events` endpoint lacks a Go test — partially closed (stream-shape + rate-limit tests exist: `sse_test.go`, `ratelimit_test.go`); dedicated anonymous-401/heartbeat tests → ROADMAP
 5. ~~The smoke suite is ephemeral (`/tmp/webphone-smoke.py`)~~ → done 2026-09-19 — recreated in-repo as `scripts/webphone-smoke.py` (added in d125ceb8); still tracked today
 6. No browser-level test of tab SSE behavior anywhere → ROADMAP (browser-level gates)
-7. ~~Voicemail nudge fires on every successful island poll~~ → ROADMAP (raw ideas: content-hash guard)
+7. ~~Voicemail nudge fires on every successful island poll~~ → resolved — routed to ROADMAP § Harvested raw ideas (2026-09-19 docs-health sweep) "Voicemail nudge content-hash guard"
 8. ~~README `nix run github:LarsArtmann/webphone` is shape-verified
    (mainProgram set) but was never executed (no network fetch).~~ **Won't implement —** local `nix build .#webphone` + `nix flake check` cover the derivation; a registry fetch adds nothing.
 9. vulnix noise (upstream churn) — observation; runtime-closure method now in AGENTS.md.

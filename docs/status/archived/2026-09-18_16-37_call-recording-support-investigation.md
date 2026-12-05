@@ -122,7 +122,7 @@ were runnable/relevant — read-only session), no lost work.
    line in webphone AGENTS.md): before answering a capability question,
    enumerate the levels (island / Go server / consuming PBX stack) and
    answer per level.~~ resolved — standing rule found: AGENTS.md § Conventions bullet "Product-level questions get answered per level (island / server / stack)".
-2. **Verify cited test files, not just cited claims.** I echoed
+2. **Verify cited test files, not just cited claims.** I echoed → resolved — routed to docs/lessons.md § Docs-health sweep lessons (2026-12-04/05)
    "VM-proven in tests/pbx.nix" from upstream FEATURES.md without opening
    the file. Fix: one extra `view`/`glob` when a claim names a specific
    test — verify-before-echoing, the inbound cousin of
@@ -131,7 +131,7 @@ were runnable/relevant — read-only session), no lost work.
    recording story took a whole session to assemble and exists only in
    chat history. Fix: update webphone AGENTS.md "Hard-won knowledge" the
    moment a cross-repo fact is confirmed (item f.6).~~ resolved — the fact landed: AGENTS.md carries the two-level recording bullet since 2026-09-19 (b.3 above).
-4. **Surface integration gaps as findings, not footnotes.** "Recordings
+4. **Surface integration gaps as findings, not footnotes.** "Recordings → resolved — routed to docs/lessons.md § Docs-health sweep lessons (2026-12-04/05)
    exist upstream but have no UI surface" is arguably the most valuable
    output of the session and appeared only in the final summary line.
    Fix: lead with gaps discovered during capability audits, and route

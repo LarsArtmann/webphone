@@ -84,7 +84,7 @@ public, unparseable).
 ### F-D · low · `internal/push/fcm.go:261-263` — token mint holds the sender mutex across the network
 
 `fetchAccessToken` holds `s.mu` for the whole exchange round trip (up to
-`fcmRequestTimeout` = 10 s). Concurrent `Send`s whose cached token is still
+`fcmRequestTimeout` = 10 s). Concurrent `Send` calls whose cached token is still
 VALID also serialize behind the minting caller (the cache check needs the same
 lock). Stampede-prevention is the right goal and this achieves it, but the
 worst case (mint 10 s + per-device sends × 10 s) can exceed the 15 s

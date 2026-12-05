@@ -234,9 +234,7 @@ dirs: `grep -rLn '~~' docs/status/archived/ docs/planning/archived/`
 
 - check-rows.py — prove the 13:14 plan's out-of-band resolution
   didn't bury unresolved items.
-  ~~9. [S] PIPESTATUS/pipe-`$?` standing guard (grep gate in buildflow or~~ not adopted — below the bar; the PIPESTATUS lesson (lessons.md) is the guard that exists
-  `scripts/check-rc-masking.sh` + an AGENTS rule) — materialize the
-  lesson (carried 02:14 `f10`).
+  ~~9. [S] PIPESTATUS/pipe-`$?` standing guard (grep gate in buildflow or `scripts/check-rc-masking.sh` + an AGENTS rule) — materialize the lesson (carried 02:14 `f10`).~~ not adopted — below the bar; the PIPESTATUS lesson (lessons.md) is the guard that exists.
   ~~10. [S] Same-breath vendorHash enforcement: a gate that fails when~~ done in part — BuildFlow ships nix-hash-fix; skipped here with documented rationale (.buildflow.yml)
   go.mod/go.sum move without nix/packages.nix in the same commit/
   push (see e4 — this is the control that was missing).

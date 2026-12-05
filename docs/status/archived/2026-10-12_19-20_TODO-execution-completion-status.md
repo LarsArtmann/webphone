@@ -272,7 +272,7 @@ oxlint globals, E2E budget, QMD `get`, go-health park, branded-id Valuer).
 2027-01-11.
 
 **BuildFlow-repo / upstream sides:**
-32. r10 rebuild the stale BuildFlow binary.
+32. ~~r10 rebuild the stale BuildFlow binary.~~ duplicate — the TODO_LIST "Owner decisions pending" row already carries BuildFlow rebuild + reinstall (freshness only)
 33. f9/f10 GOPROXY fallback chain + retry wrapper (BuildFlow/crush-config).
 34. f27 templ-components errorpage tagging discipline (upstream).
 35. r13 go-cqrs-lite release-tooling audit (upstream).

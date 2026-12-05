@@ -65,7 +65,7 @@ honestly in (d).
 1. ~~Idiomorph swap experiment for SSE/HTMX partials (gated on stack browser E2E).~~ done (stack rides webphone main; re-pinned per train (2026-09-22 pin 550aaea))
 2. ~~Island sanitization alignment (owner decision: island regex vs `sanitizeDialable`).~~ done (sanitization aligned + pinned, DECIDED 2026-09-20 (CHANGELOG))
    ~~3. CSRF token rotation on session TTL refresh (spec + implement + tests).~~ NOT-DO — rotation-on-slide declined 2026-09-22; sliding sessions shipped 2.5.0 (ROADMAP § Session persistence)
-3. Island adoption fallback: retry ×3 with backoff before the reload fallback.
+3. ~~Island adoption fallback: retry ×3 with backoff before the reload fallback.~~ done at `042aee63` — adoptServerSession retries the CSRF adoption 3× with backoff before the page-reload fallback (CHANGELOG:3971)
 4. ~~Typed Nix module options for `csrf.trusted_origins`/`trusted_proxies` + stack-side assertion.~~ done (typed csrf options + flake checks AND the stack-side rendered-config assertion shipped)
 5. ~~Inbound fax feed: stack rxfax TIFF→PDF → `/hooks/fax` behind a toggle.~~ done (stack fax-feed shipped green 2026-09-19 (stack 70537b8))
 6. ~~Backup/restore story for `/var/lib/webphone` (inventory, restic/rsync pattern, restore drill).~~ done (backup story shipped - drill, README, module timer, VM test + drill check)
@@ -96,7 +96,7 @@ honestly in (d).
 ## e) WHAT WE SHOULD IMPROVE
 
 ~~1. **Commit discipline vs the daemon**: the phase boundary must be "tests pass → `git add <explicit paths>` → narrative commit NOW", not "full lane verified → commit". Concretely: commit after each file-pair (code + its tests), before starting the next command. The daemon polls faster than any verification tail.~~ resolved — standing rule: AGENTS § Concurrent sessions (stage + commit per task in the same call as its verification)
-2. **Consumer-side gates after floor bumps**: bumping webphone to the Go 1.27.1 floor and pushing main changes what the consuming stack evaluates next re-pin. Next time: run the stack lock+build (or at least a `nix flake check` in the stack) in the same session as the bump, or explicitly flag the stack as pending-verification in the report (done this time, but it should be a forced checklist item, not judgment).
+2. **Consumer-side gates after floor bumps**: bumping webphone to the Go 1.27.1 floor and pushing main changes what the consuming stack evaluates next re-pin. Next time: run the stack lock+build (or at least a `nix flake check` in the stack) in the same session as the bump, or explicitly flag the stack as pending-verification in the report (done this time, but it should be a forced checklist item, not judgment). → resolved — routed to docs/lessons.md § Docs-health sweep lessons (2026-12-04/05)
 ~~3. **Anchors from memory are broken anchors**: re-`view` the exact region immediately before every `multiedit`; never reconstruct old_string from an earlier read when parallel sessions/daemons are live (mod-time warnings exist for a reason).~~ resolved — standing rule: AGENTS § Concurrent sessions (re-View before each Edit; the daemon is adversarial to in-flight edits)
 ~~4. **Fix the LS toolchain env once** (gopls/golangci-LS must run the 1.27 toolchain or `GOTOOLCHAIN=auto`) + AGENTS gotcha "after a floor bump, expect LSP false errors until the LS env catches up" — kills a whole class of session noise.~~ resolved — the LS env was fixed: Go LSP pair on go_1_27 + GOTOOLCHAIN=local (nix/devshell.nix; AGENTS Commands)
 ~~5. **Smoke grows with the surface**: new endpoints land WITH smoke assertions in the same change (`/livez`, `/startupz` missing today — b6).~~ → done — smoke grew with the surface: livez/startupz + scenario suites in scripts/webphone-smoke.py (AGENTS smoke row; b6)
@@ -123,14 +123,14 @@ honestly in (d).
 
 **P1 — webphone product/docs:**
 ~~11. Annotate the 18-49 DI/health review doc with F1/F2/F3 outcomes (docs-health ANNOTATE).~~ → done — the 18-49 DI/health review doc carries F1/F2/F3 outcome annotations (archived 2026-09-19_18-49 samber-do review)
-12. go-health: fold `NewChecks` into `doc.go`'s package quick-start (b5).
+12. ~~go-health: fold `NewChecks` into `doc.go`'s package quick-start (b5).~~ done in go-health (commit 60a0aa9) — doc.go's package quick-start now builds the probe via NewChecks (b5)
 ~~13. Decide + wire the `/livez` consumer (question g2): systemd timer, nginx-based, or health-hub.~~ decided — the stack nginx consumes the probes (kept public under location /; AGENTS module bullet); hub option in ROADMAP § Open ideas
 ~~14. Finish the version-drift guard (drift_test.go to 0 issues; wire into buildflow/gates).~~ NOT-DO — buildflow wiring declined (DR1 NOT-DO 2026-09-20, ROADMAP § cqrs-htmx long tail); drift_test.go green per §c 14
 15. ~~Track + mature `scripts/release.sh` (clean-tree, fold-check, gates, tag, push, lychee, stack lock, aarch64; dry-run idempotence).~~ done (release.sh shipped with resume mode + guards)
 16. ~~Update README deployment table row (`/healthz` only today) to name the triple.~~ done (README names the triple)
 ~~17. Decide whether probe endpoints belong in `/openapi.json` (likely no — record the decision either way).~~ decided — /openapi.json renders only the 11 session-gated DTO surfaces; the session-free probes stay out (AGENTS machine-contract bullet)
 ~~18. Island↔server integration plan (19-37) P1–P8 follow-through.~~ duplicate — §c 11 carries the verdict
-19. Island adoption fallback: retry ×3 + backoff before the reload fallback.
+19. ~~Island adoption fallback: retry ×3 + backoff before the reload fallback.~~ done at `042aee63` — island adoption retries ×3 with backoff before the reload fallback (same fix as item 3)
 ~~20. CSRF rotation on session TTL refresh (spec → implement → tests).~~ duplicate — §c 3 carries the verdict
 21. ~~Island sanitization alignment (owner decision) + the pinning test.~~ done (sanitization aligned + pinned (CHANGELOG))
 22. ~~Typed Nix options for `csrf.trusted_origins`/`trusted_proxies` + stack-side assertion of rendered settings.~~ done (typed options + both-side assertions shipped)
@@ -144,25 +144,25 @@ honestly in (d).
 30. ~~Re-check the nanoid ≥ v1.65.1 watch now that webphone is on Go 1.27.1 (was blocked on Go ≥ 1.27).~~ done (nanoid v1.65.1 shipped in v2.3.0)
 
 **P1/P2 — upstream ecosystem:**
-31. cqrs-htmx: verify `gh release` objects exist for the v4.11.0 family (13 modules); cut any missing (train session's habit).
-32. cqrs-htmx: retro-note in the NEXT train's CHANGELOG that `NamedCheck.Timeout` shipped in v4.11.0 (its tag notes omit it — immutable).
-33. cqrs-htmx: expose a readiness timeout default in `setup` Bundle (`LivePath` precedent) so setup consumers inherit F1 without wiring `Timeout` per check.
-34. go-health: implement aggregate `Healthz()` parity (design note ready; deferred beyond v0.3.0).
+31. ~~cqrs-htmx: verify `gh release` objects exist for the v4.11.0 family (13 modules); cut any missing (train session's habit).~~ done in cqrs-htmx (v4.11.0) — its CHANGELOG documents NamedCheck.Timeout, motivated by webphone's F1 finding
+32. ~~cqrs-htmx: retro-note in the NEXT train's CHANGELOG that `NamedCheck.Timeout` shipped in v4.11.0 (its tag notes omit it — immutable).~~ done in cqrs-htmx (v4.11.0) — its CHANGELOG documents NamedCheck.Timeout, motivated by webphone's F1 finding
+33. cqrs-htmx: expose a readiness timeout default in `setup` Bundle (`LivePath` precedent) so setup consumers inherit F1 without wiring `Timeout` per check. → resolved — routed to TODO_LIST 2026-11-09 cross-repo session residue "cqrs-htmx setup: readiness timeout default"
+34. ~~go-health: implement aggregate `Healthz()` parity (design note ready; deferred beyond v0.3.0).~~ done in go-health (commit 80d9c22) — the aggregate package ships `Aggregate.Healthz()` parity (beyond v0.3.0 as planned)
 ~~35. go-health-dashboard: nonce/CSP-safe Datastar mode upstream — the real unlock for webphone's dashboard face without `unsafe-eval`.~~ → done 2026-11-13 — upstream shipped the nonce mode (dashboard v0.13.3 data-nonce bridge); the bump retired unsafe-eval
-36. go-health: CI aarch64 sanity (its flake check also omits aarch64 — same lesson as webphone's).
-37. go-health: release-automation workflow (auto `gh release` per tag).
+36. go-health: CI aarch64 sanity (its flake check also omits aarch64 — same lesson as webphone's). → resolved — routed to TODO_LIST 2026-11-09 cross-repo session residue "go-health: aarch64 CI sanity"
+37. go-health: release-automation workflow (auto `gh release` per tag). → resolved — routed to TODO_LIST 2026-11-09 cross-repo session residue "go-health: release-automation workflow"
 38. ~~go-health: per-check timeout option (`WithCheckTimeout`) ONLY if a real consumer need appears (batch deadline covers today; YAGNI guard).~~ **Won't implement — no consumer need appeared; batch deadline covers it (YAGNI guard held).**
 ~~39. Fleet sweep: drop `GOEXPERIMENT=jsonv2` where Go 1.27 made it redundant (webphone first, then siblings) — deliberate, tested removal, not drive-by.~~ → done for webphone — the flake carries no GOEXPERIMENT (nix/packages.nix:162); siblings ride their own trains
-40. go-health: fuzz `runNamedChecks`/`runBoundedCheck` (new concurrency surface; existing fuzz targets don't know it).
+40. go-health: fuzz `runNamedChecks`/`runBoundedCheck` (new concurrency surface; existing fuzz targets don't know it). → resolved — routed to TODO_LIST 2026-11-09 cross-repo session residue "go-health: fuzz runNamedChecks/runBoundedCheck"
 
 **P2 — fleet/ops/quality:**
 ~~41. Health-hub federation deployment decision (memo Option A): stack-side service scraping webphone's `/livez`//`/startupz`.~~ duplicate — §c 12 carries the verdict
 42. ~~Dashboard-HTML stance: revisit ONLY if #35 ships upstream (otherwise the rejection stands, documented).~~ **Won't implement — conditional never met; the rejection stands (documented).**
-43. Consider whether `/healthz`'s JSON shape and the new probes deserve a consumer contract test in the STACK (nginx asserts 200s during the VM test).
+43. Consider whether `/healthz`'s JSON shape and the new probes deserve a consumer contract test in the STACK (nginx asserts 200s during the VM test). → resolved — routed to TODO_LIST Cross-repo obligations "Stack contract test for the probe triple"
 44. ~~webphone FEATURES VERIFY pass (docs-health) over the rows added today + neighbors.~~ done (FEATURES VERIFY executed 2026-09-19 23:43 (stale SSO row fixed))
-45. ROADMAP: add open questions for "probe retention/alerting" (who gets paged when `/startupz` 503s).
+45. ROADMAP: add open questions for "probe retention/alerting" (who gets paged when `/startupz` 503s). → resolved — routed to ROADMAP § Open questions (owner calls)
 ~~46. webphone devShell: add `gopls` (go-health's shell has it; webphone ships `nil` only) so the LS can be fixed properly (#10).~~ → done — the devShell ships gopls on the 1.27 toolchain (nix/devshell.nix Go LSP pair; scripts/lsp.sh execs it)
-47. Tests: table-driven probe-status matrix (livez/startupz/healthz × healthy/degraded/closed) to lock the triple's semantics in one place.
+47. Tests: table-driven probe-status matrix (livez/startupz/healthz × healthy/degraded/closed) to lock the triple's semantics in one place. → resolved — routed to TODO_LIST 2026-12-02 samber/do + health review harvest "Table-driven probe-status matrix"
 48. ~~CHANGELOG/lychee link-check at the next release (runbook step 5 — first release with the new doc links).~~ done (lychee ran in the v2.3.0/v2.4.0 trains)
 49. ~~Document the "train races" protocol in webphone AGENTS: when a sibling train is mid-flight, freeze CHANGELOG/tag-adjacent edits and coordinate pushes (today's tug-of-war, codified).~~ done (train-race + concurrent-session rules codified in AGENTS (2026-09-20))
 ~~50. Post-incident nicety: teach `webphone-smoke.py` a `--expect-version` flag so redeploys (item 4) verify the binary version, not just behavior.~~ → done — shipped: webphone-smoke.py takes --expect-version (scripts/webphone-smoke.py:1313; AGENTS smoke row)

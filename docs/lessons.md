@@ -1498,3 +1498,67 @@ session's 2026-11-15 pass. Two classes:
   turned a 1 s readiness check into one authenticated request per second
   against a third-party CRM; a healthy answer is now remembered for 10 s and
   failures never are, so the alarm costs at most 10 s of delay.
+
+## Docs-health sweep lessons (2026-12-04/05)
+
+The v11 docs-health sweep over the September-2026 corpus (record: the
+2026-12-04 21:11 status report). Six lessons cost a day each; none is
+obvious from the tools' own output.
+
+- **Whole-line table strikes are destroyed by the formatter.** A
+  `status-items` run over a TABLE row writes `~~| a | b |~~ verdict`, and
+  the next `dprint fmt` pass drops the trailing cells and the verdict
+  (106 rows on 2026-12-04; 42 of them sat on main at 11:55). Archive-bound
+  tables are struck PER CELL, and every format run is guarded:
+  `rg -c '^~~\|' <file>` must print nothing first. A formatter is a
+  rewriter with no knowledge of markers: run the row gates on both sides
+  of it.
+- **`dprint fmt` with no file argument formats the whole project.** An
+  empty `$(cat missing-list)` expansion ran it repo-wide on 2026-12-05
+  while three annotators were mid-edit. Read a script's argument handling
+  before invoking it, and never build a file list the shell can expand to
+  nothing.
+- **The hidden-bare row class.** A table row whose first cell is a struck
+  EMPTY cell (`| ~~ ~~ | 1 | task |`) reads as resolved to every gate
+  while carrying no verdict at all; 462 of them sat in the September
+  corpus and only `check-rows --strict` sees them (as UNTOUCHED tables).
+  The resolved shape is a row whose verdict sits in an unstruck LAST cell
+  (classified PARTIAL): accept it, never strike the verdict cell. Verdicts
+  for hidden rows go through a spec writer that keeps every cell.
+- **A quota-aware fan-out.** One file per prompt, at most four writers at
+  once, a cheap probe dispatch first. When the provider's five-hour limit
+  hit mid-wave, 22 annotators died mid-edit (2026-12-04) and two more the
+  next day; the passes that survived were the ones whose writes were
+  atomic per file (spec, dry run, apply). Scratch belongs under
+  `~/.cache`: the `/tmp` scratch vanished twice in one day.
+- **The harvest gates bite in both directions.** An old report item counts
+  as harvested while at least two of its distinctive tokens appear in the
+  living docs. Rewording a TODO_LIST or ROADMAP line DROPS tokens, and
+  adding common words on new lines pushes a token over the generic line
+  (27 living lines): both flipped items on 2026-12-04/05 (71, then 84,
+  then 72 unharvested). Measure the count before and after any living-doc
+  edit, and pre-flight the FINAL line, provenance suffix included: a
+  harvest date on 17 new rows crossed the bar by itself.
+- **The commit daemon can hold every commit of a Go repo.** Its build
+  gate runs `go build` in the service's own mount namespace; with the Go
+  build cache on an automounted disk every cache write answered
+  `read-only file system` (2026-12-04 22:58 into 2026-12-05, a 67-failure
+  streak), so commits for this repo were deferred, not discarded. The
+  project rule stands: stage and commit each verified task by explicit
+  path, and never sweep another session's in-flight `go.sum` into it. The
+  fix is host-side (restart the unit once the automount is up).
+
+Three lessons harvested from the September reports, kept here because
+they are behaviour rules, not chronology:
+
+- **Verify cited test files, not just cited claims** (2026-09-18
+  call-recording investigation, lesson 2): when a report or review
+  echoes a cited test file, open the file at the cited line before
+  repeating the claim.
+- **Lead with integration gaps** (same investigation, lesson 4): a
+  capability that works in isolation but lacks its seam to the neighbour
+  is a finding, not a footnote; put the gap at the top of the report.
+- **After a Go floor bump, run the consuming stack's lock and build in
+  the same session** (2026-09-19 self-health execution, item 2), or flag
+  the stack as pending-verification in the report: a forced checklist
+  item, not a judgment call.
