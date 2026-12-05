@@ -1,5 +1,15 @@
 # Health probes — fleet options and the dashboard-HTML/CSP tradeoff
 
+> HISTORICAL SNAPSHOT (docs-health v11 sweep, 2026-12-04): the fleet options
+> and dashboard-HTML/CSP tradeoff memo of 2026-09-19, recorded unexecuted;
+> per-item verdicts inline. Where each option stands today: Option A
+> (stack-side go-health fleet federation) is still an open owner call, parked
+> in ROADMAP § Open ideas, "Health-surface long shots"; Option B shipped
+> 2026-10-02 as the config-gated /health dashboard (CHANGELOG [2.9.0]) and its
+> CSP lane is nonce-only with no unsafe-eval since dashboard v0.13.3 on
+> 2026-11-13 (AGENTS.md bullet "Health dashboard seam", CHANGELOG [2.15.0]).
+> 0 item(s) carry no verdict.
+
 > Recorded 2026-09-19 (SUPERB honest-self-health execution, T14) · Status:
 > RECORDED, NOT EXECUTED — adoption decisions belong to the owner.
 
@@ -25,22 +35,27 @@ future instances) and expose one merged surface — a fleet health view without
 touching webphone. Alternatively go-health-dashboard's aggregate/federation
 handlers serve the same merge as HTTP.
 
-**Effort:** stack-side service + module wiring. **Not done because:** no
+~~**Effort:** stack-side service + module wiring. **Not done because:** no
 operator need expressed yet; webphone's single-instance probes already answer
-the runbook's checks.
+the runbook's checks.~~ → resolved — routed to ROADMAP § Open ideas,
+"Health-surface long shots" (a) — still an open owner call; the JSON probes
+stay the adopted surface.
 
 ## Option B — the go-health-dashboard HTML face in webphone
 
-The dashboard (go-health-dashboard v0.9.x) serves a real-time HTML view at
+~~The dashboard (go-health-dashboard v0.9.x) serves a real-time HTML view at
 `/health` (Datastar SSE) beside JSON-only kubelet probes. The HTML face
 requires CSP `script-src 'unsafe-eval'` because the Datastar SDK evaluates
 code from SSE patches (verified: dashboard csp.go:19 `// 'unsafe-eval' is
-required because the Datastar SDK`, csp.go:33 appends it).
+required because the Datastar SDK`, csp.go:33 appends it).~~
 
-webphone's CSP is `script-src 'self'` + one exact hash for the framework's
+~~webphone's CSP is `script-src 'self'` + one exact hash for the framework's
 inert theme-preload script (verified: internal/server/server.go security
 config) — relaxing it would undo the CSP posture pinned by
-`TestServedPageSatisfiesStrictCSP` for one optional view.
+`TestServedPageSatisfiesStrictCSP` for one optional view.~~ done 2026-10-02 —
+dashboard at /health, config-gated DEFAULT OFF (CHANGELOG [2.9.0]); CSP lane
+nonce-only, no unsafe-eval since v0.13.3 on 2026-11-13 (commit ae26ba18;
+AGENTS.md bullet "Health dashboard seam").
 
 **RESOLVED 2026-10-02 — Option B SHIPPED, scoped:** the go-health
 dashboard now mounts at `/health` (config-gated `dashboard.enable`,
@@ -65,9 +80,9 @@ origin), or (b) go-health-dashboard ships a nonce/CSP-safe Datastar mode
 upstream, or (c) webphone renders the dashboard's JSON into its own
 server-rendered partial (HTMX polling, no Datastar) — cheap but re-implements
 the live face. Until one of those happens the JSON probes are the whole
-adopted surface, by decision.~~ superseded — path-scoped `unsafe-eval`
-(subtree CSP, per-request nonces) landed instead of any of (a)/(b)/(c);
-see AGENTS § Health dashboard seam.
+adopted surface, by decision.~~ superseded — none of (a)/(b)/(c): dashboard
+shipped with nonces 2026-10-02; unsafe-eval retired outright 2026-11-13
+(commit ae26ba18; AGENTS.md "Health dashboard seam").
 
 ## Related
 

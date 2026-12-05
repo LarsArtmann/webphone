@@ -1,5 +1,7 @@
 # Status — docs-health v11: the annotate fan-out died on the provider usage limit; 22 subagents mid-edit, 42 mangled rows on main
 
+> ARCHIVED 2026-12-04 (docs-health v11 sweep): pre-drain verified (check-rows --strict + bare-rows green); its §f rows are superseded by the 21:11 report of the same day.
+
 > Claims verified as of **11:55 CET 2026-12-04** (push/CI statements rot fastest).
 > Second snapshot of the docs-health v11 session (first: the 07:50 report in this
 > directory). Between the two: 17 annotators finished clean, 22 died when the

@@ -19,29 +19,31 @@ but usable against any SIP/WebSocket PBX (FreeSWITCH/sofia or compatible).
 
 ## What it does
 
-| Capability      | Notes                                                                                                                                                                                                                                                                                    |
-| --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Phone calls     | Multi-line (N-deep ring queue + call dock), hold/focus/mute, blind transfer + an attended-transfer REFER (client half; the bridge needs `Replaces` in the dialplan); ended calls keep a post-call card (freeform note, optional AI summarize → draft SMS)                                |
-| Resilience      | Bounded reconnect watchdog with re-registration; live calls survive                                                                                                                                                                                                                      |
-| Call comfort    | Dial typeahead from your contacts, call state chip, missed-call badge, audio output picker for multi-output desks (the chosen device carries the call audio AND the locally generated ring tones), live-call context beside the island when the CRM knows the caller                     |
-| SMS & MMS       | Threads with unread badges, attachments in/out, delivery receipts, live updates, search over remote + message bodies; pin/mute/archive a conversation, quick reply snippets, optimistic send with retry                                                                                  |
-| Fax             | Send PDFs, receive documents, per-job status timeline, resend failed jobs, download; optional fire-and-forget Paperless-ngx archive of inbound faxes. **Per-deployment**: a server with no fax lane hides the send form and says so (`fax.send` / `fax.receive`, see _Fax capabilities_) |
-| Voicemail       | List, play (inline scrubber + speed control), delete — straight from the PBX's per-extension API                                                                                                                                                                                         |
-| Call history    | Server-side CDR records through the same API; outcome filters (missed/answered), day grouping, shareable filter URLs; per-call notes + reassembled live transcripts with search                                                                                                          |
-| Contacts        | Shared (config) + personal (per extension), vCard import/export, click-to-dial                                                                                                                                                                                                           |
-| Reports         | A pure fold of the same call records History lists: talk time, calls by direction and outcome, the per-day and busiest-hour ladders, the contacts that consumed the time, and an optional weekly talk-time budget as one bar (`reports.weekly_talk_budget`)                              |
-| Data export     | One session-gated download (Settings tab) zips every thread, fax job and personal contact of the signed-in extension                                                                                                                                                                     |
-| TURN auth       | Optional short-lived coturn REST credentials derived per response (`turn_rest.secret`) — long-lived TURN passwords never ship                                                                                                                                                            |
-| Live updates    | Per-extension SSE feed: threads, open transcripts, fax list, voicemail                                                                                                                                                                                                                   |
-| AI agent lane   | OPTIONAL supervised textagent: an AI-drafts review panel in Messages (approve/discard/autopilot modes), a draft-mode pill in the header, ended-call summarize → draft SMS, draft-ready push to your phone, one greppable audit line per action                                           |
-| Sign-in         | Credentials verified against the PBX directory server-side (401 on rejection, 502 if the PBX is down); the SIP island and the tabs share that login                                                                                                                                      |
-| Diagnostics     | Live ICE/media panel with setup timings (gather, first media), pre-call mic/speaker self-test, English event log                                                                                                                                                                         |
-| i18n / themes   | Everything in English + German; dark + light themes with a manual toggle                                                                                                                                                                                                                 |
-| Command palette | Ctrl/Cmd-K palette for tabs and actions (Call, New message, Cycle theme); `?` lists every keyboard shortcut                                                                                                                                                                              |
-| Accessibility   | Skip-to-content link, screen-reader live announcements, `aria-current` nav, labelled badges, focus moves to the new panel on swap                                                                                                                                                        |
-| Mobile          | Nav becomes a fixed bottom tab bar; a live call keeps the island front and center; 44px tap targets                                                                                                                                                                                      |
-| Deployment      | Single static binary, SQLite + content-addressed blob store, `/healthz`, five-part operator boot-error contract (exit 1 designed / 2 panic), NixOS module                                                                                                                                |
-| Recording       | Done PBX-side by the telephony stack (stereo WAV, `/recordings/` behind operator auth); this app shows CDR history rows only                                                                                                                                                             |
+| Capability          | Notes                                                                                                                                                                                                                                                                                                                     |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Phone calls         | Multi-line (incoming-call takeover banner with the queued callers as slots, N-deep ring queue + call dock), hold/focus/mute, blind transfer + an attended-transfer REFER (client half; the bridge needs `Replaces` in the dialplan); ended calls keep a post-call card (freeform note, optional AI summarize → draft SMS) |
+| Multi-line identity | An account mapped to several lines gets a line switcher beside the whoami line; `POST /api/session/switch` re-mints the session for another line of the same login (a live call blocks the switch)                                                                                                                        |
+| Resilience          | Bounded reconnect watchdog with re-registration; live calls survive                                                                                                                                                                                                                                                       |
+| Call comfort        | Dial typeahead from your contacts, call state chip, missed-call badge, audio input/output picker for multi-output desks (the chosen devices carry the call audio AND the locally generated ring tones), live-call context beside the island when the CRM knows the caller                                                 |
+| SMS & MMS           | Threads with unread badges, attachments in/out, delivery receipts, live updates, search over remote + message bodies; pin/mute/archive a conversation, quick reply snippets, optimistic send with retry                                                                                                                   |
+| Fax                 | Send PDFs, receive documents, per-job status timeline, resend failed jobs, download; optional fire-and-forget Paperless-ngx archive of inbound faxes. **Per-deployment**: a server with no fax lane hides the send form and says so (`fax.send` / `fax.receive`, see _Fax capabilities_)                                  |
+| Voicemail           | List, play (inline scrubber + speed control), delete — straight from the PBX's per-extension API                                                                                                                                                                                                                          |
+| Call history        | Server-side CDR records through the same API; outcome filters (missed/answered), day grouping, shareable filter URLs; per-call notes + reassembled live transcripts with search                                                                                                                                           |
+| Contacts            | Shared (config) + personal (per extension), vCard import/export, click-to-dial                                                                                                                                                                                                                                            |
+| Reports             | A pure fold of the same call records History lists: talk time, calls by direction and outcome, the per-day and busiest-hour ladders, the contacts that consumed the time, and an optional weekly talk-time budget as one bar (`reports.weekly_talk_budget`)                                                               |
+| Data export         | One session-gated download (Settings tab) zips every thread, fax job, transcript and personal contact of the signed-in extension                                                                                                                                                                                          |
+| TURN auth           | Optional short-lived coturn REST credentials derived per response (`turn_rest.secret`) — long-lived TURN passwords never ship                                                                                                                                                                                             |
+| Live updates        | Per-extension SSE feed: threads, open transcripts, fax list, voicemail                                                                                                                                                                                                                                                    |
+| AI agent lane       | OPTIONAL supervised textagent: an AI-drafts review panel in Messages (approve/discard/autopilot modes), a draft-mode pill in the header, ended-call summarize → draft SMS, draft-ready push to your phone, one greppable audit line per action                                                                            |
+| Sign-in             | Credentials verified against the PBX directory server-side (401 on rejection, 502 if the PBX is down); the SIP island and the tabs share that login                                                                                                                                                                       |
+| Admin               | Read-only tab for `auth.users` accounts with `admin: true`: every line's messages, faxes, calls, users and numbers — including the PBX "FreeSWITCH lines" table (number, extension, owner)                                                                                                                                |
+| Diagnostics         | Live ICE/media panel with setup timings (gather, first media), pre-call mic/speaker self-test, English event log                                                                                                                                                                                                          |
+| i18n / themes       | Everything in English + German; dark + light themes with a manual toggle                                                                                                                                                                                                                                                  |
+| Command palette     | Ctrl/Cmd-K palette for tabs and actions (Call, New message, Cycle theme); `?` lists every keyboard shortcut                                                                                                                                                                                                               |
+| Accessibility       | Skip-to-content link, screen-reader live announcements, `aria-current` nav, labelled badges, focus moves to the new panel on swap                                                                                                                                                                                         |
+| Mobile              | Nav becomes a fixed bottom tab bar; a live call keeps the island front and center; 44px tap targets                                                                                                                                                                                                                       |
+| Deployment          | Single static binary, SQLite + content-addressed blob store, `/healthz`, five-part operator boot-error contract (exit 1 designed / 2 panic), NixOS module                                                                                                                                                                 |
+| Recording           | Done PBX-side by the telephony stack (stereo WAV, `/recordings/` behind operator auth); this app shows CDR history rows only                                                                                                                                                                                              |
 
 ## Install
 
@@ -58,6 +60,14 @@ systemd unit, the Caddy vhost, backups and the typed option tree; on a
 non-Nix host a plain `go build ./cmd/webphone` produces the same single
 static binary (Go 1.27+, no cgo, SQLite via modernc).
 
+The binary doubles as a small CLI: `webphone` alone serves the app;
+`webphone -enroll-passkey <email>` mints a one-time passkey enrollment
+link (see [Passkey sign-in](#passkey-sign-in-optional));
+`webphone export-legacy -table contacts -format json|csv` dumps the
+legacy stores through a read-only handle (the pre-upgrade safety tool
+for the v2.15 DROP window); `webphone catalog` and `webphone contracts`
+render the event-catalog and wire-contract export trees.
+
 ## Quick start
 
 ```console
@@ -69,7 +79,7 @@ gateway mode: messages and faxes are accepted instantly and marked
 sent/transmitted, so the whole product is explorable without a PBX.
 
 ```console
-curl -fsS http://127.0.0.1:8080/healthz   # readiness -> {"status":"ok",...} (sqlite ping + blob-dir write probe + the cqrs journal leg)
+curl -fsS http://127.0.0.1:8080/healthz   # readiness -> {"status":"ok",...} (sqlite ping + blob-dir write probe + the cqrs journal leg; a configured chat lane, CRM, passkey layer or its projections each adds its own named leg)
 curl -fsS http://127.0.0.1:8080/livez     # liveness  -> 200 while the process serves (no checks run)
 curl -fsS http://127.0.0.1:8080/startupz  # startup   -> 503 until the backing resources first pass, then latched 200
 ```
@@ -176,6 +186,8 @@ design and are exempt.
 | `data_dir`                              | `/var/lib/webphone`          | SQLite DB + content-addressed attachment/fax files (created if missing)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
 | `sip_domain`                            | _empty_                      | SIP domain the island registers at (rendered into `/config.js`)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
 | `websocket_path`                        | `/sip`                       | WSS path the island connects to (must be proxied to the PBX)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| `sip.credential_secret`                 | _empty_                      | Derivation secret for session-derived SIP REGISTER credentials (`base64url(HMAC-SHA256(secret, session))`): with it set, the directory password never reaches the browser (see _Derived SIP credentials_); at most one of the two may be set                                                                                                                                                                                                                                                                                                                                                                                             |
+| `sip.credential_secret_file`            | _empty_                      | Read the derivation secret from a runtime file (single line) instead of `sip.credential_secret`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
 | `phone_api_url`                         | _empty_ = disabled           | Base URL of the per-extension API, e.g. `https://pbx.example.com`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
 | `session_ttl`                           | `7d`                         | Sliding idle window: activity past its halfway point renews the session (a regularly used device never re-signs-in)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
 | `session_max_ttl`                       | `30d`                        | Absolute session lifetime from sign-in — the cap that re-signs even a continuously renewed (or stolen) session                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
@@ -185,9 +197,12 @@ design and are exempt.
 | `turn_rest.secret`                      | _empty_                      | coturn REST API shared secret (must match coturn's `static-auth-secret`); when set, `/config.js` derives short-lived username/credential pairs for every `turn:`/`turns:` entry instead of shipping static passwords                                                                                                                                                                                                                                                                                                                                                                                                                     |
 | `turn_rest.ttl`                         | `48h`                        | Validity window of the derived TURN credentials (per-response freshness; the pair expires with the username's unix timestamp)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
 | `contacts`                              | _empty_                      | Shared directory entries (`name`, `number`); a number with no dialable characters fails the boot naming the entry                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
-| `dial.cooldown`                         | `0` (off)                    | Advisory per-(extension, remote) redial cooldown (a duration, e.g. `2h`): every dial asks `POST /api/dials` first; a remote inside its window gets the state line (last call age, time left) with a one-shot inline **Dial anyway** override. Off = no route, no ask, byte-identical product; the gate advises, it never traps (404/unreachable dials anyway)                                                                                                                                                                                                                                                                            |
+| `dial.cooldown`                         | `0` (off)                    | Advisory per-(extension, remote) redial cooldown (a duration, e.g. `2h`): every dial asks `POST /api/dials` first; a remote inside its window gets the state line (last call age, time left) with a one-shot inline **Dial anyway** override, and the typeahead reads the active windows from `GET /api/dials`. Off = both routes answer 404 and the island never asks, byte-identical product; the gate advises, it never traps (404/unreachable dials anyway)                                                                                                                                                                          |
 | `observability.otel.mode`               | `off`                        | CQRS-path tracing over the journal's command and event dispatch: `off` boots no provider; `stdout` exports every command, event and query span to stderr (the local and single-host mode). Anything else refuses the boot by name (an OTLP endpoint is not wired at this version)                                                                                                                                                                                                                                                                                                                                                        |
 | `observability.prometheus.enable`       | `false`                      | Adds the CQRS families to `/metrics`: operation duration and count by message kind (command/event/query), type and status — never a stream id, an owner or a path. Off = byte-identical scrape                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| `metrics.island_beacon`                 | `false`                      | Enables `POST /api/metrics/latency`: the island's fire-and-forget latency beacons fold into the `/metrics` island-latency histograms; a failed or malformed beacon is dropped silently (instrumentation, not a control surface)                                                                                                                                                                                                                                                                                                                                                                                                          |
+| `dashboard.enable`                      | `false`                      | Mounts the go-health-dashboard operator surface at `/health` (check cards over SSE, JSON on `Accept: application/json`)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| `dashboard.title`                       | _empty_                      | Names the deployment on the dashboard page                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
 | `reports.weekly_talk_budget`            | `0` (no bar)                 | Talk time the current week may spend, rendered as one bar under the Reports tab's week headline (a duration, e.g. `10h`). Zero renders no bar — the tab still reports talk time                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
 | `identities`                            | _empty_                      | Extension → presented number (DID) shown as the user's own number (header, whoami, composers); display-only — a key that isn't a normalized extension fails the boot naming the key                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
 | `gateway.mode`                          | `loopback`                   | `loopback` or `webhook`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
@@ -369,8 +384,9 @@ as before when the CRM is unreachable.
 
 Enable it on both sides: webphone gets `crm.url` + `crm.token`, the CRM
 gets `-api-token <same value>` (its machine API is unmounted without
-that flag). The NixOS module wires all three (plus `crm.caFile`) through
-`services.telephony.webphone.crm`.
+that flag). This flake's NixOS module wires the integration through
+`services.webphone.crm.{enable,url,tokenFile,caFile}` (the token rides
+a systemd `LoadCredential`).
 
 ### Paperless-ngx fax archive (optional)
 
@@ -441,7 +457,7 @@ With `auth.passkey.*` configured (OFF by default — the ceremony UI
 joins the `/login` front door only when on), the webphone embeds the
 cqrs-htmx/usermgmt identity layer in-process and offers email + passkey
 sign-in on **`/login`** (the cqrs-htmx `loginpage` library page, pin
-`loginpage/v4 v4.18.0` — the release that made `Service` optional and
+`loginpage/v4 v4.19.0` — the release that made `Service` optional and
 added the consumer sign-in section webphone hosts the extension form
 in). The page carries the ceremony UI only — no registration
 (enrollment stays CLI-token-gated at `/enroll`) and no library OAuth2
@@ -502,6 +518,16 @@ a login (the callback redirects to `/login?sso_error=<code>` and the
 login page renders the honest sentence in its alert) and never the boot.
 The extension login stays one disclosure away on the same page, so the
 phone is never locked by an IdP outage.
+
+**Native shells:** `GET /api/auth/oauth2/shell` answers 204 when this
+server speaks the handoff contract (the styled 404 when the OIDC seam
+is off). A native shell starts `GET /api/auth/oauth2/begin?shell=android&app_state=<nonce>&proof=<secret>`
+in the system browser; the callback then bounces a one-time ticket to
+the return link `cloud.larsartmann.webphone://auth/finish` instead of
+minting a browser cookie, and the shell redeems it at
+`GET /api/auth/oauth2/finish` — single use, five-minute TTL, and it
+carries the `X-WebPhone-Shell` + `X-WebPhone-Shell-Proof` headers. Wire
+contract: [docs/contracts/wire/sso-handoff.json](docs/contracts/wire/sso-handoff.json).
 
 **NixOS module:** `services.webphone.oauth2.*` is the typed front. The
 client secret is handed to systemd via `LoadCredential` — systemd copies
@@ -590,7 +616,13 @@ POST /hooks/fax            {"owner":"1001","from":"+441700000000","pages":2,
                             "provider_ref":"gw-123","pdf_base64":"…"}
 POST /hooks/fax/status     {"provider_ref":"gw-123","status":"transmitted|failed","pages":2,"error":"…"}
 POST /hooks/message/status {"provider_ref":"gw-123","status":"delivered|failed","error":"…"}
+POST /hooks/ring           {"owner":"1001","from":"+441632960961","call_id":"fs-uuid","state":"ring|end"}
 ```
+
+`POST /hooks/ring` is the inbound-call wake lane: the PBX dialplan POSTs
+it the moment an extension starts ringing (and again with
+`state:"end"`); the server fans a push out to the owner's registered
+devices and answers `202` without waiting on push health.
 
 Providers may retry status callbacks: replays are deduped and answer
 `202 Accepted` inertly (only successes are recorded, so failures stay
@@ -647,8 +679,8 @@ choice below before enabling this on a production PBX).
   clip transcribes once per page life (morph re-renders never re-POST).
   The buttons stay as manual re-runs.
 - **Persistence**: each live-call segment is also appended (fire-and-forget,
-  `POST /api/transcripts`) to an owner-scoped SQLite table (schema v3,
-  capped at 5000 segments per extension AND 1500 per call — a long call
+  `POST /api/transcripts`) to an owner-scoped SQLite table (capped at
+  5000 segments per extension AND 1500 per call — a long call
   can never eat the whole budget). Near-silent segments are never sent
   (a client-side RMS guard spares the provider hallucinations). The
   History tab renders the newest transcribed calls as their own "Call
@@ -712,8 +744,10 @@ derived from the location. An explicit `asr.url` overrides the endpoint
 Signed-in extensions get a per-extension feed at `GET /events` (HTMX SSE
 extension). Events: `threads` (message list rows), `thread` (open
 transcript bubbles), `fax` (fax list rows) — each carries an
-innerHTML-safe fragment — and `voicemail`, a payload-less nudge that makes
-an open voicemail tab re-fetch itself. The island's voicemail polls are
+innerHTML-safe fragment — and `voicemail`, `contacts`, `notes` and
+`review`, payload-less nudges that make an open Voicemail/Contacts or
+History panel (and the post-call note box in a second tab) re-fetch
+itself. The island's voicemail polls are
 forwarded as nudges too, so finishing a call refreshes the tab.
 
 ## Deployment
@@ -747,7 +781,9 @@ everything: `webphone.db` (SQLite: the remaining hand-ladder tables —
 sessions and the transitional import markers), `system.db` (the
 command/event journal: every domain aggregate's streams, projections,
 checkpoints, dedup windows and the dead-letter store — the user-data
-home since the SUPERB phases), and `files/` (the content-addressed
+home since the SUPERB phases), `usermgmt.db` (the passkey identity
+layer's own database — account rows, WebAuthn credentials and the
+auth-audit journal; present only with that layer on), and `files/` (the content-addressed
 blob tree for attachments and fax documents). Back up all of them
 together. (`readmodels.db` is retired: deployments upgrading through
 v2.10+ had their engine-side history imported into the journal once;
@@ -760,6 +796,7 @@ in the NixOS module wires as a daily timer):
 ```console
 sqlite3 /var/lib/webphone/webphone.db ".backup '/var/lib/webphone-backup/webphone.db'"
 sqlite3 /var/lib/webphone/system.db ".backup '/var/lib/webphone-backup/system.db'"
+test -f /var/lib/webphone/usermgmt.db && sqlite3 /var/lib/webphone/usermgmt.db ".backup '/var/lib/webphone-backup/usermgmt.db'"
 rsync -a --delete /var/lib/webphone/files/ /var/lib/webphone-backup/files/
 ```
 
@@ -774,8 +811,8 @@ python3 scripts/webphone-backup-drill.py   # end-to-end restore drill (boots a t
 ```
 
 1. stop the service,
-2. copy `webphone.db`, `system.db` and `files/` back
-   into the data directory,
+2. copy `webphone.db`, `system.db`, `usermgmt.db` (when present) and
+   files/ back into the data directory,
 3. start the service — tab sessions live in the SQLite database, so the
    restored session rows keep working (signed-in browsers stay signed
    in); the journal replays its projections on boot; everything else
@@ -789,7 +826,8 @@ tree, unchanged blobs hardlinked against the previous snapshot, so a
 month of history typically costs little more than one snapshot) and
 deletes snapshot directories older than the given days. Restore from a
 specific day: stop the service, copy `snapshots/<date>/webphone.db`,
-`snapshots/<date>/system.db` and `snapshots/<date>/files/` back into
+`snapshots/<date>/system.db`, `snapshots/<date>/usermgmt.db` (when
+present) and `snapshots/<date>/files/` back into
 the data directory, start it.
 
 Keep a copy OFF the machine: the snapshot directory (`destDir`) lives on
@@ -806,6 +844,15 @@ bundle — seam files, contract row, family-test pin, prior history:
 
 ```console
 python3 scripts/error-context.py "send failed: [gateway.http] provider 502"
+```
+
+When a 404 leaves you guessing whether the route exists at all, ask the
+loopback-only route listing instead: `GET /endpoints` names every
+pattern the mux serves (JSON on `Accept: application/json`, an HTML
+table otherwise):
+
+```console
+curl -s -H 'Accept: application/json' http://127.0.0.1:8080/endpoints
 ```
 
 ### Troubleshooting: projection dead-letters (poison events)
@@ -921,29 +968,37 @@ end to end.
 
 Module options beyond `enable`/`package`/`settings`:
 
-| Option                            | Default                    | Meaning                                                                                            |
-| --------------------------------- | -------------------------- | -------------------------------------------------------------------------------------------------- |
-| `dataDir`                         | `/var/lib/webphone`        | State directory (must stay under `/var/lib/` — asserted)                                           |
-| `environmentFile`                 | _none_                     | systemd EnvironmentFile for secrets (`WEBPHONE_GATEWAY__WEBHOOK_SECRET`)                           |
-| `environmentFiles`                | `[]`                       | Additional EnvironmentFiles loaded after `environmentFile` (later files win on dup keys)           |
-| `memoryMax`                       | _uncapped_                 | systemd MemoryMax for the service                                                                  |
-| `csrf.trustedProxies`             | `[]`                       | Typed front for `settings.csrf.trusted_proxies`; beats the caddy-derived default when set          |
-| `csrf.trustedOrigins`             | `[]`                       | Typed front for `settings.csrf.trusted_origins`; beats the caddy-derived default when set          |
-| `serverTiming.enable`             | `false`                    | Server-Timing response headers (sets `WEBPHONE_DEBUG_TIMING=1`)                                    |
-| `backup.enable`                   | `false`                    | Daily online snapshot timer (sqlite `.backup` + blob rsync)                                        |
-| `backup.destDir`                  | `/var/lib/webphone-backup` | Snapshot destination                                                                               |
-| `backup.calendar`                 | `*-*-* 04:30:00`           | Timer schedule                                                                                     |
-| `backup.retentionDays`            | `null`                     | When set (e.g. `30`): daily dated `snapshots/<date>/` history + prune older than N days            |
-| `caddy.enable` / `caddy.hostName` | _off_                      | Generated TLS vhost proxying the app (derives the csrf fronting defaults)                          |
-| `caddy.sipUpstream`               | `null`                     | Bridge the SIP WebSocket path to the PBX (e.g. `https://pbx:7443`); null = deployment routes it    |
-| `caddy.hsts.enable` / `maxAge`    | _off_ / 2y                 | Strict-Transport-Security on the generated vhost                                                   |
-| `oauth2.enable`                   | `false`                    | Typed front for `settings.auth.oauth2`: OIDC/SSO login (also derives passkey `rp_id`/`rp_origins`) |
-| `oauth2.issuer`                   | `null`                     | IdP discovery base URL, bare https (required when enabled)                                         |
-| `oauth2.clientId`                 | `webphone`                 | Registered OIDC client id                                                                          |
-| `oauth2.clientSecretFile`         | `null`                     | HOST path of the client secret — copied by systemd `LoadCredential`; the app reads the unit copy   |
-| `oauth2.redirectUrl`              | `null`                     | Callback; derived from `caddy.hostName` when null (explicit behind an external front)              |
-| `oauth2.scopes`                   | `[openid email profile]`   | OIDC scopes; must include `openid`                                                                 |
-| `oauth2.allowedGroups`            | `[]`                       | IdP group allowlist (non-empty = fail-closed admission gate)                                       |
+| Option                                                          | Default                    | Meaning                                                                                                       |
+| --------------------------------------------------------------- | -------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| `dataDir`                                                       | `/var/lib/webphone`        | State directory (must stay under `/var/lib/` — asserted)                                                      |
+| `environmentFile`                                               | _none_                     | systemd EnvironmentFile for secrets (`WEBPHONE_GATEWAY__WEBHOOK_SECRET`)                                      |
+| `environmentFiles`                                              | `[]`                       | Additional EnvironmentFiles loaded after `environmentFile` (later files win on dup keys)                      |
+| `memoryMax`                                                     | _uncapped_                 | systemd MemoryMax for the service                                                                             |
+| `csrf.trustedProxies`                                           | `[]`                       | Typed front for `settings.csrf.trusted_proxies`; beats the caddy-derived default when set                     |
+| `csrf.trustedOrigins`                                           | `[]`                       | Typed front for `settings.csrf.trusted_origins`; beats the caddy-derived default when set                     |
+| `serverTiming.enable`                                           | `false`                    | Server-Timing response headers (sets `WEBPHONE_DEBUG_TIMING=1`)                                               |
+| `backup.enable`                                                 | `false`                    | Daily online snapshot timer (sqlite `.backup` + blob rsync)                                                   |
+| `backup.destDir`                                                | `/var/lib/webphone-backup` | Snapshot destination                                                                                          |
+| `backup.calendar`                                               | `*-*-* 04:30:00`           | Timer schedule                                                                                                |
+| `backup.retentionDays`                                          | `null`                     | When set (e.g. `30`): daily dated `snapshots/<date>/` history + prune older than N days                       |
+| `caddy.enable` / `caddy.hostName`                               | _off_                      | Generated TLS vhost proxying the app (derives the csrf fronting defaults)                                     |
+| `caddy.sipUpstream`                                             | `null`                     | Bridge the SIP WebSocket path to the PBX (e.g. `https://pbx:7443`); null = deployment routes it               |
+| `caddy.hsts.enable` / `maxAge`                                  | _off_ / 2y                 | Strict-Transport-Security on the generated vhost                                                              |
+| `oauth2.enable`                                                 | `false`                    | Typed front for `settings.auth.oauth2`: OIDC/SSO login (also derives passkey `rp_id`/`rp_origins`)            |
+| `oauth2.issuer`                                                 | `null`                     | IdP discovery base URL, bare https (required when enabled)                                                    |
+| `oauth2.clientId`                                               | `webphone`                 | Registered OIDC client id                                                                                     |
+| `oauth2.clientSecretFile`                                       | `null`                     | HOST path of the client secret — copied by systemd `LoadCredential`; the app reads the unit copy              |
+| `oauth2.redirectUrl`                                            | `null`                     | Callback; derived from `caddy.hostName` when null (explicit behind an external front)                         |
+| `oauth2.scopes`                                                 | `[openid email profile]`   | OIDC scopes; must include `openid`                                                                            |
+| `oauth2.allowedGroups`                                          | `[]`                       | IdP group allowlist (non-empty = fail-closed admission gate)                                                  |
+| `passkey.enable`                                                | `false`                    | Typed door for passkey (WebAuthn) sign-in WITHOUT the OIDC lane                                               |
+| `crm.enable`                                                    | `false`                    | Ledger CRM integration: caller names, call journal, live context (the token rides a `LoadCredential`)         |
+| `crm.url` / `crm.tokenFile`                                     | `null`                     | CRM base URL + HOST path of the bearer token file (both required when `crm.enable` is set)                    |
+| `crm.caFile`                                                    | `null`                     | Private-CA bundle trusted by the CRM client alone (typed front for `settings.crm.ca_file`)                    |
+| `textagent.enable`                                              | `false`                    | Supervised text-agent seam: the AI-drafts review panel and the ended-call summarize                           |
+| `textagent.url` / `textagent.secretFile`                        | `null`                     | Review-API base URL + HOST path of its bearer secret file (both required when enabled)                        |
+| `observability.metrics.enable` / `observability.tracing.enable` | `false`                    | Typed fronts for `settings.observability.*`: CQRS families on `/metrics` / OTLP-JSON spans to the journal     |
+| `debug.flightrecorder.enable`                                   | `false`                    | Sets `WEBPHONE_DEBUG_FLIGHTRECORDER=1` (trace snapshots under `<dataDir>/traces`, loopback snapshot endpoint) |
 
 **Health probes behind the vhost:** `/healthz` (readiness), `/livez`
 (process liveness) and `/startupz` (startup completion) ride the same
@@ -1000,7 +1055,7 @@ served as-is, CSP-strict); their DOM element ids are a published contract
 (see [AGENTS.md](AGENTS.md)) driven by the consuming stack's browser E2E.
 
 Every served JavaScript file — the island modules, the shell glue, the theme
-preload and the enrolment page, 26 of them — is type-checked by
+preload and the enrolment page — is type-checked by
 `tsconfig.json` under `--checkJs --strict`: `tsc -p . --noEmit` must exit 0,
 and `nix flake check` runs the same project as `island-typecheck`. The only
 carve-out is the vendored sip.js bundle. Because the served tree _is_ the

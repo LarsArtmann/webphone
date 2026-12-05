@@ -1,5 +1,7 @@
 # Owner-terminal command sheet (2026-09-24, v2.8.0 cycle — updated 2026-09-30)
 
+> HISTORICAL SNAPSHOT (docs-health v11 sweep, 2026-12-04): the owner-terminal command sheet of the v2.8.0 cycle; v2.8.0 shipped 2026-09-30 (CHANGELOG § [2.8.0], tag `v2.8.0`). Kept for evidence; the commands were not re-verified, and the current release ritual lives in `docs/release-runbook.md`.
+
 Everything an assistant cannot run itself: pbx-artmann AGENTS forbids
 assistant ssh/deploy, and host-root operations are owner-only. Commands
 are copy-paste ready; run in order. Item 0 was URGENT — the host's nix

@@ -1,5 +1,7 @@
 # Hub fan-out benchmark — baseline numbers
 
+> REFERENCE SNAPSHOT (docs-health v11 sweep, 2026-12-04): point-in-time benchmark numbers measured on 2026-09-18 on the machine named below; a baseline for later comparison, not a description of the current tree. The numbers were not re-measured in this sweep.
+
 **Date:** 2026-09-18 · **Command:**
 `GOEXPERIMENT=jsonv2 go test ./internal/server/ -run '^$' -bench BenchmarkHubFanOut -benchtime 2000x`
 · **Machine:** AMD Ryzen AI MAX+ 395 (32-thread)

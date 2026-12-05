@@ -31,13 +31,16 @@ and retention or not at all).
   yet; revisit when the operator opens /health unprompted or a production
   incident needs the join.
 
-- Union test coverage (`-coverpkg=./...`) in the buildflow test-coverage
-  step: per-package attribution hides cross-package coverage (tests in
-  `internal/server` exercising `internal/store` count as 0% for the
-  store). Blocked on a BuildFlow feature — the canonical
-  `.buildflow.yml` key list has no per-step-args mechanism, and a
-  repo-local coverage script would duplicate a step BuildFlow already
-  orchestrates. Fleet-wide value → belongs upstream.
+- ~~Union test coverage (`-coverpkg` union attribution) in the buildflow test-coverage
+  step~~ resolved (mechanical half) 2026-11-15: the installed step cannot carry
+  `-coverpkg`, so the
+  FIRST recorded union run was hand-run — 75.8% (TODO_LIST row struck; dated
+  section in the 2026-09-20 baseline review). What remains is the
+  upstream knob ask, drafted (owner files) at
+  `docs/drafts/2026-11-15_buildflow-test-coverage-coverpkg.md` — per-package
+  attribution still hides cross-package coverage (tests in `internal/server`
+  exercising `internal/store` count as 0% for the store). Fleet-wide value →
+  belongs upstream.
 - Backoff-synced SSE-pill countdown title (recorded 2026-10-27, from the
   error-surface plan's T20): the pill says "reconnecting…" statically today; a
   real "retrying in Ns" needs the htmx SSE extension to expose its internal
@@ -58,9 +61,10 @@ and retention or not at all).
   `docs/architecture-understanding/2026-09-19_20-59_health-probes-fleet-options.md`):
   (a) stack-side go-health federation scraping webphone's `/livez`//`/startupz`
   for a fleet health view — zero webphone change; (b) a webphone UI health
-  panel ONLY IF the CSP stance changes (the dashboard's Datastar HTML face
-  needs `unsafe-eval`; the JSON probes stay the whole adopted surface
-  otherwise). Owner calls.
+  panel (the old `unsafe-eval` blocker is gone — the dashboard is nonce-only
+  since the v0.13.3 bump, 2026-11-13, AGENTS § Health dashboard seam); the
+  JSON probes stay the adopted surface until product demand asks for more).
+  Owner calls.
 - Server-side telephony inside webphone (Go SIP UA via sipgo,
   pion/webrtc media or B2BUA, FreeSWITCH ESL for originate): researched
   and rejected 2026-09-19 — the browser terminates the media either
@@ -70,8 +74,8 @@ and retention or not at all).
   other systems) ever become a product need, build at the stack/PBX
   layer — it already records calls and bridges webhooks. Research
   table: `docs/planning/archived/2026-09-19_19-37_SUPERB-island-server-integration.md`.
-- Stack-side switchover of nix-international-telephony onto this
-  service: DONE 2026-09-18 (stack imports `nixosModules.default`,
+- ~~Stack-side switchover of nix-international-telephony onto this
+  service~~ SHIPPED 2026-09-18 (stack imports `nixosModules.default`,
   nginx vhost proxies the service, browser E2E green after the
   accept/reject wiring fix). Fully resolved 2026-09-19 with the v2.1.0
   release: the stack input rides the v2.1.0 tag commit `d815004`
@@ -100,7 +104,10 @@ and retention or not at all).
 - Summarize UX polish (routed 2026-11-14 from the 2026-10-27 multicall
   report §f17/§f40): deep-link the settled "Draft in Messages" state
   into the drafts panel (today toast + nav nudge only); cap stacked
-  ended cards on a busy day (oldest auto-dismiss past N);
+  ended cards on a busy day (oldest auto-dismiss past N — NOTE: the shipped
+  E2E contract says ended cards are NEVER auto-dismissed, FEATURES § Browser
+  E2E; any cap is a deliberate contract change needing owner eyes + an E2E
+  re-pin, not a polish item);
   `duplicate:true` summarize answers could carry the original draft id
   (same report §f44 — the island could link it; the wire drops it today).
 - Session persistence: RESOLVED — SQLite-backed store shipped (2.5.0:
@@ -142,10 +149,13 @@ and retention or not at all).
 ## Standing watches (SUPERB plan P27 2026-09-19)
 
 Drift gets caught by routine, not luck — each row names the trigger to
-re-check:
+re-check. The dated home for recurring re-checks is
+`docs/watches/2026-11-08_standing-watch-calendar.md`; rows it also carries
+say so here.
 
 - sip.js: revisit on a 0.22 release, a reconnect-hang fix, or a
-  security advisory (evaluation: `docs/reviews/archived/2026-09-18_sip-js-0.22-evaluation.md`).
+  security advisory (evaluation: `docs/reviews/archived/2026-09-18_sip-js-0.22-evaluation.md`;
+  owned by the watch calendar's sip.js row).
 - Attended-transfer GO day (M19 re-open trigger, routed 2026-11-14 from
   docs/status/archived/2026-10-27_13-56_multicall-agent-ux-train-final-status.md
   §f5/§f50): a stack FS lab with Replaces dialplan handling plus an
@@ -153,19 +163,21 @@ re-check:
   sketch waits in
   `docs/research/2026-10-27_attended-transfer-spike.md`. Until that day
   attended transfer stays NO-GO.
-- templ-components ThemeScript knob: DONE 2026-09-22 — shipped upstream
+- ~~templ-components ThemeScript knob~~ SHIPPED 2026-09-22 — shipped upstream
   as `PageProps.NoThemeScript` (v1.19.2); this repo consumes it and
   dropped the CSP hash pin plus the app.css `!important` color-scheme
   rules.
 - oxlint globals watchlist: any new browser global in the island needs
   an entry in `internal/web/assets/island/oxlint.json` (the gate fails
-  closed on undeclared identifiers by design).
+  closed on undeclared identifiers by design; the calendar's oxlint row owns
+  the re-check).
 - E2E wall-time budget: RE-BASELINED 2026-09-22 on the v2.5.0 release
   chain — two forced-rebuild runs measured 384s/373s (the suite carries
   the restart-resume, transfer and FS-outage drills; the old ~150s
   baseline predates them). Budget: 445s (max + ~15%); a run above it is
   a perf regression signal, not noise — watch TWO consecutive
-  over-budget runs before investigating.
+  over-budget runs before investigating (the calendar's E2E budget row owns
+  the re-check).
 - CSP re-audit trigger: assets are same-origin by policy (CDN banned);
   if that stance ever changes, re-audit CSP against every moved
   script (idiomorph included) before shipping — 01:04 report §f/46.
@@ -180,7 +192,8 @@ re-check:
 closure 2026-09-30, evidence in `docs/status/archived/2026-09-30_12-58_*`
 appendix): revisit ONLY when webphone grows event-sourced state or a
 second Go binary. ADR-0123 (v5 unification) is Proposed upstream and
-touches none of the 7 pinned v4 modules until cqrs-htmx itself
+touches none of the 5 pinned v4 modules (root, identity-model, loginpage,
+the passkey identity pair, webauthn) until cqrs-htmx itself
 migrates — a watched upstream event, not a webphone task.
 
 Source: `docs/planning/archived/2026-09-18_21-45_cqrs-htmx-adoption-pareto-execution-plan.md`
@@ -204,9 +217,10 @@ the stack browser E2E passed on the bumped tree. What remains:
   stubs under Nix — `internal/web/assets/island-tests/`, flake check
   `island-js`). Ports since: toasts, i18n parity, session.js feedback
   map, connection watchdog scenarios (incl. the live pill states),
-  composer behaviors, calls state chip, shell error surfacing. Still
-  grep-only until touched: dtmf-relay INFO shape — port into a DOM
-  test when the code next changes.
+  composer behaviors, calls state chip, shell error surfacing. The
+  dtmf-relay INFO body shape has a DOM pin (`calls.test.mjs` "sent DTMF tones
+  pulse the key and collect a transient trail", `Signal=` equals-form); only
+  the application/dtmf-relay content-type half stays grep-only until touched.
 - Conditional P7 decision records: `StructuredError` for
   `/api/session` (adopt only if the island branches on codes);
   ClientIP-trust note upstream in httputil (only if the stack proves
@@ -230,11 +244,13 @@ the stack browser E2E passed on the bumped tree. What remains:
   appears (per-seam stays the owner ruling).
 - Data-model long shots, 2026-10-25 review cohort (4th data-model
   review's open rows, ruled not baseline): `push.Transport` as a
-  defined type + `ParseTransport` for the Fanout registry/API · the
+  defined type + `ParseTransport` for the Fanout registry/API (SHIPPED —
+  `TestParseTransportVocabulary`, `internal/push/family_test.go`) · the
   `sso.Finish` value object folded into Complete (carries the `auth:`
   commit convention) · `FaxJob.DocumentPath` as `domain.RelPath` ·
   asr/matrix wiring structs · `machineSurface` bool-last argument
-  order.
+  order (CLOSED in code — the `internal_directory.go` bool-last signature,
+  rationale in its nolint comment).
 
 ## Open questions (owner calls)
 
@@ -252,10 +268,13 @@ the stack browser E2E passed on the bumped tree. What remains:
   knowledge base for prior-ruling recall — only `cv` is indexed today,
   and the go-cqrs-lite question cost a full session a search would have
   answered.
-- Domain-language glossary: ratify `docs/DOMAIN_LANGUAGE.md` or delete
+- Domain-language glossary: ~~ratify `docs/DOMAIN_LANGUAGE.md` or delete
   it and record accepted absence (memo with consequences appended to
   the file 2026-10-14, SUPERB train E2 — the declarative trains made
-  its vocabulary load-bearing in code).
+  its vocabulary load-bearing in code).~~ DECIDED 2026-12-04 — ratified
+  by the owner's docs-health order (the living docs stay superb and up
+  to date); the glossary carries a LIVING header record and was
+  refreshed against the tree the same day.
 - Should coverage have **teeth**? (routed 2026-11-06 from the
   `docs/status/archived/2026-09-18_16-52_tests-and-architecture-status.html` report,
   whose §f obligations were harvested in its own session and whose one open
@@ -312,9 +331,12 @@ the stack browser E2E passed on the bumped tree. What remains:
   Gates the flip from port-stripped peer-host keys
   (`remoteHostKey`) to `KeyExtractorFromClientIP`; standing since the
   2026-09-18 adoption (safe default shipped, flip rule documented).
-- Stack `webphone` input policy: DECIDED 2026-09-20 — ride webphone
-  `main` with a per-train lock bump (rationale + revisit trigger in
-  AGENTS "Owner decisions"); no longer an owner call.
+- ~~Stack `webphone` input policy: DECIDED 2026-09-20~~ — ride webphone
+  `main` with a per-train lock bump STANDS (owner decision, rationale and
+  revisit trigger in AGENTS "Owner decisions"): the consuming stack's
+  `webphone` input carries no `ref`, each train bumps the locked rev (the
+  v2.15.0 train locked the tag commit on 2026-11-21; TODO_LIST stack lock
+  bump row), and pbx-artmann pins the stack by rev. No longer an owner call.
 - GitHub Release objects per tag (notes/visibility) vs tags +
   CHANGELOG only (v2.0.0 has a tag, no Release object).
 - Go module-path policy for v2+ tags: `/v2` suffix vs NOT-DO record
@@ -329,16 +351,20 @@ the stack browser E2E passed on the bumped tree. What remains:
   access.
 - Stack-side: keep or revert the TEMP-DIAG answer-phase dump in the
   stack's browser E2E (commit `b96d4c2` there).
-- SUPERB prod cutover (T13) timing + staging shape: queue the
-  pbx-artmann relock + staged cutover as the next session, and should
-  prod's first `staticFallbackExtensions` list operator/ring-group
-  extensions explicitly? (10-52 report §g1; cluster in TODO_LIST).
+- ~~SUPERB prod cutover (T13) timing + staging shape~~ SHIPPED 2026-11-22 —
+  v2.15.0 relocked, staged and switched on pbx.artmann.tech by the owner
+  (TODO_LIST pbx-artmann rows; live `/version` v2.15.0 @ `75913f1a`). The
+  `staticFallbackExtensions` list question rode the 07-44 cluster in TODO_LIST.
+  (10-52 report §g1)
 - F49 scope: is the eval-level rollback proof (byte-identical static
   golden) acceptable, or the full in-VM static↔xml_curl flip drill
   (~10 min CI + a second toplevel)? (10-52 §g2.)
-- `.buildflow-baseline.json` +8604-line regrowth: audit/trim, or a
-  deliberate SDK-side re-save? (10-52 §g3; grew during a concurrent
-  session after a 19-stale-entries warning.)
+- ~~`.buildflow-baseline.json` +8604-line regrowth: audit/trim, or a
+  deliberate SDK-side re-save?~~ RESOLVED — the file was RETIRED 2026-10-28
+  (suppressed nothing and looked reviewed; AGENTS § erraudit) and deliberately
+  re-recorded 2026-11-13 (220 branching-flow findings); the quarterly audit
+  rides the watch calendar (next 2026-12-20). (10-52 §g3; grew during a
+  concurrent session after a 19-stale-entries warning.)
 - HSTS on prod (owner call): the `caddy.hsts` option ships opt-in —
   decide for `pbx.artmann.tech` once https-only is proven
   (01:04 report §f/21).
@@ -348,7 +374,9 @@ the stack browser E2E passed on the bumped tree. What remains:
   deploy once per train via the single owner command, and keep the
   stack riding webphone `main` until a hotfix cadence actually
   emerges — switching to tag pins buys reproducibility at the cost of
-  a manual bump step on every fix. Revisit when a security fix ever
+  a manual bump step on every fix (NOTE 2026-12-04: practice moved to tag
+  pins on the v2.15.0 train, 2026-11-21 — see the pin-vs-tag row below).
+  Revisit when a security fix ever
   needs to ship inside an hour.
 - Release.sh load handling (from the v2.6.0 release night, two
   load-shaped E2E stalls): SHIPPED 2026-09-23 as the conservative
@@ -364,18 +392,19 @@ the stack browser E2E passed on the bumped tree. What remains:
   commit ~1 minute after pushing it (daemon raced `git add`). The
   runbook forbids force-push; ratify the exception shape (own commit,
   seconds old, lease-protected) or forbid outright.
-- Stack pin vs tag on release trains: the v2.6.0-era stack lock pins
+- ~~Stack pin vs tag on release trains: the v2.6.0-era stack lock pins
   post-tag main (`7197f1c` — carrying the CRM wire-contract test and
   the pre-surgery state; the stack's own surgery is `be876ae`) while
-  the tag pins `807ca0c`. Matches the documented "ride main" decision
-  and the v2.5.0 precedent (lock ≠ tag), but re-pinning the stack to
-  the tag itself for release trains is the alternative. (02:47 §g2)
-- Art-dupl ritual baseline: ratify `art-dupl 0.7.0 --sort
+  the tag pins `807ca0c`; matches the v2.5.0 precedent (lock ≠ tag).~~
+  RESOLVED by practice — since the v2.15.0 train (2026-11-21) the input pins
+  the TAG commit `75913f1a9a31` (TODO_LIST stack lock bump row); AGENTS'
+  "ride main" line still wants the same correction. (02:47 §g2)
+- ~~Art-dupl ritual baseline: ratify `art-dupl 0.7.0 --sort
   total-tokens -t 3 --type-aware` as THE dedup baseline (`-t 1` is
-  forensic-only — 43-45 shown groups of mostly idiom noise) and the
-  `-t 3` sweep's triage (1 extract / 3 accept), and document what the
-  0.7.0 "filtered suppressed" bucket hides before crowning it.
-  (03:01 §g1, 01:12 §g3)
+  forensic-only)~~ RESOLVED 2026-10-11/15 — `-t 1` is the RATIFIED CI
+  baseline, pinned to detector v0.7.2 (AGENTS § one-home list); the
+  `-t 3 --type-aware` sweep rides the quarterly dedup ritual (watch
+  calendar, next 2027-01-11). (03:01 §g1, 01:12 §g3)
 - Webhook 400 contract + idem key namespace (from the dedup trains):
   does any stack-side tooling/runbook grep the `/hooks/*/status` 400
   body texts or depend on the OLD validation precedence
@@ -404,11 +433,12 @@ the stack browser E2E passed on the bumped tree. What remains:
   time. Panic-on-corrupt deliberate (data only ever written through
   validated paths) or degrade to an error? One decision covers all
   `Must` call sites in scans. (17:40 §g3)
-- Concurrent-session breakage policy: when another session's
+- ~~Concurrent-session breakage policy: when another session's
   committed-but-broken code blocks the shared gate, fix-and-commit
-  immediately (unblock everyone, risk colliding with their next edit)
-  or keep the hands-off rule and report only? (17:40 §g1 — HEAD went
-  red twice on 2026-09-22 under this policy)
+  immediately, or keep the hands-off rule and report only?~~ RESOLVED
+  2026-11-11 — the owner's fix-forward protocol (AGENTS § Concurrent
+  sessions): hands off their files, file an issue, proceed past the break.
+  (17:40 §g1 — HEAD went red twice on 2026-09-22 under this policy)
 - Infra ask (upstream of this repo): teach the auto-commit daemon to
   EXCLUDE `docs/status/` and `docs/planning/` (or only sweep on
   quiescence) — its heuristic commits have twice swept half-written
@@ -431,64 +461,86 @@ the stack browser E2E passed on the bumped tree. What remains:
   explicit cross-build of the package + the checks that matter, with
   the ELF machine-bytes assert. The 21:43 buildflow warning is the
   reminder, not an open question.
-- Release numbering + bridge version claims (2026-09-29): is the next
+- ~~Release numbering + bridge version claims (2026-09-29): is the next
   webphone release 2.8.0 (making the stack/pbx bridge docs'
-  "webphone >= 2.8" claims true), or reword them to commit/date form?
-  Webphone's own AGENTS line is already commit-pinned (`e6ea2c7`).
+  "webphone >= 2.8" claims true), or reword them to commit/date form?~~
+  RESOLVED 2026-09-30 — v2.8.0 was cut (CHANGELOG); the bridge docs'
+  "webphone >= 2.8" claims are true. Webphone's own AGENTS line is already
+  commit-pinned (`e6ea2c7`).
 - `gateway.attachment_limit`: implement the local-cap knob, or ratify
   the bridge's honest-422-teaches design as final? (04:32 §g2)
 - Sniff-fallback lifespan in the bridge: permanent seam robustness vs
   delete-after-deploy-confirmed (set a deadline)? (04:32 §g3)
-- Push-lag policy: after what silent daemon push lag (10 min? 1 h?) is
-  the pusher treated as BROKEN rather than slow — decides whether a
-  release.sh remote-sync preflight + push watchdog are nice-to-have or
-  load-bearing. (09-26 §g1; stalls observed 2026-09-24/25/26)
+- ~~Push-lag policy: after what silent daemon push lag (10 min? 1 h?) is
+  the pusher treated as BROKEN rather than slow~~ — RESOLVED: >60 min =
+  BROKEN, scripted by `scripts/push-stall-watch.sh` (AGENTS § Commands;
+  watch calendar push-stall row); the 30-min WARN line is scripted but
+  its formal ratification still rides the D7 ruling. Whether a release.sh
+  remote-sync preflight + push watchdog are nice-to-have or load-bearing
+  follows from that bar. (09-26 §g1; stalls observed 2026-09-24/25/26)
 - Session phase-boundary pushes: three hand-pushes of daemon-swept
   content (one carrying a concurrent session's in-flight file)
   followed runbook precedent but overrode the hard never-push rule —
   ratify as standing session duty or forbid? (09-24 12:41 §g1)
-- Tier-2 family-adoption intent: `go-error-family` v0.11.0 landed in
+- ~~Tier-2 family-adoption intent: `go-error-family` v0.11.0 landed in
   go.mod via daemon sweep with no narrative — is the migration project
-  starting (see the TODO conversions row), or is the dep swept-but-
-  unused until the owner calls the family shape? (02:26 §g1)
+  starting, or is the dep swept-but-unused until the owner calls the family
+  shape?~~ RESOLVED — error-family adoption is the ENFORCED tier-2 bar
+  (AGENTS § erraudit: both enforcers exit 0); the dep is load-bearing and
+  go.mod now pins v0.12.0. (02:26 §g1)
 - Report the erraudit `tree` same-name-dedupe display defect upstream
-  (it hid 3 of 7 sentinels; pick site flips between runs)? It is the
-  owner's own tool — owner call. (02:26 §g2)
-- AGENTS.md restructure permission: 498 lines vs the 377 buildflow
+  (it hid 3 of 7 sentinels; pick site flips between runs)? Draft ready —
+  `docs/drafts/2026-11-08_erraudit-tree-same-name-dedupe.md`; filing is the
+  owner's. (02:26 §g2)
+- ~~AGENTS.md restructure permission: 498 lines vs the 377 buildflow
   cap; compaction moves war-story prose to docs/lessons.md and
   rewrites sections every concurrent session depends on — explicit
-  permission + quiet window requested. (02:26 §g3)
+  permission + quiet window requested.~~ superseded — the restructure
+  happened; the cap is now 220 lines (AGENTS header) and the file sits
+  at 219. No permission outstanding. (02:26 §g3)
 - Existing prod data + the UMask tightening: one-time `chmod -R
   go-rwx` / re-backup so current files match `UMask=0077`, or
   new-files-only until the next backup cycle? Owner ops window.
   (03:05 §g1)
 - `backup.destDir`/`dataDir` nesting legality + whitespace policy
-  (systemd StateDirectory splits on spaces): forbid by assertion, or
-  document semantics? (03:05 §g3)
+  (systemd StateDirectory splits on spaces): HALF-ANSWERED — both are
+  asserted under /var/lib and ≠ /var/lib (`package/nixos-module.nix`
+  assertions); only the whitespace policy call remains (forbid by
+  assertion, or document semantics?). (03:05 §g3)
 - Stack verification timing for the hardened module: ride the per-train
   relock (default), or relock + browser-E2E nix-international-
   telephony NOW (unit environment changed, not just packaging)?
   (03:05 §g2)
 
-- UI/UX execution shape (2026-10-01): does the 120-idea catalogue and its
+- ~~UI/UX execution shape (2026-10-01): does the 120-idea catalogue and its
   Pareto plan graduate into ROADMAP/`TODO_LIST.md` clusters, and is mobile
   (theme I) first-class or graceful-degradation? Which `SEAM` workstreams
   (messaging richness M21, pin/archive/mute M22) need a server-side design
-  before UI work starts? (plan `2026-10-01_03-53_SUPERB-ui-ux-pareto-plan.md`)
-- v2.9.0 fold timing: fold now (it would carry the setup salvage, the UI/UX
+  before UI work starts?~~ RESOLVED 2026-11-11 — mobile is first-class by
+  owner ruling (AGENTS § Owner decisions); M21/M22 SHIPPED 2026-10-02 (T18);
+  the UI/UX destination in AGENTS is the one home for further shape calls.
+  (plan `2026-10-01_03-53_SUPERB-ui-ux-pareto-plan.md`)
+- ~~v2.9.0 fold timing: fold now (it would carry the setup salvage, the UI/UX
   batch, fax→Paperless, mic pre-warm + island honesty) or bundle with the
-  next train? (02:12 §g3, 03:52 §g1)
-- Stack `/health` exposure policy for the dashboard subtree: `remote_ip`
-  fencing, go-health `PublicMode`, or basic auth? (02:12 §g1)
+  next train?~~ RESOLVED 2026-10-15 — v2.9.0 was released (CHANGELOG).
+  (02:12 §g3, 03:52 §g1)
+- ~~Stack `/health` exposure policy for the dashboard subtree: `remote_ip`
+  fencing, go-health `PublicMode`, or basic auth?~~ RESOLVED 2026-10-29 —
+  loopback-fenced at the stack's proxy; the fence decision doc
+  `docs/planning/2026-11-04_23-45_dashboard-fence-decision.md` and the boot
+  WARN are the record (AGENTS § Health dashboard seam). (02:12 §g1)
 - ~~Ring-silence autoplay fix authorization~~ RESOLVED 2026-10-01 — owner
   ruled KEEP; the gesture-scoped shared `AudioContext` shipped + pinned
   (session-1 T06, `audio.test.mjs`).
 - Fax thumbnails (M14 C4): ratify the DECLINE (pdf.js +1.2 MB always-loaded
   violates lean serving; no honest pure-Go rasterizer; rationale + re-open
   trigger in `docs/planning/2026-10-02_09-05_fax-thumbnail-decline-note.md`)?
-- Token-hygiene parity: do the newer secrets (`paperless.token`,
+- ~~Token-hygiene parity: do the newer secrets (`paperless.token`,
   `crm.token`) need `*_file` variants like `gateway.webhook_secret_file`, or
-  is `environmentFile`-only the standing answer? (03:52 §g2)
+  is `environmentFile`-only the standing answer?~~ RESOLVED — the `*_file`
+  variants shipped: `paperless.token_file` (config_test.go), `crm.token_file`
+  and `textagent.secret_file` (AGENTS module options); `environmentFile`
+  stays the injection lane. (03:52 §g2)
 - Contacts ownership: CONFIRMED 2026-10-01 — manager/search/edit depth is
   Ledger's domain (M23 reassigned; an in-train workstream reverted
   `6989b99`). Webphone keeps only its per-extension store + `/api/contacts`.
@@ -503,7 +555,8 @@ the 06-55 webphone-backlog residuals, routed here as ROADMAP fuel
 - Operator-API session auth (shrinks the file-outage class; the plan's
   residual-risk item) — eventually kills `extension_password_files`.
 - Extension-login lockout parity (password flood buckets vs passkey's).
-- TOTP/OAuth2 login modes (usermgmt supports TOTP; island + DOM
+- TOTP login mode (OAuth2/Pocket ID half SHIPPED — FEATURES § Single sign-on;
+  only the TOTP lane remains: usermgmt supports TOTP; island + DOM
   contract work).
 - Membership-remap: replace `auth.passkey.users` with a usermgmt
   relation. (The loginpage adoption ruling RESOLVED 2026-11-11: the
@@ -543,7 +596,9 @@ unmarked here is committed work — refine into TODO_LIST on demand.
 
 ## Raw ideas (2026-10-02 harvest — stragglers of the closed T11–T19 trains)
 
-- M9 remainder: A9 re-dial affordance (last-dialled number one-tap).
+- M9 remainder: A9 re-dial affordance — one-tap re-dial of the last-dialled
+  number in the island dialer (row-level callback/redial already SHIPPED —
+  FEATURES § Callback/redial from tabs).
 - M19 descoped extras: I3 row action bar, I6 swipe, I7 pull-to-refresh,
   I9 header collapse (the T17 analysis reduced M19 to viewport + composer —
   revisit on a real mobile demand signal).
@@ -620,36 +675,42 @@ is committed work — refine into TODO_LIST only on demand.
   on the wire), store/domain edge-case round-out (contacts CRUD,
   branded-ID property round-trips), `-race` stress of SSE hubs,
   delivery-receipt SSE-event assertion, comment-vs-code contract
-  sweep, provider error-text pinning, periodic `art-dupl` ritual.
-- Messaging polish: persist + display failure reasons for failed
-  messages (parity with fax), distinct delivered badge style (see
-  TODO_LIST), random loopback provider refs (drop UnixNano), image
-  thumbnails, draft persistence, fax cover pages.
-- Calls/UX: shortcut help overlay, new-conversation UX (open the
-  thread after first send), a11y pass (focus order post-swap, aria-live
-  SSE regions), multiple-tab glare warning, SSE connection-loss banner
-  beyond the live pill.
+  sweep, provider error-text pinning, ~~periodic `art-dupl` ritual~~
+  (SHIPPED — quarterly dedup ritual in the watch calendar +
+  `docs/dedup-registry.md` sweep log).
+- Messaging polish: ~~persist + display failure reasons for failed
+  messages (parity with fax)~~, ~~distinct delivered badge style (see
+  TODO_LIST)~~, random loopback provider refs (drop UnixNano), ~~image
+  thumbnails~~, ~~draft persistence~~ (all four SHIPPED — FEATURES §
+  Messaging), fax cover pages.
+- Calls/UX: ~~shortcut help overlay~~ (SHIPPED — FEATURES § Command palette),
+  new-conversation UX (open the thread after first send), ~~a11y pass (focus
+  order post-swap, aria-live SSE regions)~~ (SHIPPED — FEATURES § Morph
+  accessibility), multiple-tab glare warning, ~~SSE connection-loss banner
+  beyond the live pill~~ (SHIPPED — `#offline-banner`).
 - Platform: short-lived TURN REST credentials via `/config.js` (T26b,
   TODO row), metrics endpoint (SHIPPED — `/metrics`, T26a), SQLite
   backup/restore runbook + drill (SHIPPED),
-  per-extension data export (T26c zip: messages JSON, contacts vCard,
-  fax list), webhook payload versioning header,
+  ~~per-extension data export (T26c zip: messages JSON, contacts vCard,
+  fax list)~~ (SHIPPED — Settings export zip), webhook payload versioning header,
   timezone-aware timestamps (SHIPPED — `timezone` key, T26d),
   server-side PDF page counting, MIME
   sniffing on attachments (SHIPPED — T26e), rate-limit tuning knobs
-  (only on operator demand), CSP nonce mode (moot while zero inline
-  scripts holds), `/favicon.ico` route (SHIPPED — T27b), reusable
+  (only on operator demand), ~~CSP nonce mode (moot while zero inline
+  scripts holds)~~ (SHIPPED — nonce lanes for `/health` and `/login` only), `/favicon.ico` route (SHIPPED — T27b), reusable
   "HTMX tabs + island + session" pattern doc
   (third LarsArtmann app with this shape), i18n dynamic-template
-  key-sync (SHIPPED — referenced-keys guard, T27d), island/app.css
-  shared-token extraction, signed tags (SHIPPED — `git tag -s` in
+  key-sync (SHIPPED — referenced-keys guard, T27d), ~~island/app.css
+  shared-token extraction~~ (SHIPPED 2026-12-01 — island stylesheet folded
+  into `app.css`), signed tags (SHIPPED — `git tag -s` in
   release.sh, T27c), nixpkgs lock + vulnix rescan cadence (rides
   release.sh every train), daemon-config exclusion of `docs/status/`
   from heuristic commits (upstream infra decision), wrapper-flake
   bisect trick write-up (module-from-HEAD + package-from-rev),
   vendored-sip.js cache headers + build-time integrity pin (esbuild
   output hash checked so `./update.sh` breakage surfaces at build),
-  CSP report-only companion or report-uri endpoint, `/assets/*`
+  CSP ~~report-only companion or report-uri endpoint~~ (SHIPPED —
+  `report-uri /csp-report` + `report-to`, `POST /csp-report` intake), `/assets/*`
   unknown-path 404 parity with the styled 404, smoke `--expect-csp`
   assertion.
 
@@ -671,17 +732,19 @@ unshipped fuel — refine into TODO_LIST only on demand.
   or an FTS5 column; a real design decision, not a patch (small ADR;
   21:43 report §e4).
 - Search depth follow-ons: clear-button affordance, result count +
-  active-filter chip, deep-link return with the query preserved,
-  CRM display-name matching (today the query matches raw numbers
-  only), debounce indicator (21:43 §e5/§f27-28).
+  active-filter chip, CRM display-name matching (today the query matches raw numbers
+  only), debounce indicator (21:43 §e5/§f27-28); ~~deep-link return with the
+  query preserved~~ shipped — see the ANSWERED `?q=` row above.
 - Typeahead follow-ons: also search thread remotes (contacts only
   today), recent-calls recency boost in `rankContacts`.
 - Jump-chip coalescing of rapid pushes; hover `title` tooltips on the
   nav badge and voicemail rows too.
 - Missed-badge / jump-chip localization — only if the owner ever
   overturns the language-neutral-shell decision (D3).
-- Voicemail transcription (demand-gated; verify the phone API even
-  exposes it first).
+- ~~Voicemail transcription (demand-gated; verify the phone API even
+  exposes it first).~~ SHIPPED — voicemail and MMS audio self-transcribe
+  under the ASR seam (FEATURES § Live transcription; CHANGELOG line
+  "Live transcription of every audio stream").
 - `ValidOutboundStatus` extraction: stays un-built UNLESS the
   webhook-valid set and the service-apply set ever diverge (two
   deliberate distinct contracts today).
@@ -704,12 +767,13 @@ node:test suite plus the E2E caught everything).
   2026-09-20 note that `internal/blob` had "no direct tests" is SUPERSEDED —
   blob reads 73.7% since the 2026-11-04 atomic-write train, fax 64.2%,
   messaging 37.9% (thin by design: the sender registry's behavior is asserted
-  one level up). The remaining honest gaps are `internal/store` at 64.8%
-  (below the 75.3% its 2026-09-20 owner-scoping suite achieved — the admin
-  read seams, thread-flag columns and migration v5 outgrew their suites; the
-  test train is a TODO row) and `internal/server/api` at 7.1% (deliberate:
-  thin JSON writers, contract-pinned one level up). `views` stays transitive
-  BY DECISION (see `docs/reviews/2026-09-20_coverage-baseline.md` § 2026-11-06).
+  one level up). `internal/store` read 64.8% until the P1-1 store test train
+  lifted it to 82.4% (2026-11-07; `legacy_import_test.go`); the remaining
+  honest gap is `internal/server/api` at 7.1% (deliberate:
+  thin JSON writers, contract-pinned one level up), plus messaging's thin
+  37.9% above. `views` stays transitive
+  BY DECISION (see `docs/reviews/2026-09-20_coverage-baseline.md` § 2026-11-06
+  and § 2026-11-07).
 - The fuzz target (`FuzzContactsAPISave`) runs its seed corpus in CI;
   a scheduled longer `-fuzztime` run (and more targets: message send
   bodies, vcard parser) is unstarted.

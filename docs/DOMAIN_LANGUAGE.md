@@ -1,40 +1,12 @@
 # Domain language — webphone's ubiquitous vocabulary
 
-> STATUS: DRAFT created 2026-09-23; RATIFICATION MEMO appended
-> 2026-10-14 (SUPERB train E2.1). The owner decision — ratify vs
-> delete — is MINTED, not self-answered. If the owner prefers
-> absence, delete this file and record the ruling in ROADMAP.
-
-## Ratification memo (drafted 2026-10-14 — owner question, unanswered)
-
-**The decision:** ratify this glossary as the ubiquitous-language
-artifact (one term, one meaning, across code/docs/UI copy), or delete
-it and record the absence as accepted.
-
-**What changed since the draft was written:** the 2026-10-14
-declarative/DDD trains made this vocabulary load-bearing in code.
-These terms are now Go-stable machine names, not prose:
-
-- `FailureKind` (`transient`/`rejected`/`provider`) + `IsRetryable`
-- `Verdict` (`delivered`/`failed`) and `DeliveryAdvance`
-- `AppendToThread` (unread/lastActivity/auto-unarchive invariants)
-- `faxMoves`/`FaxAdvance` (outbound lifecycle vs inbound fact)
-- `gateway.Resolution` (`immediate`/`deferred`)
-- the closed event set (`MessageReceived`,
-  `MessageDeliveryAdvanced`, `ThreadFlagChanged`, `FaxAdvanced`)
-
-**If ratified:** one refresh pass aligns the sections below with those
-names (several entries predate them), AGENTS links here as the
-language home, and future sessions check new domain terms against it.
-
-**If deleted:** the machine vocabulary keeps working unchanged (the
-code is the truth either way); what is lost is the single prose anchor
-that keeps code, docs, and UI copy using the same words — the 2026-09
-review series found three different names for the session-expiry
-concept before this file existed.
-
-**Cost either way is small; the value question is owner taste.** The
-memo deliberately does not pick.
+> STATUS: LIVING. Drafted 2026-09-23; ratified by owner order
+> 2026-12-04 (the docs-health sweep that lists this file among the
+> living docs to keep superb and up to date — this closes the
+> ratify-vs-delete question in favour of keeping the glossary); last
+> refreshed 2026-12-04 against the tree. History: since the 2026-10-14
+> declarative trains (SUPERB E2.1) the core terms are Go-stable machine
+> names, not prose.
 
 One term, one meaning, everywhere (code, docs, UI copy, commits).
 Terms the SERVER owns are Go-stable names; terms the USER sees are the
@@ -132,23 +104,43 @@ session still names its one line (synthesized from `identities`).
 
 ## Messaging, fax, voicemail
 
-- **thread** — one remote number's message conversation (SMS+MMS).
+- **network** (`domain.Network`) — the transport a conversation rides:
+  sms | signal | session | matrix, fixed at thread birth and deliberately
+  distinct from the message's format.
+- **address** (`domain.Address`) — the validated remote endpoint of a
+  conversation; the network owns the rule and `ParseAddress` is the
+  only door (an sms number, a Signal id, a Matrix `@name:server`).
+- **channel** (`domain.Channel`) — the message FORMAT: sms (text) or
+  mms (attachments). A Signal message with a photo is network=signal,
+  channel=mms.
+- **thread** — the server's term for one conversation with one remote
+  address on one network, keyed (owner, network, remote)
+  (`cqrs.ThreadStreamKey`; `domain.AppendToThread` owns the
+  unread/lastActivity/auto-unarchive invariants). The UI copy says
+  "conversation" (`threads.rail`, `threads.empty`).
 - **bubble** — one message row in a thread; a **failed bubble** keeps
-  the persisted provider reason + kind and retries only where
-  retryable.
+  the persisted provider reason + kind (`domain.FailureKind`:
+  transient | rejected | provider) and retries only where
+  `FailureKind.IsRetryable` says so.
 - **verdict hook** — the provider's post-send verdict
-  (`/hooks/{message,fax}/status`): delivered | failed + reason,
-  keyed by **provider_ref**.
+  (`/hooks/{message,fax}/status`): `domain.Verdict` delivered | failed
+  - reason, keyed by **provider_ref**; `domain.DeliveryAdvance` walks
+    the `deliveryMoves` table with it (out-of-order verdicts legal).
 - **fax job** — one outbound fax attempt with pages, PDF document,
-  provider status (transmitted/failed).
-- **voicemail summary / messages** — read-only views over the PBX's
-  mailbox API (`*97`).
+  provider status (transmitted/failed); `faxMoves` + `FaxAdvance`
+  own its lifecycle (inbound `received` is a fact, not a move).
+- **voicemail summary / messages** — read-only views
+  (`pbx.VoicemailSummary`, `pbx.VoicemailMessage`) over the PBX's
+  mailbox HTTP API (`/voicemail/{ext}/summary|messages` via the
+  `/phone-api` proxy).
 
 ## The gateway seam
 
 - **gateway** — the outbound transport: **loopback** (dev; everything
   "succeeds") or **webhook** (multipart POST + Bearer secret to a
-  bridge; `{"provider_ref"}` receipt). One seam, two modes.
+  bridge; `{"provider_ref"}` receipt). One seam, two modes: the receipt's
+  `gateway.Resolution` is `immediate` (the receipt IS the verdict) or
+  `deferred` (the verdict hook follows).
 - **bridge** — the stack-side `telnyx-webhooks` service that stands
   between webphone's webhook gateway and Telnyx. Its error strings are
   a wire contract (rendered verbatim).
@@ -159,22 +151,33 @@ session still names its one line (synthesized from `identities`).
 ## Stores and their invariants
 
 - **one-home helpers** — dedup-train extractions with exactly one
-  definition and one contract test (listRows, pbx.do, makeSession,
-  requireMultipartTo, applyStatusWebhook, …).
+  definition and one contract test (listRows, makeSession,
+  requireMultipartTo, applyStatusWebhook, hooks `decodeJSON`, …).
 - **owner scoping** — every store row belongs to an extension; every
   query is extension-scoped.
-- **personal contacts** — ONE home: the per-extension SQLite store;
-  mutations answer bare 204 and the LIST is the only id source.
+- **domain event** — the journal's closed typed event set
+  (`internal/domain/events.go`): `MessageReceived`, `MessageDeliveryAdvanced`,
+  `ThreadFlagChanged`, `FaxAdvanced`. Deciders emit, projections read;
+  no event exists outside the set.
+- **personal contacts** — ONE home: the contacts aggregate in the
+  journal world (system.db via `cqrs.Contacts`, owner-scoped); mutations
+  answer bare 204 and the LIST is the only id source (the store mints
+  ids, the island re-fetches).
 - **shared contacts** — operator config, read-only for users.
-- **idem key** — the in-memory 1h dedupe memory: `hooksIdem`
-  (`<kind>/<provider_ref>`) and `callsIdem` (`<ext>:<uuid>`); only
-  successes are recorded, failures stay retryable.
+- **idem key** — the 1h dedupe windows over one durable CAS home
+  (`sys.Dedup()` in system.db, collection `webphone.idem`; plus
+  `command_idem` for client keys). The hook window (`hooks.Gate`) keys
+  `<kind>/<provider_ref>`; the call lanes (`deps.CallsIdem`) key
+  `<ext>:<lane>:<callID>`; only successes are recorded — failures
+  stay retryable. The in-memory map is the test/rollback seam.
 
 ## Live updates
 
 - **hub / SSE events** — per-extension server-sent events
   (`/events`): `threads`, `thread`, `fax`, `voicemail`, `contacts`,
-  `connected`. Payload-less events are **nudges**: consumers re-fetch
+  `notes` (a **call note** — the per-owner, per-call note slot — was
+  saved), `review` (a **call review** changed), `connected`. Payload-less
+  events are **nudges**: consumers re-fetch
   with their own credentials.
 - **morph surface** — any live-updated region swaps via
   `hx-swap="morph:innerHTML"`; stateful nodes inside must carry

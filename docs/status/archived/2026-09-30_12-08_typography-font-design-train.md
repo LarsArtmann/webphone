@@ -74,12 +74,12 @@ NOT duplicate it there" so the inheritance isn't mistaken for an omission).
 
 **Split brains (found, not created)?**
 
-| Split brain | Status                                                               |
-| ----------- | -------------------------------------------------------------------- |
-| ~~ ~~       | Token blocks mirrored app.css ↔ island/style.css (dark ×3, light ×2) |
-| ~~ ~~       | Font-family list ×2                                                  |
-| ~~ ~~       | Mirrored `--radius-*`/`--shadow` values                              |
-| ~~ ~~       | AGENTS.md's "change both" rule                                       |
+| Split brain                                                                                                                   | Status                                                                   |
+| ----------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| ~~ ~~ moot — one-stylesheet merge 2026-12-01: island CSS rides app.css; token set pinned by TestCSSThemeBlocksCarryTheFullSet | ~~Token blocks mirrored app.css ↔ island/style.css (dark ×3, light ×2)~~ |
+| ~~ ~~ moot — the ×2 font-family list died in the one-stylesheet merge (2026-12-01, AGENTS.md UI token system bullet)          | ~~Font-family list ×2~~                                                  |
+| ~~ ~~ moot — radius/shadow values now live in app.css's single token block (one-stylesheet merge, 2026-12-01)                 | ~~Mirrored `--radius-*`/`--shadow` values~~                              |
+| ~~ ~~ moot — the change-both rule is superseded by the one-stylesheet rule (AGENTS.md UI token system bullet, 2026-12-01)     | ~~AGENTS.md's "change both" rule~~                                       |
 
 **Removed something useful?** No. Nothing was deleted; all changes are additive
 or in-place value swaps with exact pixel parity at default settings.
@@ -225,73 +225,73 @@ Ranked in tiers. Impact: Critical/High/Medium/Low. Effort: S (<30min) / M
 
 **Now — this train's debt:**
 
-| #     | Task | Impact                                                                                                                                                          | Effort   | Category |
-| ----- | ---- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- | -------- |
-| ~~ ~~ | 1    | Add `TestShellHtmlLangFollowsSessionLang` (de cookie → `lang="de"`, default `en`, `og:locale` follows)                                                          | Critical | S        |
-| ~~ ~~ | 2    | Run full `nix flake check` to close the train canonically (treefmt, island-lint, module check, KVM backup VM)                                                   | High     | M        |
-| ~~ ~~ | 3    | CHANGELOG.md entry for the typography train                                                                                                                     | High     | S        |
-| ~~ ~~ | 4    | Collapse font-family duplication: `--font-sans`/`--font-mono` tokens in app.css `:root`, island consumes `var()`                                                | High     | S        |
-| ~~ ~~ | 5    | Token-parity test: assert app.css ↔ island/style.css mirrored token blocks stay identical (incl. island-only `--led`, `--key`, `--key-down` documented as such) | High     | M        |
-| ~~ ~~ | 6    | Screenshot review of this train: light/dark × en/de × 375px; eyeball keypad, bubbles, status pill, antialiasing                                                 | High     | M        |
-| ~~ ~~ | 7    | Harvest this report: (f) Now/Next → TODO_LIST.md, Later → ROADMAP.md (docs-health HARVEST)                                                                      | Medium   | S        |
-| ~~ ~~ | 8    | `hyphens: auto` on `.wp-bubble-body` + welcome body (lang now correct); verify German compound overflow                                                         | Medium   | S        |
-| ~~ ~~ | 9    | README: short Accessibility note (root scales with browser font setting, lang per session) — zero a11y mentions today                                           | Medium   | S        |
-| ~~ ~~ | 10   | Prove island node:test suite has zero CSS coupling (one command, records the assumption)                                                                        | Low      | S        |
+| #                                                                                                                                                       | Task   | Impact                                                                                                                                                              | Effort       | Category |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------ | -------- |
+| ~~ ~~ done — pinned by TestShellHtmlLangFollowsSessionLang (internal/server/server_test.go:500)                                                         | ~~1~~  | ~~Add `TestShellHtmlLangFollowsSessionLang` (de cookie → `lang="de"`, default `en`, `og:locale` follows)~~                                                          | ~~Critical~~ | ~~S~~    |
+| ~~ ~~ done — nix flake check exit 0 at the 2026-10-02 12:57 close-out (archived: 2026-10-02_12-57_t23-closeout-deeplink-resume-fixes-harvest-status.md) | ~~2~~  | ~~Run full `nix flake check` to close the train canonically (treefmt, island-lint, module check, KVM backup VM)~~                                                   | ~~High~~     | ~~M~~    |
+| ~~ ~~ done — retro bullet in CHANGELOG § [2.8.0]: "Typography accessibility + craft" (added by the docs-health v6 sweep)                                | ~~3~~  | ~~CHANGELOG.md entry for the typography train~~                                                                                                                     | ~~High~~     | ~~S~~    |
+| ~~ ~~ → resolved — routed to ROADMAP § Raw ideas (2026-10-02 harvest), Typography extras (f4)                                                           | ~~4~~  | ~~Collapse font-family duplication: `--font-sans`/`--font-mono` tokens in app.css `:root`, island consumes `var()`~~                                                | ~~High~~     | ~~S~~    |
+| ~~ ~~ done — the token pin shipped: TestCSSThemeBlocksCarryTheFullSet (internal/web/assets/tokens_test.go:86)                                           | ~~5~~  | ~~Token-parity test: assert app.css ↔ island/style.css mirrored token blocks stay identical (incl. island-only `--led`, `--key`, `--key-down` documented as such)~~ | ~~High~~     | ~~M~~    |
+| ~~ ~~ done — T23 harness shipped (scripts/ui-capture.py); shot disposition routed to TODO_LIST § Visual harness                                         | ~~6~~  | ~~Screenshot review of this train: light/dark × en/de × 375px; eyeball keypad, bubbles, status pill, antialiasing~~                                                 | ~~High~~     | ~~M~~    |
+| ~~ ~~ done — harvested: ROADMAP § Raw ideas (2026-10-02 harvest) names this report's f-rows 4/8/11/12/14/30/35                                          | ~~7~~  | ~~Harvest this report: (f) Now/Next → TODO_LIST.md, Later → ROADMAP.md (docs-health HARVEST)~~                                                                      | ~~Medium~~   | ~~S~~    |
+| ~~ ~~ → resolved — routed to ROADMAP § Raw ideas (2026-10-02 harvest), Typography extras (f8)                                                           | ~~8~~  | ~~`hyphens: auto` on `.wp-bubble-body` + welcome body (lang now correct); verify German compound overflow~~                                                         | ~~Medium~~   | ~~S~~    |
+| ~~ ~~ done — README.md features table carries an Accessibility row (skip link, live announcements, focus-on-swap)                                       | ~~9~~  | ~~README: short Accessibility note (root scales with browser font setting, lang per session) — zero a11y mentions today~~                                           | ~~Medium~~   | ~~S~~    |
+| ~~ ~~ moot — island stylesheet merged into app.css (2026-12-01); island-tests run standalone via the AGENTS.md § Commands one-liner                     | ~~10~~ | ~~Prove island node:test suite has zero CSS coupling (one command, records the assumption)~~                                                                        | ~~Low~~      | ~~S~~    |
 
 **Next — bounded, noticed during the run:**
 
-| #     | Task | Impact                                                                                                                             | Effort | Category |
-| ----- | ---- | ---------------------------------------------------------------------------------------------------------------------------------- | ------ | -------- |
-| ~~ ~~ | 11   | Contrast sweep at actual sizes (muted on surface-2/3 at 0.72–0.9em) vs WCAG 4.5:1; fix failures                                    | High   | S        |
-| ~~ ~~ | 12   | `#log` 0.72rem readability bump + wrap check (keep English + greppable row contract)                                               | Medium | S        |
-| ~~ ~~ | 13   | tabular-nums audit: voicemail `.len`, fax page counts, settings `dd`, history `.when`                                              | Medium | S        |
-| ~~ ~~ | 14   | Focus-visible normalization: island `input:focus` outline-offset −1px vs 2px elsewhere                                             | Low    | S        |
-| ~~ ~~ | 15   | Report govalid-generate parallel contention upstream to the BuildFlow repo (verify-before-filing gate first: minimal repro)        | Medium | M        |
-| ~~ ~~ | 16   | Investigate the 11:48:22 zero-byte mtime bumps on both CSS files (which process?)                                                  | Medium | S        |
-| ~~ ~~ | 17   | Settle the go.mod `go`-line flipflop (doctor: 8 changes/20 commits; align go-version-auto-configure vs go-mod-update dispositions) | High   | M        |
-| ~~ ~~ | 18   | AGENTS.md diet: 552 → ~≤400 lines; war stories → docs/lessons.md (after the concurrent session's AGENTS edits land)                | Medium | M        |
-| ~~ ~~ | 19   | Update the stale BuildFlow binary (e881e96 → 8dd634e) in the BuildFlow checkout                                                    | Low    | S        |
-| ~~ ~~ | 20   | VACUUM buildflow cache.db (0.81 GB, 54% free) / review state db (0.26 GB)                                                          | Low    | S        |
-| ~~ ~~ | 21   | Triage vulnix "0/5 retries recovered" — fix or gate vulnix to release builds only                                                  | Medium | S        |
-| ~~ ~~ | 22   | `text-wrap: pretty` on `.wp-welcome-body` / `.wp-welcome-hint`                                                                     | Low    | S        |
-| ~~ ~~ | 23   | Dark-mode +50 weight trial on a VF-capable machine; adopt only if visibly better                                                   | Low    | S        |
-| ~~ ~~ | 24   | Keypad `✱` (U+2731) glyph rendering sweep across platforms                                                                         | Low    | S        |
-| ~~ ~~ | 25   | Heading-hierarchy audit of tab partials (welcome uses h2 under an implicit h1-less region)                                         | Low    | S        |
-| ~~ ~~ | 26   | Annotate this report via docs-health ANNOTATE as its items close                                                                   | Low    | S        |
+| #                                                                                                                                                 | Task   | Impact                                                                                                                                 | Effort     | Category |
+| ------------------------------------------------------------------------------------------------------------------------------------------------- | ------ | -------------------------------------------------------------------------------------------------------------------------------------- | ---------- | -------- |
+| ~~ ~~ → resolved — routed to ROADMAP § Raw ideas (2026-10-02 harvest), Typography extras (f11)                                                    | ~~11~~ | ~~Contrast sweep at actual sizes (muted on surface-2/3 at 0.72–0.9em) vs WCAG 4.5:1; fix failures~~                                    | ~~High~~   | ~~S~~    |
+| ~~ ~~ → resolved — routed to ROADMAP § Raw ideas (2026-10-02 harvest), Typography extras (f12)                                                    | ~~12~~ | ~~`#log` 0.72rem readability bump + wrap check (keep English + greppable row contract)~~                                               | ~~Medium~~ | ~~S~~    |
+| ~~ ~~ done — the tabular-nums audit shipped with the T16 sweep (ROADMAP § Raw ideas); tabular-nums sites pinned in app.css today                  | ~~13~~ | ~~tabular-nums audit: voicemail `.len`, fax page counts, settings `dd`, history `.when`~~                                              | ~~Medium~~ | ~~S~~    |
+| ~~ ~~ → resolved — routed to ROADMAP § Raw ideas (2026-10-02 harvest), Typography extras (f14)                                                    | ~~14~~ | ~~Focus-visible normalization: island `input:focus` outline-offset −1px vs 2px elsewhere~~                                             | ~~Low~~    | ~~S~~    |
+| ~~ ~~ moot — full-build gates green since the 2026-10-02 close-out; the parallel-only failure never reproduced, no report filed                   | ~~15~~ | ~~Report govalid-generate parallel contention upstream to the BuildFlow repo (verify-before-filing gate first: minimal repro)~~        | ~~Medium~~ | ~~M~~    |
+| ~~ ~~ decided — the zero-byte mtime toucher is the auto-commit daemon (AGENTS.md § Concurrent sessions)                                           | ~~16~~ | ~~Investigate the 11:48:22 zero-byte mtime bumps on both CSS files (which process?)~~                                                  | ~~Medium~~ | ~~S~~    |
+| ~~ ~~ decided — upstream fleet-tooling scope, out of this repo (routed in docs/status/archived/2026-09-25_05-10_docs-verify-sweep-self-review.md) | ~~17~~ | ~~Settle the go.mod `go`-line flipflop (doctor: 8 changes/20 commits; align go-version-auto-configure vs go-mod-update dispositions)~~ | ~~High~~   | ~~M~~    |
+| ~~ ~~ done — AGENTS.md is 219 lines today (target ≤400); war stories live in docs/lessons.md                                                      | ~~18~~ | ~~AGENTS.md diet: 552 → ~≤400 lines; war stories → docs/lessons.md (after the concurrent session's AGENTS edits land)~~                | ~~Medium~~ | ~~M~~    |
+| ~~ ~~ → resolved — routed to ROADMAP § BuildFlow host-tooling hygiene (rebuild + reinstall the binary row)                                        | ~~19~~ | ~~Update the stale BuildFlow binary (e881e96 → 8dd634e) in the BuildFlow checkout~~                                                    | ~~Low~~    | ~~S~~    |
+| ~~ ~~ done in part — cache VACUUM ran 2026-11-12; the state-DB purge decision rides ROADMAP § BuildFlow host-tooling hygiene                      | ~~20~~ | ~~VACUUM buildflow cache.db (0.81 GB, 54% free) / review state db (0.26 GB)~~                                                          | ~~Low~~    | ~~S~~    |
+| ~~ ~~ done — triaged: vulnix runs scoped over the runtime closure via the .#vulnix triage CLI (nix/packages.nix, fixture-checked)                 | ~~21~~ | ~~Triage vulnix "0/5 retries recovered" — fix or gate vulnix to release builds only~~                                                  | ~~Medium~~ | ~~S~~    |
+| ~~ ~~                                                                                                                                             | 22     | `text-wrap: pretty` on `.wp-welcome-body` / `.wp-welcome-hint`                                                                         | Low        | S        |
+| ~~ ~~                                                                                                                                             | 23     | Dark-mode +50 weight trial on a VF-capable machine; adopt only if visibly better                                                       | Low        | S        |
+| ~~ ~~                                                                                                                                             | 24     | Keypad `✱` (U+2731) glyph rendering sweep across platforms                                                                             | Low        | S        |
+| ~~ ~~ moot — the layout now ships a brand h1 (internal/web/views/layout.templ:159); the welcome h2 is not in an h1-less region                    | ~~25~~ | ~~Heading-hierarchy audit of tab partials (welcome uses h2 under an implicit h1-less region)~~                                         | ~~Low~~    | ~~S~~    |
+| ~~ ~~ done — this ANNOTATE pass (docs-health v11 sweep, 2026-12-04) verdicts every row                                                            | ~~26~~ | ~~Annotate this report via docs-health ANNOTATE as its items close~~                                                                   | ~~Low~~    | ~~S~~    |
 
 **Later — roadmap fuel:**
 
-| #     | Task | Impact                                                                                            | Effort | Category |
-| ----- | ---- | ------------------------------------------------------------------------------------------------- | ------ | -------- |
-| ~~ ~~ | 27   | CSS-level test harness beyond token parity (no px font-size gate, uppercase⇒letter-spacing rule)  | Medium | M        |
-| ~~ ~~ | 28   | Extend stack browser-e2e with a de-language pass (server strings + `html lang`)                   | Medium | M        |
-| ~~ ~~ | 29   | Named type-scale tokens — only when a third stylesheet consumer appears (YAGNI now)               | Low    | M        |
-| ~~ ~~ | 30   | `prefers-contrast: more` adjustments                                                              | Low    | M        |
-| ~~ ~~ | 31   | Self-hosted display font for the brand wordmark only (same-origin is CSP-legal; owner taste call) | Low    | L        |
-| ~~ ~~ | 32   | Print styles for history/fax lists — on request only                                              | Low    | S        |
-| ~~ ~~ | 33   | Cross-font rendering check of the `·` separator in `.wp-signed-in-did`                            | Low    | S        |
-| ~~ ~~ | 34   | Evaluate `font-variant-numeric: slashed-zero` for mono diagnostics                                | Low    | S        |
-| ~~ ~~ | 35   | `#wp-sse-live` light-mode visibility (0.45-opacity muted dot)                                     | Low    | S        |
+| #                                                                                                                                              | Task   | Impact                                                                                                | Effort     | Category |
+| ---------------------------------------------------------------------------------------------------------------------------------------------- | ------ | ----------------------------------------------------------------------------------------------------- | ---------- | -------- |
+| ~~ ~~                                                                                                                                          | 27     | CSS-level test harness beyond token parity (no px font-size gate, uppercase⇒letter-spacing rule)      | Medium     | M        |
+| ~~ ~~ done in part — the local workflow E2E asserts the wp-lang relabel (AGENTS.md, 2026-11-18); the stack-side pass was never adopted         | ~~28~~ | ~~Extend stack browser-e2e with a de-language pass (server strings + `html lang`)~~                   | ~~Medium~~ | ~~M~~    |
+| ~~ ~~ decided — YAGNI per this row; named type-scale tokens landed in app.css anyway (--text-2xs and friends)                                  | ~~29~~ | ~~Named type-scale tokens — only when a third stylesheet consumer appears (YAGNI now)~~               | ~~Low~~    | ~~M~~    |
+| ~~ ~~ → resolved — routed to ROADMAP § Raw ideas (2026-10-02 harvest), Typography extras (f30)                                                 | ~~30~~ | ~~`prefers-contrast: more` adjustments~~                                                              | ~~Low~~    | ~~M~~    |
+| ~~ ~~ decided — system stack only; the no-webfonts CSP ruling stands, premium feel never from a font file (AGENTS.md UI/UX DESTINATION bullet) | ~~31~~ | ~~Self-hosted display font for the brand wordmark only (same-origin is CSP-legal; owner taste call)~~ | ~~Low~~    | ~~L~~    |
+| ~~ ~~ decided — print styles only on request (this row's standing ruling)                                                                      | ~~32~~ | ~~Print styles for history/fax lists — on request only~~                                              | ~~Low~~    | ~~S~~    |
+| ~~ ~~                                                                                                                                          | 33     | Cross-font rendering check of the `·` separator in `.wp-signed-in-did`                                | Low        | S        |
+| ~~ ~~                                                                                                                                          | 34     | Evaluate `font-variant-numeric: slashed-zero` for mono diagnostics                                    | Low        | S        |
+| ~~ ~~ → resolved — routed to ROADMAP § Raw ideas (2026-10-02 harvest), Typography extras (f35)                                                 | ~~35~~ | ~~`#wp-sse-live` light-mode visibility (0.45-opacity muted dot)~~                                     | ~~Low~~    | ~~S~~    |
 
 **Considered and REJECTED during this train (decision record, do not re-litigate without new evidence):**
 
-| #     | Rejected | Why                                      |
-| ----- | -------- | ---------------------------------------- |
-| ~~ ~~ | 36       | Palette/accent churn                     |
-| ~~ ~~ | 37       | Webfonts for body text                   |
-| ~~ ~~ | 38       | Global fluid clamp type scale            |
-| ~~ ~~ | 39       | Sentence-case the status pill            |
-| ~~ ~~ | 40       | Justified text anywhere                  |
-| ~~ ~~ | 41       | More entrance/hover motion               |
-| ~~ ~~ | 42       | Tailwind-ify the panels                  |
-| ~~ ~~ | 43       | Island markup font hooks                 |
-| ~~ ~~ | 44       | `font-size-adjust` fallback tuning       |
-| ~~ ~~ | 45       | `text-wrap: balance` on body text        |
-| ~~ ~~ | 46       | Custom scrollbar styling                 |
-| ~~ ~~ | 47       | Letter-spacing on body text              |
-| ~~ ~~ | 48       | Variable-font optical sizing             |
-| ~~ ~~ | 49       | Hyphens in thread previews               |
-| ~~ ~~ | 50       | Hand-format CSS against prettier's grain |
+| #                                                                                                                                   | Rejected | Why                                          |
+| ----------------------------------------------------------------------------------------------------------------------------------- | -------- | -------------------------------------------- |
+| ~~ ~~ Won't implement — rejected during this train (decision record in this row; re-litigate only with new evidence)                | ~~36~~   | ~~Palette/accent churn~~                     |
+| ~~ ~~ Won't implement — the no-webfonts CSP ruling stands, premium feel never from a font file (AGENTS.md UI/UX DESTINATION bullet) | ~~37~~   | ~~Webfonts for body text~~                   |
+| ~~ ~~ Won't implement — rejected during this train (decision record in this row; re-litigate only with new evidence)                | ~~38~~   | ~~Global fluid clamp type scale~~            |
+| ~~ ~~ Won't implement — rejected during this train (decision record in this row; re-litigate only with new evidence)                | ~~39~~   | ~~Sentence-case the status pill~~            |
+| ~~ ~~ Won't implement — rejected during this train (decision record in this row; re-litigate only with new evidence)                | ~~40~~   | ~~Justified text anywhere~~                  |
+| ~~ ~~ Won't implement — rejected during this train (decision record in this row; re-litigate only with new evidence)                | ~~41~~   | ~~More entrance/hover motion~~               |
+| ~~ ~~ Won't implement — rejected during this train (decision record in this row; re-litigate only with new evidence)                | ~~42~~   | ~~Tailwind-ify the panels~~                  |
+| ~~ ~~ Won't implement — rejected during this train (decision record in this row; re-litigate only with new evidence)                | ~~43~~   | ~~Island markup font hooks~~                 |
+| ~~ ~~ Won't implement — rejected during this train (decision record in this row; re-litigate only with new evidence)                | ~~44~~   | ~~`font-size-adjust` fallback tuning~~       |
+| ~~ ~~ Won't implement — rejected during this train (decision record in this row; re-litigate only with new evidence)                | ~~45~~   | ~~`text-wrap: balance` on body text~~        |
+| ~~ ~~ Won't implement — rejected during this train (decision record in this row; re-litigate only with new evidence)                | ~~46~~   | ~~Custom scrollbar styling~~                 |
+| ~~ ~~ Won't implement — rejected during this train (decision record in this row; re-litigate only with new evidence)                | ~~47~~   | ~~Letter-spacing on body text~~              |
+| ~~ ~~ Won't implement — rejected during this train (decision record in this row; re-litigate only with new evidence)                | ~~48~~   | ~~Variable-font optical sizing~~             |
+| ~~ ~~ Won't implement — rejected during this train (decision record in this row; re-litigate only with new evidence)                | ~~49~~   | ~~Hyphens in thread previews~~               |
+| ~~ ~~ Won't implement — rejected during this train (decision record in this row; re-litigate only with new evidence)                | ~~50~~   | ~~Hand-format CSS against prettier's grain~~ |
 
 ## g) Three questions I cannot answer myself
 

@@ -15,11 +15,11 @@ front matter does not carry their history (one home per fact, per the rule above
 
 ## Open tasks
 
-### 2026-12-03 fix-all-errors residue (status: docs/status/2026-12-03_17-45_fix-all-errors-red-main-healed-to-one-red-job-status.md)
+### 2026-12-03 fix-all-errors residue (status: docs/status/archived/2026-12-03_17-45_fix-all-errors-red-main-healed-to-one-red-job-status.md)
 
 - [ ] **File the BuildFlow nix-hash-fix placeholder-hash defect upstream**: `1cda9405` wrote `sha256-AAAA…` into `nix/packages.nix`, its repair pasted a foreign hash.
-- [ ] **Find the formatter that re-indents `docs/contracts/**`** (11 files; dprint excludes the dir) and pin or exclude it.
-- [ ] **Owner: go-appkit re-rule** once a tag contains `7adc8f3` (asks #59/#60/#61 closed 2026-11-29, untagged).
+- [ ] **Find the formatter that re-indents `docs/contracts/**`** (13 files; dprint excludes the dir) and pin or exclude it.
+- [ ] **Owner: go-appkit re-rule** once a tag contains `7adc8f3` (asks #59/#60/#61 closed 2026-11-29, untagged). Gate met: tag cqrs/v0.11.0 contains `7adc8f3` (checked 2026-12-04) — the re-rule is due; the ruling itself is not recorded.
 
 ### 2026-12-02 samber/do + health review harvest (review: docs/architecture-understanding/2026-12-02_17-50_samber-do-health-architecture.md; plan: docs/planning/2026-12-02_20-10_SUPERB-samber-do-health-honest-probes-pareto-plan.md)
 
@@ -30,7 +30,7 @@ front matter does not carry their history (one home per fact, per the rule above
 - ~~**P1 CRM probe cadence + recorder (plan T07, T08)**: the dashboard probes the CRM three times per second today; success memo 10 s and one row; DI audit plugin as go-health recorder.~~ → done 2026-12-03 — `ffe10c80` (10 s success memo, one probe row; live: 1 CRM hit over 12 s with the dashboard on) and `e6e04fae` (`TestHealthRecorderIsTheAuditPlugin`); cost: a revoked token surfaces within 10 s
 - [ ] **P2 cross-repo + upstream (plan T12, T13)**: the stack's nginx serves the probes publicly — `limit_req` + 503-body scrub or a loopback fence (owner call); go-cqrs-lite ask draft: backlog-aware projection staleness. The ask is DRAFTED (docs/drafts/cqrs-lite-asks/2026-12-03_backlog-aware-projection-staleness.md); filing it is the owner's. Stack runbook sync rides the same edit: a FAILED projection worker now holds `/healthz` at 503 naming the worker, so `telephony-health` pages on it.
 - [ ] **Owner: the 10 s CRM success-memo window**: accept or shorten (self-review §f 13).
-- [ ] **T09 gap**: close a built flight recorder in the failed-build defer, or write the site ruling (self-review §f 16).
+- ~~**T09 gap**: close a built flight recorder in the failed-build defer, or write the site ruling (self-review §f 16).~~ → done 2026-12-03 — `TestNewFailureReleasesTheFlightRecorder` (`internal/app/failed_build_test.go:135`) pins the failed-build defer releasing the built flight recorder
 
 ### 2026-12-03 number-first lines residue (status: docs/status/2026-12-03_06-50_number-first-lines-landed-ci-green-status.md)
 
@@ -43,7 +43,7 @@ front matter does not carry their history (one home per fact, per the rule above
 
 - [ ] **T17 derived catalog**: owner rules whether `systemcatalog.DeriveInto` renders a second, internal EventCatalog export; until then one derived catalog ships.
 - [ ] **OTLP exporter**: owner rules the `otel/otlp` module + `observability.otel.endpoint` config key; stdout tracing is the only wired mode.
-- [ ] **T22 authz route-posture suite**: `authztest.Suite` needs a route-posture registry first; pair with the `DispatchGate` audit-only row.
+- [ ] **T22 authz route-posture suite**: `authztest.Suite` needs a route-posture registry first; pair with the `DispatchGate` audit-only row. Re-check 2026-12-04: both prereqs landed in cqrs-htmx (`route_posture.go` `RoutePosture` + `Bundle.RoutePostures()`, CHANGELOG 2026-11-03; `NewDispatchGate` + `authztest.CommandSuite`, CHANGELOG 2026-11-06 / ADR 0063) and webphone uses neither — remaining work is wiring the suite into the seam suites.
 - **Owner-stream reload cost per command** (status §f next-25 root cause, measured 2026-12-02): the call-notes aggregate declares no snapshot, so every `note.save` reloads and JSON-decodes the WHOLE owner stream before deciding — 2 000 dispatches took 94 s plain and over 10 min under `-race`; check transcripts and dial windows for the same shape; fix is a snapshot strategy (T24) — ~~call-notes half~~ done 2026-12-03: `notesSnapshotStrategy` (boundedSnapshotStrategy, shared with threads), pinned by `TestNoteStreamSnapshotsBoundTheFold`; the call-note snapshot train (T24 S3) is closed for notes. Remaining: check transcripts and dial windows for the same shape.
 
 ### 2026-12-01 cqrs-lint owner-policy alignment (status report docs/status/2026-12-01_16-57_scoped-cqrs-lint-triage.md; rulings in `.cqrs-lint.json` + `.buildflow.yml`)
@@ -51,18 +51,18 @@ front matter does not carry their history (one home per fact, per the rule above
 - [ ] **Owner ruling on the locked four: F003 OTel, F004 Prometheus, F007 dispatcher idempotency, F005 upcasters** (ADR-0170): adopt each, or record a `policy.owner-waivers` row naming the accepted fallback; the config deliberately carries none. Effort M.
 - [ ] **Declare every event schema, then derive the catalog** (ADR-0170 "schema declarations everywhere"): `DomainConfig.Schema` / `system.SchemaEvent` per event type; `systemcatalog` derivation replaces the hand-built `webphone catalog` list. Effort M.
 - [ ] **Event signing + payload encryption** (scorecard RECOMMENDATIONS; owner policy: no deployment is exempt): `signing/` on journal write and read, `encryption/` payload AEAD keyed from a provisioned secret file (NixOS `LoadCredential` lane). Effort L.
-- [ ] **Durable at-least-once dispatch + command lifecycle** (`queue/`, `commandlifecycle/`, `middleware.CommandIdempotency`): gated on `system.New` composing them upstream; re-check at each go-cqrs-lite bump. Effort L.
+- [ ] **Durable at-least-once dispatch + command lifecycle** (the queue/ and commandlifecycle/ modules, `middleware.CommandIdempotency`): gated on `system.New` composing them upstream; re-check at each go-cqrs-lite bump. Re-check 2026-12-04: go-cqrs-lite's system/v4 `WithCommandLifecycle` now composes the commandlifecycle/v4 module (webphone touches it only in `internal/app/lifecycle_spike_test.go`), the queue module is still not composed there, and webphone already wires `middleware.CommandIdempotency` (`internal/app/dispatchresilience.go:97`, pinned by `TestCommandIdempotencySurvivesRestart`). Effort L.
 - [ ] **`systemscenario` for the seam suites**: Given/When/Then over the same DomainConfig/DeploymentConfig the binary boots (ADR-0153). Effort M.
 - [ ] **Stale-suppression gate in BuildFlow's embedded cqrs-lint path** (repo: BuildFlow): the toolspec takes no flags, so `--fail-on-stale-suppressions` runs only standalone. Effort S.
 - [ ] **Rule-by-count pin instead of a prose sum** (repo: BuildFlow): EXPECTED SCOPED COUNTS is a comment; a constant sum hid the F031 directive loss. Effort S.
 
 ### 2026-11-24 architecture review #7 harvest (docs/architecture-understanding/2026-11-24_22-51_architecture-review.html)
 
-- [ ] **Server pin full: decide the third raise** (F6): `internal/server` measures 5300/5300 at HEAD `c592dd22`; ledger 5200 → 5250 → 5300, four raises, zero lowers. Owner ruling first: carve `internal/server/contracts` (apidocs + wirecontracts + wirefixtures, 742 LOC, zero references into the hub, one in) as a fifth surface carve, or ride with the runway note naming the seam. Effort M.
+- [ ] **Server pin full: decide the third raise** (F6): `internal/server` measures 5300/5300 at HEAD `c592dd22`; ledger 5200 → 5250 → 5300, four raises, zero lowers. The snapshot is stale: the ledger went 5330 (2026-12-02) → 5380 (2026-12-02) → 5390 (2026-12-04, measured 5389); `internal/arch/depthbudget_test.go` is the live ledger. Owner ruling first: carve a `contracts` package under `internal/server` (apidocs + wirecontracts + wirefixtures, 742 LOC, zero references into the hub, one in) as a fifth surface carve, or ride with the runway note naming the seam. Effort M.
 - [ ] **Depth ratchet: first click down + the platform pin** (F6): lower `store` 1900 → 650 (measured 595); promote `server/platform` (1434) to the named pin the runway note ruled. Effort S.
 - [ ] **Client-side depth pins** (F7): measurement-only pins in the `templBudgetPins` shape for island/app (6955 non-blank), shell.js (3328), app.css (3860; ~5040 since the island rules merged in 2026-12-01, `island/style.css` deleted). No split; the shell.js split stays DECLINED. Effort S.
 - [ ] **Readiness-only DB rule: close the violation and pin it** (F8): `platform/metrics.go` reads `store.CountSessions` through `platform.Deps.DB`; move the count behind `session.Store`, drop `DB` from platform.Deps, add the arch pin. `auth:` convention applies. Effort S.
-- [ ] **One home for the journal boot recipe** (F9): ~~six `system.DeploymentConfig` literals (app + five cqrs helpers) → one helper~~ → done 2026-12-02 — `cqrs.SQLiteDeployment(dsn)` is the only literal (the domain-list test neighbors); one full domain list consumed by `app.NewCqrs` (11 decls) and `cqrs.NewCoreSystem` (10); two CLI one-shots compose through app-owned builders. Effort S to M. Leverage-train note: the two lists stay apart on purpose (`FullDomain` has Enroll, the test helper `NewCoreSystem` cannot boot it).
+- ~~**One home for the journal boot recipe** (F9): six `system.DeploymentConfig` literals (app + five cqrs helpers) → one helper; one full domain list consumed by `app.NewCqrs` (11 decls) and `cqrs.NewCoreSystem` (10); two CLI one-shots compose through app-owned builders; the two lists stay apart on purpose (`FullDomain` has Enroll, the test helper `NewCoreSystem` cannot boot it).~~ → done 2026-12-02 — `cqrs.SQLiteDeployment(dsn)` is the only `system.DeploymentConfig` literal (`internal/cqrs/domain.go:94`; the domain-list test neighbors)
 - [ ] **Name the journal kernel** (F11): move the eight shared helpers out of aggregate files (`dispatchOwnerCommand` in dialwindows.go, `humanScaleVolume` in threadsviews.go) and `NewCoreSystem` into one file; in-package motion. Effort S.
 - [ ] **Test-drain row precedent is half right** (F10): `server/auth` has 0 test files; the carves that moved tests are api (5), hooks (7) and platform (5). Reword the standing-policy row; the next carve carries its tests. Effort S.
 - [ ] **Refresh the architecture D2 pair again** (archreview-status §f 29): the `2026-11-19_07-41` pair predates two edges (147 → 149 at `c592dd22`); new dated files, old generations stay. Effort S.
@@ -82,19 +82,19 @@ front matter does not carry their history (one home per fact, per the rule above
 
 - ~~**Vulnerability id fix** (00-52 §f 2; plan T07): `GO-2026-97054` is wrong — the source says `GO-2026-6859` / `CVE-2026-97054` (`httputil/CHANGELOG.md:12`); fix `AGENTS.md:12`, `docs/review/libs/index.html:1023` and `:1082`.~~ → done 2026-11-24 — AGENTS:12 landed with the living-doc batch (`586ff894`), both index.html sites with the T07 index reconciliation (`9546b9e5`: vuln id corrected ×2, plus the go-health→go-error-family RegisterStdlibDefaults move, the 14-limit/14-Query Strengths counts, the metaengine/v4/cap.go path, the templ FULLY-RULED + etag v0.6.2 card updates); `rg GO-2026-97054` now matches only historical task text (the plan + the 00-52 report).
 - ~~**`scripts/ci-verdict.sh` pages past the watch lane** (00-52 §f 3; T04): the `head_sha` query reads one page; the 15-minute `watch` lane pushed the CI run off it, so the red tip `10327ed8` answered "no CI-WORKFLOW run" for 31 h.~~ → done 2026-11-24 (`362956ab`): both query sites paginate until `total_count` is covered; PAGE_CAP 20 answers greppable `PAGE-CAP-EXCEEDED` rc 3; self-test 11/11 (page-2 fixtures proven failing pre-fix); live rc verified `10327ed8`→2 RED, `94157138`→0.
-- [ ] **Fleet-libs index reconciliation** (00-52 §f 4–6; T07): the appendix block (stale date label; dead `metaengine/cap.go` path), Strengths ("8 keyed rate limiters", "11 Query declarations"), Findings cards 3/4/5, and the go-health row's misplaced `RegisterStdlibDefaults`.
+- ~~**Fleet-libs index reconciliation** (00-52 §f 4–6; T07): the appendix block (stale date label; dead metaengine/cap.go path), Strengths ("8 keyed rate limiters", "11 Query declarations"), Findings cards 3/4/5, and the go-health row's misplaced `RegisterStdlibDefaults`.~~ → duplicate — the Vulnerability id fix row above: the same T07 reconciliation landed in `9546b9e5` (index.html now reads 14 keyed rate limiters / 14 Query declarations; no metaengine/cap.go or `RegisterStdlibDefaults` left)
 - [ ] **Read-through of the 22 subagent-written report bodies** (00-52 §f 9, 22, 29; T11, T12): prose claims, score inputs, the dprint reflow, one provenance header line each.
 - ~~[ ] **Dependency train** (00-52 §f 10; T08): cqrs-htmx root v4.19.0, usermgmt v4.21.0, loginpage v4.19.0, identity-model v4.18.0, plus one zero-API floor bump named in the plan; bump-preflight, tidy, vendorHash in ONE command, `auth:` commit, CI watch.~~
   → done 2026-11-27 — landed b95db765 (CI GREEN, `auth:` prefix per convention): all four family tags + templ v0.3.1118 + templ-components v1.27.2 (the accent-* remap mirrored into both artifacts) + datastar indirect; vendorHash re-pinned via the goModules rebuild; full suite + session suite + buildflow + flake eval green; the gate's crypto/sha1 arrival is handled by a reasoned library-policy skip (coturn TURN REST protocol), upstream ask filed as library-policy#80; the config.js android-key fixture (wire fixture b) landed with the train.
-- [ ] **Go 1.27.4 toolchain roll — gated on nixpkgs** (00-52 §f 11; T27): GO-2026-6859 (a net/http `MaxBytesReader` crash); `nix eval nixpkgs#go_1_27.version` read 1.27.3 on 2026-11-24; watch row in `docs/watches/2026-11-08_standing-watch-calendar.md`.
+- [ ] **Go 1.27.4 toolchain roll — gated on nixpkgs** (00-52 §f 11; T27): GO-2026-6859 (a net/http `MaxBytesReader` crash); `nix eval nixpkgs#go_1_27.version` read 1.27.3 on 2026-11-24 and 1.27.4 on 2026-12-04 (gate met), while `go.mod:3` still says `go 1.27.3` — the roll can proceed; watch row in `docs/watches/2026-11-08_standing-watch-calendar.md`.
 - ~~**`scripts/fleet-tags.sh`: heading without `v` + swept and skipped counts + re-sweep** (00-52 §f 13, 25; T09): the `v`-prefixed-heading regex skipped 20 of 24 fleet repos on 2026-11-22.~~ → done 2026-11-24 (`78a10215`): no-v CHANGELOG headings accepted, `vendor/` excluded, sweeps end with the tally line (`swept 24/24 repos (53 CHANGELOGs checked, 0 skipped)`); self-test 6/6; re-sweep: ZERO missing tags fleet-wide (the one UNTAGGED finding is go-cqrs-lite root v4.14.1, a release-train heading artifact — tag exists as `cmd/cqrs-lint/v4.14.1`).
 - ~~**`scripts/citation-sweep.py` + cite hygiene** (00-52 §f 14, 16–18; T10): the stale cite `templ-components.md:19`, four ambiguous cites, the library-side cites; baseline 168 resolvable, 160 in range.~~ → done 2026-11-24 (`e81781fb`): the ported sweep + an advisory tail in `scripts/audit-verify.sh`; 16 bad cites → `182 cite(s): OK 182`; rot fixed: five `blob.Save` call sites (fifth `internal/fax/service.go:222`), `.wp-error` pins server_test.go 391→422, messages_test 206→208, textagent 251→173; self-test 9 sabotage-proven.
-- [ ] **`scripts/audit-verify.sh` in the watch lane + tip-unchanged skip** (00-52 §f 15, 37; T05): a rotted verify line is caught the day it breaks.
+- ~~**`scripts/audit-verify.sh` in the watch lane + tip-unchanged skip** (00-52 §f 15, 37; T05): a rotted verify line is caught the day it breaks.~~ → done 2026-12-03 — `scripts/audit-red-watch.sh` replays `scripts/audit-verify.sh` in the watch lane (`.github/workflows/watch.yml:52`) with the tip-unchanged skip (`SKIP same-tip-verified`); last touched `42dca561`
 - [ ] **Fleet-libs index polish** (00-52 §f 19–21, 30, 31; T13): one-line verdict cells, a real pin/latest pair on the go-cqrs-lite row, summary split, a trace stylesheet, `index-render.jpg` with all 25 rows, a vision-model check.
-- [ ] **Evaluate `RegisterStdlibDefaults`** (00-52 §f 24; T14): zero call sites beside 9 `RegisterClassifications` prod sites — adopt or write the decline in `docs/review/libs/go-error-family.md` row 6.
-- [ ] **Lessons batch** (00-52 §f 23, 36; T15): `docs/lessons.md` for the awk-mangle tag query, the fleet-tags heading hole, the ci-verdict page-one blind spot, relayed identifiers, the clone-not-worktree rehearsal.
+- ~~**Evaluate `RegisterStdlibDefaults`** (00-52 §f 24; T14): zero call sites beside 9 `RegisterClassifications` prod sites — adopt or write the decline in `docs/review/libs/go-error-family.md` row 6.~~ → decided 2026-11-27 (pareto T14) — the decline is written: row 6 of `docs/review/libs/go-error-family.md` ("RULED 2026-11-27 (pareto T14): `RegisterStdlibDefaults` stays UNREGISTERED by decline"); 0 call sites in `internal` + `cmd`
+- [ ] **Lessons batch** (00-52 §f 23, 36; T15): `docs/lessons.md` for ~~the awk-mangle tag query, the fleet-tags heading hole, the ci-verdict page-one blind spot, relay identifiers~~ → done 2026-11-27 (4 of 5; `docs/lessons.md` § Fleet-audit tooling blind spots); the clone-not-worktree rehearsal (the fifth) is still missing.
 - [ ] **Library-deep-dive fleet runbook** (00-52 §f 27; T15) (repo: SKILLS): relay means re-derive; a narrative commit per group; the vision `model` override; ratchet headroom.
-- [ ] **go-sse `[0.7.0]` heading** (00-52 §f 35; T27) (repo: go-sse): the release's notes sit under Unreleased (`docs/review/libs/go-sse.md`).
+- ~~**go-sse `[0.7.0]` heading** (00-52 §f 35; T27) (repo: go-sse): the release's notes sit under Unreleased (`docs/review/libs/go-sse.md`).~~ → done in go-sse — its `CHANGELOG.md:40` reads `## [0.7.0] - 2026-11-04`, tag `v0.7.0` exists; the bump landed 2026-11-05 (`docs/review/libs/go-sse.md`, `go.mod` pins v0.7.0)
 - [ ] **Owner: four scope calls** (00-52 §f 26, 28, 32, 38; T01): the `idemtest` companion-rule exemption; submodule-exhaustive scoring for the `**` families; an on-disk AuditLog read projection; a separate `httputil-endpoints.md` or not.
 
 ### 2026-11-24 report-harvest batch (from the 2026-11-22 14-09, 15-59 and 17-39 status reports' §f; ledger in the 2026-11-24_01-24 pareto plan §6)
@@ -104,7 +104,7 @@ front matter does not carry their history (one home per fact, per the rule above
 - [ ] **go-structure-linter #13** (14-09 §f; T27) (repo: go-structure-linter): skip `*_test.go` in `isTestDataFile`.
 - [ ] **docs-health `annotate.go`: per-cell table strikes** (14-09 §f) (repo: SKILLS): a 120-minute change to the skill; rides the next docs-health visit.
 - [ ] **Red-main watcher: fourth missed red window** (14-09 §f; T05) (repo: projects-management-automation): 2026-11-22 17:12Z → 2026-11-24 01:04Z, `10327ed8`, format rc=20; interim: `gh run list --workflow ci.yml`.
-- [ ] **Owner: Android v0.2.3 release decision** (14-09 §f; T01) (repo: webphone-android): the `lines[]` train rides it.
+- ~~**Owner: Android v0.2.3 release decision** (14-09 §f; T01) (repo: webphone-android): the `lines[]` train rides it.~~ → done in webphone-android — tags `v0.2.3`, `v0.2.4` and `v0.2.5` exist (`git tag -l --sort=-creatordate`, checked 2026-12-04); the release decision is made
 - [ ] **Full `BUILDFLOW_NO_RESULT_CACHE=1 buildflow` run** (15-59 §f 2): certify the 2026-11-22 train; settle the 220-item baseline question; gated on a quiet host window.
 - [ ] **cqrs-lint P012 upstream ask** (15-59 §f 6; T27): the WAL suggestion is unsatisfiable on a query_only DSN; verify-then-file.
 - [ ] **`docs/lessons.md`: the `go test -overlay` negative-proof pattern** (15-59 §f 9; T15).
@@ -150,7 +150,10 @@ front matter does not carry their history (one home per fact, per the rule above
 - [ ] **owner handover + post-deploy probes** (07-44 report §f 12-15): switch command
       + paste-backs (unit states, /version=v2.15.0, rail screenshot), rollback ladder
       in the handover, post-switch ui-track vs the pre-rail captures, verify-live
-      arms, CHANGELOG deploy ledger + FEATURES closure stamp, webphone-smoke --base.
+      arms; ~~CHANGELOG deploy ledger + FEATURES closure stamp, webphone-smoke --base~~
+      → done 2026-11-22 — `CHANGELOG.md` "Deployed 2026-11-22 14:37:11Z — live on
+      pbx.artmann.tech", `FEATURES.md` "Re-verified against" closure stamp,, and
+      `scripts/webphone-smoke.py` documents `--base`.
 - [ ] **owner calls: mobile bottom bar + T2-vs-T3** (07-44 report §f 16-17): all-8
       slots vs 5+More; per-page layouts vs presence workspace ordering — both
       retracted-fabrication questions, genuinely open.
@@ -415,8 +418,12 @@ depth-budget NAMED-pin packages), reproduced on the pre-train tree
 b09f70c5 — the §D10 posture call (split-on-sight vs raise-cap vs
 warn-only) is what decides whether the full `buildflow` findings_gate
 can ever go green; the CLI gate (not the tool step, which exits 0 with
-findings) is the thing that fails the run. This section holds the
-report's still-open §f rows.
+findings) is the thing that fails the run. SUPERSEDED 2026-11-21:
+§D10 landed (`max_file_size: 1500` in `.buildflow.yml`); the owner
+ratify is tracked at the §G6 row ("BuildFlow file-size-check
+disposition" below), and the 2026-11-14 counts are historical (32
+non-test Go files over 350 lines on 2026-12-05; config.go 1198). This
+section holds the report's still-open §f rows.
 
 - [x] **Raceprobe fix decision** (#249, High): ~~await-poll vs
       product-semantics ruling (owner question §g3 of the 22-50
@@ -448,10 +455,13 @@ report's still-open §f rows.
   (MOVES/RENAMES regen + the `-update` command + the asr-split
   proof + the same-push reading for two live sessions); nothing
   left to add.
-- §D10 (split-on-sight vs raise-cap vs warn-only) stays with its
+- ~~§D10 (split-on-sight vs raise-cap vs warn-only) stays with its
   existing 2026-11-08 pack above — no duplicate row. The corpus cadence
   drain beyond the one CI-greening archive stays with the T24
-  release-tails train.
+  release-tails train.~~ → decided 2026-11-21: §D10 landed
+  (`max_file_size: 1500`, `.buildflow.yml`); the owner ratify lives in
+  the §G6 row below. Corpus cadence drain → duplicate — the "18-08
+  report drain train" row (T06 re-home 2026-11-24).
 
 ### 2026-11-02 cue-assessment residue (harvested 2026-11-13 — the report's own §f-5 ask)
 
@@ -489,8 +499,9 @@ now names itself via the toast (silence = fixed; text = live trigger named).
   toast text is the live trigger's name).~~ → done 2026-11-22 — `git merge-base --is-ancestor fc352e66 75913f1a` true (the voicemail fixes ride the deployed v2.15.0; verify-live 97/0/10/12 incl. the vm-audio arm). RESIDUAL: the human click-play verdict stays unrecorded → T24.7's owner capture window.
 - [ ] **Host-side diagnostics** (needs deployment access):
       `journalctl -u telephony-operator | grep -E "send_file|audio not found"`
-      + `systemctl status telephony-fs-state-acl` — the runbook's audio-404
-      class (`docs/ops-runbook.md` § audio).
+      + `systemctl status telephony-fs-state-acl` — the stack runbook's
+      audio-404 class (`nix-international-telephony` `docs/ops-runbook.md`
+      § Operator window and phone API).
 - ~~**Stack coverage arms**: browser E2E voicemail playback (zero
   voicemail surface in `tests/browser-e2e.py` today);
   `verify-live.sh` authenticated audio fetch; `operator.nix` pin for
@@ -928,7 +939,9 @@ What remains, each with its ONE home:
 7. ~~**Findings-gate posture** — `buildflow` cannot exit 0 while 50 pre-existing tier-3 findings stand, which trains readers to ignore its exit code (the retired-baseline failure mode one layer up). Decide: elevate and fix, or a sanctioned, visible baseline.~~ → decided — the SANCTIONED-VISIBLE-BASELINE posture stands: `.buildflow.yml` pins `baseline: .buildflow-baseline.json` (re-established `ba6e189`, counts re-pinned 2026-11-22; the §D10 `max_file_size` ruling landed 2026-11-21); tiers 1+2 stay exit-0 enforced, tier 3 stays owner-only (ratify arm = the file-size residue row).
 8. **Re-run the hub fan-out benchmark on a quiet host** — the 2026-11-06 attempt was
    inconclusive (load ~22 on 32 cores; spreads ~2×). Its trigger (cqrs-htmx v4.16.0 +
-   go-sse v0.7.0) has been fired for two trains.
+   go-sse v0.7.0) has been fired for two trains — go.mod now pins cqrs-htmx at
+   v4.18.0–v4.21.0 across modules (go-sse still v0.7.0), so it is more overdue
+   than first written.
 9. [x] **Store test train — DONE 2026-11-07 (P1-1)**: `internal/store` reads
        **82.4%** (was 64.8%, and 75.3% on 2026-09-20). The gain came from the block
        nobody had pinned at all — the transitional reads of the retired SQL tables
@@ -983,8 +996,10 @@ without §f should be a finding, not a green.~~ → SHIPPED — the wrapper's `s
 repo, Artmann-Technologies): `audit_max` shifts with living-doc growth because
 "generic" is a document-frequency threshold (observed 330 → 331 from one
 CHANGELOG paragraph, then 354 → 360 in one session); **LOCAL CALIBRATION
-2026-11-07 (P1-4 tail)**: `generic_df` is now 16 in `.docs-gates.json`
-(**the rule: a token on more than ~0.5 % of the living corpus's lines is too
+2026-11-07 (P1-4 tail)**: `generic_df` was pinned 16 in `.docs-gates.json`
+(22 → 27 since, per `git log -G generic_df -- .docs-gates.json`; AGENTS.md:59
+carries the current value and the re-derive-per-sweep rule;
+the rule for the pin: a token on more than ~0.5 % of the living corpus's lines is too
 common to prove a harvest**, so it is re-derived from the line count each
 sweep) instead of the upstream default 8, which alone dropped the residue
 360 → 71 — the sweep of values (8→360, 12→181, 16→101, 20→76, 22→71, 30→40)
@@ -1017,11 +1032,16 @@ should hard-error the same way;
 (c) "live reports" has three disagreeing counters (INDEX regen count, raw
 ls count, cadence gate count read 76/75/70 in one moment) — derive one
 from the other or name the differences;
-(d) the documented `<!-- fresh:skip -->` exemption does NOT actually exempt
+(d) ~~the documented `<!-- fresh:skip -->` exemption does NOT actually exempt
 an item (tried directly above the item and above the §f heading; the gate
 still reported 2 unharvested). What DID work was a distinctive token in the
 item text (`go-health-dashboard`) — so the marker is either undocumented in
-its real placement or broken; verify upstream and fix the doc or the code.
+its real placement or broken; verify upstream and fix the doc or the code.~~
+→ resolved — docs-gates (upstream repo, not a webphone commit) made its
+SkipMarker const a prefix (docs-gates internal/docsfreshness/check.go), so both the bare
+`<!-- fresh:skip -->` and the documented `<!-- fresh:skip: reason -->`
+(docs-gates README, annotate section) exempt an item; its run_test.go in the
+same package pins the suffixed form.
 
 ### 2026-11-05 hygiene train (assistant sweep — tests + docs + repo hygiene)
 
@@ -1139,34 +1159,34 @@ Every NO-GO/declined/keep-as-is ruling carries a written trigger in its report
 sweep answers "is any trigger fired?" in one read; re-litigate a ruling ONLY when its
 trigger fires, never on a schedule.
 
-| Fires when                                                                                                          | Library                | Then                                                                                                                   |
-| ------------------------------------------------------------------------------------------------------------------- | ---------------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| metaengine grows NESTED group addressing (a per-call floor inside a per-owner group)                                | go-cqrs-lite           | `trimCall` is the last hand loop; delete it for the declarative cap                                                    |
-| usermgmt major bump, or a second identity consumer                                                                  | cqrs-htmx              | re-run the family audit (adminui re-check)                                                                             |
-| `internal/domain` gains a second Go consumer                                                                        | go-branded-id          | ratified modularization trigger — brands need their own module                                                         |
-| A client-facing `Idempotency-Key` contract appears on a public API                                                  | go-idempotency         | re-run the adoption ruling (metaengine DedupStore vs the SDK)                                                          |
-| A self-managed versioned blob format or event signing requirement                                                   | go-codec               | `DeterministicCodec` is the entry point                                                                                |
-| A drop-folder/intake feature, or live-config-reload demand                                                          | go-filewatcher         | re-run the NO-GO ruling                                                                                                |
-| A `Type=notify` conversion, or a unix-socket machine surface                                                        | go-daemon, go-appkit   | re-run both rulings together                                                                                           |
-| An appkit tag beyond v0.12.0 ships a new battery/module (httpx B6/B8, preset legs, W4 worker/polite)                | go-appkit              | sweep the module table in docs/review/libs/go-appkit.md — the 2026-11-12 re-review proved the inventory drifts in days |
-| A wedge incident the request-triggered trace snapshots miss (loop failure with no traced request)                   | go-appkit              | adopt `flightrecorderhealth` (the module-level candidate row above)                                                    |
-| A CLI subcommand outputs structured data                                                                            | go-output              | adopt the renderer                                                                                                     |
-| A non-systemd target, credential-compliance rule, mutable secrets                                                   | go-credentials-store   | re-run the NO-GO ruling                                                                                                |
-| A new file-persisting feature (export, backup, rotation)                                                            | go-atomic-write        | ride `WriteWithPerm`/`WriteIfChanged`                                                                                  |
-| A latency investigation the histogram aggregates cannot localize                                                    | httputil/server_timing | instrument 2–3 named spans behind the same env gate                                                                    |
-| User-visible missed-update reports on flaky mobile links                                                            | go-sse                 | ssetest-pinned Last-Event-ID replay                                                                                    |
-| A second retry-shaped loop (e.g. ASR uploads)                                                                       | go-retry               | `retry.Do` is the natural home                                                                                         |
-| A dashboard deployment without the Caddy front                                                                      | go-health-dashboard    | re-decide the fence (see the 2026-11-04 fence memo)                                                                    |
-| A read model crossing ~10k rows/owner, or a second engine                                                           | go-cqrs-lite           | keyset pagination / failover audit                                                                                     |
-| A second readiness consumer or multi-instance deployment                                                            | go-health              | re-run the probe-topology ruling                                                                                       |
-| A templ-components release with a new status/toast component; the subtitle/✓-chip taste rulings                     | templ-components       | owner-taste re-litigation, not adoption gaps                                                                           |
-| The dashboard library swaps its embedded SDK version                                                                | go-datastar            | re-verify the /health CSP scope                                                                                        |
-| A product surface wants server-pushed reactive state (live Reports-shaped, not fragment morphs)                     | go-datastar            | re-run the client-side NO-GO (2026-11-07 deep-dive, posture 78/100)                                                    |
-| The library ships a parse-with-rules hook or a new linter rule                                                      | go-branded-id          | migrate the invariant INTO the seam / adopt the rule                                                                   |
-| A second binary in this repo, or an interactive operator CLI beyond the three ritual one-shots                      | cmdguard               | re-run as an adoption audit (docs/review/libs/cmdguard.md, 2026-11-11)                                                 |
-| `usermgmt`/`auditlog` ships an on-disk AuditLog projection                                                          | cqrs-htmx              | wire it as the auth-audit read surface; the bounded-ring trigger fired 2026-11-22 and stays declined                   |
-| The dashboard library tags its native OIDC login (`WithOIDC`, in its `[Unreleased]` on 2026-11-22)                  | go-health-dashboard    | evaluate it as the first in-process alternative to the Caddy fence (the 2026-11-04 proxy-blind decision)               |
-| go-cqrs-lite cuts the core/v5 train (its `[Unreleased]` carries the pre-tag finalization and the `--to-v5` codemod) | go-cqrs-lite           | repeat the family audit against the codemod output across all 11 direct pins                                           |
+| Fires when                                                                                                          | Library                | Then                                                                                                                                                                                          |
+| ------------------------------------------------------------------------------------------------------------------- | ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| metaengine grows NESTED group addressing (a per-call floor inside a per-owner group)                                | go-cqrs-lite           | `trimCall` is gone (`WithCapPerGroup` made the per-owner caps declarative, metaengine v4.21.0); the per-CALL transcript floor (1500) is the last hand loop — adopt it for the declarative cap |
+| usermgmt major bump, or a second identity consumer                                                                  | cqrs-htmx              | re-run the family audit (adminui re-check)                                                                                                                                                    |
+| `internal/domain` gains a second Go consumer                                                                        | go-branded-id          | ratified modularization trigger — brands need their own module                                                                                                                                |
+| A client-facing `Idempotency-Key` contract appears on a public API                                                  | go-idempotency         | re-run the adoption ruling (metaengine DedupStore vs the SDK)                                                                                                                                 |
+| A self-managed versioned blob format or event signing requirement                                                   | go-codec               | `DeterministicCodec` is the entry point                                                                                                                                                       |
+| A drop-folder/intake feature, or live-config-reload demand                                                          | go-filewatcher         | re-run the NO-GO ruling                                                                                                                                                                       |
+| A `Type=notify` conversion, or a unix-socket machine surface                                                        | go-daemon, go-appkit   | re-run both rulings together                                                                                                                                                                  |
+| An appkit tag beyond v0.12.0 ships a new battery/module (httpx B6/B8, preset legs, W4 worker/polite)                | go-appkit              | sweep the module table in docs/review/libs/go-appkit.md — the 2026-11-12 re-review proved the inventory drifts in days                                                                        |
+| A wedge incident the request-triggered trace snapshots miss (loop failure with no traced request)                   | go-appkit              | adopt `flightrecorderhealth` (the module-level candidate row above)                                                                                                                           |
+| A CLI subcommand outputs structured data                                                                            | go-output              | adopt the renderer                                                                                                                                                                            |
+| A non-systemd target, credential-compliance rule, mutable secrets                                                   | go-credentials-store   | re-run the NO-GO ruling                                                                                                                                                                       |
+| A new file-persisting feature (export, backup, rotation)                                                            | go-atomic-write        | ride `WriteWithPerm`/`WriteIfChanged`                                                                                                                                                         |
+| A latency investigation the histogram aggregates cannot localize                                                    | httputil/server_timing | instrument 2–3 named spans behind the same env gate                                                                                                                                           |
+| User-visible missed-update reports on flaky mobile links                                                            | go-sse                 | ssetest-pinned Last-Event-ID replay                                                                                                                                                           |
+| A second retry-shaped loop (e.g. ASR uploads)                                                                       | go-retry               | `retry.Do` is the natural home                                                                                                                                                                |
+| A dashboard deployment without the Caddy front                                                                      | go-health-dashboard    | re-decide the fence (see the 2026-11-04 fence memo)                                                                                                                                           |
+| A read model crossing ~10k rows/owner, or a second engine                                                           | go-cqrs-lite           | keyset pagination / failover audit                                                                                                                                                            |
+| A second readiness consumer or multi-instance deployment                                                            | go-health              | re-run the probe-topology ruling                                                                                                                                                              |
+| A templ-components release with a new status/toast component; the subtitle/✓-chip taste rulings                     | templ-components       | owner-taste re-litigation, not adoption gaps                                                                                                                                                  |
+| The dashboard library swaps its embedded SDK version                                                                | go-datastar            | re-verify the /health CSP scope                                                                                                                                                               |
+| A product surface wants server-pushed reactive state (live Reports-shaped, not fragment morphs)                     | go-datastar            | re-run the client-side NO-GO (2026-11-07 deep-dive, posture 78/100)                                                                                                                           |
+| The library ships a parse-with-rules hook or a new linter rule                                                      | go-branded-id          | migrate the invariant INTO the seam / adopt the rule                                                                                                                                          |
+| A second binary in this repo, or an interactive operator CLI beyond the three ritual one-shots                      | cmdguard               | re-run as an adoption audit (docs/review/libs/cmdguard.md, 2026-11-11)                                                                                                                        |
+| `usermgmt`/`auditlog` ships an on-disk AuditLog projection                                                          | cqrs-htmx              | wire it as the auth-audit read surface; the bounded-ring trigger fired 2026-11-22 and stays declined                                                                                          |
+| The dashboard library tags its native OIDC login (`WithOIDC`, in its `[Unreleased]` on 2026-11-22)                  | go-health-dashboard    | evaluate it as the first in-process alternative to the Caddy fence (the 2026-11-04 proxy-blind decision)                                                                                      |
+| go-cqrs-lite cuts the core/v5 train (its `[Unreleased]` carries the pre-tag finalization and the `--to-v5` codemod) | go-cqrs-lite           | repeat the family audit against the codemod output across all 11 direct pins                                                                                                                  |
 
 Sweep log (dated lines, newest last):
 
@@ -1223,13 +1243,13 @@ CRM-side `GET /api/contacts/{id}/context`, the outcome-vocabulary bridge) is
 SHIPPED and green; these are the deliberately deferred edges.
 
 1. ~~**"Add to CRM" for misses**: today a caller the CRM does not know is a dead end. The affordance is a link into the CRM's create form (still no browser→CRM traffic, no contact creation in the phone).~~ → done — `create_url` ×4 in `internal/config/config.go`, the deep-link arms tested (T06 verified 2026-11-24).
-2. **Batch identity (`by-phone?numbers=` on the producer)**: lists ask N times;
+2. ~~**Batch identity (`by-phone?numbers=` on the producer)**: lists ask N times;
    a batch product collapses it to one. Owner-side (Kith) work, worth doing
-   when a list ever exceeds ~20 numbers per render.
+   when a list ever exceeds ~20 numbers per render.~~ → resolved 2026-12-04 — the producer lane landed in the crm repo (`/api/contacts/{by-phone,calls,context}` route at cmd/crm-server/main.go:533, by-phone index at internal/app/projections.go:842); webphone adopts it only if a list ever needs it; docs/drafts/kith-by-phone-batch-ask.md (owner tick to file) is superseded.
    ~~3. **Contract snapshot test**: pin webphone's exact `/context` request + parse
    against the producer's published shape, so the vocabulary-break class (a
    closed set drifting under a consumer that keeps sending the old value)
-   fails in CI instead of on a customer's answered call.~~ → done 2026-11-15 — SHIPPED: `internal/crm/context_request_test.go` pins the request byte-shape (method/path/auth/query/Accept, P2-2) and `internal/crm/context_snapshot_test.go` + `testdata/kith_context_snapshot.json` pin the producer's RENDERED bytes to the mapped chips (captured from the CRM's own serializer, re-record instructions in the header). The batch-ask draft lives at docs/drafts/kith-by-phone-batch-ask.md (owner tick to file).
+   fails in CI instead of on a customer's answered call.~~ → done 2026-11-15 — SHIPPED: `internal/crm/context_request_test.go` pins the request byte-shape (method/path/auth/query/Accept, P2-2) and `internal/crm/context_snapshot_test.go` + `testdata/kith_context_snapshot.json` pin the producer's RENDERED bytes to the mapped chips (captured from the CRM's own serializer, re-record instructions in the header). The batch-ask draft lives at docs/drafts/kith-by-phone-batch-ask.md (owner tick to file; superseded — row 2 above).
 3. ~~**Full `nix flake check` as ONE gate**: the KVM-gated `webphone-backup`, `webphone-backup-drill` and `webphone-module` checks were not part of this train's verdict set (each verified individually when it last changed).~~ → done — `ci.yml`'s fast-checks job builds `.#checks.x86_64-linux.webphone-module` (the KVM legs verified 2026-11-11; T06 verified 2026-11-24).
 4. ~~**Kith side (`blocked` on Q3, below)**: the endpoint's docs landed (README, FEATURES, CHANGELOG); `/docs` is generated from the EventCatalog and does NOT cover machine-API REST routes, so no generated-wire entry is owed. What remains is the PUSH: the branch is 16 commits ahead of `origin/master` and mixes another session's claim/outreach work, whose `internal/catalog` gate is red.~~ → done — the Kith push LANDED: crm `master` == `origin/master` at `41883f2e` (T06 verified 2026-11-24); the live e2e stays owner-gated in the ONE home below.
 
@@ -1257,7 +1277,8 @@ with the verification comment on #6.
    generate.sh; issue #9's `trustedCertificateAuthorities` option name does
    not exist in nixpkgs and is corrected in the #9 comment). Owner steps:
    mint the Kith API token, write it to
-   `~/.pbx-prod-secrets/webphone_crm_token`, run `scripts/push-secrets.sh`,
+   `~/.pbx-prod-secrets/webphone_crm_token`, run `scripts/push-secrets.sh` (the
+   pbx-artmann repo's script — webphone has none),
    deploy the pbx-artmann train, then verify the acceptance bar (inbound
    caller name; `call_logged` on the contact journal; a revoked token turns
    the Settings tri-state red).
@@ -1356,7 +1377,10 @@ fixes, the shutdown release-count log, push draft wrap-code pins, errors.AsType,
    `state:end` ring-hook probe (plan M03/M53/M54). Prod `/version` already verified
    REMOTELY: v2.9.0 at `ec5de5e` (deploy fired; `agent:true` live).
 2. **`/events` heartbeat + server `retry:` hint — NO-GO until drop-class evidence**
-   (plan T19): recovery is guaranteed by the upstream recreate loop; no long-idle
+   (plan T19): the heartbeat half ALREADY SHIPS — `internal/server/sse.go` hands
+   `/events` to go-sse v0.7.0 `ServeSSE`, which sends the initial "connected"
+   frame and a 15 s heartbeat — so the NO-GO now covers only the `retry:` hint.
+   Recovery is guaranteed by the upstream recreate loop; no long-idle
    drop has ever been observed. Reopen trigger: a journal/SSE-log pattern showing
    feeds dying while the process stayed up.
 3. **Upstream filing (owner + github-voice)**: the htmx SSE ext `console.error("[object
@@ -1365,7 +1389,9 @@ fixes, the shutdown release-count log, push draft wrap-code pins, errors.AsType,
 4. **Post-deploy deep-verify (plan T18/T22 tail)**: after the next release reaches
    prod, confirm the reason card + offline toast + reconnect pill title render on
    the live deployment (browser E2E owed only if served markup changed — it did
-   not: all surfaces are island-JS-created).
+   not: all surfaces are island-JS-created). That release reached prod 2026-11-22
+   (v2.15.0 — the stack deploy ledger above records `/version=v2.15.0`), so this
+   check is due now; no result is recorded yet.
 5. ~~**Flush-announce island spec**~~ — done 2026-11-11: `island-tests/transcribe-announce.test.mjs` (steppable clock) pins both arms — the lag warn announces once per streak and a fast segment re-arms it; the unavailable warn waits for the third consecutive failure and stays quiet while the streak continues (the 60s backoff gate is part of the sequence)
 
 ### Language stance: island type gate SHIPPED, Go→JS + full KMP rejected (2026-10-27 plan)
@@ -1470,7 +1496,7 @@ deterministic shared-extension lookup, drafts-panel pending age
 (`draftAge`, foreign-wire tolerant). **Priority:** per-row · **Effort:**
 per-row.
 
-1. **Extension switcher (D1)** — SHIPPED 2026-10-28 (whole-list
+1. ~~**Extension switcher (D1)** — SHIPPED 2026-10-28 (whole-list
    execution session): `POST /api/session/switch` re-mints the session
    for another extension mapped to the SAME login email (fresh
    password-file read + directory verify + CSRF rotation + old row
@@ -1483,7 +1509,7 @@ per-row.
    boot path (re-REGISTER, hub resubscribe, panels — the no-reload
    sequence stays future polish), and a LIVE CALL blocks the switch.
    Pinned: session_switch_test.go (6 cases) + session-switch.test.mjs
-   (5 cases).
+   (5 cases).~~ → done 2026-10-28 — `internal/server/server.go:600` registers `POST /api/session/switch`; pinned by `session_switch_test.go` + `session-switch.test.mjs`.
 2. **Veto-window mode / HITL L2 (D2)**: draft auto-sends after T unless a
    human vetoes; the missing rung between approve-everything (L1) and
    confidence-gated autopilot (L3, shipped agent-side). Lives in the
@@ -1550,7 +1576,7 @@ per-row.
      read API — reopen on an operator ask.
 6. ~~**Branching-flow baseline staleness (observed 2026-10-28 train-start buildflow)** — VERIFIED HEALTHY at HEAD (2026-10-28 evening, whole-list session): the 11:20 re-establishment (`ba6e189`, 78 entries) is LIVE — 74/78 ids match current findings exactly; the earlier "matched nothing in 3 runs" observation described the PRE-re-establishment state and is retired. Current drift (expected cadence work, findings are non-gating warnings under the SDK severity cap): 4 baseline entries healed away, 7 live findings are new since 11:20 (the day's trains: D1's `session_api.go` DUPLICATE_TYPE + Deps-grown `server.go` large-struct, the chat trains' `matrix/receiver.go` + `chatloop.go` sites). The next governance triage sweep (per-site rationale or fix for the 7, then `buildflow -s branching-flow --save-baseline` from THIS checkout) owns absorbing them — not re-baselined unilaterally here.~~ → ABSORBED — the sites ride the 2026-11-21 baseline re-pin (`.buildflow-baseline.json`, 440 branching-flow entries incl. the day's sites; the file-size class joined via the same day's §D10 `max_file_size` pin); the quarterly baseline audit owns the next re-derive.
 
-### Daemon push-stall forensics (2026-10-27 T10 — root cause found, fleet fix pending)
+### Daemon push-stall forensics (2026-10-27 T10 — root cause found, fleet fix landed upstream 2026-11-01, fleet release pending)
 
 The evening's push stalls are the daemon's push leg dying with its
 PROCESS, and fleet deploys bounce that process: the 20:19:41
@@ -1566,8 +1592,12 @@ projects-management-automation#348 (verified at source first: Stop()
 drops pending batches with no drain, Start() has no unpushed sweep,
 per-push logging already exists — so the ask is the SIGTERM flush, the
 startup sweep, and a shutdown-completion line; draft in
-docs/drafts/pma-push-leg-durability-issue-2026-10-28.md). Until it
-lands, a fleet deploy window predicts a push stall — run
+docs/drafts/pma-push-leg-durability-issue-2026-10-28.md). The ask LANDED
+upstream 2026-11-01 (projects-management-automation repo, commit `f335bb0a`;
+its CHANGELOG `[Unreleased]`: "Daemon flushes pending batches on SIGTERM and
+sweeps stranded work at startup" (issue #348)) but no pma release carries it
+yet — until one reaches the fleet unit, a fleet deploy window predicts a push
+stall — run
 `scripts/push-stall-watch.sh` after every `switch-to-configuration`.
 
 ### Multi-call dock + agent-UX train (2026-10-26/27 SUPERB plan — SHIPPED, two tails)
@@ -1747,8 +1777,11 @@ table-gated hold machine, `ef29ea9`; delivery machine, typed events +
 `Notifier.Project`, `AppendToThread`/`faxMoves` invariants — evidence in the plan:
 [docs/planning/2026-10-14_17-15_SUPERB-declarative-ddd-model.md](docs/planning/2026-10-14_17-15_SUPERB-declarative-ddd-model.md)).
 Remaining OWNER CALLS: A1.7 out-of-order verdict tightening (recommend: keep
-today's overwrite); E2 ratify-vs-delete DOMAIN_LANGUAGE.md (memo in the file,
-ROADMAP cross-linked); g3 sequencing (lean: own fresh session).
+today's overwrite); ~~E2 ratify-vs-delete DOMAIN_LANGUAGE.md (memo in the file,
+ROADMAP cross-linked)~~ → decided 2026-12-04 — ratified by owner order: the
+`docs/DOMAIN_LANGUAGE.md` header records "ratified by owner order 2026-12-04"
+and "closes the ratify-vs-delete question in favour of keeping the glossary"
+(refreshed the same day); g3 sequencing (lean: own fresh session).
 
 ### SUPERB unified-auth train tails: owner-gated cutover + hardening remainder (2026-10-12 13:45 harvest)
 
@@ -1778,7 +1811,7 @@ ROADMAP cross-linked); g3 sequencing (lean: own fresh session).
 
 **Status:** 🟡 `OPEN DECISION` (owner call: fleet-policy precedent) · **Priority:** Low · **Effort:** S (decide) / M (a BuildFlow step)
 
-The BD003 directives (87 sites at HEAD, grep 2026-11-08) are policed only when someone hand-runs `brandid-lint -rules all` — last clean run 2026-10-25 (AGENTS strong-id bullet). The 2026-10-16 train's proposal (BuildFlow step / CI job / flake version pin) was never answered; the report's g2 asked exactly this and waits. Decide: gate it (every train keeps it green) or ratify ad-hoc (directives rot only if an edit touches a directive site without a re-run; AGENTS's strong-id bullet is the convention home).
+The BD003 directives (72 sites at HEAD, grep 2026-12-05) are policed only when someone hand-runs `brandid-lint -rules all` — last clean run 2026-10-25 (AGENTS strong-id bullet). The 2026-10-16 train's proposal (BuildFlow step / CI job / flake version pin) was never answered; the report's g2 asked exactly this and waits. Decide: gate it (every train keeps it green) or ratify ad-hoc (directives rot only if an edit touches a directive site without a re-run; AGENTS's strong-id bullet is the convention home).
 
 ### ASR/SUPERB train follow-ups (2026-10-08 harvest: 16-54/18-15 §f + plan remainder)
 
@@ -1848,7 +1881,7 @@ Post the release announcements (drafts for v2.1.0–v2.3.0, v2.5.0, v2.6.0 AND v
 
 ### Standing watches
 
-**Status:** 🟢 `ONE CALENDAR` (refreshed 2026-11-08) · **Priority:** Low · **Effort:** S
+**Status:** 🟢 `ONE CALENDAR` (refreshed 2026-11-24) · **Priority:** Low · **Effort:** S
 
 Standing watches live in ONE dated calendar now: [docs/watches/2026-11-08_standing-watch-calendar.md](docs/watches/2026-11-08_standing-watch-calendar.md) — every row carries cadence, next due, the named trigger, the evidence home, and the on-fire action. The refresh re-MEASURED the lapsed erraudit monthly check same-session (2026-11-08: `check --max --no-suppress` = 0 violations, `nolint-audit` 68/68 directives needed, 0 stale) instead of silently moving the date; next erraudit due **2026-12-08**, quarterly buildflow **2026-12-20**, credentials **2026-12-30**, modularize **~2027-01**, dedup **2027-01-11**. The Fleet-libs reopen-trigger registry (T25) stays the ONE home for ruling reopen triggers — the calendar references it, never duplicates it.
 
