@@ -68,16 +68,16 @@ no filenames, no way to remove one of several chosen files.
 
 ## Coarse plan (30–100 min), impact/effort-sorted
 
-| #                                                                                  | Task                                                     | Impact                                            | Effort  | Status         |
-| ---------------------------------------------------------------------------------- | -------------------------------------------------------- | ------------------------------------------------- | ------- | -------------- |
-| ~~ ~~                                                                              | 1                                                        | T1 textarea composers + Enter/Shift+Enter         | High    | S              |
-| ~~ ~~                                                                              | 2                                                        | T2 segment counter (server span + shell.js math)  | High    | S              |
-| ~~ ~~                                                                              | 3                                                        | T3 formatClock/formatStamp + 4 call sites + tests | Med     | S              |
-| ~~ ~~                                                                              | 4                                                        | T4 attachment chips (reply + fax) + tests         | Med     | S              |
-| ~~ ~~                                                                              | 5                                                        | Plan doc, CHANGELOG, gates, commit+push           | Med     | S              |
-| ~~6~~ → done — dial typeahead shipped in v2.6.0 (CHANGELOG; ux-raw-ideas D)        | ~~Dial typeahead (contacts from PBX_CONFIG)~~            | ~~High~~                                          | ~~M~~   | ~~next train~~ |
-| ~~7~~ → done — jump-to-latest chip shipped in v2.6.0 (CHANGELOG; ux-raw-ideas B)   | ~~Jump-to-latest chip on live pushes while scrolled up~~ | ~~Med~~                                           | ~~S-M~~ | ~~next train~~ |
-| ~~8~~ → done — per-thread composer drafts shipped in v2.6.0 (CHANGELOG; plan T21d) | ~~Per-thread draft persistence (localStorage)~~          | ~~Med~~                                           | ~~S~~   | ~~next train~~ |
+| #                                                                                                                           | Task                                                     | Impact                                                | Effort   | Status         |
+| --------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------- | ----------------------------------------------------- | -------- | -------------- |
+| ~~ ~~ done — tag v2.6.0 (commit `b162e22`); both composers are auto-growing textareas with Enter-to-send (shell.js)         | ~~1~~                                                    | ~~T1 textarea composers + Enter/Shift+Enter~~         | ~~High~~ | ~~S~~          |
+| ~~ ~~ done — tag v2.6.0 (commit `b162e22`); smsSegments math + segcount span live in shell.js (CHANGELOG v2.6.0)            | ~~2~~                                                    | ~~T2 segment counter (server span + shell.js math)~~  | ~~High~~ | ~~S~~          |
+| ~~ ~~ done — tag v2.6.0 (commit `b162e22`); formatClock/formatStamp + 4 call sites + helpers tests in the tree              | ~~3~~                                                    | ~~T3 formatClock/formatStamp + 4 call sites + tests~~ | ~~Med~~  | ~~S~~          |
+| ~~ ~~ done — tag v2.6.0 (commit `b162e22`); attachment chips with remove in messages + fax compose forms (CHANGELOG v2.6.0) | ~~4~~                                                    | ~~T4 attachment chips (reply + fax) + tests~~         | ~~Med~~  | ~~S~~          |
+| ~~ ~~ done — tag v2.6.0 (commit `b162e22`); plan doc, CHANGELOG 2.6.0, green gates and the push landed with the release     | ~~5~~                                                    | ~~Plan doc, CHANGELOG, gates, commit+push~~           | ~~Med~~  | ~~S~~          |
+| ~~6~~ → done — dial typeahead shipped in v2.6.0 (CHANGELOG; ux-raw-ideas D)                                                 | ~~Dial typeahead (contacts from PBX_CONFIG)~~            | ~~High~~                                              | ~~M~~    | ~~next train~~ |
+| ~~7~~ → done — jump-to-latest chip shipped in v2.6.0 (CHANGELOG; ux-raw-ideas B)                                            | ~~Jump-to-latest chip on live pushes while scrolled up~~ | ~~Med~~                                               | ~~S-M~~  | ~~next train~~ |
+| ~~8~~ → done — per-thread composer drafts shipped in v2.6.0 (CHANGELOG; plan T21d)                                          | ~~Per-thread draft persistence (localStorage)~~          | ~~Med~~                                               | ~~S~~    | ~~next train~~ |
 
 ## Fine plan (≤ 12 min each)
 

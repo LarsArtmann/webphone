@@ -103,12 +103,12 @@ command outputs in this session.
 
 ## b) PARTIALLY DONE
 
-| #     | What works | What remains                 |
-| ----- | ---------- | ---------------------------- |
-| ~~ ~~ | 1          | Quality gate                 |
-| ~~ ~~ | 2          | The v2.6.0 TAIL verification |
-| ~~ ~~ | 3          | Push state                   |
-| ~~ ~~ | 4          | Annotation hash depth        |
+| #                                                                                                                                                                     | What works | What remains                     |
+| --------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- | -------------------------------- |
+| ~~ ~~ done 2026-09-23 evening — full gate green: buildflow full 53/53, islands 79/79, vulnix, -race (f5 verdict below); flake check since a standing gate (AGENTS.md) | ~~1~~      | ~~Quality gate~~                 |
+| ~~ ~~ done 2026-09-23 — TAIL executed: gh release, E2E ×2, aarch64, relock #4, tag v2.6.0 (f1 verdict below)                                                          | ~~2~~      | ~~The v2.6.0 TAIL verification~~ |
+| ~~ ~~ done 2026-09-23 evening — all three repos pushed, origin == HEAD at phase boundaries (f2 verdict below)                                                         | ~~3~~      | ~~Push state~~                   |
+| ~~ ~~ resolved — routed to TODO_LIST § OWNER-calls batch session (train-level v markers; g3 verdict below)                                                            | ~~4~~      | ~~Annotation hash depth~~        |
 
 ## c) NOT STARTED
 

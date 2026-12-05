@@ -63,21 +63,21 @@ the train.
 
 ## c) Gate scoreboard (all on the final tree, in order)
 
-| Gate                                                       | Verdict                                                                                                                           |
-| ---------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
-| `go test -count=1 ./...`                                   | all packages ok (run twice)                                                                                                       |
-| erraudit tier-1 (`--type-aware --disable-extensions`)      | 0 violations                                                                                                                      |
-| erraudit tier-2 (`--enforce-go-error-family`)              | 127 total / 113 outside crm seam — re-measured + recorded (see a)                                                                 |
-| buildflow full (`BUILDFLOW_NO_RESULT_CACHE=1` via wrapper) | RC 0 (warnings only; the earlier "69" was a host-go invocation artifact — the pipeline-exit-code lesson AGAIN)                    |
-| `nix run .#vulnix` (release gate + triage)                 | zero real advisories (all distro-patched in locked nixpkgs); the 18:15 NVD-404 was transient                                      |
-| `nix flake check`                                          | all 18 checks — twice (before + after the island-lint scope edit; includes KVM backup VM + island-js with the new spec)           |
-| smoke                                                      | 40 passed + restart scenario 4/4                                                                                                  |
-| island node tests                                          | 56/56 (54 + 2 new)                                                                                                                |
-| templ regen + oxfmt/prettier/shfmt verify                  | clean                                                                                                                             |
-| lychee                                                     | 0 errors (87 links)                                                                                                               |
-| aarch64 cross-build                                        | ELF bytes verified: `7f 45 4c 46` + `02 00 b7 00` (EM_AARCH64)                                                                    |
-| stack browser E2E                                          | **GREEN ×2**: 198.11s + forced rerun 236.93s (budget 445s; distinct runs proven by differing marker timings + cleanup timestamps) |
-| codespell / shellcheck / ruff                              | all clean after the fixes                                                                                                         |
+| Gate                                                                                                                                                            | Verdict                                                                                                                               |
+| --------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| ~~`go test -count=1 ./...`~~ done — evidence as recorded in the row (all packages ok, run twice)                                                                | ~~all packages ok (run twice)~~                                                                                                       |
+| ~~erraudit tier-1 (`--type-aware --disable-extensions`)~~ done — evidence as recorded in the row (0 violations)                                                 | ~~0 violations~~                                                                                                                      |
+| ~~erraudit tier-2 (`--enforce-go-error-family`)~~ done — evidence as recorded in the row (re-measure recorded, see a)                                           | ~~127 total / 113 outside crm seam — re-measured + recorded (see a)~~                                                                 |
+| ~~buildflow full (`BUILDFLOW_NO_RESULT_CACHE=1` via wrapper)~~ done — evidence as recorded in the row (RC 0 via the nix wrapper; the 69 was a host-go artifact) | ~~RC 0 (warnings only; the earlier "69" was a host-go invocation artifact — the pipeline-exit-code lesson AGAIN)~~                    |
+| ~~`nix run .#vulnix` (release gate + triage)~~ done — evidence as recorded in the row (zero real advisories, distro-patched)                                    | ~~zero real advisories (all distro-patched in locked nixpkgs); the 18:15 NVD-404 was transient~~                                      |
+| ~~`nix flake check`~~ done — evidence as recorded in the row (all 18 checks, run twice)                                                                         | ~~all 18 checks — twice (before + after the island-lint scope edit; includes KVM backup VM + island-js with the new spec)~~           |
+| ~~smoke~~ done — evidence as recorded in the row (40 checks + restart 4/4)                                                                                      | ~~40 passed + restart scenario 4/4~~                                                                                                  |
+| ~~island node tests~~ done — evidence as recorded in the row (56/56)                                                                                            | ~~56/56 (54 + 2 new)~~                                                                                                                |
+| ~~templ regen + oxfmt/prettier/shfmt verify~~ done — evidence as recorded in the row                                                                            | ~~clean~~                                                                                                                             |
+| ~~lychee~~ done — evidence as recorded in the row (87 links)                                                                                                    | ~~0 errors (87 links)~~                                                                                                               |
+| ~~aarch64 cross-build~~ done — evidence as recorded in the row (ELF bytes checked)                                                                              | ~~ELF bytes verified: `7f 45 4c 46` + `02 00 b7 00` (EM_AARCH64)~~                                                                    |
+| ~~stack browser E2E~~ done — evidence as recorded in the row (green ×2, distinct runs)                                                                          | ~~**GREEN ×2**: 198.11s + forced rerun 236.93s (budget 445s; distinct runs proven by differing marker timings + cleanup timestamps)~~ |
+| ~~codespell / shellcheck / ruff~~ done — evidence as recorded in the row (clean after the fixes)                                                                | ~~all clean after the fixes~~                                                                                                         |
 
 ## d) Mistakes this session (kept as lessons)
 
@@ -112,11 +112,13 @@ the train.
    green (E2E ×2, aarch64, gates).~~ done (folded + signed tag
    tag v2.6.0 (commit `b162e22`) pushed 2026-09-23) Then stack re-pin + pbx-artmann
    relock #4 per docs/release-runbook.md. ← release-TAIL row
-2. Deploy + post-deploy smoke (owner terminal; command in TODO row 2). ← open
-3. T26b STACK half: coturn `static-auth-secret` sharing webphone's
-   `turn_rest.secret` (parked row). ← open
-4. Owner-calls batch session (~15 decisions, briefing doc ready). ← open
-5. Release announcements (drafts ready; owner picks channels). ← open (v2.6.0 draft owed after the tail)
+2. ~~Deploy + post-deploy smoke (owner terminal; command in TODO row 2). ← open~~ → done 2026-11-22 — chain deployed live on pbx.artmann.tech (CHANGELOG.md deploy ledger); probes ride the TODO_LIST owner-handover row
+3. ~~T26b STACK half: coturn `static-auth-secret` sharing webphone's
+   `turn_rest.secret` (parked row). ← open~~ duplicate — the 21:12
+   release-train sibling report row 43 carries the verdict (done in the
+   consuming stack)
+4. ~~Owner-calls batch session (~15 decisions, briefing doc ready). ← open~~ → resolved — routed to TODO_LIST § OWNER-calls batch session (sitting pack ready, sitting owed)
+5. ~~Release announcements (drafts ready; owner picks channels). ← open (v2.6.0 draft owed after the tail)~~ → resolved — routed to TODO_LIST § Post the release announcements
 
 ## g) Owner questions (carried from 18:46, still open)
 
@@ -124,13 +126,17 @@ the train.
    now (everything is green), or hold for more?~~ done at `b162e22`
    (folded + tagged v2.6.0 (commit `b162e22`), 2026-09-23) The plan is complete;
    every day unreleased is a day prod serves v2.4.0.
-2. **Deploy cadence** — deploy the v2.5.0 chain that pbx-artmann
+2. ~~**Deploy cadence** — deploy the v2.5.0 chain that pbx-artmann
    already locked, or wait for v2.6.0 and deploy once? ← moot — deploy
-   the v2.6.0 chain after the TAIL lands (TODO row)
-3. (Resolved without asking: ThemeScript adoption ownership — the CRM
+   the v2.6.0 chain after the TAIL lands (TODO row)~~ moot — answered by
+   execution: v2.6.0 folded + tagged 2026-09-23; the chain went live
+   2026-11-22 (CHANGELOG.md deploy ledger)
+3. ~~(Resolved without asking: ThemeScript adoption ownership — the CRM
    session completed it cleanly and the standing watch was taken: CSP
    is now `script-src 'self'` with zero inline scripts, hash-pin
-   machinery deleted, verified by the modernized strict-CSP test.)
+   machinery deleted, verified by the modernized strict-CSP test.)~~
+   resolved — claim stands at HEAD: the strict CSP test still pins
+   script-src exactly (internal/server/login_page_test.go)
 
 The list is finished. Everything above is verified from actual runs,
 not intent.
