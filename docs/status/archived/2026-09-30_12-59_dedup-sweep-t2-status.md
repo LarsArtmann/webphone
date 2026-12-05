@@ -154,49 +154,49 @@ on it; do not refactor the table speculatively.
 
 **Dedup/process domain (this session's home ground):**
 
-| #     | Task | Who                                                                                                    |
-| ----- | ---- | ------------------------------------------------------------------------------------------------------ |
-| ~~ ~~ | 1    | Ratify dedup baseline: `-t 3` ritual vs `-t 2` deep sweeps vs always-both                              |
-| ~~ ~~ | 2    | `settingsRow`: build the component or accept the dt/dd rows permanently (surfaced in ALL six sweeps)   |
-| ~~ ~~ | 3    | Ratify the registry as the ONE acceptance home (open since 09-23 03:01, re-raised twice)               |
-| ~~ ~~ | 4    | Record a suppression ruling: is shown-only the ratified scope, or add a periodic suppressed-set audit? |
-| ~~ ~~ | 5    | Bake "every sweep-log line links its status doc" into the registry protocol step 4 text                |
-| ~~ ~~ | 6    | Record the canonical art-dupl invocation + flags in the registry protocol                              |
-| ~~ ~~ | 7    | Script the paste-vs-rerun group diff (makes protocol step 1 mechanically provable)                     |
-| ~~ ~~ | 8    | Decide if `-t 1` ultra-deep passes ever recur (precedent: 09-18, 09-23 01:12) or retire that mode      |
-| ~~ ~~ | 9    | Light ANNOTATE pass: backfill explicit doc paths for old sweep-log refs ("§a.5" etc.)                  |
-| ~~ ~~ | 10   | Add art-dupl (host-PATH availability + invocation) to AGENTS.md Commands block                         |
+| #                                                                                                                                                          | Task   | Who                                                                                                        |
+| ---------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ | ---------------------------------------------------------------------------------------------------------- |
+| ~~ ~~ decided — `-t 1` + zero-target ratified the standing baseline 2026-10-11 (docs/dedup-registry.md Ratified rulings; AGENTS.md Dedup registry)         | ~~1~~  | ~~Ratify dedup baseline: `-t 3` ritual vs `-t 2` deep sweeps vs always-both~~                              |
+| ~~ ~~ decided — owner ruled BUILD 2026-10-11; executed 2026-10-12 as the display.DefinitionList adoption (docs/dedup-registry.md Ratified rulings #2)      | ~~2~~  | ~~`settingsRow`: build the component or accept the dt/dd rows permanently (surfaced in ALL six sweeps)~~   |
+| ~~ ~~ decided — the registry ratified as THE ONE acceptance home 2026-10-11 (docs/dedup-registry.md; AGENTS.md Dedup registry bullet)                      | ~~3~~  | ~~Ratify the registry as the ONE acceptance home (open since 09-23 03:01, re-raised twice)~~               |
+| ~~ ~~ decided — quarterly audit of the baseline + suppressed set ratified 2026-10-11 (docs/dedup-registry.md protocol step 1)                              | ~~4~~  | ~~Record a suppression ruling: is shown-only the ratified scope, or add a periodic suppressed-set audit?~~ |
+| ~~ ~~ done — protocol step 4 carries the sweep-log status-doc link rule (docs/dedup-registry.md protocol step 4)                                           | ~~5~~  | ~~Bake "every sweep-log line links its status doc" into the registry protocol step 4 text~~                |
+| ~~ ~~ done — protocol step 1 records the ratified -t 1 invocation; the exact CI-pinned v0.7.2 command is pinned in AGENTS.md (2026-10-15 baseline pin)     | ~~6~~  | ~~Record the canonical art-dupl invocation + flags in the registry protocol~~                              |
+| ~~ ~~ duplicate — §e/1 carries the verdict (not adopted — below the bar)                                                                                   | ~~7~~  | ~~Script the paste-vs-rerun group diff (makes protocol step 1 mechanically provable)~~                     |
+| ~~ ~~ decided — `-t 1` is the ratified standing baseline since 2026-10-11, not retired (docs/dedup-registry.md protocol step 1)                            | ~~8~~  | ~~Decide if `-t 1` ultra-deep passes ever recur (precedent: 09-18, 09-23 01:12) or retire that mode~~      |
+| ~~ ~~ done in part — sweep-log entries since 09-30 cite explicit Status docs; pre-registry §-refs kept as historical shorthand (registry header)           | ~~9~~  | ~~Light ANNOTATE pass: backfill explicit doc paths for old sweep-log refs ("§a.5" etc.)~~                  |
+| ~~ ~~ done — recorded in AGENTS.md twice: the Dedup-registry bullet pins the baseline + CI-pinned v0.7.2 invocation, hygiene rule (d) the pre-push command | ~~10~~ | ~~Add art-dupl (host-PATH availability + invocation) to AGENTS.md Commands block~~                         |
 
 **Session follow-ups (observed this run, small and concrete):**
 
-| #     | Task | Who                                                                                                                                               |
-| ----- | ---- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
-| ~~ ~~ | 11   | Re-verify `git ls-remote` end state after the daemon's push settles (remote `b0458d2` vs local `b1d494f`)                                         |
-| ~~ ~~ | 12   | Review the concurrent session's `nixos-module.nix` rework (−97/+143) AFTER its session declares it done                                           |
-| ~~ ~~ | 13   | Confirm `module-check.nix` stand-ins still cover any NEW config keys that rework writes (flake-check gate)                                        |
-| ~~ ~~ | 14   | Confirm the fax-paperless plan doc is claimed by its session (it rode the daemon commit unreviewed by me)                                         |
-| ~~ ~~ | 15   | Standing trigger reminder: ANY future templ markup change → re-run the stack's browser E2E (AGENTS rule; this sweep read but didn't touch markup) |
+| #                                                                                                                                               | Task   | Who                                                                                                                                                   |
+| ----------------------------------------------------------------------------------------------------------------------------------------------- | ------ | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| ~~ ~~ done — remote synced; verified at the v2.8.0 ritual 2026-10-01 (§b/2 above carries the evidence)                                          | ~~11~~ | ~~Re-verify `git ls-remote` end state after the daemon's push settles (remote `b0458d2` vs local `b1d494f`)~~                                         |
+| ~~ ~~ resolved by events — shipped with the 09-30 trains; the module was reworked further since (CHANGELOG §2.10.0: nixos-module 463→291 lines) | ~~12~~ | ~~Review the concurrent session's `nixos-module.nix` rework (−97/+143) AFTER its session declares it done~~                                           |
+| ~~ ~~ done — the module-check stand-ins kept pace and gained goldens (flightrecorder-env 2026-11-14; eval clean 2026-11-20 per TODO_LIST)       | ~~13~~ | ~~Confirm `module-check.nix` stand-ins still cover any NEW config keys that rework writes (flake-check gate)~~                                        |
+| ~~ ~~ done — claimed: the plan carries its own session report (13-09) and sits archived under docs/planning/archived/                           | ~~14~~ | ~~Confirm the fax-paperless plan doc is claimed by its session (it rode the daemon commit unreviewed by me)~~                                         |
+| ~~ ~~ resolved — standing rule: AGENTS.md bullet — the stack browser E2E re-runs after any markup change (release-runbook obligation)           | ~~15~~ | ~~Standing trigger reminder: ANY future templ markup change → re-run the stack's browser E2E (AGENTS rule; this sweep read but didn't touch markup)~~ |
 
 **Known standing work from AGENTS.md context (NOT re-verified this session —
 recorded here as-is, per the no-other-research instruction):**
 
-| #     | Task | Source                                                                                                                                              |
-| ----- | ---- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
-| ~~ ~~ | 16   | v2.7.0 train: stack re-lock + re-pin (stack forward-locked at `94ae28d`, lowercase contacts assert flipped, awaiting the ride)                      |
-| ~~ ~~ | 17   | erraudit tiers 1+2 monthly re-measure — due **2026-10-22**, tier-2 must stay 0                                                                      |
-| ~~ ~~ | 18   | Setup-shell adoption: poll cqrs-htmx upstream for the two seams (`Config.DisableAuth`, service-optional `New()`)                                    |
-| ~~ ~~ | 19   | Pre-measure + record the pre-adoption stripped-binary baseline so the ≤ +8 MB / ≤ +20 % footprint gate is ready                                     |
-| ~~ ~~ | 20   | After any dep bump the daemon sweeps: same-breath vendorHash roundtrip (recurred at `0a7a732`)                                                      |
-| ~~ ~~ | 21   | pbx-artmann relock ritual when the v2.7.0 train closes (docs/release-runbook.md dance)                                                              |
-| ~~ ~~ | 22   | aarch64 cross-build verify by ELF bytes on next release train                                                                                       |
-| ~~ ~~ | 23   | `nix run .#vulnix` gate before next release                                                                                                         |
-| ~~ ~~ | 24   | Re-measure stack browser E2E budget if scenarios grow again (445 s baseline, FOUC +~15 s)                                                           |
-| ~~ ~~ | 25   | Harvest THIS report's section (f) into TODO_LIST/ROADMAP via docs-health HARVEST after owner review                                                 |
-| ~~ ~~ | 26   | Consider making the dedup sweep a recurring ritual (e.g. monthly, paired with the erraudit measure)                                                 |
-| ~~ ~~ | 27   | Decide whether the registry ruling table should track which sweeps saw each group (light provenance) — do NOT build speculatively                   |
-| ~~ ~~ | 28   | i18n_test.go sits in dedup reports as clone-noise; check whether art-dupl's test-file suppression SHOULD cover Go test files (it currently doesn't) |
-| ~~ ~~ | 29   | Sweep-log growth: at 7 entries consider archiving pre-registry-era entries (09-18) to a provenance note                                             |
-| ~~ ~~ | 30   | When the setup-shell adoption lands, re-run this sweep — new middleware surface = new clone candidates                                              |
+| #                                                                                                                                                        | Task   | Source                                                                                                                                                  |
+| -------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| ~~ ~~ done — the v2.7.0 train shipped inside release v2.8.0 (2026-09-30; the CHANGELOG heading records it verbatim)                                      | ~~16~~ | ~~v2.7.0 train: stack re-lock + re-pin (stack forward-locked at `94ae28d`, lowercase contacts assert flipped, awaiting the ride)~~                      |
+| ~~ ~~ resolved — routed to the standing-watch calendar (docs/watches/2026-11-08_standing-watch-calendar.md): re-measured 2026-11-08, next due 2026-12-08 | ~~17~~ | ~~erraudit tiers 1+2 monthly re-measure — due **2026-10-22**, tier-2 must stay 0~~                                                                      |
+| ~~ ~~ Won't implement — the setup-shell adoption measured NO-GO 2026-09-30 (plan verdict + CHANGELOG §2.9.0); the upstream seams poll died with it       | ~~18~~ | ~~Setup-shell adoption: poll cqrs-htmx upstream for the two seams (`Config.DisableAuth`, service-optional `New()`)~~                                    |
+| ~~ ~~ done — measured in the 09-30 adoption train: the ≤ +8 MB / ≤ +20 % footprint gate is what returned the NO-GO (CHANGELOG §2.9.0)                    | ~~19~~ | ~~Pre-measure + record the pre-adoption stripped-binary baseline so the ≤ +8 MB / ≤ +20 % footprint gate is ready~~                                     |
+| ~~ ~~ resolved — standing rule: AGENTS.md vendorHash bullet (tidy then re-pin before push) + the docs/lessons.md vendorHash entries                      | ~~20~~ | ~~After any dep bump the daemon sweeps: same-breath vendorHash roundtrip (recurred at `0a7a732`)~~                                                      |
+| ~~ ~~ done — relock + staging struck done 2026-11-22: the stack pin rides the v2.15.0 tag commit (TODO_LIST pbx-artmann row)                             | ~~21~~ | ~~pbx-artmann relock ritual when the v2.7.0 train closes (docs/release-runbook.md dance)~~                                                              |
+| ~~ ~~ done — the aarch64 cross-build verify is a standing release lane (scripts/release.sh aarch64 step; the ELF-bytes assert is CHANGELOG-recorded)     | ~~22~~ | ~~aarch64 cross-build verify by ELF bytes on next release train~~                                                                                       |
+| ~~ ~~ done — vulnix runs in the release ritual (scripts/release.sh vulnix step) and was triaged in release runs (TODO_LIST)                              | ~~23~~ | ~~`nix run .#vulnix` gate before next release~~                                                                                                         |
+| ~~ ~~ done — re-measured: the stack leg ran 319 s, under the 445 s budget at the v2.10.0 pin (TODO_LIST)                                                 | ~~24~~ | ~~Re-measure stack browser E2E budget if scenarios grow again (445 s baseline, FOUC +~15 s)~~                                                           |
+| ~~ ~~ done — harvested: the owner-calls TODO row cites this report's calls (12:59 g3); the top calls resolved at the 2026-10-11 ratification sitting     | ~~25~~ | ~~Harvest THIS report's section (f) into TODO_LIST/ROADMAP via docs-health HARVEST after owner review~~                                                 |
+| ~~ ~~ resolved — recurring sweeps are standing practice (registry sweep log runs 10-12 → 12-02) + the ratified quarterly baseline audit                  | ~~26~~ | ~~Consider making the dedup sweep a recurring ritual (e.g. monthly, paired with the erraudit measure)~~                                                 |
+| ~~ ~~ moot — provenance lives in the ruling rows (ruled <date>) + the append-only sweep log; nothing speculative was built                               | ~~27~~ | ~~Decide whether the registry ruling table should track which sweeps saw each group (light provenance) — do NOT build speculatively~~                   |
+| ~~ ~~ resolved — the i18n_test sites sit in the ACCEPT ruling row + the CI baseline; no detector test-file suppression change landed                     | ~~28~~ | ~~i18n_test.go sits in dedup reports as clone-noise; check whether art-dupl's test-file suppression SHOULD cover Go test files (it currently doesn't)~~ |
+| ~~ ~~ decided — the sweep log is append-only by protocol (docs/dedup-registry.md step 4 + heading); pre-registry entries stay inline as provenance       | ~~29~~ | ~~Sweep-log growth: at 7 entries consider archiving pre-registry-era entries (09-18) to a provenance note~~                                             |
+| ~~ ~~ moot — the setup-shell adoption ended NO-GO 2026-09-30 (nothing landed); the dup-gate CI job sweeps every push since 2026-10-12                    | ~~30~~ | ~~When the setup-shell adoption lands, re-run this sweep — new middleware surface = new clone candidates~~                                              |
 
 Items 31–50: intentionally unused. The remaining ideas I could generate would be
 padding (e.g. "document each ACCEPT row more") — the honest backlog is ~30 items.
