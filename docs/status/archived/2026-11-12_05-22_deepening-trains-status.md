@@ -172,7 +172,7 @@ re-point the webhook switch.
 21. Note textarea cap is bytes-vs-chars mismatched for multibyte — align.
 22. login-page.js localStorage try/catch.
 23. Dial-form double-submit guard.
-24. ~~`htmx.ajax` unhandled-rejection catches (restoreLastTab/live-context).~~ → routed 2026-11-12: TODO_LIST island small-hardening row (with its 21–23 siblings).
+24. ~~`htmx.ajax` unhandled-rejection catches (restoreLastTab/live-context).~~ → resolved — routed to TODO_LIST SUPERB deepening plan row 9, done there 2026-11-13 (restoreLastTab/live-context catches + specs).
 
 **Docs/ritual (P2):**
 25. Run the docs-gates battery; measure the ratchets after this session's volume.
