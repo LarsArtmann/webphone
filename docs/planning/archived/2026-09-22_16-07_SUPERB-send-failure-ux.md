@@ -28,24 +28,24 @@ F stays deferred per its own rule (no self-send recurrence observed).
 Three findings from the live transcript plus the code, each with its
 evidence:
 
-1. **The reason renders where the user is not looking.** On a failed
-   send, htmx's `responseHandling` retargets the server's `.wp-error`
-   banner into `#wp-tab-error`, which sits ABOVE the tab region
-   (layout.templ), while the reply composer swaps with
-   `show:window:bottom` — the viewport is pinned to the bottom. The
-   error toast fades after seconds; the only durable artifact inside
-   the viewport is a failed bubble whose entire story is the word
-   "failed" (`OutboundStatusBadge`).
-2. **Double submits are not guarded.** The transcript holds TWO
-   identical "Can I text myself?" failures at 1:31PM: the webhook
-   round-trip takes seconds, the Send button stays live, both clicks
-   fired, both were refused. Duplicate outbound sends are a real
-   hazard for every recipient, not just self-sends.
-3. **Self-send is discoverable only by failing.** The panel already
-   renders "sending as +1…" (`identity.from`) and the thread header
-   shows the same number, but nothing connects them for the user at
-   intent time. The server knows the identity
-   (`identityFor`, config `identities`) yet only displays it.
+~~1. **The reason renders where the user is not looking.** On a failed
+send, htmx's `responseHandling` retargets the server's `.wp-error`
+banner into `#wp-tab-error`, which sits ABOVE the tab region
+(layout.templ), while the reply composer swaps with
+`show:window:bottom` — the viewport is pinned to the bottom. The
+error toast fades after seconds; the only durable artifact inside
+the viewport is a failed bubble whose entire story is the word
+"failed" (`OutboundStatusBadge`).~~ resolved — standing record: `docs/error-contract.md` § Send-failure UX layering; mitigations shipped this train, in-bubble story followed (train D)
+~~2. **Double submits are not guarded.** The transcript holds TWO
+identical "Can I text myself?" failures at 1:31PM: the webhook
+round-trip takes seconds, the Send button stays live, both clicks
+fired, both were refused. Duplicate outbound sends are a real
+hazard for every recipient, not just self-sends.~~ resolved — shipped this train (`56caf373`): hx-disabled-elt on all three send forms; pinned by TestSendFormsDisableWhileInFlight
+~~3. **Self-send is discoverable only by failing.** The panel already
+renders "sending as +1…" (`identity.from`) and the thread header
+shows the same number, but nothing connects them for the user at
+intent time. The server knows the identity
+(`identityFor`, config `identities`) yet only displays it.~~ resolved — self-send notice shipped this train; local refusal shipped 2026-09-24 (`37ffc53d`, gateway.SelfSendRejection) before the provider roundtrip
 
 ## Pareto breakdown
 
@@ -74,16 +74,16 @@ Deferred items and why:
 
 ## Coarse plan (tasks 30–100 min), sorted by impact/effort
 
-| #                                                                                                                                      | Task                                                                                   | Impact                                                                              | Effort  | Status        |
-| -------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- | ------- | ------------- |
-| ~~ ~~                                                                                                                                  | 1                                                                                      | Double-submit guard: `hx-disabled-elt` on the three send forms                      | High    | XS            |
-| ~~ ~~                                                                                                                                  | 2                                                                                      | Self-send notice in ThreadView (helper + i18n + CSS + tests)                        | High    | S             |
-| ~~ ~~                                                                                                                                  | 3                                                                                      | Plan doc, CHANGELOG, TODO_LIST, AGENTS.md durable knowledge                         | Med     | S             |
-| ~~ ~~                                                                                                                                  | 4                                                                                      | Gates: templ generate, go test -count=1 ./…, nix fmt, buildflow, smoke, commit+push | Med     | S             |
-| ~~5~~ done at `37ffc53d`                                                                                                               | ~~C: pre-flight self-send 422 fast path (owner decision: keep failed-row evidence?)~~  | ~~Med-High~~                                                                        | ~~S~~   | ~~next~~      |
-| ~~6~~ done at `6ac8962a`                                                                                                               | ~~E: provider refusal → 422 + family vocabulary; contract + runbook sync~~             | ~~Med~~                                                                             | ~~S-M~~ | ~~next~~      |
-| ~~7~~ done — FailureKind persistence shipped (internal/cqrs/threads*); the retry-affordance question lives in ROADMAP § Open questions | ~~D: persist failure detail+kind; wp-failed bubble, disclosure, retry-when-retryable~~ | ~~High~~                                                                            | ~~M-L~~ | ~~next~~      |
-| ~~8~~ done — moot per its own rule — no self-send recurrence observed (09-24 update)                                                   | ~~F: own-DID on session payload + live composer warning~~                              | ~~Low-Med~~                                                                         | ~~M~~   | ~~on demand~~ |
+| #                                                                                                                                              | Task                                                                                   | Impact                                                                                  | Effort   | Status        |
+| ---------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- | -------- | ------------- |
+| ~~ ~~ done at `56caf373` — pinned by TestSendFormsDisableWhileInFlight                                                                         | ~~1~~                                                                                  | ~~Double-submit guard: `hx-disabled-elt` on the three send forms~~                      | ~~High~~ | ~~XS~~        |
+| ~~ ~~ done at `56caf373` — pinned by TestIsSelfThread + TestThreadViewWarnsOnSelfSend                                                          | ~~2~~                                                                                  | ~~Self-send notice in ThreadView (helper + i18n + CSS + tests)~~                        | ~~High~~ | ~~S~~         |
+| ~~ ~~ done — CHANGELOG entries + AGENTS.md Gateway-seam insight live; TODO_LIST follow-ups committed (session report §a)                       | ~~3~~                                                                                  | ~~Plan doc, CHANGELOG, TODO_LIST, AGENTS.md durable knowledge~~                         | ~~Med~~  | ~~S~~         |
+| ~~ ~~ done — 13/13 go packages, smoke 38/0, fmt clean, push verified (`56caf373`); buildflow re-greened after the CRM train folded (`4320c7d`) | ~~4~~                                                                                  | ~~Gates: templ generate, go test -count=1 ./…, nix fmt, buildflow, smoke, commit+push~~ | ~~Med~~  | ~~S~~         |
+| ~~5~~ done at `37ffc53d`                                                                                                                       | ~~C: pre-flight self-send 422 fast path (owner decision: keep failed-row evidence?)~~  | ~~Med-High~~                                                                            | ~~S~~    | ~~next~~      |
+| ~~6~~ done at `6ac8962a`                                                                                                                       | ~~E: provider refusal → 422 + family vocabulary; contract + runbook sync~~             | ~~Med~~                                                                                 | ~~S-M~~  | ~~next~~      |
+| ~~7~~ done — FailureKind persistence shipped (internal/cqrs/threads*); the retry-affordance question lives in ROADMAP § Open questions         | ~~D: persist failure detail+kind; wp-failed bubble, disclosure, retry-when-retryable~~ | ~~High~~                                                                                | ~~M-L~~  | ~~next~~      |
+| ~~8~~ done — moot per its own rule — no self-send recurrence observed (09-24 update)                                                           | ~~F: own-DID on session payload + live composer warning~~                              | ~~Low-Med~~                                                                             | ~~M~~    | ~~on demand~~ |
 
 ## Fine plan (tasks ≤ 12 min each) — this train
 
@@ -149,11 +149,11 @@ flowchart TD
 
 ## Verification gates (this train)
 
-1. `templ generate` diff reviewed (only the two templ files regenerate).
-2. `nix develop -c go test -count=1 ./...` green.
-3. `nix fmt` clean; `BUILDFLOW_NO_RESULT_CACHE=1 buildflow` green.
-4. `python3 scripts/webphone-smoke.py` 32/32.
-5. `git ls-remote origin main` == local HEAD after push.
+~~1. `templ generate` diff reviewed (only the two templ files regenerate).~~ done — reviewed this train; only the two templ files regenerated (Verdict section; shipped in `56caf373`)
+~~2. `nix develop -c go test -count=1 ./...` green.~~ done — full go test green, 13/13 packages (Verdict section)
+~~3. `nix fmt` clean; `BUILDFLOW_NO_RESULT_CACHE=1 buildflow` green.~~ done — nix fmt clean; buildflow red was attributed external, re-greened 2026-09-22 after the CRM train folded (`4320c7d`)
+~~4. `python3 scripts/webphone-smoke.py` 32/32.~~ done — smoke self-booted 38/0 (Verdict section; canonical run)
+~~5. `git ls-remote origin main` == local HEAD after push.~~ done — ls-remote == HEAD after push (fine-plan 4.8 above; `56caf373` pushed)
 
 ## Verdict
 

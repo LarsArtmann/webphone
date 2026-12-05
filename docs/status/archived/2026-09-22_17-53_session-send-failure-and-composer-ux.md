@@ -21,22 +21,22 @@ below. Two owner decisions remain open (asked three times now).
 
 **What did you forget?**
 
-1. **Browser-truth verification — the session's recurring blind
-   spot.** Three JS/htmx behaviors shipped on stub+reasoning evidence
-   only: `hx-disabled-elt` (train 1), `requestSubmit`↔htmx and
-   `field-sizing` posture (train 2). One stack browser-E2E run covers
-   the markup side for BOTH trains; it has not run. I criticized this
-   pattern in the 16:29 report and then repeated it in train 2.
-2. **Asserted a gate verdict without running the gate.** The 16:48
-   freeze report treated "island-lint will fail on DataTransfer" as
-   fact; running the real gate on resume proved `env.browser` already
-   covers it — EXIT=0, no config change needed. The check was 30
-   seconds; the wrong claim aged 20 minutes. (Silver lining: running
-   the gate BEFORE editing oxlint.json avoided an unnecessary config
-   change.)
-3. German copy native review (`thread.selfNotice`) and screenshot QA
-   (notice, chips, counter, textarea) — never done, small, still
-   open.
+1. ~~**Browser-truth verification — the session's recurring blind~~ done — stack browser E2E ran ×2 green 19:55 (§f 1 carries the verdict)
+   ~~spot.** Three JS/htmx behaviors shipped on stub+reasoning evidence~~
+   ~~only: `hx-disabled-elt` (train 1), `requestSubmit`↔htmx and~~
+   ~~`field-sizing` posture (train 2). One stack browser-E2E run covers~~
+   ~~the markup side for BOTH trains; it has not run. I criticized this~~
+   ~~pattern in the 16:29 report and then repeated it in train 2.~~
+2. ~~**Asserted a gate verdict without running the gate.** The 16:48~~ done — gate run on resume proved env.browser covers DataTransfer (EXIT=0); wrong claim corrected same day
+   ~~freeze report treated "island-lint will fail on DataTransfer" as~~
+   ~~fact; running the real gate on resume proved `env.browser` already~~
+   ~~covers it — EXIT=0, no config change needed. The check was 30~~
+   ~~seconds; the wrong claim aged 20 minutes. (Silver lining: running~~
+   ~~the gate BEFORE editing oxlint.json avoided an unnecessary config~~
+   ~~change.)~~
+3. ~~German copy native review (`thread.selfNotice`) and screenshot QA~~ done 2026-09-23 — German copy review ran with zero corrections (mid-flight report item 13); composer screenshot QA is recorded done as pareto F71
+   ~~(notice, chips, counter, textarea) — never done, small, still~~
+   ~~open.~~
 
 **What could you have done better?**
 
@@ -80,7 +80,7 @@ and in the verdict.
 | -------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | ~~Buildflow green~~ done — resolved — re-greened after the CRM train folded (§f 4 carries the verdict)   | ~~RED on 9 erraudit findings — ALL in the concurrent CRM train's files (their own `4320c7d` "erraudit 0" commit predates newer code; my scoped runs: 0). Re-run after their train folds.~~ |
 | ~~Browser-truth verification~~ done — resolved — stack E2E ran ×2 green 19:55 (§f 1 carries the verdict) | ~~One stack E2E run covers both trains' markup; requestSubmit↔htmx + field-sizing + disabled-elt behaviors unverified in a real browser (owner question open)~~                            |
-| UX polish QA                                                                                             | de copy review, screenshots of all four new affordances                                                                                                                                    |
+| ~~UX polish QA~~ done — de copy review + composer screenshot QA ran 2026-09-30 (pareto plan F70/F71)     | ~~de copy review, screenshots of all four new affordances~~                                                                                                                                |
 
 > Resolved 2026-09-22 evening (docs-health): buildflow re-greened after
 > the CRM train folded; train D shipped (1bec154); per-thread drafts
@@ -110,15 +110,15 @@ buildflow) — all handled without touching their files.
 
 ## e) WHAT WE SHOULD IMPROVE
 
-1. **One browser-truth gate per train** (E2E or served-artifact grep)
-   — stubs prove logic, not integration; this bit twice.
-2. **Run the gate before claiming its verdict** — 30 seconds beats a
-   wrong public assertion.
-3. Read the harness for existing idioms before drafting new test
-   code (doRaw).
-4. Bundle the owner decisions into the existing OWNER-calls batch
-   session instead of re-asking per report.
-5. Visual changes deserve one screenshot pass, even for one-line CSS.
+1. ~~**One browser-truth gate per train** (E2E or served-artifact grep)~~ done — standing rule: AGENTS.md § Commands workflow-e2e bullet (real-browser CI gate, blocking since 2026-11-19)
+   ~~— stubs prove logic, not integration; this bit twice.~~
+2. ~~**Run the gate before claiming its verdict** — 30 seconds beats a~~ done — gate run on resume, EXIT=0, no oxlint config change needed; wrong claim corrected same day
+   ~~wrong public assertion.~~
+3. ~~Read the harness for existing idioms before drafting new test~~ done — phantom doRaw call fixed in-train; 49/49 node tests green (CHANGELOG v2.6.0)
+   ~~code (doRaw).~~
+4. ~~Bundle the owner decisions into the existing OWNER-calls batch~~ done — both re-asked questions were answered by action: train C shipped (37ffc53d), E2E ran ×2 green 19:55
+   ~~session instead of re-asking per report.~~
+5. ~~Visual changes deserve one screenshot pass, even for one-line CSS.~~ done — standing rule: AGENTS.md § Commands ui-capture.py (screenshot harness, gallery, pixel-diff lanes)
 
 ## f) Next tasks (impact/effort-sorted)
 
@@ -134,7 +134,7 @@ buildflow) — all handled without touching their files.
 | ~~8~~                                                                                                                                  | ~~Jump-to-latest chip on live pushes while scrolled up~~ done — shipped — ux-raw-ideas B, v2.6.0                    | ~~Med~~     | ~~S~~        |
 | ~~9~~                                                                                                                                  | ~~Per-thread draft persistence (localStorage)~~ done — shipped — T21d, v2.6.0                                       | ~~Med~~     | ~~S~~        |
 | ~~10~~ done — at `37ffc53d` — fax lane rides train C                                                                                   | ~~Fax-lane self-send guard (rides #3)~~                                                                             | ~~Med~~     | ~~S~~        |
-| 11                                                                                                                                     | de native review of `thread.selfNotice` + screenshot QA of the four affordances                                     | Low         | XS           |
+| ~~11~~ done — de native review + screenshot QA ran 2026-09-30 (pareto plan F70/F71)                                                    | ~~de native review of `thread.selfNotice` + screenshot QA of the four affordances~~                                 | ~~Low~~     | ~~XS~~       |
 | ~~12~~ done — resolved — decided by shipping: the contacts add/import forms carry the same hx-disabled-elt guard today                 | ~~Contacts add/import in-flight guard decision (upsert idempotency argues skip — decide explicitly)~~               | ~~Low~~     | ~~XS~~       |
 | ~~13~~                                                                                                                                 | ~~Missed-call nav badge (header badge counts live calls only)~~ done — shipped — ux-raw-ideas C, v2.6.0             | ~~Med~~     | ~~S~~        |
 | ~~14~~                                                                                                                                 | ~~Absolute-time-on-hover (`title`) for relative timestamps~~ done — shipped — ux-raw-ideas A, v2.6.0                | ~~Low~~     | ~~XS~~       |
@@ -147,14 +147,14 @@ buildflow) — all handled without touching their files.
 
 ## g) Questions I cannot figure out myself
 
-1. **Train C (third ask):** pre-flight self-send — instant 422 with NO
-   thread row (draft survives in composer), or today's evidence-
-   preserving FAILED row carrying the provider reason?
-2. **E2E (third ask):** run the stack browser E2E now for both trains,
-   or fold into the next stack bump/re-pin?
-3. **Next train:** I recommend dial typeahead (highest daily value of
-   the remaining medium items) — confirm, or pick a different
-   priority from (f)?
+1. ~~**Train C (third ask):** pre-flight self-send — instant 422 with NO~~ done — answered by the shipped design: local self-send refusal (37ffc53d) + failed rows persisted with reason (1bec154)
+   ~~thread row (draft survives in composer), or today's evidence-~~
+   ~~preserving FAILED row carrying the provider reason?~~
+2. ~~**E2E (third ask):** run the stack browser E2E now for both trains,~~ done — it ran — stack browser E2E ×2 green 19:55 (§f 1 carries the verdict)
+   ~~or fold into the next stack bump/re-pin?~~
+3. ~~**Next train:** I recommend dial typeahead (highest daily value of~~ done — dial typeahead shipped in v2.6.0 (§f 7 carries the verdict)
+   ~~the remaining medium items) — confirm, or pick a different~~
+   ~~priority from (f)?~~
 
 ---
 
