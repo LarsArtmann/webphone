@@ -1548,7 +1548,7 @@ obvious from the tools' own output.
   path, and never sweep another session's in-flight `go.sum` into it. The
   fix is host-side (restart the unit once the automount is up).
 
-Three lessons harvested from the September reports, kept here because
+Six lessons harvested from the September reports, kept here because
 they are behaviour rules, not chronology:
 
 - **Verify cited test files, not just cited claims** (2026-09-18
@@ -1562,3 +1562,20 @@ they are behaviour rules, not chronology:
   the same session** (2026-09-19 self-health execution, item 2), or flag
   the stack as pending-verification in the report: a forced checklist
   item, not a judgment call.
+- **Dry-run a parseable assertion locally before a VM or E2E cycle
+  spends minutes on it** (2026-09-20 TODO-sweep session, improvement
+  3): that session burned two VM runs, about two minutes each, on a
+  `systemctl` property no unit has and an under-escaped grep pattern;
+  a one-second local check of the pattern or the property catches the
+  whole class.
+- **Verify a harvested row against the tree before it enters
+  TODO_LIST** (same session, improvement 5): the release.sh gaps row
+  was already stale at harvest. A status report's proposal is a LEAD,
+  not a fact: open the file or run the command it names, then write
+  the row.
+- **Close the turn against the user's numbered instructions**
+  (2026-09-20 pareto-planning turn, improvement 2): that turn
+  skipped the push, the chat tables and the closing message although
+  each was asked for explicitly; before yielding, walk the user's
+  numbered instructions and confirm every deliverable, the pushed
+  state included (`git ls-remote`, never the push log).

@@ -1,6 +1,6 @@
 # Status Report — 2026-09-20 10:09: TODO-sweep execution session + self-review
 
-> ARCHIVED 2026-09-22 (retro-banner 2026-12-04, docs-health v11 sweep): closed history — archived snapshot of "Status Report — 2026-09-20 10:09: TODO-sweep execution session + self-review"; per-item verdicts inline where evidence was found. 3 numbered item(s) still carry no verdict (unverified on 2026-12-04 — treat as closed history; re-open only with new evidence).
+> ARCHIVED 2026-09-22 (retro-banner 2026-12-04, docs-health v11 sweep): closed history — archived snapshot of "Status Report — 2026-09-20 10:09: TODO-sweep execution session + self-review"; per-item verdicts inline where evidence was found. Every numbered item carries its verdict (2026-12-05).
 
 Point-in-time snapshot of ONE session (started after commit `2d10657`,
 2026-09-20 morning): the user pasted TODO_LIST.md and said "break it
@@ -117,7 +117,7 @@ runner (standing gap, ROADMAP).
 
 | #                                                                                             | Work                                                                                                                                                                                                                                                                          | Evidence                                                                                                  |
 | --------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
-| 1                                                                                             | ~~Dedicated nginx probe locations `/healthz` `/livez` `/startupz` in the NixOS module~~ done — flake check `vhost-locations` lists all six                                                                                                                                    | ~~flake check `vhost-locations` lists all six; statix/deadnix green~~                                     |
+| ~~1~~ done — flake check `vhost-locations` lists all six                                      | ~~Dedicated nginx probe locations `/healthz` `/livez` `/startupz` in the NixOS module~~                                                                                                                                                                                       | ~~flake check `vhost-locations` lists all six; statix/deadnix green~~                                     |
 | ~~2~~ done — csrf-fronted-origin + csrf-typed-override checks green                           | ~~Typed `csrf.trustedProxies/trustedOrigins` module options (empty = nginx defaults preserved, non-empty overrides)~~                                                                                                                                                         | ~~`csrf-fronted-origin` + `csrf-typed-override` checks green~~                                            |
 | ~~3~~ done — server-timing flake check green                                                  | ~~`serverTiming.enable` module option wiring `WEBPHONE_DEBUG_TIMING=1`~~                                                                                                                                                                                                      | ~~`server-timing` check green~~                                                                           |
 | ~~4~~ done — backup-timer flake check green                                                   | ~~Backup-timer flake-check assertions (OnCalendar, Unit, wantedBy, oneshot Type)~~                                                                                                                                                                                            | ~~`backup-timer` check green~~                                                                            |
@@ -166,35 +166,35 @@ runner (standing gap, ROADMAP).
 
 ## d) TOTALLY FUCKED UP (this session; ALL FIXED — listed for honesty)
 
-| #                                                                                | What                                                                                                                                                        | Severity                                                     | Root cause                                                                                    | Status                                                                                                                    |
-| -------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ | --------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| ~~1~~ done — fixed same session; caught by cross-check against the manual triage | ~~First `apps.vulnix` triage version inverted every verdict ("REAL finding" ×8 against known-patched CVEs)~~                                                | ~~would have failed the next train loudly~~                  | ~~`set -e` (writeShellApplication) kills a grep-in-pipeline-subshell at the first non-match~~ | ~~fixed same session; caught ONLY because I cross-checked against my manual triage~~                                      |
-| ~~2~~ done — final state re-derived byte-level; trap documented in AGENTS        | ~~aarch64 verification flip-flop: green → suspected false-green → "confirmed false-green" (wrong ELF map) → actually green~~                                | ~~nearly wrote a wrong trap-warning into AGENTS/release.sh~~ | ~~my python dict mapped 183→x86_64 (183 is EM_AARCH64)~~                                      | ~~final state verified by byte-level re-derivation; trap now documented in AGENTS + TODO row for a release.sh ELF guard~~ |
-| ~~3~~ done — fixed; both runs then green                                         | ~~VM test burned 2 extra runs on assertion bugs (nonexistent `systemctl show -p OnCalendar`; under-escaped grep BRE)~~                                      | ~~wasted ~4 min, no product impact~~                         | ~~asserted without local dry-check~~                                                          | ~~fixed; both runs then green~~                                                                                           |
-| 4                                                                                | ~~Session history shredded into heuristic auto-commits~~ resolved — standing rule: AGENTS.md (stage + commit per task in the same call as its verification) | ~~permanent: git history of this session is noise~~          | ~~I made zero explicit commits against the runbook's instruction~~                            | ~~unfixable retroactively; process fix in (e)~~                                                                           |
-| ~~5~~ done — redone with python urllib                                           | ~~Attempted `curl` (banned in this harness) once~~                                                                                                          | ~~1 wasted round trip~~                                      | ~~habit~~                                                                                     | ~~redone with python urllib~~                                                                                             |
+| #                                                                                                        | What                                                                                                                         | Severity                                                     | Root cause                                                                                    | Status                                                                                                                    |
+| -------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ | --------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| ~~1~~ done — fixed same session; caught by cross-check against the manual triage                         | ~~First `apps.vulnix` triage version inverted every verdict ("REAL finding" ×8 against known-patched CVEs)~~                 | ~~would have failed the next train loudly~~                  | ~~`set -e` (writeShellApplication) kills a grep-in-pipeline-subshell at the first non-match~~ | ~~fixed same session; caught ONLY because I cross-checked against my manual triage~~                                      |
+| ~~2~~ done — final state re-derived byte-level; trap documented in AGENTS                                | ~~aarch64 verification flip-flop: green → suspected false-green → "confirmed false-green" (wrong ELF map) → actually green~~ | ~~nearly wrote a wrong trap-warning into AGENTS/release.sh~~ | ~~my python dict mapped 183→x86_64 (183 is EM_AARCH64)~~                                      | ~~final state verified by byte-level re-derivation; trap now documented in AGENTS + TODO row for a release.sh ELF guard~~ |
+| ~~3~~ done — fixed; both runs then green                                                                 | ~~VM test burned 2 extra runs on assertion bugs (nonexistent `systemctl show -p OnCalendar`; under-escaped grep BRE)~~       | ~~wasted ~4 min, no product impact~~                         | ~~asserted without local dry-check~~                                                          | ~~fixed; both runs then green~~                                                                                           |
+| ~~4~~ resolved — standing rule: AGENTS.md (stage + commit per task in the same call as its verification) | ~~Session history shredded into heuristic auto-commits~~                                                                     | ~~permanent: git history of this session is noise~~          | ~~I made zero explicit commits against the runbook's instruction~~                            | ~~unfixable retroactively; process fix in (e)~~                                                                           |
+| ~~5~~ done — redone with python urllib                                                                   | ~~Attempted `curl` (banned in this harness) once~~                                                                           | ~~1 wasted round trip~~                                      | ~~habit~~                                                                                     | ~~redone with python urllib~~                                                                                             |
 
 ## e) WHAT WE SHOULD IMPROVE (process/design, from this session)
 
-1. **Explicit commit per task** whenever a task-sized unit goes green —
+1. **Explicit commit per task** whenever a task-sized unit goes green — **→ resolved — standing rule: AGENTS.md (stage + commit per task in the same call as its verification)**
    the daemon's heuristic commits otherwise destroy history (impact:
    every future archaeology session; fix: free).
-2. **"Verify the verifier" rule**: when a tool's verdict contradicts a
+2. **"Verify the verifier" rule**: when a tool's verdict contradicts a **→ resolved — standing rules: docs/lessons.md § Nix (ELF machine bytes, never exit codes) + AGENTS.md (PIPESTATUS via temp files)**
    second source, re-derive ground truth from first principles (bytes,
    constants) before recording anything — the ELF/PIPESTATUS flip-flops
    were both self-inflicted.
-3. **Dry-run parseable assertions locally** (grep patterns, systemctl
-   properties) before spending VM/E2E cycles on them.
-4. **Test automation that ships with automation**: the vulnix triage
-   bash (and release.sh's fixed awk) have no fixtures — a one-line
-   break sleeps until the next train. Extract + unit-test both.
-5. **HARVEST-time re-verification**: rows harvested from status reports
+3. ~~**Dry-run parseable assertions locally** (grep patterns, systemctl
+   properties) before spending VM/E2E cycles on them.~~ → resolved — standing rule: docs/lessons.md § Docs-health sweep lessons (dry-run an assertion before a VM cycle)
+4. ~~**Test automation that ships with automation**: the vulnix triage~~ done — extracted + fixture-tested: webphone-vulnix-triage CLI + the vulnix-triage check (nix/packages.nix, nix/checks.nix); release.sh left the tree
+   ~~bash (and release.sh's fixed awk) have no fixtures — a one-line~~
+   ~~break sleeps until the next train. Extract + unit-test both.~~
+5. ~~**HARVEST-time re-verification**: rows harvested from status reports
    should be checked against the tree before entering TODO_LIST (the
-   release.sh-gaps row was already stale at harvest).
-6. **Cross-build gates must assert artifacts, not exit codes** (ELF
+   release.sh-gaps row was already stale at harvest).~~ → resolved — standing rule: docs/lessons.md § Docs-health sweep lessons (verify a harvested row against the tree)
+6. **Cross-build gates must assert artifacts, not exit codes** (ELF **→ resolved — standing rule: docs/lessons.md § Nix (verify cross-builds by ELF machine bytes, never by exit code alone)**
    machine check) — exit code + warning text is a false-green trap on
    untrusted nix clients.
-7. **i18n discipline for every new user-facing string** (the 404
+7. **i18n discipline for every new user-facing string** (the 404 **→ resolved — standing rule: AGENTS.md (new i18n keys go in BOTH maps; parity + unused-key tests enforce); the 404 keys shipped en+de**
    message) — add to the en/de maps or record the English-only decision
    in the same PR.
 
@@ -243,21 +243,21 @@ TODO_LIST/ROADMAP.
 
 ## g) Questions I cannot answer myself
 
-1. **The stack repo has uncommitted changes I did not author**
+1. **The stack repo has uncommitted changes I did not author** **→ duplicate — §f) row 3 carries the verdict (stack-side reconciled in later sessions)**
    (`flake.lock` repin to webphone `2d10657` +
    `packages/telephony-operator/webroot/operator.js`, 14 lines). Keep,
    commit, or discard? I will not touch them either way without a call —
    but if they are NOT wanted, today's webphone changes make the lock
    repin desirable anyway (my tree is what it should re-pin to after
    push).
-2. **Prod redeploy timing vs train cutting**: prod still mints sessions
+2. **Prod redeploy timing vs train cutting**: prod still mints sessions **→ moot — overtaken: prod verified on v2.4.0 2026-09-22 and v2.5.0 shipped 2026-09-22 (CHANGELOG)**
    without credential verification (live-probed 2026-09-19, v2.1.0
    build). Should this session's [Unreleased] pile ride the SAME owner
    deploy (cut v2.5.0 now → one deploy), or should v2.4.0 go out
    immediately and this pile wait for the next theme? The cadence
    recommendation (g2) says wait for a user-visible theme — but a
    security-exposed prod is arguably the override trigger.
-3. **Letters in dial strings** (existing owner row, blocking it): the
+3. **Letters in dial strings** (existing owner row, blocking it): the **→ decided — island keeps letters, matching sanitizeDialable, pinned on the served asset (AGENTS.md)**
    Go side keeps alphanumeric SIP user parts (`sanitizeDialable`), the
    island strips letters (`/[^\d+*#]/g`). Which side wins — extend the
    island regex, or drop letters server-side? Product/domain call; both
