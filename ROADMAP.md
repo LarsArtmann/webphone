@@ -254,6 +254,11 @@ the stack browser E2E passed on the bumped tree. What remains:
 
 ## Open questions (owner calls)
 
+- **Log a failed delivery that carries no provider reason?** (routed
+  2026-12-05 from the 2026-09-30 13:35 dedup-sweep report, row 16):
+  `messaging.Service.DeliveryReceipt` warns only for a failed verdict
+  WITH an error message, so a provider failure that names no reason
+  passes silently; warn anyway, or keep the quiet path? Owner call.
 - **Native Linux desktop app still wanted?** (routed 2026-11-14 from
   docs/status/archived/2026-10-27_16-35_typescript-plan-session-status-and-self-review.md
   §g2 — the question sat only in that report): the 2026-10-23 demand said

@@ -1,6 +1,6 @@
 # Status Report: WebPhone v2.0 — SSE Liveness, Proxy Hardening, Docs Overhaul
 
-> ARCHIVED 2026-09-19 (retro-banner 2026-12-04, docs-health v11 sweep): closed history — archived snapshot of "Status Report: WebPhone v2.0 — SSE Liveness, Proxy Hardening, Docs Overhaul"; per-item verdicts inline where evidence was found. 24 numbered item(s) still carry no verdict (unverified on 2026-12-04 — treat as closed history; re-open only with new evidence).
+> ARCHIVED 2026-09-19 (retro-banner 2026-12-04, docs-health v11 sweep): closed history — archived snapshot of "Status Report: WebPhone v2.0 — SSE Liveness, Proxy Hardening, Docs Overhaul"; per-item verdicts inline where evidence was found. 33 numbered item(s) stay unstruck and none is open work: 24 are routed notes (an arrow to ROADMAP, TODO_LIST, FEATURES or PARKED), 4 carry an inline disposition and 5 are narrative observations (counted 2026-12-05; re-open only with new evidence).
 
 **Date:** 2026-09-18 16:21
 **Scope:** This session only (~16:00–16:21). It closed the named gaps
@@ -213,12 +213,12 @@ mishap list:
 17. ~~Manual theme toggle (override `prefers-color-scheme`).~~ done (18:50 #9)
 18. ~~Keyboard shortcuts (answer/hangup/mute/hold) + media keys.~~ done (18:50 #11)
 19. ~~Cache `countUnread` (scans all threads per shell render).~~ done (18:50 #6)
-20. ~~sip.js 0.22 evaluation (bundle-contract strings must survive).~~ done (docs/reviews/2026-09-18_sip-js-0.22-evaluation.md — stay on 0.21.2)
+20. ~~sip.js 0.22 evaluation (bundle-contract strings must survive).~~ done (docs/reviews/archived/2026-09-18_sip-js-0.22-evaluation.md — stay on 0.21.2)
 21. ~~Fax page-count parsing from provider payloads.~~ done (18:50 #7)
 22. Retention/cleanup job (blobs + old messages/faxes). — FEATURES WORTH_CONSIDERING
 23. ~~Richer `/healthz` (store ping, gateway mode) for load balancers.~~ done (store side: `cqrshtmx.ReadinessHandler`; gateway-mode exposure → ROADMAP)
 24. Voicemail transcript surfacing (if the PBX API ever provides it). — FEATURES WORTH_CONSIDERING
-25. ~~Tag the v2.0.0 release (CHANGELOG entry exists; see g3).~~ done at `d9d6d03`
+25. ~~Tag the v2.0.0 release (CHANGELOG entry exists; see g3).~~ done — tag v2.0.0 (commit `44db922`)
 26. Short-lived TURN REST credentials rendered into `/config.js` (now trivial server-side; v1 design anticipated it). → ROADMAP
 27. ~~Idempotency keys on `/hooks/message` (dedupe provider retries).~~ done at `232795e` (`hooksIdem`, replay → 202)
 28. Attachment MIME sniffing server-side (don't trust declared type). → ROADMAP
@@ -258,7 +258,7 @@ mishap list:
    report; replies already keep the thread open.) → ROADMAP open questions.
 3. ~~**Release timing:** cut and tag **v2.0.0** now (CHANGELOG is ready),
    or only after the upstream switchover + browser E2E is green in
-   nix-international-telephony?~~ Resolved: v2.0.0 tagged at `d9d6d03` AFTER the switchover E2E went green (07:43 report).
+   nix-international-telephony?~~ Resolved: v2.0.0 cut AFTER the switchover E2E went green — tag v2.0.0 (commit `44db922`) (07:43 report).
 
 ---
 

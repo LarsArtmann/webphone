@@ -1548,7 +1548,7 @@ obvious from the tools' own output.
   path, and never sweep another session's in-flight `go.sum` into it. The
   fix is host-side (restart the unit once the automount is up).
 
-Six lessons harvested from the September reports, kept here because
+Seven lessons harvested from the September reports, kept here because
 they are behaviour rules, not chronology:
 
 - **Verify cited test files, not just cited claims** (2026-09-18
@@ -1579,3 +1579,8 @@ they are behaviour rules, not chronology:
   each was asked for explicitly; before yielding, walk the user's
   numbered instructions and confirm every deliverable, the pushed
   state included (`git ls-remote`, never the push log).
+- **Close a "why not X" answer with its decision fork** (2026-09-30
+  go-cqrs-lite question session, improvement 3): the non-adoption
+  answer was correct but stopped there, which costs one round-trip
+  whenever the owner wanted a plan; end with the fork, curiosity or
+  mandate, so the intent costs one word instead of a turn.
