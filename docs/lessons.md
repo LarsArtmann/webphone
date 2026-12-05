@@ -1424,6 +1424,15 @@ session's 2026-11-15 pass. Two classes:
   74) predated the session and took a clean-clone baseline to prove.
   Rule: `scripts/ci-verdict.sh <sha>` on the tip BEFORE the first edit,
   so every later "is this red mine?" has a baseline to answer it.
+- **One script per wave, idempotent by its NEW text, and a script fix
+  never chained to a script run** (2026-12-03 samber/do health waves):
+  a wave-3 edit script whose skip rule tested "old anchor absent" ran
+  twice and duplicated a constant and two methods in the scratch tree,
+  because an insertion anchor is a prefix of the text it inserts; the
+  next invocation then applied the code edits but not the test edits
+  after a helper patch aborted on a pair-shape mismatch. Rule: skip
+  when the new text is already present, keep one script per wave, and
+  land a script fix as its own command before anything runs it.
 
 ## A concurrent session's in-flight files are read, never edited (2026-12-01)
 

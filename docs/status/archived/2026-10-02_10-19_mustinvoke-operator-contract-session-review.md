@@ -27,12 +27,12 @@
 
 ## Session chronology (what actually happened)
 
-| Round | Prompt                         | What I did                                                                                                                                                               | Outcome                                                                                                            |
-| ----- | ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------ |
-| 1     | "Why do we use MustInvoke*?"   | Grepped all usage (37 matches), read `internal/app/app.go:100-246`, explained fail-fast boot semantics, DO-1 sanction, HW-4 suppression, framework-free service packages | Answered with evidence; loaded `samber-do-best-practices` skill                                                    |
-| 2     | "What would our skills say?"   | Loaded `go-error-modernization` + `how-to-golang`; verified every call site (incl. `App.Start`, app.go:281-295) against DO-1                                             | Verdict table: "all compliant" — **later shown to grade the wrong axis**                                           |
-| 3     | "Operator is a valid user too" | Read `cmd/webphone/main.go` (operator-visibility lines 44-67), grepped `docs/error-contract.md` (line 27 RecoveryMiddleware precedent, line 82 operator semantics)       | Conceded: boot panic = 1/5 contract parts, designed boot errors = 2/5; sketched boot renderer; said "say the word" |
-| 4     | Status report (this file)      | Wrote this report                                                                                                                                                        | Waiting                                                                                                            |
+| Round                                                                                                                  | Prompt                             | What I did                                                                                                                                                                   | Outcome                                                                                                                |
+| ---------------------------------------------------------------------------------------------------------------------- | ---------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| ~~1~~ done — answered with evidence; the doctrine stands (AGENTS composition-root bullet; arch test pins DO-1)         | ~~"Why do we use MustInvoke*?"~~   | ~~Grepped all usage (37 matches), read `internal/app/app.go:100-246`, explained fail-fast boot semantics, DO-1 sanction, HW-4 suppression, framework-free service packages~~ | ~~Answered with evidence; loaded `samber-do-best-practices` skill~~                                                    |
+| ~~2~~ superseded — the all-compliant grading hit the wrong axis; the surface audit shipped 2026-10-02 (see d-1)        | ~~"What would our skills say?"~~   | ~~Loaded `go-error-modernization` + `how-to-golang`; verified every call site (incl. `App.Start`, app.go:281-295) against DO-1~~                                             | ~~Verdict table: "all compliant" — **later shown to grade the wrong axis**~~                                           |
+| ~~3~~ done — the concession stood; the boot contract shipped 2026-10-02 (bootreport.go; error-contract § Boot surface) | ~~"Operator is a valid user too"~~ | ~~Read `cmd/webphone/main.go` (operator-visibility lines 44-67), grepped `docs/error-contract.md` (line 27 RecoveryMiddleware precedent, line 82 operator semantics)~~       | ~~Conceded: boot panic = 1/5 contract parts, designed boot errors = 2/5; sketched boot renderer; said "say the word"~~ |
+| ~~4~~ done — this file is the report of record                                                                         | ~~Status report (this file)~~      | ~~Wrote this report~~                                                                                                                                                        | ~~Waiting~~                                                                                                            |
 
 ---
 
@@ -64,15 +64,15 @@
 
 ## d) TOTALLY FUCKED UP
 
-~~1. **Round-2 verdict graded the wrong axis.** I declared "compliant across the board" using the DI skills' lens (where panics are _created_) while the project's OWN `docs/error-contract.md` governs how failures are _presented_ — and I even cited it (line 27) without connecting it. The global AGENTS.md error doctrine (what/reassure/why/fix/escape) was in context the entire time. The operator had to supply the counterexample ("an operator is a valid user"). Root cause: I answered the lens I was asked instead of stepping up to the governing contract. **A top-tier engineer audits against the repo's named contract doc first.**~~ process record — the war story landed (docs/lessons.md: the audit that graded the wrong axis)
-~~2. **Memory-protocol violation.** Global AGENTS.md mandates recording durable discoveries _at the moment of discovery_. Two qualify (MustInvoke rationale; the boot-surface contract gap + operator ruling) and neither is written anywhere — the knowledge lives only in this chat and evaporates with it. This report partially mops up, but AGENTS.md/error-contract.md edits remain owed.~~ process record — the memory landed the same morning
-~~3. **Precision slips I must own:**~~ process record — the corrections are recorded (the 11:15 banner carries the ~33 count)
+~~1. **Round-2 verdict graded the wrong axis.** I declared "compliant across the board" using the DI skills' lens (where panics are _created_) while the project's OWN `docs/error-contract.md` governs how failures are _presented_ — and I even cited it (line 27) without connecting it. The global AGENTS.md error doctrine (what/reassure/why/fix/escape) was in context the entire time. The operator had to supply the counterexample ("an operator is a valid user"). Root cause: I answered the lens I was asked instead of stepping up to the governing contract. **A top-tier engineer audits against the repo's named contract doc first.**~~ resolved — standing rule: docs/lessons.md § Boot-contract presentation layer (audit the contract doc first)
+~~2. **Memory-protocol violation.** Global AGENTS.md mandates recording durable discoveries _at the moment of discovery_. Two qualify (MustInvoke rationale; the boot-surface contract gap + operator ruling) and neither is written anywhere — the knowledge lives only in this chat and evaporates with it. This report partially mops up, but AGENTS.md/error-contract.md edits remain owed.~~ resolved — the memory landed the same morning (AGENTS composition-root bullet; error-contract § Boot surface)
+~~3. **Precision slips I must own:**~~ resolved — the corrections are on record (the ~33-call count; the 11:15 planning note)
 
 - "All 37 call sites" — the grep returned 37 _matches_, ~4 of which are comment lines (app.go:14, 129, 131, 135). Real calls ≈ 33. Wrong number stated confidently.
 - "systemd captures the panic and the unit fails" — asserted in round 2 BEFORE reading `cmd/webphone/main.go`. It happened to be true (stdlib semantics), but it was unverified in-repo at claim time. Same for the exit-code-2 claim.
 - HW-4 rationale ("the linter can't see transitive resolution") repeated from the code comment unverified against the samber-linter's actual rule text.
-  ~~4. **"Say the word" instead of deciding.** A reversible, well-scoped improvement sat at the decision point and I asked permission — the engineering-mode protocol says recommend-and-execute for reversible changes. Cost: implementation is at 0% while the design was 90% done.~~ process record — the operator said fix; it shipped
-  ~~5. **Missed the `App.Start` conversion for three rounds.** I read app.go:281-295 repeatedly (even cited its `wrapf` calls as good behavior) and never noticed the panics there are gratuitous — the method already returns error. Found it only while writing this report.~~ process record — found + shipped the same morning
+  ~~4. **"Say the word" instead of deciding.** A reversible, well-scoped improvement sat at the decision point and I asked permission — the engineering-mode protocol says recommend-and-execute for reversible changes. Cost: implementation is at 0% while the design was 90% done.~~ resolved — the operator ordered the fix; it shipped the same morning (the boot contract, 2026-10-02)
+  ~~5. **Missed the `App.Start` conversion for three rounds.** I read app.go:281-295 repeatedly (even cited its `wrapf` calls as good behavior) and never noticed the panics there are gratuitous — the method already returns error. Found it only while writing this report.~~ resolved — found + shipped the same morning (App.Start: InvokeNamed + wrapf)
 
 ## e) WHAT WE SHOULD IMPROVE
 
@@ -80,9 +80,9 @@
 ~~2. **Keep the panic mechanism, add the presentation layer.** DO-1 blesses `Must*` at the composition root and that stays. What's missing is boot's analogue of `cqrshtmx.RecoveryMiddleware` (which logs stack + re-raises per request, error-contract.md:27): a recover-and-render wrapper in `run()` translating container panics into the 5-part operator contract, then exiting non-zero.~~ done — the recover-and-render wrapper shipped (bootreport.go)
 ~~3. **Remove gratuitous panics where an error return already exists** — `App.Start`'s three `MustInvokeNamed` become `InvokeNamed` + `wrapf` for free. (The `New`/provider-closure panics stay: miswiring there has no recovery and the named error already lands in the panic text.)~~ done — App.Start converted
 ~~4. **One home for the operator ruling**: `docs/error-contract.md` boot section, mirrored to the stack runbook (the AGENTS.md cross-doc sync rule), dated 2026-10-02.~~ done — one home (error-contract § Boot surface); the stack mirror rides the TODO boot row's patch
-~~5. **Verify numbers before citing them** — matches ≠ call sites; comments pollute greps; exit codes deserve a check.~~ process record
-~~6. **Write memory at discovery, not at report time** — the aggressive-update protocol exists precisely so a killed session loses nothing.~~ process record
-~~7. **Decide reversible things.** Present the recommendation, execute, note the alternative in one line.~~ process record
+~~5. **Verify numbers before citing them** — matches ≠ call sites; comments pollute greps; exit codes deserve a check.~~ resolved — the count correction is on record (~33 real calls; the 11:15 planning note)
+~~6. **Write memory at discovery, not at report time** — the aggressive-update protocol exists precisely so a killed session loses nothing.~~ resolved — the memory landed same-day (AGENTS composition-root bullet; error-contract § Boot surface)
+~~7. **Decide reversible things.** Present the recommendation, execute, note the alternative in one line.~~ resolved — after the ruling the reversible App.Start conversion was decided and shipped the same morning (see d-5)
 
 ## f) Up to 50 things we should get done next
 
@@ -95,7 +95,7 @@ _Brainstorm, not commitment list (status-report skill note). Impact-ordered with
 ~~3. Escape lines verified against the NixOS module: `nixos-rebuild switch --rollback` + `systemctl reset-failed webphone`.~~ done — escape lines verified (error-contract § Boot surface table)
 ~~4. Reassure lines per failure class (panic: SQLite opened-not-written; config errors: nothing touched).~~ done — reassure lines per class (bootreport.go)
 ~~5. Record the operator-as-user ruling (2026-10-02) as a new boot-surface section in `docs/error-contract.md`.~~ done — error-contract.md § "Boot surface" landed
-~~6. Sync the mirrored error-contract section in the stack's release runbook (tri-repo push-order ritual).~~ routed — TODO boot row item 2 (the prepared stack-runbook patch, tri-repo ritual)
+~~6. Sync the mirrored error-contract section in the stack's release runbook (tri-repo push-order ritual).~~ → done 2026-10-04 — the stack runbook mirror applied (recorded: TODO_LIST § Boot-contract tail)
 ~~7. Exit-code taxonomy (1 = designed boot error, 2 = panic-rendered) documented in the runbook's systemd section.~~ done — exit 1 designed / 2 panic documented (TODO boot row; error-contract)
 ~~8. Golden test: injected container panic asserts the 5-part render + exit code.~~ done — the golden render test (bootreport_test.go)
 ~~9. Table-driven test: every designed boot error renders ALL five parts — never an empty fix/escape line.~~ done — the table-driven five-parts test
@@ -107,20 +107,20 @@ _Brainstorm, not commitment list (status-report skill note). Impact-ordered with
 
 ~~13. Language ruling for boot journal copy (expect English per D3 analog) — decide and record (see Q2).~~ done — EN-only ruled (TODO boot row)
 ~~14. Renderer scope decision: panics-only vs all boot failures through the 5-part printer (see Q1).~~ done — uniform: every boot failure renders the 5-part block
-~~15. Restart policy decision: fail-and-wait for operator eyes vs `Restart=on-failure` auto-retry; document + module check (see Q3).~~ routed — TODO boot row item 1 (the D3 StartLimit owner call)
+~~15. Restart policy decision: fail-and-wait for operator eyes vs `Restart=on-failure` auto-retry; document + module check (see Q3).~~ → resolved — routed to TODO_LIST § Boot-contract tail (the D3 StartLimit owner call)
 ~~16. Re-grep the exact MustInvoke call count; correct the "37" figure wherever it lands in docs.~~ done — the ~33-call correction recorded (the 11:15 banner)
 ~~17. Independently verify the samber-linter HW-4 rule text behind the suppression (app.go:131).~~ done — the HW-4 suppression verified + reasoned at the ProvideNamed sites
 ~~18. Arch test: `do.MustInvoke*` must not appear outside `internal/app`.~~ done — the arch test confines samber/do (TODO boot row)
-~~19. Fully read `docs/error-contract.md` around line 82 (existing operator semantics) before editing — split-brain guard.~~ process record — the guard was exercised; error-contract § Boot surface is the one home
+~~19. Fully read `docs/error-contract.md` around line 82 (existing operator semantics) before editing — split-brain guard.~~ resolved — the guard was exercised; error-contract § Boot surface is the one home
 ~~20. One-home check before adding the boot section (no duplicate operator-error doc may exist).~~ done — one home (error-contract § Boot surface)
 ~~21. Extend `cmd/webphone/drift_test.go` for render/exit-code drift.~~ done — exit-code drift pinned (bootreport_test + the smoke boot-failure scenario)
 ~~22. Tag the render with boot phase (New-phase vs Start-phase — "data touched" differs between them).~~ done — phase-tagged + class-tagged renders (bootreport.go)
 ~~23. Version stamp in boot-failure output (rollback verification aid).~~ done — version-stamped boot output (bootreport.go)
 ~~24. Keep the full stack trace AFTER the 5-part block (bug-filing aid, journal not spammed).~~ done — the raw stack stays below the 5-part block (error-contract table)
 ~~25. Smoke addition: unwritable dataDir boot asserts an operator-grade message.~~ done — the smoke boot-failure scenario is green (+8 checks)
-~~26. Standing gates per change: `nix develop -c go test -count=1 ./...`, `nix fmt`, buildflow.~~ process record — the standing gates
-~~27. Concurrent-session discipline: re-View `main.go`/`app.go` immediately before each edit (~19 foreign-modified files in tree).~~ process record
-~~28. Attribution: commit only files I author; leave the daemon to the rest.~~ process record
+~~26. Standing gates per change: `nix develop -c go test -count=1 ./...`, `nix fmt`, buildflow.~~ resolved — standing rule: AGENTS.md (go test -count=1 gate; nix fmt before the gates)
+~~27. Concurrent-session discipline: re-View `main.go`/`app.go` immediately before each edit (~19 foreign-modified files in tree).~~ resolved — standing rule: AGENTS.md § Concurrent sessions (re-read shared files before editing)
+~~28. Attribution: commit only files I author; leave the daemon to the rest.~~ resolved — standing rule: AGENTS.md (the auto-commit daemon commits and pushes; small committed units)
 ~~29. erraudit discipline for any new code: `propagatef` pattern for family-neutral wraps; errorfamily for any NEW error path (the renderer emits prints, not errors — expected zero new paths).~~ done — zero new error paths (the renderer emits prints; family pins intact)
 ~~30. Config-class fix hints: IANA zone example for timezone, both-or-neither citation for paperless, permission hint for dataDir.~~ done — class fix hints shipped (bootreport.go fix lines)
 
@@ -131,23 +131,23 @@ _Brainstorm, not commitment list (status-report skill note). Impact-ordered with
 ~~33. `docs/lessons.md` war-story line: "graded the mechanism, missed the surface" (this session's miss).~~ done — the war story landed (docs/lessons.md)
 ~~34. Record `do.InvokeAs` as considered-and-rejected (all deps are concrete types) to prevent re-litigation.~~ done — InvokeAs rejected, recorded (the 11:15 banner)
 ~~35. Verify smoke `--expect-version` is unaffected by stderr shape changes.~~ done — --expect-version unaffected (smoke green)
-~~36. Check the app-seam erraudit family pin covers `cmd/webphone` propagation.~~ process record — the seam pins hold (tier-2 0)
+~~36. Check the app-seam erraudit family pin covers `cmd/webphone` propagation.~~ resolved — standing rule: AGENTS.md erraudit (new error paths coded + family-pinned; tier-2 stays 0)
 ~~37. Cite the exact call-site inventory (file:line) in the boot section for future audits.~~ not adopted — below the bar (AGENTS cites stable names, not file:line)
 ~~38. Dashboard-enabled boot path: Start-phase failures (pusher) render distinctly from New-phase.~~ not adopted — below the bar (the dashboard boot-path distinction wasn't taken)
 ~~39. Tie the next boot-surface re-audit to the erraudit monthly cadence (next: 2026-10-22).~~ done — the re-audit is tied to 2026-10-22 (TODO boot row item 3)
 ~~40. Design within item 2: slog structured attrs (what/why fields) vs prose in the printer.~~ not adopted — below the bar (prose won; no structured-attr decision)
-~~41. Explicitly record that NO stack browser E2E is owed (no markup change) — prevent cargo-cult E2E runs.~~ done — E2E-not-owed recorded (the 11:15 banner)
+~~41. Explicitly record that NO stack browser E2E is owed (no markup change) — prevent cargo-cult E2E runs.~~ done — the 11:15 planning note records it (no browser E2E required; markup unchanged)
 ~~42. When this report goes stale, update via docs-health ANNOTATE mode (never rewrite).~~ done — this v6 sweep (the inline strikes this banner promised)
-~~43. Keep the ruling project-local — nothing propagates to global skills (project-first memory rule).~~ record stands — project-local ruling
+~~43. Keep the ruling project-local — nothing propagates to global skills (project-first memory rule).~~ decided — the ruling stayed project-local; its one home is error-contract § Boot surface
 ~~44. Deliberately decide whether the boot section needs a contract-parse test like `TestServedPageHoldsTheDomContract` (probably overkill; decide, don't drift).~~ done — decided: no contract-parse test (the existing pins suffice)
-~~45. Leave other sessions' dev servers running during any testing here (AGENTS.md concurrent-session rule).~~ process record — the AGENTS concurrent-session rule
+~~45. Leave other sessions' dev servers running during any testing here (AGENTS.md concurrent-session rule).~~ resolved — standing rule: AGENTS.md § Concurrent sessions (leave their dev servers running)
 ~~46. CHANGELOG entry when the implementation lands (one home for history).~~ done — the CHANGELOG entry landed (Unreleased)
 
 ## g) Questions I cannot figure out myself
 
 ~~1. **Renderer scope**: route ALL boot failures (config, dataDir, timezone, paperless included) through the 5-part printer for a uniform operator surface, or render only container panics and keep designed errors as enriched `slog` output? This shapes `main.go` structure and the test matrix. My lean: uniform — but it is a bigger diff.~~ resolved by events — uniform: every boot failure renders the 5-part block
 ~~2. **Language**: is boot journal copy English-only? D3 ruled the UI shell English and the island en/de; the boot journal surface was never ruled. My lean: English-only (operator trail precedent, `#log` channel).~~ resolved by events — EN-only ruled (TODO boot row)
-~~3. **Restart + timing**: should a boot failure sit FAILED for operator eyes, or auto-retry via `Restart=on-failure`? And does the stack-side runbook/module sync (tri-repo push + relock ritual) ride THIS train or the next release? This is a release decision, not a code decision.~~ routed — TODO boot row items 1+2 (the D3 StartLimit owner call; the stack patch rides the tri-repo ritual)
+~~3. **Restart + timing**: should a boot failure sit FAILED for operator eyes, or auto-retry via `Restart=on-failure`? And does the stack-side runbook/module sync (tri-repo push + relock ritual) ride THIS train or the next release? This is a release decision, not a code decision.~~ → resolved — routed to TODO_LIST § Boot-contract tail (the D3 StartLimit owner call; the stack patch applied 2026-10-04)
 
 ---
 
