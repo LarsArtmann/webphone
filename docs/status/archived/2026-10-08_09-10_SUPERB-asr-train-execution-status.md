@@ -188,11 +188,11 @@ identified), M11 (DELETE endpoint + History button), M12 (per-call cap
 10. M15: History search — SQL `LIKE` over `call_transcripts.text`
     merged with CDR hits.
 11. M15: view hint when a transcript matched (i18n both maps).
-12. M15: search tests (match/no-match/owner scope).
+12. ~~M15: search tests (match/no-match/owner scope).~~ done at `82e398c0` — search tests match/no-match/owner scope landed train day, shipped in CHANGELOG [2.9.0]
 13. M16: copy-to-clipboard on History transcript sections (+ spec).
-14. M16: copy affordance in the call card transcript (+ spec).
+14. ~~M16: copy affordance in the call card transcript (+ spec).~~ done at `7832cb74` — call-card copy affordance plus its island spec landed train day, shipped in CHANGELOG [2.9.0]
 15. M16: copy for voicemail/MMS transcript targets in shell.js (+ spec).
-16. M17: transcripts leg in the settings export zip (+ test).
+16. ~~M17: transcripts leg in the settings export zip (+ test).~~ done at `3d34190e` — transcripts.json export leg plus its zip test landed train day, shipped in CHANGELOG [2.9.0]
 17. M18: Settings panel provider kind + model row (props from config).
 18. M19: queued-hold (`holdQueued` mid-flight) pause/resume spec.
 19. M20: concurrent `Append` spec (goroutines; cap holds).
@@ -207,7 +207,7 @@ identified), M11 (DELETE endpoint + History button), M12 (per-call cap
 26. M2: pin image digest + stack README section.
 27. M13: ui-capture ASR-on boot (selenium harness) + new shots
     (settings row, call card with transcript, voicemail button).
-28. M13: DOM asserts per new shot; baseline regen.
+28. ~~M13: DOM asserts per new shot; baseline regen.~~ done at `4696bef6` — new-shot DOM asserts landed train day; baseline regen is local-only by design (ui-shots/ untracked), shipped in CHANGELOG [2.9.0]
 29. M6: re-run `TestServedPageHoldsTheDomContract` after all markup
     changes land (M11/M15/M16 first — E2E after markup settles).
 30. M6: stack browser E2E re-run (budget 445 s; one retry on the known

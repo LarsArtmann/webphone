@@ -161,13 +161,13 @@ no gate failures. Two near-misses, honestly noted:
 10. M15: tests — match, no-match, owner scope, seam-off.
 11. M16: copy-to-clipboard on History transcript sections
     (clipboard API + toast; CSP note: no inline handlers).
-12. M16: copy affordance on the live call card transcript.
+12. ~~M16: copy affordance on the live call card transcript.~~ done 2026-10-15 — CHANGELOG [2.9.0] "Copy-to-clipboard on every transcript surface": the live call card "Copy transcript" control (island calls.js copy-transcript-btn, en/de i18n)
 13. M16: copy on voicemail/attachment transcript targets (shell.js).
 14. M16: island + shell copy specs (clipboard stub).
-15. M17: export zip gains a transcripts leg (JSON per call) + test.
+15. ~~M17: export zip gains a transcripts leg (JSON per call) + test.~~ done 2026-10-15 — CHANGELOG [2.9.0] "The settings export zip gains a transcripts.json leg"; pinned by TestExportDataZipsEverythingTheExtensionOwns (`internal/server/export_test.go:163`)
 16. M18: settings panel row — provider kind + model name (props from
     config; `asrOn()` seam already provider-agnostic).
-17. M18: settings view test.
+17. ~~M18: settings view test.~~ done 2026-10-15 — TestSettingsNamesTheASRProviderWhenSeamIsOn (`internal/server/transcripts_api_test.go:232`) pins the CHANGELOG [2.9.0] ASR settings row
 18. M19: island spec — pause/resume on the QUEUED hold path
     (`holdQueued` mid-flight).
 19. M20: store concurrent-`Append` spec (goroutines; per-owner AND
