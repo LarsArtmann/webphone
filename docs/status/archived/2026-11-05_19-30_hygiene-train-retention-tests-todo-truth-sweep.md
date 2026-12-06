@@ -243,7 +243,7 @@ in its author's hands (one home per fact; no double bookkeeping).
     module fences via vhost forwardAuth).
 24. Rate-limit NAT-fold note (per-IP buckets fold shared egress) — document or
     session-key the buckets.
-25. Verify passkey login rotates the CSRF token like password login.
+25. ~~Verify passkey login rotates the CSRF token like password login.~~ done at `358b3569`
 26. SECURITY.md: incident-response runbook pointer (reporting exists; response
     steps don't).
 27. templ compiler pin guard: check that go.mod's templ and the devshell CLI
@@ -277,7 +277,7 @@ in its author's hands (one home per fact; no double bookkeeping).
 42. Owner packet: the six 2026-10-29 rulings (group rooms, E2EE, pma#348,
     tw-freshness, config typo strictness, branching-flow triage) — one sitting
     unlocks ~10 tasks.
-43. Outbound SMS 422 on prod: the journal leg (the file's only 🔴 row).
+43. ~~Outbound SMS 422 on prod: the journal leg (the file's only 🔴 row).~~ duplicate — TODO_LIST § Outbound SMS bridge failure on prod row "Outbound SMS bridge failure on prod: POST /messages/send answered 422" already carries it
 44. Passkey owner legs: live ceremony + fail-closed drill + ULID-secrecy
     verdict.
 45. Unified-auth T13/T15 cutover cluster (owner-gated, High).

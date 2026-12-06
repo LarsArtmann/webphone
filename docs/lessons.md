@@ -1510,8 +1510,9 @@ session's 2026-11-15 pass. Two classes:
 
 ## Docs-health sweep lessons (2026-12-04/05)
 
-The v11 docs-health sweep over the September-2026 corpus (record: the
-2026-12-04 21:11 status report). Six lessons cost a day each; none is
+The v11 docs-health sweep over the September-2026 corpus (record:
+`docs/status/archived/2026-12-04_21-11_docs-health-v11-main-green-quota-killed-the-subagent-waves.md`; open state:
+`docs/status/2026-12-05_21-40_docs-health-v11-september-closed-living-docs-refreshed.md`). Six lessons cost a day each; none is
 obvious from the tools' own output.
 
 - **Whole-line table strikes are destroyed by the formatter.** A
@@ -1556,6 +1557,58 @@ obvious from the tools' own output.
   project rule stands: stage and commit each verified task by explicit
   path, and never sweep another session's in-flight `go.sum` into it. The
   fix is host-side (restart the unit once the automount is up).
+- **A green unit test over a dead receiver proves only its lambda.**
+  `TestChatLoopsAreOneHealthLeg` drove a hand-written lane that returns an
+  error, while the real receivers log "permanent; receiver stops" and
+  return nil, so the supervisor never learned and the health leg shipped
+  green over a dead chat loop; only a live boot (a real matrix receiver,
+  `readyz` `warn`, `/healthz` 503 degraded) exposed it, and the app-level
+  pin is `TestRejectedMatrixLaneFailsTheChatLoopsLeg`
+  (`internal/app/chat_test.go`). A "health leg landed" claim is not done
+  until a real boot shows the row flipping on a real failure — the lambda
+  test is necessary, not sufficient (facts: the 19:20 report §a row f12
+  and §d1,
+  `docs/status/2026-12-04_19-20_health-followup-dead-chat-loop-health-gap-hashes-repaired-status.md`;
+  assignment: the 21:59 report §f row 4,
+  `docs/status/2026-12-04_21-59_health-followup-resumed-red-main-healed-ci-green-two-reports-archived-status.md`).
+- **A prefix-only `sed` left a half-placeholder vendor hash; the piped
+  exit status hid it.** The re-pin commit `a904461e` ran
+  `sed 's/sha256-AAAA/<hash>/'`, replaced only the matched prefix of the
+  47-character placeholder and left the tail: `nix/packages.nix` line 190
+  read `sha256-4yKw…HzFo=AAAAAAAA…` on main, and the "confirmation" was
+  `nix build … | tail -5; echo rc=$?` — the exit status of `tail` —
+  reported as a forced rebuild while a concurrent session's
+  `nix develop` failed on the committed bytes; `385a9362` repaired it.
+  Redirect the stage to a file, then echo `$?`, and read the committed
+  diff, not the stat (the 21:10 report §d1 and §e, task §f row 3:
+  `docs/status/archived/2026-12-04_21-10_cqrs-lint-triage-blank-hash-main-red-receiver-ladder-status.md`).
+- **A ratchet was raised where a two-report drain sat 30 minutes away.**
+  To turn the cadence gate green, `max_unarchived` went 69 → 71; the
+  concurrent session archived two reports gates-first (`3457920c`) and
+  walked the pin back down to 69 (`19b3219f`) — the shortcut the house
+  rule warns about. Prefer the drain to the pin: ask "what is the
+  smallest honest path" before touching `.docs-gates.json` (the 21:10
+  report §d2, §d5 and §e, task §f row 4).
+- **A status report left ungated in the working tree reddened main.**
+  The 21:40 landing's report was written and the session cut; seven hours
+  later another session's sweep commit `9192efc9` carried it into main
+  with an escaped pipe that the strike-safety gate refuses, unformatted
+  bytes, and a cadence count of 71 against the pin of 69; that session's
+  next commit formatted it and its landing repaired the rest. A report is
+  written, gated and committed in one breath — an ungated report left in
+  the tree is a red main waiting for the next sweep (the 21:40 report
+  §d8 and §e:
+  `docs/status/2026-12-05_21-40_docs-health-v11-september-closed-living-docs-refreshed.md`).
+- **The scratch formatter must be the gate's own version.** The sweep's
+  scratch `dprint` copy had lost its nix store path to a garbage
+  collection (every run exited 255 with no output) and the landing's
+  first format check read the exit code of `tail`; an explicit exit code
+  caught it, and the replacement binary was a copy of the host profile's
+  0.64.3 while the repo's format gate runs 0.65.0 (`dprint --version` on
+  the gate binary, verified 2026-12-06). A binary copied out of the nix
+  store dies with the next garbage collection: copy it from a live store
+  path at session start and prove `--version` before trusting a silent
+  exit code (the 21:40 report §d9 and §e).
 
 Seven lessons harvested from the September reports, kept here because
 they are behaviour rules, not chronology:

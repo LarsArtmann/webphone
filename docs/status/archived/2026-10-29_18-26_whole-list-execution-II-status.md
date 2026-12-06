@@ -258,7 +258,7 @@ defect (treefmt v2 cache defeats artifact rebuilds).
 20. Verify their tw CI lane's actual blocking posture before the owner answers packet card 4 (my option analysis assumed advisory; their 0dd0a867 lane may differ).
 21. Monthly erraudit re-measure now anchored 2026-12-05 (done early today).
 22. After their `crm/context.go` + `resolver.go` landing: run the CRM seam suites and the tri-state specs green.
-23. buildflow fingerprints again after the next toolchain-touching commit.
+23. ~~buildflow fingerprints again after the next toolchain-touching commit.~~ done 2026-12-01 — buildflow format re-ran on the dprint/templ drift and struck clean; the drift re-warn root cause was fixed upstream in BuildFlow 2026-11-13 (docs/status/2026-11-13_15-14_pareto-execution-session-report.md:22)
 24. govulncheck watch: re-classify when nixpkgs ships a compatible x/tools.
 25. Consider automating the janitor (--sweep) into a periodic host timer — the corpse class recurs with concurrent builds.
 
