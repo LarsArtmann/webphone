@@ -98,7 +98,7 @@ and retention or not at all).
   calibrated confidence; an uncalibrated badge would violate the island
   honesty contract. Revisit triggers: a provider ships CALIBRATED
   per-word confidence, or word-level timestamps become a product need.
-- **go-cqrs-lite scheduling/v4 adoption** — adopt scheduling/v4 via DomainConfig.Timers for the dedup sweep and the retention timers (2026-12-02_05-37_leverage-libraries-to-the-max-opening.md)
+- **scheduling/v4 adoption through DomainConfig.Timers** — adopt the module via DomainConfig.Timers for the dedup sweep and the retention timers (2026-12-02_05-37_leverage-libraries-to-the-max-opening.md)
 
 ## WORTH_CONSIDERING cluster (one-line specs, SUPERB plan P26 2026-09-19)
 
