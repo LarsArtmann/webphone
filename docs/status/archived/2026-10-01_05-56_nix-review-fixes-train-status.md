@@ -20,16 +20,16 @@ All committed by the auto-commit daemon (HEAD `2b4807b`; tree clean at
 report time). Every item below was verified with a real gate, not by
 inspection alone.
 
-| #     | Change | Verification                                                                                                                                                                                          |
-| ----- | ------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| ~~ ~~ | 1      | Split `nix/module-check.nix` (355 → 185 lines) into `module-check-base.nix` (shared eval + NixOS stand-in), `module-check-csrf.nix`, `module-check-backup.nix`.                                       |
-| ~~ ~~ | 2      | Stand-in module gained `freeformType = lib.types.attrsOf lib.types.anything` in `module-check-base.nix`.                                                                                              |
-| ~~ ~~ | 3      | `services.webphone.package` moved from raw `mkOption` to `lib.mkPackageOption pkgs "webphone" { default = null; ... }`.                                                                               |
-| ~~ ~~ | 4      | Added `devShells.ci` (`mkShellNoCC`, go_1_27 + templ + golangci-lint, `GOTOOLCHAIN=local`) in `nix/devshell.nix`.                                                                                     |
-| ~~ ~~ | 5      | `.github/workflows/ci.yml` `go-tests` job switched to `nix develop .#ci -c go test ./...`.                                                                                                            |
-| ~~ ~~ | 6      | Split `package/nixos-module.nix` (464 → 213 lines) under the ~300-line guideline: config only; imports `package/options.nix` (209), `package/caddy-vhost.nix` (39), `package/backup-script.nix` (39). |
-| ~~ ~~ | 7      | Added a complete `meta` block to the `webphone-vulnix-triage` package.                                                                                                                                |
-| ~~ ~~ | 8      | Documented the whole train: `AGENTS.md` (flake layout bullet + Commands block) and `CHANGELOG.md` (Unreleased → Changed).                                                                             |
+| #                                            | Change | Verification                                                                                                                                                                                              |
+| -------------------------------------------- | ------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| ~~ ~~ done — evidence as recorded in the row | ~~1~~  | ~~Split `nix/module-check.nix` (355 → 185 lines) into `module-check-base.nix` (shared eval + NixOS stand-in), `module-check-csrf.nix`, `module-check-backup.nix`.~~                                       |
+| ~~ ~~ done — evidence as recorded in the row | ~~2~~  | ~~Stand-in module gained `freeformType = lib.types.attrsOf lib.types.anything` in `module-check-base.nix`.~~                                                                                              |
+| ~~ ~~ done — evidence as recorded in the row | ~~3~~  | ~~`services.webphone.package` moved from raw `mkOption` to `lib.mkPackageOption pkgs "webphone" { default = null; ... }`.~~                                                                               |
+| ~~ ~~ done — evidence as recorded in the row | ~~4~~  | ~~Added `devShells.ci` (`mkShellNoCC`, go_1_27 + templ + golangci-lint, `GOTOOLCHAIN=local`) in `nix/devshell.nix`.~~                                                                                     |
+| ~~ ~~ done — evidence as recorded in the row | ~~5~~  | ~~`.github/workflows/ci.yml` `go-tests` job switched to `nix develop .#ci -c go test ./...`.~~                                                                                                            |
+| ~~ ~~ done — evidence as recorded in the row | ~~6~~  | ~~Split `package/nixos-module.nix` (464 → 213 lines) under the ~300-line guideline: config only; imports `package/options.nix` (209), `package/caddy-vhost.nix` (39), `package/backup-script.nix` (39).~~ |
+| ~~ ~~ done — evidence as recorded in the row | ~~7~~  | ~~Added a complete `meta` block to the `webphone-vulnix-triage` package.~~                                                                                                                                |
+| ~~ ~~ done — evidence as recorded in the row | ~~8~~  | ~~Documented the whole train: `AGENTS.md` (flake layout bullet + Commands block) and `CHANGELOG.md` (Unreleased → Changed).~~                                                                             |
 
 Gate summary for the session: `nix flake check --no-build --keep-going`
 → **"all checks passed!"**; `checks.{format,statix,deadnix,webphone-module,vulnix-triage}`
@@ -40,24 +40,24 @@ files; `nix fmt` idempotent.
 
 ## b) PARTIALLY DONE
 
-| #     | Item | What's missing / why                           |
-| ----- | ---- | ---------------------------------------------- |
-| ~~ ~~ | 1    | Verification breadth                           |
-| ~~ ~~ | 2    | aarch64                                        |
-| ~~ ~~ | 3    | The earlier status report                      |
-| ~~ ~~ | 4    | `go-standard` migration (§ check "Structural") |
-| ~~ ~~ | 5    | `TODO_LIST.md`                                 |
+| #                                                                                                                                       | Item  | What's missing / why                               |
+| --------------------------------------------------------------------------------------------------------------------------------------- | ----- | -------------------------------------------------- |
+| ~~ ~~ done 2026-11-21 — full-stack nix flake check and webphone VM builds green on the v2.15.0 release tip (TODO_LIST.md:129)           | ~~1~~ | ~~Verification breadth~~                           |
+| ~~ ~~ done 2026-11-21 — aarch64 cross-build green with the ELF b700 guard (TODO_LIST.md:135)                                            | ~~2~~ | ~~aarch64~~                                        |
+| ~~ ~~ superseded — docs/status/archived/2026-10-01_05-26_nix-file-review-session-status.md annotated as one ledger (this report § f 43) | ~~3~~ | ~~The earlier status report~~                      |
+| ~~ ~~ decided — go-standard migration stays declined; the bespoke flake checks are not modelled by it (CHANGELOG.md § [2.9.0])          | ~~4~~ | ~~`go-standard` migration (§ check "Structural")~~ |
+| ~~ ~~ decided — accepted-exception rows not adopted; the two exceptions are on record (CHANGELOG.md § [2.9.0] and docs/lessons.md)      | ~~5~~ | ~~`TODO_LIST.md`~~                                 |
 
 ---
 
 ## c) NOT STARTED
 
-| #     | Item | Why not started                            |
-| ----- | ---- | ------------------------------------------ |
-| ~~ ~~ | 1    | Version/tag drift guard                    |
-| ~~ ~~ | 2    | `actionlint` on `.github/workflows/ci.yml` |
-| ~~ ~~ | 3    | Splitting any remaining files              |
-| ~~ ~~ | 4    | `nixos-module.nix` further decomposition   |
+| #                                                                                                                   | Item  | Why not started                                |
+| ------------------------------------------------------------------------------------------------------------------- | ----- | ---------------------------------------------- |
+| ~~ ~~ done at `053cb5b4` — release.sh tag↔webphoneVersion guard with the documented override                        | ~~1~~ | ~~Version/tag drift guard~~                    |
+| ~~ ~~ NOT-DO — not adopted, below the bar; no actionlint in CI (this report § f 9)                                  | ~~2~~ | ~~`actionlint` on `.github/workflows/ci.yml`~~ |
+| ~~ ~~ done 2026-11-20 — remaining splits landed: nix/vm-tests/ and the module-check case files (TODO_LIST.md:2136)  | ~~3~~ | ~~Splitting any remaining files~~              |
+| ~~ ~~ done 2026-10-28 — Fix C seam split into package/oauth2.nix and package/crm.nix (2026-10-28 nix-review report) | ~~4~~ | ~~`nixos-module.nix` further decomposition~~   |
 
 ---
 
