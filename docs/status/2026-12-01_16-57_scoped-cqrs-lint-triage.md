@@ -100,7 +100,7 @@ Ordered by value.
    the rule's own accepted shape).
 7. Same for F009 `time.After` in visibility.go.
 8. Same for F021×3, or keep them visible on purpose; write which.
-9. Same for E023×6 (sessions SQL per D2, DLQ engine-tier exempt).
+9. ~~Same for E023×6 (sessions SQL per D2, DLQ engine-tier exempt).~~ decided — E023×6 kept visible by choice (sessions SQL per D2, the DLQ engine-tier exempt); the ruling lives in AGENTS.md § Conventions (linter-finding triage table) and the .buildflow.yml cqrs-lint policy block ("STILL VISIBLE by choice"); the oracle reports six
 10. File the BuildFlow upstream ask: suppress the baseline-staleness verdict
     for scoped runs.
 11. Investigate the BuildFlow state DB: WAL size, table sizes, post-purge GC.
