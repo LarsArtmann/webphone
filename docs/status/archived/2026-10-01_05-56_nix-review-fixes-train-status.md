@@ -40,24 +40,24 @@ files; `nix fmt` idempotent.
 
 ## b) PARTIALLY DONE
 
-| #                                                                                                                                       | Item  | What's missing / why                               |
-| --------------------------------------------------------------------------------------------------------------------------------------- | ----- | -------------------------------------------------- |
-| ~~ ~~ done 2026-11-21 — full-stack nix flake check and webphone VM builds green on the v2.15.0 release tip (TODO_LIST.md:129)           | ~~1~~ | ~~Verification breadth~~                           |
-| ~~ ~~ done 2026-11-21 — aarch64 cross-build green with the ELF b700 guard (TODO_LIST.md:135)                                            | ~~2~~ | ~~aarch64~~                                        |
-| ~~ ~~ superseded — docs/status/archived/2026-10-01_05-26_nix-file-review-session-status.md annotated as one ledger (this report § f 43) | ~~3~~ | ~~The earlier status report~~                      |
-| ~~ ~~ decided — go-standard migration stays declined; the bespoke flake checks are not modelled by it (CHANGELOG.md § [2.9.0])          | ~~4~~ | ~~`go-standard` migration (§ check "Structural")~~ |
-| ~~ ~~ decided — accepted-exception rows not adopted; the two exceptions are on record (CHANGELOG.md § [2.9.0] and docs/lessons.md)      | ~~5~~ | ~~`TODO_LIST.md`~~                                 |
+| #                                                                                                                                                                  | Item  | What's missing / why                               |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----- | -------------------------------------------------- |
+| ~~ ~~ done 2026-11-21 — full-stack nix flake check and webphone VM builds green on the v2.15.0 release tip (the struck TODO_LIST.md row "release: step 5-9 chain") | ~~1~~ | ~~Verification breadth~~                           |
+| ~~ ~~ done 2026-11-21 — aarch64 cross-build green with the ELF b700 guard (the struck TODO_LIST.md row "release: step 5-9 chain")                                  | ~~2~~ | ~~aarch64~~                                        |
+| ~~ ~~ superseded — docs/status/archived/2026-10-01_05-26_nix-file-review-session-status.md annotated as one ledger (this report § f 43)                            | ~~3~~ | ~~The earlier status report~~                      |
+| ~~ ~~ decided — go-standard migration stays declined; the bespoke flake checks are not modelled by it (CHANGELOG.md § [2.9.0])                                     | ~~4~~ | ~~`go-standard` migration (§ check "Structural")~~ |
+| ~~ ~~ decided — accepted-exception rows not adopted; the two exceptions are on record (CHANGELOG.md § [2.9.0] and docs/lessons.md)                                 | ~~5~~ | ~~`TODO_LIST.md`~~                                 |
 
 ---
 
 ## c) NOT STARTED
 
-| #                                                                                                                   | Item  | Why not started                                |
-| ------------------------------------------------------------------------------------------------------------------- | ----- | ---------------------------------------------- |
-| ~~ ~~ done at `053cb5b4` — release.sh tag↔webphoneVersion guard with the documented override                        | ~~1~~ | ~~Version/tag drift guard~~                    |
-| ~~ ~~ NOT-DO — not adopted, below the bar; no actionlint in CI (this report § f 9)                                  | ~~2~~ | ~~`actionlint` on `.github/workflows/ci.yml`~~ |
-| ~~ ~~ done 2026-11-20 — remaining splits landed: nix/vm-tests/ and the module-check case files (TODO_LIST.md:2136)  | ~~3~~ | ~~Splitting any remaining files~~              |
-| ~~ ~~ done 2026-10-28 — Fix C seam split into package/oauth2.nix and package/crm.nix (2026-10-28 nix-review report) | ~~4~~ | ~~`nixos-module.nix` further decomposition~~   |
+| #                                                                                                                                                 | Item  | Why not started                                |
+| ------------------------------------------------------------------------------------------------------------------------------------------------- | ----- | ---------------------------------------------- |
+| ~~ ~~ done at `053cb5b4` — release.sh tag↔webphoneVersion guard with the documented override                                                      | ~~1~~ | ~~Version/tag drift guard~~                    |
+| ~~ ~~ NOT-DO — not adopted, below the bar; no actionlint in CI (this report § f 9)                                                                | ~~2~~ | ~~`actionlint` on `.github/workflows/ci.yml`~~ |
+| ~~ ~~ done 2026-11-20 — remaining splits landed: nix/vm-tests/ and the module-check case files (the struck TODO_LIST.md row "vm-tests.nix split") | ~~3~~ | ~~Splitting any remaining files~~              |
+| ~~ ~~ done 2026-10-28 — Fix C seam split into package/oauth2.nix and package/crm.nix (2026-10-28 nix-review report)                               | ~~4~~ | ~~`nixos-module.nix` further decomposition~~   |
 
 ---
 

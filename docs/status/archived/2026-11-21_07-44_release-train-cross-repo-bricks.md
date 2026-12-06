@@ -167,7 +167,7 @@ is still pending, blocked on a machine-wide load storm from parallel sessions.
 5. Tag v2.15.0 pushed → verify ls-remote + the peeled object (the script does this).
 6. gh release notes: eyeball the extracted [2.15.0] section (non-empty, rail bullet
    present) before announcing anything.
-7. ~~Release step 7 lands telephony webphone→v2.15.0: confirm the commit + push + its CI.~~ done in the consuming stack (commit b543560) — pushed tip 9703f3f, relock + full stack flake check green 2026-11-21 (TODO_LIST.md:126 struck row, CHANGELOG [2.15.0])
+7. ~~Release step 7 lands telephony webphone→v2.15.0: confirm the commit + push + its CI.~~ done in the consuming stack (commit b543560) — pushed tip 9703f3f, relock + full stack flake check green 2026-11-21 (the struck TODO_LIST.md row "release: step 5-9 chain", CHANGELOG [2.15.0])
 8. Watch telephony CI at 508c789 (lens fix) — queued; if the fe6eb88 run completes red
    on the pre-fix lens pin, annotate it as superseded.
 9. pbx-artmann: `nix flake update telephony` (one relock = lens fix + webphone tag),
