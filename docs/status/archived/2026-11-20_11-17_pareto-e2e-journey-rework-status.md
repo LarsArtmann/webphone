@@ -147,7 +147,7 @@ both plan tables.
     boundary again — the class is live).
 13. T17: stack drift audit + coverage arms.
 14. T18: ringhook operator docs + typed mirror option.
-15. T19/T20: android lines[] adoption + spec/trigger lanes.
+15. ~~T19/T20: android lines[] adoption + spec/trigger lanes.~~ done in webphone-android (commit 520cef5): lines[] adoption + WireContractTest pin landed 2026-11-21; T20 trigger check recorded, unfired follow-ups parked as android TODO_LIST rows
 16. T21: SSO-only stack fixture verify.
 17. T22: fleet health batch (pma push, hub runner, ALERT_WEBHOOK_URL).
 18. T23: CUE ruling one-liner + pointer.
