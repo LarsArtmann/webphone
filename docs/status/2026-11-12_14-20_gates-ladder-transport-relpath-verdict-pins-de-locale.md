@@ -105,7 +105,7 @@ after the 13:15 report (T01–T08 done there; this report covers T09–T16 + rep
 11. T22 calendar sweep — confirm 2026-12-08 erraudit + 2026-12-20 buildflow (F61).
 12. T23 cqrs-lint upstream drafts, owner-tick gated (F57).
 13. T24 18-08 drain train — the annotate pin's way back DOWN (F58).
-14. T24 flight-recorder/docs rows (F59).
+14. ~~T24 flight-recorder/docs rows (F59).~~ done at `fe0a7816` — FEATURES /metrics + Flight recorder rows and ROADMAP observability entry landed; traces-in-backup answered 2026-11-13 (TODO_LIST.md row "Traces-in-backup ruling (owner)")
 15. T24 release-log archival policy row (F60).
 16. T21/62 verify brandid-lint posture + #48 + ASR deploy-proof rows (F62).
 17. buildflow FULL run — never executed this session; the trains changed ~3 000 lines.
