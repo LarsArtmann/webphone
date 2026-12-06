@@ -114,9 +114,9 @@ wave, and MY narrative `auth:` commit + push (paste #8, still owed).
 ## f) NEXT (ordered)
 
 1. Commit tw.css refresh + login.css (with the benign-drift note).
-2. M7: island tests → `go test -count=1 ./...` → session suite → nix fmt.
+2. ~~M7: island tests → `go test -count=1 ./...` → session suite → nix fmt.~~ done 2026-10-25 — M7 gates F17-F20 (island tests, go test -count=1 ./..., session suite, nix fmt) all checked at `docs/planning/2026-10-25_15-53_SUPERB-loginpage-adoption.md:91-94`; completion block: ALL milestones M1-M13 executed
 3. M8: two smoke boots (OFF parity, ON render).
-4. M9 buildflow; 5. M10 flake check.
+4. ~~M9 buildflow; 5. M10 flake check.~~ done 2026-10-25 — M9 buildflow (F23) and M10 nix flake check (F24) both executed and checked at `docs/planning/2026-10-25_15-53_SUPERB-loginpage-adoption.md:97-98`; buildflow re-run post-fix per the report's §h close-out
 5. M11 docs wave (CHANGELOG/README/AGENTS/FEATURES/TODO_LIST/runbook).
 6. M12: `git status` review → whitespace-drift check → narrative `auth:`
    commit (detailed) → push → `gh run list` to green → ls-remote end state.
