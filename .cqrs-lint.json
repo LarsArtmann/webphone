@@ -11,7 +11,10 @@
 // no reason anywhere in this file may cite a refused class (locality,
 // single-user, full-disk encryption, "schema v1", synchronous dispatch).
 // Webphone records NO owner waivers: F005 is simply enabled (zero findings
-// since the WithSchemaVersion(1) train) and F003/F004/F007 are enabled and
+// under the standalone analyzer since the WithSchemaVersion(1) train; the
+// embedded v4.21.0 analyzer fires one embedded-only F005, see the
+// EXPECTED SCOPED COUNTS note in .buildflow.yml) and F003/F004/F007 are
+// enabled and
 // kept visible (info, low confidence) with their rulings in .buildflow.yml's
 // cqrs-lint policy block. Waive or adopt them by owner decision, never by
 // editing this file alone.

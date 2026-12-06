@@ -228,8 +228,11 @@ exclude:
 #   MORE than these means a lost directive or a new finding — diff
 #   before assuming anything; the F031 loss hid because the total
 #   coincidentally stayed 12): cqrs-lint 14 under the EMBEDDED v4.21.0
-#   analyzer (C014x2, D006, E023x6, F005, F009, F021x3) and 10 under the
-#   standalone binary (same minus the embedded-only F005);
+#   analyzer (C014x2, D006, E023x6, F005, F009, F021x3) and 11 under the
+#   standalone binary (same minus the embedded-only F005 and C014x2;
+#   MEASURED 2026-12-06 at `19173036` with standalone dev 4b01f3e: 11
+#   findings, 52 suppressed by inline directives — the earlier "10" was
+#   derived, never counted);
 #   standalone check: `cqrs-lint --fail-on-stale-suppressions` exits 0
 #   (no stale directive) — BuildFlow's toolspec path takes no extra flags,
 #   an upstream ask; samber-linter 0, io-surface 6, jscpd 16
