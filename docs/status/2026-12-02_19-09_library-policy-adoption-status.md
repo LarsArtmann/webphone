@@ -128,7 +128,7 @@ code is still 1, so a clean scan needs the two open rows below.
 17. Clear the 83 unharvested report rows or keep re-pinning with
     evidence.
 18. Reconcile the AGENTS.md text (`audit_max 74`) with the config (83).
-19. Run `buildflow` full at the next train start and end.
+19. ~~Run `buildflow` full at the next train start and end.~~ duplicate — TODO_LIST § 2026-12-04 cqrs-lint session residue row "Full gates on a settled tip" already carries it
 20. Run `nix flake check` once for the island and sandbox gates.
 21. Run the smoke script (`webphone-smoke.py`) for a `/endpoints`
     scenario.
