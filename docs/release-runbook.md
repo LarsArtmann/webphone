@@ -47,7 +47,10 @@ re-run the formatter if it moved styled files.
    dated table to
    `docs/reviews/2026-09-18_hub-fanout-baseline.md` (MD1 rule; next
    re-run should use `-benchtime=1s -count=5` instead of
-   `-benchtime 2000x` for tighter numbers). Gate-close duty:
+   `-benchtime 2000x` for tighter numbers). After a hash pin changes
+   (the vendorHash re-pin a deps bump owes), read the COMMITTED diff,
+   not the stat: a prefix-only `sed` once left a half-placeholder hash
+   (2026-12-04) that the stat could not show. Gate-close duty:
    `nix develop -c buildflow timings --regressions` — spot a slowed step
    before tagging; the timing DB lives in `~/.local/state/buildflow/`
    (never the tree), so rebaseline only deliberately.
@@ -72,6 +75,15 @@ re-run the formatter if it moved styled files.
    `nix build -L .#checks.x86_64-linux.telephony-webphone` (webphone
    VM test); full `nix flake check` with the new lock before
    announcing.
+   7b. **Pre-bump form (no push, no pin ritual)**: the same suite can
+   run against a NOT-yet-pushed webphone checkout from the stack repo —
+   `nix build -L --override-input webphone path:<checkout>
+   .#telephony-browser` (CI runs the same suite as
+   `nix build -L .#legacyPackages.x86_64-linux.telephony-browser`).
+   Always record the evaluated tree hash of the tree you tested: a
+   2026-10-29 run evaluated at ~15:40 while the newest layout ids
+   landed ~16:00+, so green through that arc proved nothing about the
+   newer markup — it owed one more E2E once that train settled.
 8. **aarch64**: `nix build .#webphone --system aarch64-linux` — plain
    `nix flake check` silently omits aarch64 (it says so in a
    warning). The script then asserts the built ELF's machine bytes

@@ -517,8 +517,8 @@ the stack browser E2E passed on the bumped tree. What remains:
   cap; compaction moves war-story prose to docs/lessons.md and
   rewrites sections every concurrent session depends on — explicit
   permission + quiet window requested.~~ superseded — the restructure
-  happened; the cap is now 220 lines (AGENTS header) and the file sits
-  at 219. No permission outstanding. (02:26 §g3)
+  happened; the cap is the 377-line `agents-md-size` preflight (AGENTS
+  header) and the file sits at 219. No permission outstanding. (02:26 §g3)
 - Existing prod data + the UMask tightening: one-time `chmod -R
   go-rwx` / re-backup so current files match `UMask=0077`, or
   new-files-only until the next backup cycle? Owner ops window.
@@ -790,17 +790,21 @@ node:test suite plus the E2E caught everything).
 
 ## Test-infra follow-ups (from the 2026-09-20 testing train)
 
-- Long-tail coverage (re-read 2026-11-06 against the live baseline): the
+- Long-tail coverage (re-read 2026-11-06 against the live baseline; store and
+  messaging figures refreshed 2026-12-06 against the baseline's 2026-11-14
+  re-run): the
   2026-09-20 note that `internal/blob` had "no direct tests" is SUPERSEDED —
   blob reads 73.7% since the 2026-11-04 atomic-write train, fax 64.2%,
-  messaging 37.9% (thin by design: the sender registry's behavior is asserted
-  one level up). `internal/store` read 64.8% until the P1-1 store test train
-  lifted it to 82.4% (2026-11-07; `legacy_import_test.go`); the remaining
+  messaging 37.9% on 2026-11-06, 54.6% on 2026-11-14 (thin by design: the
+  sender registry's behavior is asserted one level up). `internal/store` read
+  64.8% until the P1-1 store test train lifted it to 82.4% (2026-11-07;
+  `legacy_import_test.go`), then the ladder closeout deleted the boot
+  importers that test exercised: 71.4% on 2026-11-14. The remaining
   honest gap is `internal/server/api` at 7.1% (deliberate:
   thin JSON writers, contract-pinned one level up), plus messaging's thin
-  37.9% above. `views` stays transitive
-  BY DECISION (see `docs/reviews/2026-09-20_coverage-baseline.md` § 2026-11-06
-  and § 2026-11-07).
+  share above. `views` stays transitive
+  BY DECISION (see `docs/reviews/2026-09-20_coverage-baseline.md` § 2026-11-06,
+  § 2026-11-07 and § 2026-11-14).
 - The fuzz target (`FuzzContactsAPISave`) runs its seed corpus in CI;
   a scheduled longer `-fuzztime` run (and more targets: message send
   bodies, vcard parser) is unstarted.
