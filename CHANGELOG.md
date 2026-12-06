@@ -289,6 +289,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   crash-loop fix's wave), `metaengine/sqliteengine` v4.8.0→v4.9.1.
   Full suite 37/37 green on the wave; vendorHash re-pinned from the FOD
   probe and proven by a real package build.
+- **`catalog/v4` rides v4.16.1**: the event-catalog module moved
+  v4.15.0→v4.16.0 (2026-12-03) and on to v4.16.1 (2026-12-04); no
+  catalog import site, wire contract or catalog render changed with
+  either hop.
 - **Typed feed maps at the config boundary (F7)**: `identities` keys
   and `matrix.owner`/`signal.owner` decode as `domain.Extension` — a
   strict parse-at-decode door where a sanitizable-but-unnormalized
