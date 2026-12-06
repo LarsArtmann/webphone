@@ -166,10 +166,13 @@ session still names its one line (synthesized from `identities`).
 - **shared contacts** — operator config, read-only for users.
 - **idem key** — the 1h dedupe windows over one durable CAS home
   (`sys.Dedup()` in system.db, collection `webphone.idem`; plus
-  `command_idem` for client keys). The hook window (`hooks.Gate`) keys
-  `<kind>/<provider_ref>`; the call lanes (`deps.CallsIdem`) key
-  `<ext>:<lane>:<callID>`; only successes are recorded — failures
-  stay retryable. The in-memory map is the test/rollback seam.
+  `command_idem` for client keys). The hook window keys
+  `<kind>/<provider_ref>`; the call lanes (the same `hooks.Gate` contract,
+  `deps.CallsIdem`) key extension-first: `<ext>:summary:<callID>`
+  (summary, review), `<ext>:<callID>:<disposition>`,
+  `<ext>:<client key>` (calls); only successes are recorded — failures
+  stay retryable. The in-memory map is the nil-window fallback and the
+  test/rollback seam.
 
 ## Live updates
 
