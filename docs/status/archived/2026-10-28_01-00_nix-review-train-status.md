@@ -33,12 +33,12 @@ A checklist-driven nix-review (skill: nix-review) over all 20 `.nix` files (2,77
 
 ## b) PARTIALLY DONE
 
-| #     | Item | What's missing                                |
-| ----- | ---- | --------------------------------------------- |
-| ~~ ~~ | 1    | buildflow at train START (AGENTS.md rule)     |
-| ~~ ~~ | 2    | buildflow timing-regression attribution       |
-| ~~ ~~ | 3    | The 3 transient buildflow failures from run 1 |
-| ~~ ~~ | 4    | aarch64 verification                          |
+| #                                                                                                                                                                                                                    | Item  | What's missing                                |
+| -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----- | --------------------------------------------- |
+| ~~ ~~ moot — the skipped 2026-10-28 train-start run cannot be redone retroactively; the rule is standing policy (AGENTS.md rule, .buildflow.yml LOAD-BEARING POLICY note, docs/lessons.md)                           | ~~1~~ | ~~buildflow at train START (AGENTS.md rule)~~ |
+| ~~ ~~                                                                                                                                                                                                                | 2     | buildflow timing-regression attribution       |
+| ~~ ~~                                                                                                                                                                                                                | 3     | The 3 transient buildflow failures from run 1 |
+| ~~ ~~ done 2026-11-21 — TODO_LIST § 2026-11-21 release-v2150-chain harvest row "release: step 5-9 chain" struck: aarch64 cross-builds green with the ELF b700 guard (v2.15.0 release); FEATURES.md aarch64-linux row | ~~4~~ | ~~aarch64 verification~~                      |
 
 ## c) NOT STARTED (identified this session, deliberately deferred)
 
