@@ -95,7 +95,7 @@
 32. Upstream BuildFlow asks: stale-suppression flag in toolspec; rule-by-count pin.
 33. Upstream D005 token-attachment fix reminder.
 34. Refresh the BuildFlow binary; replace the deprecated `--go-upgrade-failure-cache all`.
-35. Investigate the 1.2 GB buildflow state DB.
+35. ~~Investigate the 1.2 GB buildflow state DB.~~ duplicate — ROADMAP § BuildFlow host-tooling hygiene row "BuildFlow state-DB purge decision" already carries it
 36. ~~Check the `watch` run 46672137634 failure cause.~~ → done 2026-12-03 — run 46672137634 died in step `audit-red-watch` (sibling-claim failure + `set -e` grep crash), both fixed in `42dca561`; the watch lane is green at `e6e04fae`
 37. Re-run the go-cqrs-lite and cqrs-htmx deep dives after the adoption train.
 38. Retire the scratch binary `/tmp/cqrs-lint-head` habit: build HEAD oracle via a documented script.
