@@ -2156,6 +2156,7 @@ T01–T16 are done (strikes live in the plan file + the 2026-11-12 status report
 9. **Stack runbook cross-sync for the transcripts delete lane** (repo: nix-international-telephony) — decide whether DELETE /api/transcripts (204/400/404/503, shipped in [2.9.0]) belongs in the stack ops-runbook § Webphone error contract; the keep-in-sync rule is docs/error-contract.md (docs-health v11 harvest: 2026-10-08_13-33_SUPERB-asr-train-resume-m8-m12.md L218)
 10. **Formatter guard for daemon commits (f26)** — extend daemon-audit's drift flag to dprint-canonical markdown (the class a sweep left behind); the refusal needs the nix-config pma edit (2026-12-04_21-59_health-followup-resumed-red-main-healed-ci-green-two-reports-archived-status.md § f row 7)
 11. **MMS attachment DOM ids without the id prefix** — render the transcribe ids from the raw attachment id (drop the prefix that String() adds) in the MMS thread view, and pin the raw id shape in the pairing test (2026-10-07_16-54_live-transcription-all-audio-streams-status.md § f row 34)
+12. **Stack browser E2E re-run** (repo: nix-international-telephony) — owed after the health train, never run; release-runbook step 7b has the technique; rides the next release train (2026-12-04_21-59_health-followup-resumed-red-main-healed-ci-green-two-reports-archived-status.md § f row 6)
 
 ### 2026-12-06 CI deduplication train harvest (report: docs/status/2026-12-06_04-26_ci-deduplication-train-and-the-statix-regression-it-caused.md)
 
