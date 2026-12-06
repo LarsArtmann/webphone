@@ -76,13 +76,13 @@ override flagged, same as the 02:14 report).
 
 ## b) PARTIALLY DONE
 
-| Item  | What remains               |
-| ----- | -------------------------- |
-| ~~ ~~ | AGENTS net-neutrality      |
-| ~~ ~~ | Archive completeness gates |
-| ~~ ~~ | TODO row 1 freshness       |
-| ~~ ~~ | Daemon push lag            |
-| ~~ ~~ | Pipe-rc discipline         |
+| Item                                                                                                                                                                           | What remains                   |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------ |
+| ~~ ~~ done 2026-10-02 — AGENTS.md compaction 404→377 lines paid the line cost of the paperless seam bullet (CHANGELOG.md AGENTS.md size pass; docs/lessons.md § Tooling traps) | ~~AGENTS net-neutrality~~      |
+| ~~ ~~ duplicate — § f item 8 carries the verdict                                                                                                                               | ~~Archive completeness gates~~ |
+| ~~ ~~ duplicate — § f item 14 carries the verdict                                                                                                                              | ~~TODO row 1 freshness~~       |
+| ~~ ~~ decided — a silent daemon push lag over 60 min is BROKEN, scripted by scripts/push-stall-watch.sh (AGENTS.md § Commands)                                                 | ~~Daemon push lag~~            |
+| ~~ ~~ decided — scripted gates read PIPESTATUS[0] or set -euo pipefail, never a bare $? after a pipe (docs/lessons.md § Tooling traps)                                         | ~~Pipe-rc discipline~~         |
 
 ## c) NOT STARTED (deliberately, with reasons)
 
