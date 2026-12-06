@@ -1570,7 +1570,7 @@ obvious from the tools' own output.
   and §d1,
   `docs/status/2026-12-04_19-20_health-followup-dead-chat-loop-health-gap-hashes-repaired-status.md`;
   assignment: the 21:59 report §f row 4,
-  `docs/status/2026-12-04_21-59_health-followup-resumed-red-main-healed-ci-green-two-reports-archived-status.md`).
+  `docs/status/archived/2026-12-04_21-59_health-followup-resumed-red-main-healed-ci-green-two-reports-archived-status.md`).
 - **A prefix-only `sed` left a half-placeholder vendor hash; the piped
   exit status hid it.** The re-pin commit `a904461e` ran
   `sed 's/sha256-AAAA/<hash>/'`, replaced only the matched prefix of the

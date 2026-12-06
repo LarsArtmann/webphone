@@ -2,6 +2,14 @@
 
 # Health follow-up resumed: red main healed and CI green, two reports archived, docs gates green
 
+> ARCHIVED 2026-12-06 (docs-health v11 residue drain): every item resolved, routed or
+> harvested (check-rows --strict, bare-rows and prose-items green before the move). The two
+> rows owed to writers are done (the chat-loops row in `docs/error-contract.md`, the
+> lambda-lane lesson in `docs/lessons.md`); the open work rides TODO_LIST.md § 2026-12-05
+> docs-health v11 residue (the daemon formatter guard, the stack browser E2E re-run); the
+> owner questions ride ROADMAP.md § Open questions (owner calls). Sections c to e are the
+> dated record.
+
 > Snapshot of `c297fe1b` (`main`, PUSHED, 0 commits ahead). CI on that tip:
 > GREEN (`scripts/ci-verdict.sh c297fe1b`, run `47415618327`). Working tree at
 > 21:59: 63 files modified by a CONCURRENT session (archived + planning docs,
