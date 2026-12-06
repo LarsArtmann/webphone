@@ -126,11 +126,16 @@
 
       # A minimal CI shell: only the build/test tools (Go, templ) with
       # no interactive LSP/editor tooling, so the CI job enters a small
-      # closure quickly.
+      # closure quickly. python3 is here for the live smoke
+      # (scripts/webphone-smoke.py is stdlib only): CI used to run it via
+      # `nix run nixpkgs#python3`, i.e. the FLOATING registry nixpkgs
+      # beside this pin, so the interpreter could move under a commit
+      # that changed no input (fixed 2026-12-05).
       devShells.ci = pkgs.mkShellNoCC {
         packages = goTools ++ [
           config.packages.templ
           pkgs.golangci-lint
+          pkgs.python3
         ];
         env = goEnv;
       };

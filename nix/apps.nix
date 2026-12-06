@@ -104,5 +104,41 @@
             "Run the prod UI-tracking capture loop (chromium + chromedriver + "
             + "selenium + pillow) against a live deployment.";
         };
+
+      # The browser WORKFLOW E2E as ONE command: `nix run .#workflow-e2e -- \
+      #   --bin ./result/bin/webphone` (--self-test needs no browser). Same
+      # env idea as ui-track, minus pillow: chromium + chromedriver +
+      # selenium all come from THIS flake's locked nixpkgs, so one pin decides
+      # the driver, the browser and the client library together.
+      #
+      # WHY IT EXISTS (2026-12-05): CI drove the script through the PYSEL
+      # dance — the selenium env from the flake's nixpkgs but chromium and
+      # chromedriver from `nixpkgs#…` (the FLOATING registry nixpkgs). Two
+      # nixpkgs revisions per run, fetched each time, and a browser driver
+      # could change under a commit that changed no input.
+      apps.workflow-e2e =
+        let
+          e2eEnv = pkgs.python3.withPackages (ps: [ ps.selenium ]);
+          e2eScript = pkgs.runCommand "workflow-e2e.py" { } "cp ${../scripts/workflow-e2e.py} $out";
+          script = pkgs.writeShellApplication {
+            name = "webphone-workflow-e2e";
+            runtimeInputs = [
+              pkgs.chromium
+              pkgs.chromedriver
+              e2eEnv
+            ];
+            checkPhase = ""; # the text is a plain exec; shellcheck adds no value here
+            text = ''
+              exec ${e2eEnv}/bin/python3 ${e2eScript} "$@"
+            '';
+          };
+        in
+        {
+          type = "app";
+          program = lib.getExe script;
+          meta.description =
+            "Run the browser workflow E2E journeys (chromium + chromedriver + "
+            + "selenium) against a webphone binary.";
+        };
     };
 }

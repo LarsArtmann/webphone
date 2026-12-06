@@ -116,6 +116,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **CI stops doing the same work several times (2026-12-05)**: superseded
+  pull-request runs are cancelled (main pushes never are, so every commit
+  keeps a readable CI verdict), the live smoke and the browser journeys
+  wait for the build instead of each failing separately when a rev does
+  not compile, and the duplicate package build left the fast-checks job.
+  The browser lane and the smoke now take their toolchain from this
+  flake's locked nixpkgs (`nix run .#workflow-e2e`, python3 in the `ci`
+  shell) instead of the floating registry nixpkgs, so a driver or
+  interpreter can no longer move under a commit that changed no input.
 - **A healthy CRM is asked less often**: a successful CRM health probe is
   remembered for 10 s, so the dashboard's once-a-second batches cost the
   CRM one request per memo period instead of one per second. Failures

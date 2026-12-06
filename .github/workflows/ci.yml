@@ -11,6 +11,16 @@ on:
 permissions:
   contents: read
 
+# Superseded PR runs are cancelled: a fix train pushes in bursts and every
+# stale run re-runs the same nine gates. MAIN RUNS are neither cancelled nor
+# queued against each other — scripts/ci-verdict.sh answers per SHA and the
+# release gate reads the CI conclusion for ONE commit, so a cancelled main run
+# would leave that sha unverifiable. The run_id arm gives every non-PR run its
+# own group.
+concurrency:
+  group: ci-${{ github.event_name == 'pull_request' && github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   # The forward-pin enabler: proves vendorHash + build of the exact rev.
   # Consumers relock this repo's main on trust; without this job "green
@@ -67,13 +77,17 @@ jobs:
       - name: Validate the plain tree against the same contract
         run: python3 scripts/check-catalog-contract.py --export work/lint/webphone --contract docs/contracts/catalog-frontmatter.v2.schema.json
 
-  # The live smoke (plan T15.5 finding, 2026-10-30): the 6-scenario
-  # self-booting suite (restart, boot-failure, ASR, dial-gate, faxcap)
-  # never ran in CI — every verdict was a human running it locally. The
-  # smoke is loopback-only (whole product, zero PBX), so plain CI can
-  # run it against the freshly built binary.
+  # The live smoke (plan T15.5 finding, 2026-10-30): the self-booting suite
+  # (its scenario list lives in AGENTS.md Commands — never copy it here, it
+  # grew from 6 to 13) never ran in CI — every verdict was a human running it
+  # locally. The smoke is loopback-only (whole product, zero PBX), so plain CI
+  # can run it against the freshly built binary.
   smoke:
     name: webphone-smoke (live boot)
+    # The binary is the subject under test. A rev that does not build must red
+    # ONE job, not this one plus every other consumer of ./result: the
+    # 2026-12-04 stale-vendorHash class reddened five jobs from one hash line.
+    needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -84,10 +98,12 @@ jobs:
       - name: Build the binary
         run: nix build -L .#webphone
 
+      # python3 comes from the flake's locked nixpkgs (the `ci` shell). The
+      # old `nix run nixpkgs#python3` evaluated and fetched the FLOATING
+      # registry nixpkgs beside the pin, so the interpreter could change under
+      # a commit that changed no input.
       - name: Run the live smoke against it
-        run: |
-          nix run nixpkgs#python3 -- scripts/webphone-smoke.py \
-            --bin ./result/bin/webphone
+        run: nix develop .#ci -c python3 scripts/webphone-smoke.py --bin ./result/bin/webphone
 
   # The fully automated WORKFLOW frontend E2E (2026-11-18 SUPERB train):
   # a real headless Chromium drives the real UI — login front door, tab
@@ -100,6 +116,9 @@ jobs:
   # gate (the advisory era is over; a red here is now a red main).
   workflow-e2e:
     name: workflow e2e (browser)
+    # Same reason as smoke: the journeys drive ./result, so a broken build is
+    # one red job, never three.
+    needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -110,15 +129,14 @@ jobs:
       - name: Build the binary
         run: nix build -L .#webphone
 
-      # nix >= 2.34 parses `nixpkgs#python312.withPackages(ps: ...)` as a
-      # PATH, so the selenium env is built as a store path first and the
-      # plain attrpath shells stay machine-parsed (the PYSEL dance).
+      # ONE pinned env: `.#workflow-e2e` (nix/apps.nix) carries chromium +
+      # chromedriver + selenium from THIS flake's locked nixpkgs. The old PYSEL
+      # dance mixed revisions — selenium from the lock, browser and driver from
+      # `nixpkgs#…` (the floating registry nixpkgs) — so a driver bump could
+      # land under a commit that changed no input, and both nixpkgs revisions
+      # were fetched on every run.
       - name: Run the browser workflow journeys
-        run: |
-          PYSEL=$(nix build --no-link --print-out-paths --impure \
-            --expr "(builtins.getFlake \"path:$PWD\").inputs.nixpkgs.legacyPackages.x86_64-linux.python312.withPackages (ps: [ ps.selenium ])")
-          nix shell nixpkgs#chromium nixpkgs#chromedriver "$PYSEL" \
-            --command python3 scripts/workflow-e2e.py --bin ./result/bin/webphone
+        run: nix run .#workflow-e2e -- --bin ./result/bin/webphone
 
   # Go unit/contract tests (cmd + internal). The minimal `ci` devShell
   # provides Go at the go.mod floor; GOTOOLCHAIN=local (set in that
@@ -131,6 +149,19 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - uses: DeterminateSystems/nix-installer-action@3138316df39ed29be04236d7ffc686fa525866aa # v23
+
+      # The suite is the run's long pole (392 s of a 6.6 min run, observed
+      # 2026-12-05) and it recompiled the whole module graph with -race on
+      # every push: nothing cached the Go build or module stores. A cache miss
+      # is exactly the old behavior, so this can only shorten a run.
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cache/go-build
+            ~/go/pkg/mod
+          key: go-race-${{ runner.os }}-${{ hashFiles('go.sum') }}
+          restore-keys: |
+            go-race-${{ runner.os }}-
 
       - name: Run the Go test suite
         run: nix develop .#ci -c go test -race ./...
@@ -160,10 +191,12 @@ jobs:
 
       - uses: DeterminateSystems/nix-installer-action@3138316df39ed29be04236d7ffc686fa525866aa # v23
 
+      # No `.…webphone` here: that check IS self'.packages.webphone, the exact
+      # derivation the `build` job already proves — a duplicate fixed-output
+      # build that could only ever red from the same stale hash.
       - name: Build the fast check derivations
         run: >
           nix build -L
-          .#checks.x86_64-linux.webphone
           .#checks.x86_64-linux.format
           .#checks.x86_64-linux.island-js
           .#checks.x86_64-linux.island-lint
@@ -222,7 +255,10 @@ jobs:
 
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
-          go-version: stable
+          # The go.mod floor, like every other Go job: `stable` floats, so a Go
+          # release could change this gate's toolchain under a commit that
+          # changed no input.
+          go-version-file: go.mod
 
       - name: Install art-dupl at the baseline's tool version
         run: go install github.com/LarsArtmann/art-dupl/cmd/art-dupl@v0.7.2
@@ -238,6 +274,9 @@ jobs:
   # flip — flipping means deleting that flag, never silently tightening.
   reproduce-first:
     name: reproduce-first (advisory)
+    # PR-only: on a main push base and head are the same commit, so the check
+    # can only ever answer SKIP after paying for a nix develop.
+    if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     continue-on-error: true
