@@ -76,6 +76,6 @@ lessons.md entry for the live-check lesson; `docs/error-contract.md` row for the
 
 ## g) Questions I cannot answer from the repo
 
-1. **Is a permanently dead chat receiver a paging event** (`/healthz` 503, a MESSAGING outage) or dashboard-only? Shipped as the former; one word reverts it. → resolved — routed to ROADMAP § Open questions (owner calls)
-2. **May I push under the ratified manual-push bar without asking first**, or does a WAIT override the bar until you say go? → resolved — routed to ROADMAP § Open questions (owner calls)
-3. **Should the daemon's commits be allowed to reformat files other sessions own** (`FEATURES.md` was left unformatted by one sweep and is being reformatted by another right now), or is that the f26 guard's job? → resolved — routed to ROADMAP § Open questions (owner calls)
+~~1. **Is a permanently dead chat receiver a paging event** (`/healthz` 503, a MESSAGING outage) or dashboard-only? Shipped as the former; one word reverts it.~~ → resolved — routed to ROADMAP § Open questions (owner calls)
+~~2. **May I push under the ratified manual-push bar without asking first**, or does a WAIT override the bar until you say go?~~ → resolved — routed to ROADMAP § Open questions (owner calls)
+~~3. **Should the daemon's commits be allowed to reformat files other sessions own** (`FEATURES.md` was left unformatted by one sweep and is being reformatted by another right now), or is that the f26 guard's job?~~ → resolved — routed to ROADMAP § Open questions (owner calls)
