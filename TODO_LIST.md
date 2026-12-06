@@ -1110,7 +1110,7 @@ day; the residue below is what remains OPEN, with its reopen triggers. The lande
 swap, fax badge, 2 empty states) lives in CHANGELOG + the per-library reports — not here
 (one home per fact).
 
-1. **go-sse v0.7.0 bump train — TRIGGER FIRED, TRAIN LANDED 2026-11-05**: loginpage
+1. ~~**go-sse v0.7.0 bump train — TRIGGER FIRED, TRAIN LANDED 2026-11-05**: loginpage
    v4.16.0 (with cqrs-htmx v4.16.0, usermgmt v4.19.0, go-health v0.10.0) accepts
    templ ≥ v0.3.1100; go.mod carries go-sse v0.7.0 + templ v0.3.1100 +
    templ-components v1.27.0, the views were regenerated, and the vendorHash tail was
@@ -1118,7 +1118,8 @@ swap, fax badge, 2 empty states) lives in CHANGELOG + the per-library reports �
    42075231935, 2026-11-05) — the train is fully landed.
    Residual, no consumer today: the ssetest `WithLastEventID(sse.EventID)` branding
    ride — schedule it only when a Last-Event-ID replay surface exists (the
-   `/events` heartbeat row below is NO-GO until drop-class evidence).
+   `/events` heartbeat row below is NO-GO until drop-class evidence).~~ → done 2026-11-05 — go.mod pins go-sse v0.7.0 (`go.mod:48`; templ has since rolled to v0.3.1118); CI run 42075231935 green on the re-pin commit.
+   Remains conditional, not landed: the ssetest `WithLastEventID` branding ride (no consumer today).
 2. **templ-components taste calls** — owner decisions, not adoption gaps: the ✓ delivered
    chip (or a Badge prefix/icon slot) and whether section subtitles should render as muted
    empty-states. Re-litigate only if the owner asks.
@@ -1205,7 +1206,7 @@ trigger fires, never on a schedule.
 Sweep log (dated lines, newest last):
 
 - 2026-11-21 (whole-list session, T25's m25.2): ZERO triggers fired. Machine-checked arms: go-appkit remote tags top out at `v0.12.0` (the beyond-v0.12.0-new-battery trigger not fired); templ-components `v1.27.2` sits 2 patches above the v1.27.0 pin but that trigger is component-shaped (new status/toast component), not version-shaped — the delta rides the small-SDK bump train's `bump-preflight.sh` diff read. Event-shaped arms: no second Go consumer of `internal/domain`, no public `Idempotency-Key` contract, no self-managed blob format/event signing, no drop-folder or live-reload demand, no `Type=notify`/unix-socket surface, no structured CLI output, no non-systemd target, no new file-persisting feature (export-legacy rode `WriteIfChanged` already), no latency investigation, no missed-update reports, no second retry loop, no dashboard-without-Caddy deployment, no ~10k-rows read model, no second readiness consumer, no reactive-state surface, no dashboard SDK swap (v0.13.3 pinned 11-13). The wedge-incident arm = the flightrecorderhealth demand check (DONE 2026-11-21, gate HOLDS — see the row above). Journey arms: dial-gate + voicemail browser journeys DONE 2026-11-20; the admin surface has no open journey row (module-output goldens + the ui-capture `admin` surface are the standing covers). Wire-fixture runtime half's trigger (first real server/app version-skew incident) not fired.
-- 2026-11-24 (fleet-libs re-audit of 2026-11-22): ZERO triggers fired in substance — appkit v0.13.0 is seams, not a battery; every behind-pin adjudicated in `docs/review/libs/*.md` and the 2026-11-24_01-24 pareto plan §6.
+- 2026-11-24 (fleet-libs re-audit of 2026-11-22): ZERO triggers fired in substance — appkit v0.13.0 is seams, not a battery; every behind-pin adjudicated in `docs/review/libs/*.md` and the 2026-11-24_01-24 pareto plan §6. Scope of that ZERO: it excludes the two tag-shaped reopen-trigger rows above, which were ARMED on unreleased text, not fired — the dashboard library's native OIDC login (`WithOIDC`) and the go-cqrs-lite core/v5 train both fire only on TAG/RELEASE. Re-check 2026-12-06: go-cqrs-lite still has no `core/v5*` tag (ARMED, not fired); the dashboard library cut tag `v0.14.0` on 2026-12-05 with `WithOIDC` under its `## [0.14.0]` heading, so that arm has since FIRED and the evaluation is due.
 - 2026-11-24 (T09 fleet-tags heading fix + re-sweep): ZERO triggers fired — and this sweep is the first complete one: the 2026-11-22 sweep silently skipped 20 of the 24 fleet checkouts (heading-without-v blind spot); after the fix it covered all 24 checkouts and 53 CHANGELOGs (appkit x13, cmdguard x3, cqrs-htmx x11 sub-CHANGELOGs now checked via exact refspecs), every newest version heading matches its remote tag, and the one UNTAGGED finding (go-cqrs-lite root v4.14.1) is a release-train heading artifact (its tag exists as cmd/cqrs-lint/v4.14.1) — no missing tags fleet-wide.
 
 ### Fax enablement (owner + carrier action, 2026-10-30)
@@ -1451,7 +1452,7 @@ Owner-filed adoption candidates from the dialer postmortem
 (matthewdonsemail-lab/dialer PRs #20/#54); every gap claim verified against
 HEAD, corrections posted as issue comments. Separate trains, none started.
 
-1. **Call dispositions** (#6): operator-confirmed taxonomy
+1. ~~**Call dispositions** (#6): operator-confirmed taxonomy
    (`connected`/`voicemail`/`ivr`/`no_answer`/`wrong_number`/`dnc`/`disconnected`)
    in `internal/domain`, default `connected` on Established, confirm through
    the CallNote UI; ONE total CDR-status→disposition mapping (unknown ⇒
@@ -1459,8 +1460,8 @@ HEAD, corrections posted as issue comments. Separate trains, none started.
    the disposition in the Kith `call_logged` payload. Correction recorded:
    `Outcome` IS filled today — the island sends
    `established ? "answered" : "missed"` (the island's `recordCrmCall` → `api.Handlers.LogCall`),
-   so a voicemail call journals as "answered" in Kith right now.
-2. **Per-remote redial cooldown** (#7) — SHIPPED 2026-10-28 (seam by the
+   so a voicemail call journals as "answered" in Kith right now.~~ → done 2026-10-27 — typed `domain.Disposition` (`internal/domain/disposition.go:13`); the heading note above reads "#6 is SHIPPED".
+2. ~~**Per-remote redial cooldown** (#7) — SHIPPED 2026-10-28 (seam by the
    morning dialer train, island + tests + docs completed by the
    whole-list evening session): `dial.cooldown` (off = byte-identical),
    readmodels `dial_windows`/`dial_overrides` (restart-proof, backed
@@ -1475,7 +1476,7 @@ HEAD, corrections posted as issue comments. Separate trains, none started.
    would need a peek (read-only) endpoint — the gate's check RECORDS,
    so typing must never consult it; reopen when an operator asks.
    (Was: no cooldown exists today — true at the 2026-10-27
-   verification; the morning train landed the seam.)
+   verification; the morning train landed the seam.)~~ → done 2026-10-28 — commit `973535db`; pins `TestDialGateAdvisesAndRecords` and `TestDialGateOverrideSpendsOnce` (`internal/server/dialgate_test.go`).
 3. **AI call review artifact** (#8): UPDATE 2026-10-28 (multi-actor train
    read at HEAD): MOSTLY SHIPPED by the concurrent dialer train — the
    post-call review is AUTOMATIC (`settleEndedCall` dispatches
@@ -1487,7 +1488,7 @@ HEAD, corrections posted as issue comments. Separate trains, none started.
    open slice: the summary/points/score DIMENSIONS the plan named (today
    the artifact stores the draft text + confidence only) — reopen only if
    the operator asks for richer artifacts.
-4. **Kith CRM switch-on, webphone slice** (#9) — WEBPHONE SIDE FULLY
+4. ~~**Kith CRM switch-on, webphone slice** (#9) — WEBPHONE SIDE FULLY
    SHIPPED (2026-10-27/28; verified at HEAD 2026-10-28 evening): typed
    `crm` module lane + `crm.token_file` (LoadCredential), the `/healthz`
    CRM leg (a revoked token reddens healthz naming "crm" on the very
@@ -1498,7 +1499,7 @@ HEAD, corrections posted as issue comments. Separate trains, none started.
    The issue's steps 1/2/4 (PKI trust, token provisioning, e2e verify)
    remain pbx-artmann-side cross-repo work; the cited diagnosis doc
    lives there too. (The row's earlier "no auth-failed surfacing"
-   wording was stale — the T7 four-state work had landed it.)
+   wording was stale — the T7 four-state work had landed it.)~~ → done 2026-10-28 (webphone side) — `crm.token_file` (`internal/config/config.go:389`), `settingsCRMAuthFailed` (`internal/server/panels.go:594`), `TestHealthzProbesTheCRMSeam`. Steps 1/2/4 stay pbx-artmann-side.
 
 ### Multi-actor HITL (2026-10-28 — substrate SHIPPED same evening; escalation tiers below)
 
@@ -1579,7 +1580,7 @@ per-row.
    request — see FEATURES § Contacts & sessions); what remains open is
    delegation (approve-on-behalf-of) and any WRITE-shaped admin surface,
    both still gated on a second real user.
-5. **Durable audit read model (D5, F107 reopen trigger)** — SHIPPED
+5. ~~**Durable audit read model (D5, F107 reopen trigger)** — SHIPPED
    2026-10-28 (whole-list execution session): readmodels `agent_audit`
    (append-only, owner-scoped, 500/extension oldest-first trim) +
    `agentAudit` DUAL-WRITE (the greppable line stays; a store failure
@@ -1589,7 +1590,7 @@ per-row.
    - TestAgentAuditDualWritesTheDurableRow + TestSettingsAgentAuditSection.
      The LOGIN-event durable journal stays usermgmt's (identity seam
      untouched); an in-UI login-history surface would need an upstream
-     read API — reopen on an operator ask.
+     read API — reopen on an operator ask.~~ → done 2026-10-28 — `agent_audit` readmodel (`internal/cqrs/agentaudit.go:33`); pins `TestAgentAuditAppendRecent` (`internal/cqrs/agentaudit_test.go:58`) + `TestSettingsAgentAuditSection`.
 6. ~~**Branching-flow baseline staleness (observed 2026-10-28 train-start buildflow)** — VERIFIED HEALTHY at HEAD (2026-10-28 evening, whole-list session): the 11:20 re-establishment (`ba6e189`, 78 entries) is LIVE — 74/78 ids match current findings exactly; the earlier "matched nothing in 3 runs" observation described the PRE-re-establishment state and is retired. Current drift (expected cadence work, findings are non-gating warnings under the SDK severity cap): 4 baseline entries healed away, 7 live findings are new since 11:20 (the day's trains: D1's `session_api.go` DUPLICATE_TYPE + Deps-grown `server.go` large-struct, the chat trains' `matrix/receiver.go` + `chatloop.go` sites). The next governance triage sweep (per-site rationale or fix for the 7, then `buildflow -s branching-flow --save-baseline` from THIS checkout) owns absorbing them — not re-baselined unilaterally here.~~ → ABSORBED — the sites ride the 2026-11-21 baseline re-pin (`.buildflow-baseline.json`, 440 branching-flow entries incl. the day's sites; the file-size class joined via the same day's §D10 `max_file_size` pin); the quarterly baseline audit owns the next re-derive.
 
 ### Daemon push-stall forensics (2026-10-27 T10 — root cause found, fleet fix landed upstream 2026-11-01, fleet release pending)
@@ -2080,7 +2081,7 @@ T01–T16 are done (strikes live in the plan file + the 2026-11-12 status report
 
 - ~~**pbx-lens: integrate read-only, never merge** (harvested 2026-11-15 from the concurrent session's decision analysis, docs/status/2026-11-15_11-17_pbx-lens-merge-vs-common-data-layer-decision-analysis.md — its open §f asks 2+3): the verdict is do-not-merge (the go-modularize Unix gate fails at gate 2 — webphone has no call model to share; the only real duplicate is the OIDC engine, which is an upstream-extraction ask), integrate READ-ONLY (lens.url deep links, the CRM-seam pattern). Reopen triggers: a second real consumer for a shared call model, or the owner ratifying the one-repo/two-binaries middle path. ~~Companion debt from the same analysis: confirm `usermgmt.db` is covered by the stack/host backup (package/backup-script.nix covers webphone.db/system.db/files only, unverified §d3) and extend backup-script.nix + the restore drill if not — passkey identities and the auth-audit journal are the payload.~~ → done 2026-11-19 — `usermgmt.db` rides BOTH backup branches (guarded-if, package/backup-script.nix), the backup VM test boots WITH passkey and asserts presence + `pragma integrity_check` in the single-snapshot AND dated-snapshot arms, `webphone-module` + both module-output goldens re-pinned green; the sandbox drill keeps its no-identity loopback boot (its restore posture is unchanged — restoring a data dir without an identity layer stays honest).~~ → integration half done 2026-11-21 (whole-list session, T26 executed beyond the note): `lens.url` config (CRM-seam pattern, fail-closed on non-absolute/credential/loopback — the loopback refusal is the browser-facing distinction, `TestLensURLValidation`), CDR uuid decoded through `pbx.CDR` → `views.CDREntry` (the two 'CDR rows carry no call uuid' comments rewritten: the wire carries one, the lens link uses it, the transcript join keeps its own id space), the server-built link (`lensCallURL`, uuid path-escaped — hostile-uuid pinned) rendered as a new-tab anchor on History rows only when both base and uuid exist (`TestHistoryRendersLensDeepLinks`: off-arm byte-parity, escaped hostile uuid, exactly the uuid rows link), README config row added (docpin). REMAINS cross-repo/gated: T12 stack typed option (row above), the Reports→lens-backed spike (owner), the revisit date.
 - [ ] **lens: Owner ticks the 5-question register in the plan** (harvested 2026-11-19 from docs/status/archived/2026-11-19_13-37_pbx-lens-plan-review-session-self-audit.md §f item 2): the pbx-lens plan doc's (docs/planning/2026-11-15_15-06_SUPERB-pbx-lens-readonly-integration-and-decision-closeout.md, `## Owner-gated register`) 5-question owner register is unticked — an owner prompt, not agent work.
-- ~~**lens T12 — stack repo: typed services.telephony.webphone.lens.url option + eval case** (harvested 2026-11-19 from docs/status/2026-11-19_13-37_pbx-lens-plan-review-session-self-audit.md §f item 15): consuming-stack work (nix-international-telephony), not this repo.~~ → done 2026-11-21 (whole-list session): `services.telephony.webphone.lens.url` (+ `lensContextDays`) typed options in the stack's modules/telephony/options.nix, the off-arm-omitted `lens.url` settings write in web.nix (`lib.optionalAttrs`, byte-identical when unset), and `webphoneLensCheck`/`webphoneLensNegativeCheck` eval arms wired into telephony-eval — verified at stack HEAD `53ab2cc` (pushed), the `telephony-eval` check built green 2026-11-21 03:1x.
+- ~~**lens T12 — stack repo: typed services.telephony.webphone.lens.url option + eval case** (harvested 2026-11-19 from docs/status/archived/2026-11-19_13-37_pbx-lens-plan-review-session-self-audit.md §f item 15): consuming-stack work (nix-international-telephony), not this repo.~~ → done 2026-11-21 (whole-list session): `services.telephony.webphone.lens.url` (+ `lensContextDays`) typed options in the stack's modules/telephony/options.nix, the off-arm-omitted `lens.url` settings write in web.nix (`lib.optionalAttrs`, byte-identical when unset), and `webphoneLensCheck`/`webphoneLensNegativeCheck` eval arms wired into telephony-eval — verified at stack HEAD `53ab2cc` (pushed), the `telephony-eval` check built green 2026-11-21 03:1x.
 - [ ] **lens T23 — Reports-tab-becomes-lens-backed spike** (harvested 2026-11-19 from docs/status/archived/2026-11-19_13-37_pbx-lens-plan-review-session-self-audit.md §f item 27): the future-shape spike; only after the read-only integration lands and proves the link traffic.
 - [x] **Implement the §5 export-or-confirm tool** (Medium): ~~a pre-server one-shot in `cmd/webphone` — `webphone export-legacy -table contacts -format json|csv` (raw read-only sqlite SELECT, sha256 + count header, archived per deployment) plus `-check` (classifies legacy rows against the journal projection by digit-string key; in-both / legacy-only / unparseable / new-world totals; nonzero exit while unconfirmed legacy-only rows exist). Gates the §5 DROP per the checklist in docs/planning/2026-11-14_t14-export-or-confirm-design.md (§4 per-owner written confirmations, §5 counts invariant). Contacts first; `-table` extends to the same-class snippets/transcripts.~~ → done 2026-11-20 (pareto T10) — `cmd/webphone/exportlegacy.go`: dump rides a `?_pragma=query_only(1)` handle (inert at any schema version; missing db = zero-row proof of absence), JSON envelope carries count + sha256-over-rows + timestamp (CSV the same as `#` header lines); `-check` boots `cqrs.NewContactsSystem` over system.db (persisted-projection read, quiesced-server posture) and classifies by `domain.DigitsOf` under (owner) — exit nonzero while legacy-only/unparseable rows lack a confirmation-file record (digit-string match, the aggregate's own upsert axis; the trunk-vs-country-code boundary is honored, test-pinned). Pinned by `cmd/webphone/exportlegacy_test.go` (sha self-verification, CSV header, missing-db zero dump, nonzero-exit contract, full-coverage pass, fresh-install clean); error code `webphone.cli.export_legacy` registered (error-contract regen). The §5 DROP window's checklist unchanged — the tool is the gate, not the window.
       ~~- [ ] **Sessions at-rest re-review** (owed by the 2026-09-30 sessions at-rest review in docs/reviews/ — its own trigger is "the next session-storage change", and the `login_email` column plus the identity-layer session rows landed 2026-10-28, after its snapshot): re-verify the at-rest table shape, the sweep-on-read invariants and the residual-risk paragraph against current HEAD; the calendar date 2026-12-30 is the fallback.~~ → done 2026-11-14 — re-review appended to docs/reviews/2026-09-30_sessions-credentials-at-rest-review.md: every 09-30 claim re-verified (table shape + login_email ALTER sqlite.go:29-71, sweep invariants 85-89/129-139), identity-layer rows = ONE birth path with login_email persisted (passkey/OIDC) and NO agent_mode at rest; residual risk LOW, posture accepted unchanged. Next re-review: next session-storage change or 2026-12-30.
