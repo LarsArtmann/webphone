@@ -98,6 +98,7 @@ and retention or not at all).
   calibrated confidence; an uncalibrated badge would violate the island
   honesty contract. Revisit triggers: a provider ships CALIBRATED
   per-word confidence, or word-level timestamps become a product need.
+- **go-cqrs-lite scheduling/v4 adoption** — adopt scheduling/v4 via DomainConfig.Timers for the dedup sweep and the retention timers (2026-12-02_05-37_leverage-libraries-to-the-max-opening.md)
 
 ## WORTH_CONSIDERING cluster (one-line specs, SUPERB plan P26 2026-09-19)
 
@@ -251,6 +252,7 @@ the stack browser E2E passed on the bumped tree. What remains:
   asr/matrix wiring structs · `machineSurface` bool-last argument
   order (CLOSED in code — the `internal_directory.go` bool-last signature,
   rationale in its nolint comment).
+- **cqrs-htmx dashboardui operator surface** — adopt cqrs-htmx dashboardui (PATH D over the own store) as an operator surface behind the SSO gate (2026-12-02_05-37_leverage-libraries-to-the-max-opening.md)
 
 ## Open questions (owner calls)
 
@@ -569,6 +571,12 @@ the stack browser E2E passed on the bumped tree. What remains:
 - **Durable host binfmt fix** (owner call, 09-26 self-review row 19): the emulation directory under /run vanished again on 2026-09-25 and was repaired by hand; the durable fix is a host-config change (docs/lessons.md records the outage and the candidates) — owner action on the host (docs-health v11 harvest: 2026-09-26_19-24_session-post-heal-gate-battery-self-review.md L238)
 - **Multi-contact "+N more" display** (owner call, 09-26 self-review row 38): when a caller has several contact matches, show the extra matches behind a "+N more" affordance or keep the current single-match display? (docs-health v11 harvest: 2026-09-26_19-24_session-post-heal-gate-battery-self-review.md L257)
 - **Probe retention / alerting** (09-19 item 45): who gets paged when `/startupz` 503s, and how long are probe states retained — owner call (docs-health v11 harvest: 2026-09-19_22-29_self-health-superb-execution-status.md L163)
+- **Sweep or leave the three foreign zero-byte .info corpses under /mnt/buildcache?** — verified still in place 2026-12-06, all three from other projects (2026-12-04_21-59_health-followup-resumed-red-main-healed-ci-green-two-reports-archived-status.md)
+- **Cut the next release train via scripts/release.sh, or keep riding main?** — [Unreleased] holds the whole health train since v2.15.0 (2026-12-04_21-59_health-followup-resumed-red-main-healed-ci-green-two-reports-archived-status.md)
+- **Is a permanently dead chat receiver a paging event (/healthz 503, a MESSAGING outage) or dashboard-only?** — shipped as the former; one word reverts it (2026-12-04_21-59_health-followup-resumed-red-main-healed-ci-green-two-reports-archived-status.md)
+- **Does a WAIT override the ratified manual-push bar until the owner says go, or may a session push under the bar without asking first?** (2026-12-04_21-59_health-followup-resumed-red-main-healed-ci-green-two-reports-archived-status.md)
+- **Should the auto-commit daemon be allowed to reformat files other sessions own, or is refusing formatter-red daemon commits the f26 guard’s job?** (2026-12-04_21-59_health-followup-resumed-red-main-healed-ci-green-two-reports-archived-status.md)
+- **Unknown-number login and the German line label: refuse a typed number no identity presents with an "unknown number" error or keep the extension-door fall-through, and should the line switcher say "Linie" or "Rufnummer"?** (2026-12-03_12-27_number-first-residue-closed-status.md)
 
 ## Raw ideas (2026-10-12 harvest — SUPERB brokering train tails)
 
@@ -842,3 +850,5 @@ already firing:
   recurring advisory).
 
 (repo: BuildFlow) — the fixes land in the BuildFlow repo/host, not here.
+
+- **/mnt/buildcache disk budget + alert** — the Go module cache sat at 77 % during the 2026-12-04 health train and at 86 % on 2026-12-06, with no alert set (2026-12-04_21-59_health-followup-resumed-red-main-healed-ci-green-two-reports-archived-status.md)

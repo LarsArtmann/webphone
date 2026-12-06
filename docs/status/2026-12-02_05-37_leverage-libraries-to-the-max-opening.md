@@ -80,11 +80,11 @@
 17. projectionhost metrics + `WithMaxRestarts` + checkpoint tuning; surface lag on `/metrics` (aggregates only).
 18. cqrs-htmx App pipeline: decision per surface against the limiter-bucket doctrine.
 19. cqrs-htmx SSE: converge `ExtensionHubs` on `JournalSSEStore`/replay if replay is wanted.
-20. cqrs-htmx dashboardui (PATH D over the own store) as an operator surface behind the SSO gate.
+20. cqrs-htmx dashboardui (PATH D over the own store) as an operator surface behind the SSO gate. → resolved — routed to ROADMAP § cqrs-htmx adoption long tail
 21. cqrs-htmx systemadapter: what it gives over the hand composition (pending report).
 22. cqrs-htmx client tracking / sync pull: judge against the Datastar NO-GO.
 23. `dedup/v4` or `kv/v4` for sessions and idem windows (D2 ruling says sessions stay SQL: owner call).
-24. `scheduling/v4` via `DomainConfig.Timers` for the dedup sweep and retention tickers.
+24. `scheduling/v4` via `DomainConfig.Timers` for the dedup sweep and retention tickers. → resolved — routed to ROADMAP § Open ideas
 25. `listing/v4` for retention scans.
 26. Verify CI with `scripts/ci-verdict.sh <sha>` for `e682f340`, `3f376a1a`, `9ed31c23`.
 27. Run `nix develop -c bash scripts/docs-gates.sh --check`.

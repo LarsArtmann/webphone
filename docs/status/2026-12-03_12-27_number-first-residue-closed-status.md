@@ -103,7 +103,7 @@ was still PENDING for the pushed tip at verification time.
 
 ## f) Next (ordered)
 
-1. Owner answers §g, then A4.
+1. Owner answers §g, then A4. → resolved — routed to ROADMAP § Open questions (owner calls)
 2. Read the CI verdict for the pushed tip once it concludes.
 3. Stack browser E2E on the new markup.
 4. Admin CDR owner cells by number.
