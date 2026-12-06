@@ -254,7 +254,7 @@ defect (treefmt v2 cache defeats artifact rebuilds).
 16. Annotate the Pareto plan doc + the 14-22 report §g rows as routed/superseded (docs-health ANNOTATE).
 17. docs-health HARVEST pass over TODO_LIST's 24 sections post-session.
 18. lessons.md: the add/commit race war story (daemon committed a foreign rebuild between my staging and commit) — the atomicity lesson.
-19. Runbook step 7: record the `--override-input` E2E technique + record-the-tree-hash rule.
+19. ~~Runbook step 7: record the `--override-input` E2E technique + record-the-tree-hash rule.~~ done 2026-12-06 — docs/release-runbook.md step 7b (pre-bump stack browser E2E through --override-input; record the evaluated tree hash)
 20. Verify their tw CI lane's actual blocking posture before the owner answers packet card 4 (my option analysis assumed advisory; their 0dd0a867 lane may differ).
 21. Monthly erraudit re-measure now anchored 2026-12-05 (done early today).
 22. After their `crm/context.go` + `resolver.go` landing: run the CRM seam suites and the tri-state specs green.
