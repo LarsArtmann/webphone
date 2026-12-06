@@ -216,7 +216,7 @@ All work is committed (auto-commit daemon); working tree clean.
 31. Add a rate-limit test for `/api/transcribe` (429).
 32. Test oversized-body (413/400) on `/api/transcribe`.
 33. Test the `lang`/`filename` query pass-through end to end.
-34. Make MMS attachment DOM ids prefix-free (use the raw id value).
+34. Make MMS attachment DOM ids prefix-free (use the raw id value). → resolved — routed to TODO_LIST § 2026-12-05 docs-health v11 residue
 35. Unify shell.js feedback copy with the localized button (or accept D3).
 36. Add a `transcribe.js` test for `transcribeNow` error rendering.
 37. Add a `panels.js` test for the voicemail transcribe button.

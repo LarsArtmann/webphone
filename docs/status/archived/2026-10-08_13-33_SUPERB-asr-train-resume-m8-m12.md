@@ -215,7 +215,7 @@ no gate failures. Two near-misses, honestly noted:
     (M10–M12 added no boot paths — confirm, one grep).
 41. Update `FEATURES.md` transcript feature rows when the train closes
     (erasure + retention + caps are user-visible statuses).
-42. Stack runbook § "Webphone error contract" cross-sync if the
+42. Stack runbook § "Webphone error contract" cross-sync if the → resolved — routed to TODO_LIST § 2026-12-05 docs-health v11 residue
     delete endpoint changed the table (it did — 204/400/404/503 rows).
 43. Re-verify `scripts/whitespace-drift.sh` passes before any manual
     commit (no manual commits planned; daemon owns them).
