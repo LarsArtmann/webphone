@@ -184,7 +184,7 @@ loose ends → harvested backlog)
 8. Train D1.1: inventory call-state moves from `calls.js` (ringing/
    established/ending, hold pending/queued).
 9. Train D1.2: `CALL_TRANSITIONS` table + single `applyTransition`.
-10. Train D1.3: fold the hold pending/queued machine into the table.
+10. ~~Train D1.3: fold the hold pending/queued machine into the table.~~ done at `ef29ea9` — D1.3: hold pending/queued machine folded into CALL_TRANSITIONS (TODO_LIST.md:1793 "table-gated hold machine", CHANGELOG.md:2569; pinned by internal/web/assets/island-tests/call-transitions.test.mjs)
 11. Train D1.4: node:test specs per move incl. honesty contract
     (failed toggle returns the SETTLED state; render-outcome
     assertions, not silent-throw stubs).
@@ -237,7 +237,7 @@ loose ends → harvested backlog)
     read-pinned-tests-first lesson (d3) as war stories with evidence.
 35. AGENTS: consider one line under Conventions: "pre-push gate is
     `go test ./...`" (currently only my session reports carry it).
-36. The 22-40 report §g daemon-guard signal: owner to route (buildflow
+36. ~~The 22-40 report §g daemon-guard signal: owner to route (buildflow~~ duplicate — ROADMAP.md:463 "Infra ask (upstream of this repo): teach the auto-commit daemon" already carries the daemon PRE-SWEEP BUILD GATE; owner home is the daemon/pma unit (AGENTS.md GUARD HOLE), not this repo
     repo? crush-config?) — needs an owner home decision.
 37. Visual harness (T23) re-run after Train D lands (island surface
     changes).
