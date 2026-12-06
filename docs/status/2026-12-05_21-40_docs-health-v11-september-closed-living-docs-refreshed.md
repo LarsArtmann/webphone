@@ -141,35 +141,35 @@ verdict audit over every new verdict.
 Ordered. Rows 1 to 4 and 14 to 17 are harvested into TODO_LIST § 2026-12-05
 residue.
 
-| # | Task | Evidence / home |
-| --- | --- | --- |
-| 1 | Manager-verify and commit the visual-verification loop report (50 rows resolved by its annotator) | working tree, `check-rows --strict` + `bare-rows` + dprint |
-| 2 | Manager-verify the island-honesty report and route its 8 NO-HOME rows (L94, L104, L105, L107, L108, L109, L114, L120) | working tree, one research pass per row |
-| 3 | Finish the TODO_LIST residue: the 3 exact edits the re-check lists (the "ZERO triggers fired" sweep log, the dead lens T12 path, the five unstruck SHIPPED rows) | `~/.cache/webphone-docs-health-v11/verify/recheck-TODO_LIST.md` |
-| 4 | Re-check FEATURES, ROADMAP, CHANGELOG, AGENTS.md and docs/DOMAIN_LANGUAGE.md against their verifier reports, one doc per subagent, then apply the exact edits owed | `~/.cache/webphone-docs-health-v11/verify/out-*.md` |
-| 5 | Deliver the final inline Documentation Health Report after rows 1 to 4 | health-report-format reference |
-| 6 | October file: webtransport and island-latency diagnosis (20 hidden-bare rows) | `docs/status/archived/2026-10-01_02-54_*` |
-| 7 | October file: nix review fixes train (17 rows) | `docs/status/archived/2026-10-01_05-56_*` |
-| 8 | October file: mic pre-warm accept-latency train (16 rows) | `docs/status/archived/2026-10-01_04-07_*` |
-| 9 | October file: performance inventory train (11 rows) | `docs/status/archived/2026-10-01_05-27_*` |
-| 10 | October file: post-v2.8.0 execution self-review (6 rows, 1 bare) | `docs/status/archived/2026-10-01_02-14_*` |
-| 11 | October file: post-v2.8.0 harvest and paperless train (5 rows) | `docs/status/archived/2026-10-01_03-52_*` |
-| 12 | October file: nix review train of 10-28 (4 rows) | `docs/status/archived/2026-10-28_01-00_*` |
-| 13 | Re-measure the hidden-bare inventory over the whole tree and confirm it reads 0 | `rg -c '^\| ~~ ~~\s*\|' docs` |
-| 14 | Drain the 73 unharvested archived items: harvest each into TODO_LIST or ROADMAP, or annotate it resolved with evidence, one file per subagent | audit-all output, about 45 reports |
-| 15 | Ratchet `annotate_max` 260 to 0 and `audit_max` 82 to the measured count; direction down only | `.docs-gates.json` |
-| 16 | Update the AGENTS.md sentence that documents the two pins and the ratchet history | AGENTS.md Commands, the docs-gates line |
-| 17 | Run a scoped buildflow over the doc steps, or record why it was skipped | `nix develop -c buildflow -s …` |
-| 18 | Run the full battery on a clean clone of the tip after every landing batch | `scripts/docs-gates.sh --check` |
-| 19 | Watch CI to its verdict after each push, by workflow name | `scripts/ci-verdict.sh <sha>` |
-| 20 | Fix the brief generator's banner detection | `~/.cache/webphone-docs-health-v11/tools/briefs.py` |
-| 21 | Add "run the verdict audit yourself" and "name your searches" to the annotator instructions | `~/.cache/webphone-docs-health-v11/INSTRUCTIONS.md` |
-| 22 | Teach the annotate writer to take a line number for sub-bullets and tilde-bearing lines | the docs-health skill's `assets/annotate.go` |
-| 23 | Decide the unstruck narrative prose in the 16 non-September reports: leave as recorded, or annotate in a later sweep | owner taste |
-| 24 | Start the `projects-management-automation` unit again once the automount is up, so the daemon's build gate writes its cache again | host-side, owner |
-| 25 | Normalize the `r:` / `v:` / `w:` verdict prefixes in the three November reports, if the vocabulary rule is meant to bind retroactively | owner call |
-| 26 | Trash the foreign `go.mod` and `go.sum` under `/tmp/verify/` once their session is done | not this session's files |
-| 27 | Record the September-corpus closure in the lessons section's record line (it still says "record: the 2026-12-04 21:11 status report") | `docs/lessons.md` |
+| #  | Task                                                                                                                                                               | Evidence / home                                                 |
+| -- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------- |
+| 1  | Manager-verify and commit the visual-verification loop report (50 rows resolved by its annotator)                                                                  | working tree, `check-rows --strict` + `bare-rows` + dprint      |
+| 2  | Manager-verify the island-honesty report and route its 8 NO-HOME rows (L94, L104, L105, L107, L108, L109, L114, L120)                                              | working tree, one research pass per row                         |
+| 3  | Finish the TODO_LIST residue: the 3 exact edits the re-check lists (the "ZERO triggers fired" sweep log, the dead lens T12 path, the five unstruck SHIPPED rows)   | `~/.cache/webphone-docs-health-v11/verify/recheck-TODO_LIST.md` |
+| 4  | Re-check FEATURES, ROADMAP, CHANGELOG, AGENTS.md and docs/DOMAIN_LANGUAGE.md against their verifier reports, one doc per subagent, then apply the exact edits owed | `~/.cache/webphone-docs-health-v11/verify/out-*.md`             |
+| 5  | Deliver the final inline Documentation Health Report after rows 1 to 4                                                                                             | health-report-format reference                                  |
+| 6  | October file: webtransport and island-latency diagnosis (20 hidden-bare rows)                                                                                      | `docs/status/archived/2026-10-01_02-54_*`                       |
+| 7  | October file: nix review fixes train (17 rows)                                                                                                                     | `docs/status/archived/2026-10-01_05-56_*`                       |
+| 8  | October file: mic pre-warm accept-latency train (16 rows)                                                                                                          | `docs/status/archived/2026-10-01_04-07_*`                       |
+| 9  | October file: performance inventory train (11 rows)                                                                                                                | `docs/status/archived/2026-10-01_05-27_*`                       |
+| 10 | October file: post-v2.8.0 execution self-review (6 rows, 1 bare)                                                                                                   | `docs/status/archived/2026-10-01_02-14_*`                       |
+| 11 | October file: post-v2.8.0 harvest and paperless train (5 rows)                                                                                                     | `docs/status/archived/2026-10-01_03-52_*`                       |
+| 12 | October file: nix review train of 10-28 (4 rows)                                                                                                                   | `docs/status/archived/2026-10-28_01-00_*`                       |
+| 13 | Re-measure the hidden-bare inventory over the whole tree and confirm it reads 0                                                                                    | `rg -c '^\| ~~ ~~\s*\|' docs`                                   |
+| 14 | Drain the 73 unharvested archived items: harvest each into TODO_LIST or ROADMAP, or annotate it resolved with evidence, one file per subagent                      | audit-all output, about 45 reports                              |
+| 15 | Ratchet `annotate_max` 260 to 0 and `audit_max` 82 to the measured count; direction down only                                                                      | `.docs-gates.json`                                              |
+| 16 | Update the AGENTS.md sentence that documents the two pins and the ratchet history                                                                                  | AGENTS.md Commands, the docs-gates line                         |
+| 17 | Run a scoped buildflow over the doc steps, or record why it was skipped                                                                                            | `nix develop -c buildflow -s …`                                 |
+| 18 | Run the full battery on a clean clone of the tip after every landing batch                                                                                         | `scripts/docs-gates.sh --check`                                 |
+| 19 | Watch CI to its verdict after each push, by workflow name                                                                                                          | `scripts/ci-verdict.sh <sha>`                                   |
+| 20 | Fix the brief generator's banner detection                                                                                                                         | `~/.cache/webphone-docs-health-v11/tools/briefs.py`             |
+| 21 | Add "run the verdict audit yourself" and "name your searches" to the annotator instructions                                                                        | `~/.cache/webphone-docs-health-v11/INSTRUCTIONS.md`             |
+| 22 | Teach the annotate writer to take a line number for sub-bullets and tilde-bearing lines                                                                            | the docs-health skill's `assets/annotate.go`                    |
+| 23 | Decide the unstruck narrative prose in the 16 non-September reports: leave as recorded, or annotate in a later sweep                                               | owner taste                                                     |
+| 24 | Start the `projects-management-automation` unit again once the automount is up, so the daemon's build gate writes its cache again                                  | host-side, owner                                                |
+| 25 | Normalize the `r:` / `v:` / `w:` verdict prefixes in the three November reports, if the vocabulary rule is meant to bind retroactively                             | owner call                                                      |
+| 26 | Trash the foreign `go.mod` and `go.sum` under `/tmp/verify/` once their session is done                                                                            | not this session's files                                        |
+| 27 | Record the September-corpus closure in the lessons section's record line (it still says "record: the 2026-12-04 21:11 status report")                              | `docs/lessons.md`                                               |
 
 ## g) Questions I cannot answer from the repo
 
