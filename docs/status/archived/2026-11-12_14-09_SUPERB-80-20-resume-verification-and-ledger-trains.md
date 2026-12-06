@@ -227,7 +227,7 @@ from the morning re-posed. One instruction, executed end-to-end.
 14. Commit the loopback-CDR probe as a real script (`scripts/` or a ui-capture mode) so DE
 lane checks are re-assertable.
 15. Re-run the full buildflow on a frozen post-bump tree (close §b-1).
-16. Run the stack browser E2E against current main (close §c-6).
+16. ~~Run the stack browser E2E against current main (close §c-6).~~ duplicate — TODO_LIST § 2026-12-05 docs-health v11 residue row "Stack browser E2E re-run" already carries it
 17. File the `--window-size` clamp gotcha into ui-capture's docstring/AGENTS recipe.
 18. Deduplicate the twin adjudication rows in dedup-registry.md into one canonical line
 (mine + the sibling's overlap).
