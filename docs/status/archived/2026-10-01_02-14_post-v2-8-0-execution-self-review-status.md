@@ -38,15 +38,15 @@ I added the owed CHANGELOG entry.
 
 ## b) PARTIALLY DONE
 
-| Item                                                                                                                                                                             | What remains                                        |
-| -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------- |
-| ~~ ~~ done 2026-11-22 — the v2.8.0 deploy tail was overtaken by later trains through v2.15.0, deployed 2026-11-22 (CHANGELOG.md 'Deployed 2026-11-22 14:37:11Z')                 | ~~T01 release tail~~                                |
-| ~~ ~~ duplicate — TODO_LIST § Outbound SMS bridge failure on prod row "Outbound SMS bridge failure on prod: POST /messages/send answered 422 (gateway error)" already carries it | ~~T02 SMS bridge~~                                  |
-| ~~ ~~ duplicate — TODO_LIST § OWNER-calls batch session row "OWNER-calls batch session" already carries it                                                                       | ~~T03 owner-calls~~                                 |
-| T14                                                                                                                                                                              | markdownlint posture = owner pick (briefing row 18) |
-| ~~ ~~ moot — the 2026-10-01 E2E retry wall-time was never recorded and later greens (195/184 s vs the 445 s budget) sit in the watch calendar's E2E wall-time budget row         | ~~T10.51~~                                          |
-| ~~ ~~ moot — TODO row 1's 'stack 3afcf57' citation is gone from TODO_LIST.md and the deploy it waited on landed 2026-11-22; nothing left to refresh                              | ~~TODO row 1 freshness~~                            |
-| ~~ ~~ done at `f69471fe`                                                                                                                                                         | ~~Render-diff TODO note~~                           |
+| Item                                                                                                                                                                             | What remains                                            |
+| -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------- |
+| ~~ ~~ done 2026-11-22 — the v2.8.0 deploy tail was overtaken by later trains through v2.15.0, deployed 2026-11-22 (CHANGELOG.md 'Deployed 2026-11-22 14:37:11Z')                 | ~~T01 release tail~~                                    |
+| ~~ ~~ duplicate — TODO_LIST § Outbound SMS bridge failure on prod row "Outbound SMS bridge failure on prod: POST /messages/send answered 422 (gateway error)" already carries it | ~~T02 SMS bridge~~                                      |
+| ~~ ~~ duplicate — TODO_LIST § OWNER-calls batch session row "OWNER-calls batch session" already carries it                                                                       | ~~T03 owner-calls~~                                     |
+| ~~T14~~ duplicate — TODO_LIST § Round-5 plan tail row "Round-5 plan tail (2026-10-17 harvest — d2 + markdownlint posture remain)" already carries it                             | ~~markdownlint posture = owner pick (briefing row 18)~~ |
+| ~~ ~~ moot — the 2026-10-01 E2E retry wall-time was never recorded and later greens (195/184 s vs the 445 s budget) sit in the watch calendar's E2E wall-time budget row         | ~~T10.51~~                                              |
+| ~~ ~~ moot — TODO row 1's 'stack 3afcf57' citation is gone from TODO_LIST.md and the deploy it waited on landed 2026-11-22; nothing left to refresh                              | ~~TODO row 1 freshness~~                                |
+| ~~ ~~ done at `f69471fe`                                                                                                                                                         | ~~Render-diff TODO note~~                               |
 
 ## c) NOT STARTED (deliberately)
 
