@@ -254,6 +254,22 @@ the stack browser E2E passed on the bumped tree. What remains:
 
 ## Open questions (owner calls)
 
+- **Red main or own commits when a stalled tip mixes sessions?** (routed
+  2026-12-06 from the 2026-12-04 21:10 cqrs-lint session report, §g1 and
+  §f row 9): the ratified bar says send a verified fix on a red main, the
+  own-commits-only reading says send nothing when the first unsent commit is
+  another session's; both were true on 2026-12-04 and that session sent.
+  Which arm wins, and should AGENTS.md § Concurrent sessions name the case?
+- **Where does a placeholder hash become uncommittable?** (routed
+  2026-12-06 from the same report, §g2 and §f row 10): a placeholder reached
+  `origin/main` twice on 2026-12-04 through auto-commit sweeps that run no
+  hook. A guard in this repo that cannot see the pma unit, a refusal in that
+  unit itself, or a `pma` policy change fleet-wide?
+- **May a session reshape another session's landed-but-red code?** (routed
+  2026-12-06 from the same report, §g3 and §f row 11): that session reworked a
+  receiver design another session had committed (it failed the clone gate on
+  main) instead of filing and waiting. Wanted conduct, or file and leave the
+  author to fix it?
 - **Log a failed delivery that carries no provider reason?** (routed
   2026-12-05 from the 2026-09-30 13:35 dedup-sweep report, row 16):
   `messaging.Service.DeliveryReceipt` warns only for a failed verdict
