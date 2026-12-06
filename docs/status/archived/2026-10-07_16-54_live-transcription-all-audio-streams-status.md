@@ -183,9 +183,9 @@ All work is committed (auto-commit daemon); working tree clean.
 ## f) UP TO 50 THINGS TO DO NEXT
 
 1. Fix the AudioContext leak in `transcribe.js` `captureStream`/`stop`.
-2. Run `buildflow`; fix every finding.
+2. ~~Run `buildflow`; fix every finding.~~ done 2026-10-07 — docs/status/archived/2026-10-07_18-15_live-transcription-followup-train-status.md:69 buildflow findings gate passes; findings fixed same train; EXIT 0 zero findings again 2026-10-08
 3. Run `nix flake check`; fix every finding (module check, island-js).
-4. Run `nix build .#webphone`.
+4. ~~Run `nix build .#webphone`.~~ done 2026-10-07 — docs/status/archived/2026-10-07_18-15_live-transcription-followup-train-status.md:71 nix build .#webphone green; sandboxed build + goModules rebuild green again 2026-10-08
 5. Add a shell.js node:test spec for the transcribe delegation.
 6. Add a Go served-asset grep test for `data-transcribe-src`.
 7. Add an island test that a disabled `asr` flag hides the affordances.
@@ -208,7 +208,7 @@ All work is committed (auto-commit daemon); working tree clean.
 23. Log provider latency as a metric (`webphone_asr_seconds`).
 24. Add a config-validation test for a non-http(s) `asr.url` at `NewClient`.
 25. Add `asr.model` to the Settings panel for operator visibility.
-26. Document `asr.*` in the NixOS module README/options comment.
+26. ~~Document `asr.*` in the NixOS module README/options comment.~~ done 2026-10-12 — README.md:225-231 documents all 7 asr option rows; TODO_LIST.md:1844 strikes it CLOSED 2026-10-12 (google-wire train), re-verified 2026-12-05
 27. Add the ASR seam to `docs/error-contract.md` prose.
 28. Harvest follow-ups into `TODO_LIST.md`.
 29. Add a `webphone-smoke.py --asr` mode with a fake provider.

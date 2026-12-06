@@ -130,7 +130,7 @@ daemon activity (the 10-08 truncation class did not recur).
 1. Verify daemon push of the sitting commits; when the anchor
    (`b31ed20` @ 02:45:46+02:00) crosses 60 min unpushed, push per the
    ratified bar and CI-watch.
-2. Confirm the Q5 interpretation (g.1) and correct/keep the registry
+2. ~~Confirm the Q5 interpretation (g.1) and correct/keep the registry~~ decided — CRM/Paperless stay two seams; noise routed upstream to BuildFlow (docs/dedup-registry.md § Ratified rulings)
    ruling.
 3. Write the vendorHash repeat story into docs/lessons.md (third
    reminder — execute or kill).
@@ -172,7 +172,7 @@ daemon activity (the 10-08 truncation class did not recur).
 
 **Verification depth:**
 
-23. Local `nix flake check` once.
+23. ~~Local `nix flake check` once.~~ done 2026-10-15 — CHANGELOG [2.9.0]: vendorHash re-pinned; full suite and nix flake check green post-sweep
 24. `scripts/webphone-smoke.py` boot sanity.
 25. Island JS suite on Go-only trains.
 26. markdown-lint (detect-only) over today's docs.
@@ -209,7 +209,7 @@ daemon activity (the 10-08 truncation class did not recur).
 44. Transcript per-call cap interaction test (3 long calls).
 45. erraudit monthly re-measure (due 2026-11-05).
 46. webphoneVersion 2.8.0 → next release train (runbook).
-47. Auto-revert policy for red main (if 19 lands).
+47. ~~Auto-revert policy for red main (if 19 lands).~~ moot — the conditioned branch-protection gate (row 19) never landed; doctrine went the opposite way: verdicts stay human and fix-forward, never revert others' commits (AGENTS.md § Concurrent sessions)
 48. Publish ACCEPT classes upstream as branching-flow config (folds
     #8's resolution back).
 49. Quarterly audit first run 2027-01-11 (calendar).

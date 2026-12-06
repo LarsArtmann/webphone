@@ -153,7 +153,7 @@ one the owner caught:
 13. Palette combobox ARIA (F12).
 14. Palette coarse-pointer entry button (F12).
 15. Segment counter UTF-16 units (F13).
-16. Island focus-on-replace helper + five call sites (F8).
+16. ~~Island focus-on-replace helper + five call sites (F8).~~ done at `b083a886` — F8 helper focusAfterReplace in internal/web/assets/island/app/ui.js plus island call sites, pinned by internal/web/assets/island-tests/focus-replace.test.mjs
 17. Incoming-call caller-name resolution (F7).
 18. `role="status"` on `#dial-error` (F9).
 19. Drop the live region from `#reg-status` (F9).
@@ -187,7 +187,7 @@ one the owner caught:
 46. Mute/hold/resume settled-state announces.
 47. `.catch` + `tabRefreshFailed` on bare `htmx.ajax` calls.
 48. Transfer row: empty-destination error + Escape closes.
-49. Toast dismissal affordance.
+49. ~~Toast dismissal affordance.~~ done at `eef74ceb` — M25 toast dismissal affordance: toasts are clickable and keyboard-dismissable in island and shell, pinned by internal/web/assets/island-tests/ui.test.mjs
 50. Turn the 8 [GAP] flow scenarios into pinned tests (the flows chapter
     is the executable spec — this closes the loop).
 

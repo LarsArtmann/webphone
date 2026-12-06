@@ -191,7 +191,7 @@ over-strict test vector).
     report's rows via `docs-gates --pre-flight` to TODO_LIST.
 18. CI verdict on the pushed sha once a run exists; attribute reds.
 19. art-dupl baseline regen after the leverage train lands.
-20. Full `buildflow` + race suite at Track A's end.
+20. ~~Full `buildflow` + race suite at Track A's end.~~ done 2026-12-03 — full buildflow --build-mode=full 79/85 steps, 0 failed (docs/status/2026-12-03_22-00_fix-all-errors-resumed-ci-green-buildflow-remeasured-status.md headline); race suite green in CI (.github/workflows/ci.yml:167)
 21. Stack browser E2E (`tests/browser-e2e.py`) on the new markup.
 22. Transfer typeahead on `.transfer-dest`.
 23. RFC 2833 `telephone-event` investigation (reads only, writes a note).
@@ -208,7 +208,7 @@ over-strict test vector).
 33. CHANGELOG `[Unreleased]` line for Track A (config shape + login by
     number).
 34. README config docs: `auth.users.<email>.numbers`.
-35. Trash `/tmp/wp-probe-data`, `/tmp/shots*`, `/tmp/calls.*.js`.
+35. ~~Trash `/tmp/wp-probe-data`, `/tmp/shots*`, `/tmp/calls.*.js`.~~ moot — the /tmp paths no longer exist (ls: No such file for wp-probe-data, shots*, calls.*.js) and nothing in the repo references or recreates them; no later session recorded trashing them
 
 ## g) Questions for the owner
 
