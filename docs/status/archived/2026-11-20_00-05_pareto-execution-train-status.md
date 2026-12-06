@@ -190,7 +190,7 @@ stay owner-scoped by plan.
 27. T21: SSO-only stack fixture verify.
 28. T22: pma push heuristic, hub runner fix, ALERT_WEBHOOK_URL.
 29. T23: CUE ruling one-liner + pointer.
-30. T24: notes-in-search spike note.
+30. ~~T24: notes-in-search spike note.~~ done 2026-11-21 — spike answered by the shipped feature: note bodies are in the transcript search corpus (NotesGate.SearchBodies), pinned by `TestNoteSearchBodiesJoinsNoteProseIntoTheCorpus`
 31. T25: hardening-parity pin test.
 32. T26: bandit-provider issue filing (verify-before-filing first).
 33. T27: flightrecorderhealth demand check + gate verdict.
