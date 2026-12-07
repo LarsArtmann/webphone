@@ -9,6 +9,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **The CRM context strip shows won deals too**: the conversation strip and
+  the live-call panel (which share the markup) render the contact's
+  closed-won deals under a "Won deal" label after the open ones, with a
+  muted "+N won" tail for the overflow, fed by the CRM's new `won_deals`
+  and `won_deal_count` fields; an older CRM that omits them renders the
+  strip exactly as before.
 - **The Voicemail tab has a real read state**: each row carries a toggle
   whose label names the state it will set ("Mark read" / "Mark unread"),
   an unread row shows a "New" chip, and a "Mark all read" button sits in
