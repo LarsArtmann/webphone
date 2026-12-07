@@ -22,6 +22,13 @@ set -uo pipefail
 
 cd "$(git rev-parse --show-toplevel)" || exit 1
 
+# Hooks in .githooks/ only run when core.hooksPath names that directory;
+# an unset key is how the battery stayed a written rule nobody saw.
+if [ -z "$(git config --get core.hooksPath)" ]; then
+	echo "WARN pre-push-gates: core.hooksPath is unset here, so the hooks in .githooks/ (pre-commit, commit-msg, pre-push) never run on a plain git commit or push." >&2
+	echo "     fix: git config core.hooksPath .githooks" >&2
+fi
+
 ONLY=""
 SKIP=""
 for arg in "$@"; do
