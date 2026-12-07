@@ -29,6 +29,16 @@ if [ -z "$(git config --get core.hooksPath)" ]; then
 	echo "     fix: git config core.hooksPath .githooks" >&2
 fi
 
+# A session pushing from a plain shell must not get a false red from a missing toolchain.
+if ! command -v go >/dev/null 2>&1; then
+	if ! command -v nix >/dev/null 2>&1; then
+		echo "pre-push-gates: neither go nor nix is on PATH; run inside 'nix develop'" >&2
+		exit 1
+	fi
+	echo "pre-push-gates: go is not on PATH, re-running inside 'nix develop'"
+	exec nix develop -c bash "$PWD/scripts/pre-push-gates.sh" "$@"
+fi
+
 ONLY=""
 SKIP=""
 for arg in "$@"; do
@@ -41,6 +51,32 @@ for arg in "$@"; do
 		;;
 	esac
 done
+
+# The battery reads a working tree, and several sessions share this one: a
+# push of commit X would be judged against X plus everyone's uncommitted
+# edits. A half-written file of another session then reds a good push, and
+# an edit that only sits uncommitted greens a bad one. So when the pre-push
+# hook names the pushed sha and the tree is dirty, judge exactly that sha in
+# a detached worktree of it.
+if [ -n "${WEBPHONE_PUSH_SHA:-}" ] && [ -n "$(git status --porcelain)" ]; then
+	scratch="$(mktemp -d -t wp-pre-push-tree.XXXXXX)" || exit 1
+	tree="$scratch/tree"
+	trap 'git worktree remove --force "$tree" >/dev/null 2>&1; rmdir "$scratch" 2>/dev/null' EXIT
+	if ! git worktree add --detach --quiet "$tree" "$WEBPHONE_PUSH_SHA"; then
+		echo "pre-push-gates: cannot check out $WEBPHONE_PUSH_SHA into a detached worktree, so the pushed commit cannot be judged on its own" >&2
+		exit 1
+	fi
+	echo "pre-push-gates: the working tree is dirty, so the battery judges commit ${WEBPHONE_PUSH_SHA:0:8} in a detached worktree"
+	(
+		cd "$tree" || exit 1
+		# A scratch checkout gets its own GOCACHE (a house rule); the directory stays warm between pushes.
+		export GOCACHE="${PRE_PUSH_GOCACHE:-${XDG_CACHE_HOME:-$HOME/.cache}/webphone/pre-push-gocache}"
+		# Recursion guard: a fresh worktree is clean, but do not rely on that.
+		unset WEBPHONE_PUSH_SHA
+		bash scripts/pre-push-gates.sh "$@"
+	)
+	exit $?
+fi
 
 want() {
 	local gate="$1"
@@ -74,6 +110,7 @@ run_gate() {
 # env -u GOEXPERIMENT: the host-env leak flips encoding/json to v2 locally
 # (AGENTS § Commands); the registry test must read the CI semantics.
 run_gate registry env -u GOEXPERIMENT go test -count=1 ./internal/arch/ -run TestErrorCodeRegistryIsFresh
+# shellcheck disable=SC2016  # the $(go env GOPATH) must expand inside the nested bash -c, not here
 run_gate dup bash -c 'command -v art-dupl >/dev/null 2>&1 || go install github.com/LarsArtmann/art-dupl/cmd/art-dupl@v0.7.2; "$(go env GOPATH)/bin/art-dupl" check . -t 1 --baseline-path .art-dupl-baseline.json'
 run_gate changelog scripts/changelog-guard.sh
 run_gate templ scripts/templ-generate.sh --check
