@@ -29,9 +29,11 @@ const message = {
 
 let fetchCalls = [];
 let readStatus = 204;
-const respond = (url) => {
+let readMethod = "";
+const respond = (url, options = {}) => {
   fetchCalls.push(String(url));
   if (String(url).includes("/voicemail/read?")) {
+    readMethod = options.method || "GET";
     return {
       ok: readStatus >= 200 && readStatus < 300,
       status: readStatus,
@@ -119,6 +121,7 @@ test("an unread row posts the read route once playback starts", async () => {
     "/voicemail/read?uuid=u-1&read=1",
     "the server route carries the uuid and the read flag",
   );
+  assert.equal(readMethod, "POST", "the mark-read rides the POST verb");
 });
 
 test("a 204 answer dispatches the nudge and re-reads the list", async () => {
