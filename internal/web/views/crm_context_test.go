@@ -204,3 +204,55 @@ func TestCRMContextStripNamesCachedFreshness(t *testing.T) {
 		t.Errorf("german freshness wording missing; got:\n%s", de)
 	}
 }
+
+// TestCRMContextStripRendersWonDealsAfterTheOpenOnes pins the won half of
+// the strip: won deals render after the open deals under their own label,
+// the overflow reads "+N won" (never confusable with the open "+N" tail),
+// and the value line is the same dealValue shape the open deals use.
+func TestCRMContextStripRendersWonDealsAfterTheOpenOnes(t *testing.T) {
+	t.Parallel()
+
+	ctx := &CRMContext{
+		Deals:        []CRMDeal{{Title: "Retainer 2027", Stage: "proposal", ValueCents: 1200000, Currency: "EUR"}},
+		MoreDeals:    2,
+		WonDeals:     []CRMDeal{{Title: "Migration 2026", Stage: "won", ValueCents: 4500000, Currency: "EUR"}},
+		MoreWonDeals: 1,
+	}
+
+	page := renderComponent(t, crmContextStrip(ctx, LangEN))
+	for _, want := range []string{
+		`id="wp-crm-context"`,
+		"Won deal",
+		"Migration 2026",
+		"EUR 45,000",
+		"+2", // the open overflow keeps its bare "+N" shape
+		"+1 won",
+	} {
+		if !strings.Contains(page, want) {
+			t.Errorf("strip missing %q; got:\n%s", want, page)
+		}
+	}
+
+	if open, won := strings.Index(page, "Retainer 2027"), strings.Index(page, "Migration 2026"); open < 0 || won < open {
+		t.Errorf("won deals must render after the open ones; got:\n%s", page)
+	}
+}
+
+// TestCRMContextStripRendersAWonOnlyContext: a contact whose only CRM fact
+// is a won deal must still get a strip (the server's nothing-to-say gate
+// counts the won side), never an empty shell or a vanished band.
+func TestCRMContextStripRendersAWonOnlyContext(t *testing.T) {
+	t.Parallel()
+
+	ctx := &CRMContext{
+		WonDeals: []CRMDeal{{Title: "Migration 2026", Stage: "won", ValueCents: 4500000, Currency: "EUR"}},
+	}
+
+	page := renderComponent(t, crmContextStrip(ctx, LangEN))
+	if !strings.Contains(page, `id="wp-crm-context"`) {
+		t.Fatalf("a won-only context must render a strip; got:\n%s", page)
+	}
+	if !strings.Contains(page, "Won deal") || !strings.Contains(page, "Migration 2026") {
+		t.Fatalf("the won deal chip is missing; got:\n%s", page)
+	}
+}
