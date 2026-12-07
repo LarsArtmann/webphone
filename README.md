@@ -27,7 +27,7 @@ but usable against any SIP/WebSocket PBX (FreeSWITCH/sofia or compatible).
 | Call comfort        | Dial typeahead from your contacts, call state chip, missed-call badge, audio input/output picker for multi-output desks (the chosen devices carry the call audio AND the locally generated ring tones), live-call context beside the island when the CRM knows the caller                                                 |
 | SMS & MMS           | Threads with unread badges, attachments in/out, delivery receipts, live updates, search over remote + message bodies; pin/mute/archive a conversation, quick reply snippets, optimistic send with retry                                                                                                                   |
 | Fax                 | Send PDFs, receive documents, per-job status timeline, resend failed jobs, download; optional fire-and-forget Paperless-ngx archive of inbound faxes. **Per-deployment**: a server with no fax lane hides the send form and says so (`fax.send` / `fax.receive`, see _Fax capabilities_)                                  |
-| Voicemail           | List, play (inline scrubber + speed control), delete — straight from the PBX's per-extension API; playing marks the message read on the PBX, per-row mark read/unread, mark all read                                                                                                                                                                                                                          |
+| Voicemail           | List, play (inline scrubber + speed control), delete — straight from the PBX's per-extension API; playing marks the message read on the PBX, per-row mark read/unread, mark all read                                                                                                                                      |
 | Call history        | Server-side CDR records through the same API; outcome filters (missed/answered), day grouping, shareable filter URLs; per-call notes + reassembled live transcripts with search                                                                                                                                           |
 | Contacts            | Shared (config) + personal (per extension), vCard import/export, click-to-dial                                                                                                                                                                                                                                            |
 | Reports             | A pure fold of the same call records History lists: talk time, calls by direction and outcome, the per-day and busiest-hour ladders, the contacts that consumed the time, and an optional weekly talk-time budget as one bar (`reports.weekly_talk_budget`)                                                               |
@@ -584,14 +584,14 @@ The server calls these with the signed-in extension's credentials (Basic
 auth), both directly and through the transparent `/phone-api/*` proxy the
 island uses:
 
-| Method & path                                       | Response                                                                         |
-| --------------------------------------------------- | -------------------------------------------------------------------------------- |
-| `GET /phone-api/history?limit=N`                    | `{"entries":[{caller_id_number, destination_number, start, billsec, …}]}`        |
-| `GET /phone-api/voicemail/{ext}/summary`            | `{"new":1,"saved":0}`                                                            |
-| `GET /phone-api/voicemail/{ext}/messages`           | `{"messages":[{uuid, cid_number, cid_name, seconds, created, read, audio_url}]}` |
-| `DELETE /phone-api/voicemail/{ext}/messages/{uuid}` | _(2xx)_                                                                          |
-| `POST /phone-api/voicemail/{ext}/messages/{uuid}/read`   | `200 {"uuid":…, "read":true, "new":N, "saved":M}`                            |
-| `POST /phone-api/voicemail/{ext}/messages/{uuid}/unread` | `200 {"uuid":…, "read":false, "new":N, "saved":M}`                           |
+| Method & path                                            | Response                                                                         |
+| -------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| `GET /phone-api/history?limit=N`                         | `{"entries":[{caller_id_number, destination_number, start, billsec, …}]}`        |
+| `GET /phone-api/voicemail/{ext}/summary`                 | `{"new":1,"saved":0}`                                                            |
+| `GET /phone-api/voicemail/{ext}/messages`                | `{"messages":[{uuid, cid_number, cid_name, seconds, created, read, audio_url}]}` |
+| `DELETE /phone-api/voicemail/{ext}/messages/{uuid}`      | _(2xx)_                                                                          |
+| `POST /phone-api/voicemail/{ext}/messages/{uuid}/read`   | `200 {"uuid":…, "read":true, "new":N, "saved":M}`                                |
+| `POST /phone-api/voicemail/{ext}/messages/{uuid}/unread` | `200 {"uuid":…, "read":false, "new":N, "saved":M}`                               |
 
 ### Outbound gateway (webhook mode)
 
