@@ -1230,7 +1230,8 @@ def journey_voicemail(driver, base: str, c: Check, fake: FakePhoneAPI) -> None:
             if (a && a !== probe.orig) {
                 mark('replaced', a);
                 if (probe.played) interrupt();
-                else wire(a);  # swapped before any play: follow the DOM's element
+                // swapped before any play: follow the DOM's element
+                else wire(a);
             }
             var t = a ? Math.round(a.currentTime * 100) / 100 : null;
             var last = probe.samples[probe.samples.length - 1];
@@ -1256,6 +1257,9 @@ def journey_voicemail(driver, base: str, c: Check, fake: FakePhoneAPI) -> None:
         return flags + ' samples[' + samples + '] events[' + p.events.join(' ') + ']';
     """
 
+    def probe_timeline() -> str:
+        return driver.execute_script(PLAY_PROBE_TIMELINE) or ""
+
     try:
         driver.execute_script(PLAY_PROBE_INSTALL, "e2e-live-uuid")
         click_retry("[data-vm-play='e2e-live-uuid']")
@@ -1269,6 +1273,7 @@ def journey_voicemail(driver, base: str, c: Check, fake: FakePhoneAPI) -> None:
         )
         flags = driver.execute_script(PLAY_PROBE_FLAGS)
         played = bool(flags.get("played")) and not flags.get("reset")
+        print(f"  [probe] {probe_timeline()}")
         c.ok("J-vm live recording plays", played, f"flags={flags}")
     except Exception as err:  # noqa: BLE001 - journey assertion failure, not control flow
         c.ok("J-vm live recording plays", False, f"{str(err)[:120]} {probe_timeline()}")
