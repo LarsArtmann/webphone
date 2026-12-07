@@ -4,7 +4,7 @@
 > 2026-12-04 (the docs-health sweep that lists this file among the
 > living docs to keep superb and up to date — this closes the
 > ratify-vs-delete question in favour of keeping the glossary); last
-> refreshed 2026-12-04 against the tree. History: since the 2026-10-14
+> refreshed 2026-12-07 against the tree. History: since the 2026-10-14
 > declarative trains (SUPERB E2.1) the core terms are Go-stable machine
 > names, not prose.
 
@@ -129,10 +129,22 @@ session still names its one line (synthesized from `identities`).
 - **fax job** — one outbound fax attempt with pages, PDF document,
   provider status (transmitted/failed); `faxMoves` + `FaxAdvance`
   own its lifecycle (inbound `received` is a fact, not a move).
-- **voicemail summary / messages** — read-only views
-  (`pbx.VoicemailSummary`, `pbx.VoicemailMessage`) over the PBX's
-  mailbox HTTP API (`/voicemail/{ext}/summary|messages` via the
-  `/phone-api` proxy).
+- **voicemail summary / messages** — the PBX's mailbox views
+  (`pbx.VoicemailSummary`, `pbx.VoicemailMessage`) over
+  `/voicemail/{ext}/summary|messages` via the `/phone-api` proxy. The
+  counts spell `new` (unread) and `saved` (read), the telephony stack's
+  only spelling (a phantom `old` key, decoded 2026-09-18 to 2026-12-07,
+  showed "0 saved" against every real PBX). The `voicemail` nudge fires
+  for the message-list read and every write; the summary probe and the
+  audio stream stay silent.
+- **voicemail read state** — a message is unread or read; PLAYING it
+  marks it read on the PBX through the desired-state route
+  `POST /voicemail/read?uuid=…&read=1` (the thread flags' `on=N`
+  convention: a retry re-asserts instead of toggling past its goal).
+  The per-row toggle ("Mark read" / "Mark unread") reuses the route
+  with `read=0|1`; "Mark all read" (`POST /voicemail/read-all`) marks
+  every unread message of the mailbox. The UI shows a message read only
+  after the PBX confirmed the write.
 
 ## The gateway seam
 
