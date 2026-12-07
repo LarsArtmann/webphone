@@ -1534,7 +1534,13 @@ def main() -> int:
                     "J-dial lane",
                     lambda: journey_dial_gate(driver, base, c, seed, "+441632960999"),
                 )
-                attempt("J-vm lane", lambda: journey_voicemail(driver, base, c))
+                # The lane reads the fake's mailbox as the PBX's truth, so
+                # it rides the self-booted boot (phone_api is set there).
+                if phone_api is not None:
+                    attempt(
+                        "J-vm lane",
+                        lambda: journey_voicemail(driver, base, c, phone_api),
+                    )
         finally:
             driver.quit()
     finally:
