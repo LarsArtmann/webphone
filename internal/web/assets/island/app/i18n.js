@@ -139,6 +139,7 @@ export const I18N = {
     dtmfFailed: (detail) => `could not send tone: ${detail}`,
     vmDeleteFailed: (detail) => `could not delete message: ${detail}`,
     vmPlayFailed: (detail) => `could not play message: ${detail}`,
+    vmReadFailed: (detail) => `could not mark message as read: ${detail}`,
     rateLimited: (seconds) =>
       seconds === null
         ? "Too many requests"
@@ -366,6 +367,8 @@ export const I18N = {
       `Nachricht konnte nicht gelöscht werden: ${detail}`,
     vmPlayFailed: (detail) =>
       `Nachricht konnte nicht abgespielt werden: ${detail}`,
+    vmReadFailed: (detail) =>
+      `Nachricht konnte nicht als gelesen markiert werden: ${detail}`,
     rateLimited: (seconds) =>
       seconds === null
         ? "Zu viele Anfragen"

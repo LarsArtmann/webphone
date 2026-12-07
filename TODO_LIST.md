@@ -15,6 +15,24 @@ front matter does not carry their history (one home per fact, per the rule above
 
 ## Open tasks
 
+### 2026-12-07 bug-rate halving (plan: docs/planning/2026-12-07_04-05_SUPERB-bug-rate-halving-plan.md)
+
+- [ ] **Fix-commit census script** (plan T01): per-week fix commits split tooling vs product, with a self-test; the plan's metric.
+- [ ] **Wire the pre-push hook** (plan T02-T03): `.githooks/pre-push` runs `scripts/pre-push-gates.sh` on the pushed tree; warn when `core.hooksPath` is unset.
+- [ ] **Owner: daemon push gate** (plan T04): pma runs the repo gate before pushing; arm the webphone push-heat canary.
+- [ ] **Seam matrix as data** (plan T05): every config toggle has a boot-test row; a new seam without one fails.
+- [ ] **All-seams boot suite** (plan T06-T10): one boot with every seam on against fakes, then one failing fake per seam; health flips name the seam.
+- [ ] **One regeneration command** (plan T11-T12): every committed generated artifact rebuilt or checked by one script; the battery calls its check.
+- [ ] **AGENTS.md carve pass 1** (plan T13-T15): move evidence out verbatim behind a no-loss proof; cap the file by bytes.
+- [ ] **Negative E2E journeys** (plan T16-T17): a dead provider per seam shows its honest surface; registration loss recovers without reload.
+- [ ] **Bug-to-pin ledger** (plan T18): every closed bug in lessons has a test that fails on the pre-fix code.
+- [ ] **Blocking freshness gates** (plan T19, gated on the daemon push gate): flip `tw-freshness` and `reproduce-first` from advisory.
+- [ ] **AGENTS.md rewrite pass 2** (plan T20-T21): one short line per rule or a test; owner reads it.
+- [ ] **Artifacts built, not committed** (plan T22): spike tw.css and login.css from the nix build; go or no-go.
+- [ ] **One formatter owner per file type** (plan T23): table of owners; remove the choice points.
+- [ ] **Weekly bug ritual** (plan T24): census, triage new fixes, add missing pins; Fridays.
+- [ ] **Decisions recorded** (plan T26): no TypeScript or Elm rewrite, no wider BDD, reopen triggers in ROADMAP.
+
 ### 2026-12-03 fix-all-errors residue (status: docs/status/archived/2026-12-03_17-45_fix-all-errors-red-main-healed-to-one-red-job-status.md)
 
 - [ ] **File the BuildFlow nix-hash-fix placeholder-hash defect upstream**: `1cda9405` wrote `sha256-AAAA…` into `nix/packages.nix`, its repair pasted a foreign hash.

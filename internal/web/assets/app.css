@@ -1191,6 +1191,19 @@ html.wp-rail-collapsed .wp-rail-toggle {
   font-size: var(--text-sm);
 }
 
+/* The count line can carry one action; the auto margin pushes it to the
+ * line's end so it reads as a header action like the panel-head actions. */
+.wp-panel-sub:has(> .wp-mini) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.wp-panel-sub > .wp-mini {
+  margin-inline-start: auto;
+}
+
 .wp-identity {
   margin: 10px 0;
   color: var(--muted);
