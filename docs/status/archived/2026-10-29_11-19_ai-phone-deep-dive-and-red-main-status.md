@@ -243,7 +243,7 @@ controllers for one id.
 19. Verify `settledCallIds` cannot grow unbounded on a long shift (call ids accumulate; a bounded LRU or
 a delete on `startLiveTranscription` already exists — confirm the set is bounded in practice and add
 a cap if not).
-20. Pin the "late segment does not announce" behavior on the _settle-ended-card_ path too (today's spec
+20. ~~Pin the "late segment does not announce" behavior on the _settle-ended-card_ path too (today's spec~~ done at `138a7448` — the ended-card settle path (settleEndedCall, today's name for the item's "settle-ended-card") has its own late-segment spec, the same day as the teardownSession one
 covers `teardownSession`).
 21. Add the `closeCallSegments` reopen path to `docs/dom-contract.md`'s caption notes if served markup
 rationale lives there.
