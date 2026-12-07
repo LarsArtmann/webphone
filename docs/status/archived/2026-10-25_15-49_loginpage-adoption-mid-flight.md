@@ -192,7 +192,7 @@ kept producing auth bugs.
     internal/web/assets/island-tests/*.test.mjs`.
 12. `go test -count=1 ./...` + `-run TestServer` session suite.
 13. buildflow full run (inside nix develop).
-14. `nix flake check`.
+14. ~~`nix flake check`.~~ done 2026-10-25 — docs/planning/2026-10-25_15-53_SUPERB-loginpage-adoption.md:98 F24 `nix flake check` ticked; closing report docs/status/archived/2026-10-25_16-10_loginpage-adoption-build-green.md:119 strikes M10 as done
 15. Smoke boot: passkey-on config + HOSTNAME rp_id dance; curl /login
     (styled, nonce'd CSP, lp-* ids); loopback ceremony round-trip if
     feasible; default boot byte-parity check (passkey off → /login 404).
