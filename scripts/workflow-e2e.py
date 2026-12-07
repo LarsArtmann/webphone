@@ -1197,6 +1197,29 @@ def journey_voicemail(driver, base: str, c: Check, fake: FakePhoneAPI) -> None:
             if (el && !el.isConnected) where = '(detached in ' + place(el.parentNode) + ')';
             probe.events.push(now() + ':' + type + where);
         };
+        probe.mark = mark;
+        // TEMP EXPERIMENT: the DOM idiomorph will see, plus its own warnings.
+        var seen = {};
+        var dups = [];
+        document.querySelectorAll('#tab-content [id]').forEach(function (n) {
+            if (seen[n.id]) dups.push(n.id);
+            seen[n.id] = 1;
+        });
+        probe.dom0 = 'tab-content kids=[' + Array.from(
+            document.getElementById('tab-content').childNodes
+        ).map(function (n) {
+            return n.nodeType === 1 ? place(n) : '#text(' + (n.nodeValue || '').trim().length + ')';
+        }).join(',') + '] panels=' + document.querySelectorAll('[id="voicemail-panel"]').length
+            + ' dupIds=[' + dups.join(',') + '] vt='
+            + typeof document.startViewTransition + ' gvt='
+            + (window.htmx && window.htmx.config && window.htmx.config.globalViewTransitions);
+        var origWarn = console.warn;
+        console.warn = function () {
+            probe.events.push(now() + ':console.warn ' + Array.prototype.map.call(
+                arguments, function (a) { return typeof a === 'string' ? a : JSON.stringify(a); }
+            ).join(' ').slice(0, 500));
+            return origWarn.apply(this, arguments);
+        };
         var latch = function (el) {
             if (probe.played || document.getElementById(id) !== el) return;
             if (el.isConnected && !el.paused && el.currentTime > 0) {
@@ -1229,7 +1252,21 @@ def journey_voicemail(driver, base: str, c: Check, fake: FakePhoneAPI) -> None:
         document.addEventListener('htmx:afterSwap', function (e) {
             var target = e.detail && e.detail.target;
             mark('afterSwap:' + (target ? target.id : '?'));
+            if (target && target.id === 'tab-content' && probe.dryPending) {
+                probe.dryPending = 0;
+                mark('dryMorph:done');
+            }
         });
+        if (document.startViewTransition) {
+            var origVT = document.startViewTransition.bind(document);
+            document.startViewTransition = function (cb) {
+                mark('viewTransition:start');
+                return origVT(function () {
+                    mark('viewTransition:cb');
+                    return cb();
+                });
+            };
+        }
         // Element moves per swap: a morph runs sync, so the observer batch
         // lands between its beforeSwap and afterSwap marks.
         var describe = function (list) {
@@ -1239,17 +1276,25 @@ def journey_voicemail(driver, base: str, c: Check, fake: FakePhoneAPI) -> None:
             }
             return out.join(',');
         };
+        var rootOf = function (node) {
+            while (node && node.parentNode) node = node.parentNode;
+            return node;
+        };
         probe.mo = new MutationObserver(function (records) {
             var parts = [];
             for (var i = 0; i < records.length; i++) {
                 var gone = describe(records[i].removedNodes);
                 var came = describe(records[i].addedNodes);
-                if (gone || came) parts.push('-' + gone + ' +' + came);
+                if (gone || came) {
+                    parts.push(place(records[i].target) + ' -' + gone + ' +' + came);
+                }
             }
             if (parts.length) {
+                var root = rootOf(probe.orig);
                 probe.events.push(
-                    now() + ':mut{' + parts.join(' | ') + '} orig-in='
-                    + place(probe.orig && probe.orig.parentNode)
+                    now() + ':mut{' + parts.join(' | ') + '} orig-root='
+                    + place(root) + (root && root.hidden ? '[hidden]' : '')
+                    + ' connected=' + !!(probe.orig && probe.orig.isConnected)
                 );
             }
         });
@@ -1285,12 +1330,15 @@ def journey_voicemail(driver, base: str, c: Check, fake: FakePhoneAPI) -> None:
         if (window.__vmTriggerOrig) {
             window.htmx.trigger = window.__vmTriggerOrig;  // TEMP EXPERIMENT restore
         }
+        if (window.__vmAjaxOrig) {
+            window.htmx.ajax = window.__vmAjaxOrig;  // TEMP EXPERIMENT restore
+        }
         var samples = p.samples.map(function (x) {
             return x[0] + 'ms ' + (x[1] ? (x[2] ? 'paused' : 'running') : 'gone') + ' t=' + x[3];
         }).join(' > ');
         var flags = 'played=' + p.played + ' ended=' + p.ended + ' reset=' + p.reset;
-        return flags + ' moveBefore=' + p.moveBefore + ' samples[' + samples + ']'
-            + ' events[' + p.events.join(' ') + ']';
+        return flags + ' moveBefore=' + p.moveBefore + ' dom0{' + p.dom0 + '} samples['
+            + samples + '] events[' + p.events.join(' ') + ']';
     """
 
     def probe_timeline() -> str:
@@ -1307,6 +1355,35 @@ def journey_voicemail(driver, base: str, c: Check, fake: FakePhoneAPI) -> None:
             "  return window.__vmTriggerOrig.apply(this, arguments);"
             " };"
         )
+        # TEMP EXPERIMENT (no nav swap): the nav re-fetch goes through
+        # htmx.ajax("GET", "/partials/nav...").
+        driver.execute_script(
+            "window.__vmAjaxOrig = window.htmx.ajax;"
+            " window.htmx.ajax = function (verb, path) {"
+            "  if (typeof path === 'string' && path.indexOf('/partials/nav') === 0) {"
+            "   return Promise.resolve();"
+            "  }"
+            "  return window.__vmAjaxOrig.apply(this, arguments);"
+            " };"
+        )
+        # TEMP EXPERIMENT (dry morph): the same partial morphed while nothing
+        # is playing and nothing changed, to see whether a no-op morph keeps
+        # the section.
+        driver.execute_script(
+            "var p = window.__vmPlayProbe; p.dryPending = 1;"
+            " p.mark('dryMorph:issue');"
+            " window.__vmAjaxOrig('GET', '/partials/voicemail',"
+            "  {target: '#tab-content', swap: 'morph:innerHTML'});"
+        )
+        wait(
+            driver,
+            lambda d: d.execute_script(
+                "return !window.__vmPlayProbe.dryPending;"
+            ),
+            timeout=15,
+        )
+        time.sleep(1)
+        driver.execute_script("window.__vmPlayProbe.mark('dryMorph:settled');")
         click_retry("[data-vm-play='e2e-live-uuid']")
         wait(
             driver,
