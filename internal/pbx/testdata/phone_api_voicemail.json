@@ -1,13 +1,13 @@
 {
   "source": "nix-international-telephony, packages/telephony-operator/api.py — the only phone API upstream. Captured 2026-12-06 from its routes: summary + messages (GET /phone-api/voicemail), route_post (read/unread) and route_delete. Update here when the stack moves a route or a response shape.",
   "routes": {
-    "summary": {"method": "GET", "path": "/phone-api/voicemail/{ext}/summary"},
-    "messages": {"method": "GET", "path": "/phone-api/voicemail/{ext}/messages"},
-    "read": {"method": "POST", "path": "/phone-api/voicemail/{ext}/messages/{uuid}/read"},
-    "unread": {"method": "POST", "path": "/phone-api/voicemail/{ext}/messages/{uuid}/unread"},
-    "delete": {"method": "DELETE", "path": "/phone-api/voicemail/{ext}/messages/{uuid}"}
+    "summary": { "method": "GET", "path": "/phone-api/voicemail/{ext}/summary" },
+    "messages": { "method": "GET", "path": "/phone-api/voicemail/{ext}/messages" },
+    "read": { "method": "POST", "path": "/phone-api/voicemail/{ext}/messages/{uuid}/read" },
+    "unread": { "method": "POST", "path": "/phone-api/voicemail/{ext}/messages/{uuid}/unread" },
+    "delete": { "method": "DELETE", "path": "/phone-api/voicemail/{ext}/messages/{uuid}" }
   },
-  "summary": {"new": 1, "saved": 2},
+  "summary": { "new": 1, "saved": 2 },
   "messages": {
     "messages": [
       {

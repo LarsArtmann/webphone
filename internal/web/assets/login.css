@@ -2830,6 +2830,15 @@ html.wp-rail-collapsed .wp-rail-toggle {
   color: var(--muted);
   font-size: var(--text-sm);
 }
+.wp-panel-sub:has(> .wp-mini) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+.wp-panel-sub > .wp-mini {
+  margin-inline-start: auto;
+}
 .wp-identity {
   margin: 10px 0;
   color: var(--muted);
