@@ -1114,7 +1114,9 @@ def journey_voicemail(driver, base: str, c: Check) -> None:
     driver.execute_script("window.confirm = function () { return true; };")
     for uuid, label in (("e2e-live-uuid", "live"), ("e2e-dead-uuid", "dead")):
         try:
-            click_retry(f"[hx-post*='uuid={uuid}']")
+            click_retry(
+                f"button[hx-post^='/voicemail/delete'][hx-post*='uuid={uuid}']"
+            )
             wait(
                 driver,
                 lambda d, u=uuid: (

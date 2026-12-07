@@ -55,7 +55,12 @@ var depthBudgetNames = map[string]depthCeiling{
 	// 5380 -> 5390 on 2026-12-04: the ChatLoopsHealth Deps field + the
 	// named /healthz check ride with R6 (a dead chat receiver lane pages
 	// the stack's health timer). Measured 5389.
-	"server": {loc: 5390, exports: 60},
+	// 5390 -> 5500 on 2026-12-07: the voicemail read-state lanes
+	// (the requireVoicemailMessage door, setVoicemailRead,
+	// markAllVoicemailRead, mailboxWritten + ackVoicemailWrite) ride with
+	// their feature — they are methods on `handlers` by architecture (the
+	// session gate and the render seam live only here). Measured 5487.
+	"server": {loc: 5500, exports: 60},
 	// The carved island JSON surface: fixture-heavy (wire DTOs + fuzz
 	// corpora) but the ceiling still pins today's shape.
 	"server/api": {loc: 1900, exports: 60},
