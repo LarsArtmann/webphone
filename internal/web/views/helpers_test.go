@@ -217,7 +217,28 @@ func TestAccentColorIsTheOneBrandGreen(t *testing.T) {
 	if err != nil {
 		t.Fatalf("read app.css: %v", err)
 	}
-	if !strings.Contains(string(appCSS), "--accent: "+AccentColor+";") {
+		if !strings.Contains(string(appCSS), "--accent: "+AccentColor+";") {
 		t.Errorf("app.css --accent is not the brand green %s (the constant's comment names the token as the CSS home)", AccentColor)
+	}
+}
+
+// TestVmDurationShapesAndNegativeClamp pins the metadata line's duration
+// shapes: sub-minute stays seconds-shaped, a minute or more reads m:ss
+// through vmClock so the row and its player never disagree, and a
+// negative clamps to "0:00" instead of leaking a "-3s".
+func TestVmDurationShapesAndNegativeClamp(t *testing.T) {
+	cases := map[int]string{
+		0:   "0s",
+		45:  "45s",
+		59:  "59s",
+		65:  "1:05",
+		95:  "1:35",
+		600: "10:00",
+		-1:  "0:00",
+	}
+	for in, want := range cases {
+		if got := vmDuration(in); got != want {
+			t.Errorf("vmDuration(%d) = %q, want %q", in, got, want)
+		}
 	}
 }
