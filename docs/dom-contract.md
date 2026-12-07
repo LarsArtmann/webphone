@@ -426,3 +426,22 @@ only behind capability checks.
   The island's line switcher stays JS-created (`#wp-ext-switch`, see
   the conditional notes) and now labels its options from the same
   `lines` wire.
+
+### Voicemail read-state nodes (served per row, not required — 2026-12-07)
+
+The Voicemail tab (`#voicemail-panel`, already contracted) serves per-row
+read-state affordances that stay out of the pinned block. The panel re-fetches
+on the `sse:voicemail` trigger (`hx-get="/partials/voicemail"`,
+`hx-target="#tab-content"`, `hx-swap="morph:innerHTML"`), and idiomorph keeps
+each row's audio element and its toggle alive across those morphs, which is
+why the toggle gets a stable id. Conditional by construction, so the E2E must
+not assume them:
+
+- `vm-read-{uuid}`: the read-state toggle of each row (`vm-{uuid}`); its label
+  names the state it will SET ("Mark read" on an unread row, "Mark unread" on
+  a read one) and the click posts `POST /voicemail/read?uuid={uuid}&read=1|0`
+  (the desired state) with a `morph:innerHTML` swap. Present ONLY when the
+  phone API is configured and at least one message exists.
+- `.wp-vm-read-all`: the count line's "Mark all read" button (class, no id);
+  posts `POST /voicemail/read-all`. Present ONLY while at least one unread row
+  exists; unread rows carry the `wp-unread` class and a "New" chip.
