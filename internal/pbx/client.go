@@ -120,10 +120,13 @@ type HistoryPage struct {
 	Entries []CDR `json:"entries"`
 }
 
-// VoicemailSummary is the /voicemail/{ext}/summary response shape.
+// VoicemailSummary is the /voicemail/{ext}/summary response shape: the
+// mailbox's MWI counts. Saved rides the key `saved`, which is how the
+// telephony stack has spelled it since the API was born — the shapes are
+// pinned by TestPhoneAPIVoicemailWireContract over testdata.
 type VoicemailSummary struct {
-	New int `json:"new"`
-	Old int `json:"old"`
+	New   int `json:"new"`
+	Saved int `json:"saved"`
 }
 
 // VoicemailMessage is one row of the /voicemail/{ext}/messages response.
@@ -183,7 +186,23 @@ func (c *Client) VoicemailMessages(ctx context.Context, creds Credentials) (Voic
 
 // DeleteVoicemail removes one message.
 func (c *Client) DeleteVoicemail(ctx context.Context, creds Credentials, uuid string) error {
-	return c.do(ctx, creds, http.MethodDelete, "/voicemail/"+creds.Extension+"/messages/"+uuid, nil, nil)
+	return c.do(ctx, creds, http.MethodDelete, voicemailMessagePath(creds, uuid), nil, nil)
+}
+
+// SetVoicemailRead sets one message's read state on the PBX — the
+// mailbox's own truth, which the desk phone's message-waiting indicator
+// follows. The desired state is the path's last segment, so a retried
+// request re-asserts it instead of toggling past it.
+func (c *Client) SetVoicemailRead(ctx context.Context, creds Credentials, uuid string, read bool) error {
+	state := "unread"
+	if read {
+		state = "read"
+	}
+	return c.do(ctx, creds, http.MethodPost, voicemailMessagePath(creds, uuid)+"/"+state, nil, nil)
+}
+
+func voicemailMessagePath(creds Credentials, uuid string) string {
+	return "/voicemail/" + creds.Extension + "/messages/" + uuid
 }
 
 func (c *Client) getJSON(ctx context.Context, creds Credentials, path string, out any) error {

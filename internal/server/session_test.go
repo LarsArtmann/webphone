@@ -50,7 +50,7 @@ func TestSessionCreationVerifiesCredentials(t *testing.T) {
 		user, pass, ok := r.BasicAuth()
 		if ok && user == "1001" && pass == "good" {
 			w.Header().Set("Content-Type", "application/json")
-			_, _ = w.Write([]byte(`{"new":0,"old":0}`))
+			_, _ = w.Write([]byte(`{"new":0,"saved":0}`))
 			return
 		}
 		w.WriteHeader(http.StatusUnauthorized)

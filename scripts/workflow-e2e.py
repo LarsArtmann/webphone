@@ -742,8 +742,8 @@ class FakePhoneAPI:
                 path = self._stripped_path()
                 if path.endswith("/summary"):
                     fresh = sum(1 for m in outer.messages if not m["read"])
-                    old = sum(1 for m in outer.messages if m["read"])
-                    self._json(200, {"new": fresh, "old": old})
+                    saved = sum(1 for m in outer.messages if m["read"])
+                    self._json(200, {"new": fresh, "saved": saved})
                     return
                 if "/messages" in path:
                     self._json(200, {"messages": outer.messages})

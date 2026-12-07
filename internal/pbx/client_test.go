@@ -3,9 +3,13 @@ package pbx
 import (
 	"context"
 	"encoding/base64"
+	"encoding/json/jsontext"
+	"encoding/json/v2"
 	"errors"
 	"net/http"
 	"net/http/httptest"
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 	"time"
@@ -45,6 +49,9 @@ func TestDisabledClientReturnsErrDisabled(t *testing.T) {
 	if err := client.DeleteVoicemail(ctx, creds, "uuid-1"); !errors.Is(err, ErrDisabled) {
 		t.Errorf("DeleteVoicemail: %v", err)
 	}
+	if err := client.SetVoicemailRead(ctx, creds, "uuid-1", true); !errors.Is(err, ErrDisabled) {
+		t.Errorf("SetVoicemailRead: %v", err)
+	}
 }
 
 // The Enabled guard is nil-receiver-safe, so a nil *Client (a Deps field
@@ -68,6 +75,9 @@ func TestNilClientReturnsErrDisabled(t *testing.T) {
 	if err := client.DeleteVoicemail(ctx, creds, "uuid-1"); !errors.Is(err, ErrDisabled) {
 		t.Errorf("DeleteVoicemail: %v", err)
 	}
+	if err := client.SetVoicemailRead(ctx, creds, "uuid-1", false); !errors.Is(err, ErrDisabled) {
+		t.Errorf("SetVoicemailRead: %v", err)
+	}
 	if err := client.VerifyCredentials(ctx, creds); !errors.Is(err, ErrDisabled) {
 		t.Errorf("VerifyCredentials: %v", err)
 	}
@@ -88,7 +98,7 @@ func TestVerifyCredentials(t *testing.T) {
 				return
 			}
 			w.Header().Set("Content-Type", "application/json")
-			_, _ = w.Write([]byte(`{"new":1,"old":2}`))
+			_, _ = w.Write([]byte(`{"new":1,"saved":2}`))
 		})
 		if err := client.VerifyCredentials(context.Background(), creds); err != nil {
 			t.Fatalf("valid credentials rejected: %v", err)
@@ -160,7 +170,7 @@ func TestHistorySendsBasicAuthAndDecodes(t *testing.T) {
 func TestVoicemailEndpointsHitTheirPaths(t *testing.T) {
 	var paths []string
 	client, _ := newUpstream(t, func(w http.ResponseWriter, r *http.Request) {
-		paths = append(paths, r.URL.Path)
+		paths = append(paths, r.Method+" "+r.URL.Path)
 		_, _ = w.Write([]byte(`{}`))
 	})
 	ctx := context.Background()
@@ -171,14 +181,22 @@ func TestVoicemailEndpointsHitTheirPaths(t *testing.T) {
 	if _, err := client.VoicemailMessages(ctx, creds); err != nil {
 		t.Fatal(err)
 	}
+	if err := client.SetVoicemailRead(ctx, creds, "uuid-9", true); err != nil {
+		t.Fatal(err)
+	}
+	if err := client.SetVoicemailRead(ctx, creds, "uuid-9", false); err != nil {
+		t.Fatal(err)
+	}
 	if err := client.DeleteVoicemail(ctx, creds, "uuid-9"); err != nil {
 		t.Fatal(err)
 	}
 
 	want := []string{
-		"/phone-api/voicemail/1001/summary",
-		"/phone-api/voicemail/1001/messages",
-		"/phone-api/voicemail/1001/messages/uuid-9",
+		"GET /phone-api/voicemail/1001/summary",
+		"GET /phone-api/voicemail/1001/messages",
+		"POST /phone-api/voicemail/1001/messages/uuid-9/read",
+		"POST /phone-api/voicemail/1001/messages/uuid-9/unread",
+		"DELETE /phone-api/voicemail/1001/messages/uuid-9",
 	}
 	if len(paths) != len(want) {
 		t.Fatalf("requests: %v", paths)
@@ -186,6 +204,98 @@ func TestVoicemailEndpointsHitTheirPaths(t *testing.T) {
 	for i, path := range want {
 		if paths[i] != path {
 			t.Errorf("request %d: got %s, want %s", i, paths[i], path)
+		}
+	}
+}
+
+// TestPhoneAPIVoicemailWireContract pins the client to the telephony
+// stack's phone API — the only upstream there is — over a fixture captured
+// from its operator API (testdata/phone_api_voicemail.json): every call
+// must hit exactly the route the stack serves, and the counts must decode
+// from the keys it actually emits. The stack has spelled the saved count
+// `saved` since the API was born; a decoder keyed `old` read 0 against
+// every real PBX for eleven weeks while every inline fake echoed the
+// decoder — this fixture is the copy that can only speak the wire.
+func TestPhoneAPIVoicemailWireContract(t *testing.T) {
+	raw, err := os.ReadFile(filepath.Join("testdata", "phone_api_voicemail.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var fixture struct {
+		Routes map[string]struct {
+			Method string `json:"method"`
+			Path   string `json:"path"`
+		} `json:"routes"`
+		Summary  jsontext.Value `json:"summary"`
+		Messages jsontext.Value `json:"messages"`
+	}
+	if err := json.Unmarshal(raw, &fixture); err != nil {
+		t.Fatal(err)
+	}
+	const uuid = "be3f1c9a-7d3e-4a5b-9c2d-1f0e8a6b5c4d"
+	placeholders := strings.NewReplacer("{ext}", creds.Extension, "{uuid}", uuid)
+	bodies := map[string]jsontext.Value{"summary": fixture.Summary, "messages": fixture.Messages}
+	served := make(map[string]jsontext.Value, len(fixture.Routes))
+	for name, route := range fixture.Routes {
+		served[route.Method+" "+placeholders.Replace(route.Path)] = bodies[name]
+	}
+	var got []string
+	client, _ := newUpstream(t, func(w http.ResponseWriter, r *http.Request) {
+		got = append(got, r.Method+" "+r.URL.RequestURI())
+		body, ok := served[r.Method+" "+r.URL.Path]
+		if !ok {
+			http.Error(w, "no such route on the stack's phone API: "+r.Method+" "+r.URL.Path, http.StatusNotFound)
+			return
+		}
+		w.Header().Set("Content-Type", "application/json")
+		_, _ = w.Write(body)
+	})
+	ctx := context.Background()
+
+	summary, err := client.VoicemailSummary(ctx, creds)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if summary.New != 1 || summary.Saved != 2 {
+		t.Errorf("summary decoded {New:%d, Saved:%d}; the stack answers {\"new\":1,\"saved\":2}", summary.New, summary.Saved)
+	}
+	page, err := client.VoicemailMessages(ctx, creds)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(page.Messages) != 2 {
+		t.Fatalf("messages decoded %d rows, want 2", len(page.Messages))
+	}
+	heard, kept := page.Messages[0], page.Messages[1]
+	if heard.UUID != uuid || heard.Read || heard.Seconds != 12 || heard.Created != 1795000000 || heard.CIDName != "Alice Example" || heard.CIDNumber != "+441632960961" {
+		t.Errorf("first row decoded %+v", heard)
+	}
+	if !kept.Read || kept.Seconds != 95 || !strings.HasSuffix(kept.AudioURL, "/audio?t=tok&e=1795003600") {
+		t.Errorf("second row decoded %+v", kept)
+	}
+	if err := client.SetVoicemailRead(ctx, creds, uuid, true); err != nil {
+		t.Fatal(err)
+	}
+	if err := client.SetVoicemailRead(ctx, creds, uuid, false); err != nil {
+		t.Fatal(err)
+	}
+	if err := client.DeleteVoicemail(ctx, creds, uuid); err != nil {
+		t.Fatal(err)
+	}
+
+	want := []string{
+		placeholders.Replace(fixture.Routes["summary"].Method + " " + fixture.Routes["summary"].Path),
+		placeholders.Replace(fixture.Routes["messages"].Method + " " + fixture.Routes["messages"].Path),
+		placeholders.Replace(fixture.Routes["read"].Method + " " + fixture.Routes["read"].Path),
+		placeholders.Replace(fixture.Routes["unread"].Method + " " + fixture.Routes["unread"].Path),
+		placeholders.Replace(fixture.Routes["delete"].Method + " " + fixture.Routes["delete"].Path),
+	}
+	if len(got) != len(want) {
+		t.Fatalf("requests: %v", got)
+	}
+	for i := range want {
+		if got[i] != want[i] {
+			t.Errorf("request %d: got %s, want %s", i, got[i], want[i])
 		}
 	}
 }

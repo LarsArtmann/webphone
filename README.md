@@ -587,7 +587,7 @@ island uses:
 | Method & path                                       | Response                                                                         |
 | --------------------------------------------------- | -------------------------------------------------------------------------------- |
 | `GET /phone-api/history?limit=N`                    | `{"entries":[{caller_id_number, destination_number, start, billsec, …}]}`        |
-| `GET /phone-api/voicemail/{ext}/summary`            | `{"new":1,"old":0}`                                                              |
+| `GET /phone-api/voicemail/{ext}/summary`            | `{"new":1,"saved":0}`                                                              |
 | `GET /phone-api/voicemail/{ext}/messages`           | `{"messages":[{uuid, cid_number, cid_name, seconds, created, read, audio_url}]}` |
 | `DELETE /phone-api/voicemail/{ext}/messages/{uuid}` | _(2xx)_                                                                          |
 

@@ -24,7 +24,7 @@ func reportsStub(t *testing.T) *httptest.Server {
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if strings.HasPrefix(r.URL.RequestURI(), "/phone-api/voicemail/") && strings.HasSuffix(r.URL.RequestURI(), "/summary") {
 			w.Header().Set("Content-Type", "application/json")
-			_, _ = w.Write([]byte(`{"new":0,"old":0}`))
+			_, _ = w.Write([]byte(`{"new":0,"saved":0}`))
 			return
 		}
 		if !strings.HasPrefix(r.URL.RequestURI(), "/phone-api/history") {
@@ -139,7 +139,7 @@ func TestReportsPanelEmptyWindow(t *testing.T) {
 	upstream := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if strings.HasPrefix(r.URL.RequestURI(), "/phone-api/voicemail/") && strings.HasSuffix(r.URL.RequestURI(), "/summary") {
 			w.Header().Set("Content-Type", "application/json")
-			_, _ = w.Write([]byte(`{"new":0,"old":0}`))
+			_, _ = w.Write([]byte(`{"new":0,"saved":0}`))
 			return
 		}
 

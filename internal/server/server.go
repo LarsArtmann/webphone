@@ -556,6 +556,10 @@ func New(deps Deps) http.Handler {
 	protected.HandleFunc("GET /fax/{id}/document", h.faxDocument)
 	protected.HandleFunc("GET /attachments/{id}", h.attachment)
 	protected.Handle("POST /voicemail/delete", h.stateTemplLimiter.Middleware()(http.HandlerFunc(h.deleteVoicemail)))
+	// The read-state lanes ride the same hook-grade bucket as the delete
+	// lane: cheap toggles a signed-in user fires by hand, never a flood.
+	protected.Handle("POST /voicemail/read", h.stateTemplLimiter.Middleware()(http.HandlerFunc(h.setVoicemailRead)))
+	protected.Handle("POST /voicemail/read-all", h.stateTemplLimiter.Middleware()(http.HandlerFunc(h.markAllVoicemailRead)))
 	protected.Handle("POST /contacts/save", h.contactsTemplLimiter.Middleware()(http.HandlerFunc(h.saveContact)))
 	protected.Handle("POST /contacts/delete", h.contactsTemplLimiter.Middleware()(http.HandlerFunc(h.deleteContact)))
 	protected.Handle("POST /contacts/import", h.contactsTemplLimiter.Middleware()(http.HandlerFunc(h.importContacts)))

@@ -65,10 +65,29 @@ func (p *Hub) ProxyPhoneAPI(w http.ResponseWriter, r *http.Request) {
 
 	// The island polls its voicemail after registration and after each
 	// ended call — exactly when a deposit may have landed. Forwarding
-	// those reads as "voicemail" nudges keeps an open voicemail tab live
-	// without any server-side polling of the PBX. The nudge carries no
-	// payload; the panel re-fetches its partial on receipt.
-	if resp.StatusCode >= 200 && resp.StatusCode < 300 && strings.HasPrefix(rest, "/voicemail/") {
+	// the poll's message-list read (and every write) as a "voicemail"
+	// nudge keeps an open voicemail tab live without any server-side
+	// polling of the PBX. Two reads stay silent because they cannot
+	// change what the panel shows: the summary count (the island's poll
+	// fires it beside the list read — nudging both re-fetched the panel
+	// twice per poll) and the audio byte stream (a media element pulls
+	// several ranges per playback, and each one used to re-fetch the
+	// panel mid-listen). The nudge carries no payload; the panel
+	// re-fetches its partial on receipt.
+	if resp.StatusCode >= 200 && resp.StatusCode < 300 && voicemailNudges(r.Method, rest) {
 		p.server.NotifyVoicemail(sess.Extension)
 	}
+}
+
+// voicemailNudges reports whether a proxied voicemail response means "the
+// mailbox may look different now": the message list and every write do,
+// the count probe and the audio stream do not.
+func voicemailNudges(method, rest string) bool {
+	if !strings.HasPrefix(rest, "/voicemail/") {
+		return false
+	}
+	if method != http.MethodGet {
+		return true
+	}
+	return !strings.HasSuffix(rest, "/summary") && !strings.HasSuffix(rest, "/audio")
 }

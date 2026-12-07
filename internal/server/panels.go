@@ -266,7 +266,7 @@ func cdrEntries(rows []pbx.CDR) []views.CDREntry {
 // voicemailItems converts the PBX voicemail feed into the panel's view
 // shapes — the ONE boundary conversion for the voicemail surface.
 func voicemailItems(summary pbx.VoicemailSummary, messages []pbx.VoicemailMessage) (views.VoicemailSummary, []views.VoicemailMessage) {
-	out := views.VoicemailSummary{New: summary.New, Old: summary.Old}
+	out := views.VoicemailSummary{New: summary.New, Saved: summary.Saved}
 	items := make([]views.VoicemailMessage, 0, len(messages))
 	for _, msg := range messages {
 		items = append(items, views.VoicemailMessage{

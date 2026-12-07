@@ -264,26 +264,120 @@ func (h *handlers) attachment(w http.ResponseWriter, r *http.Request) {
 	}
 }
 
-// deleteVoicemail removes a message through the phone API.
-func (h *handlers) deleteVoicemail(w http.ResponseWriter, r *http.Request) {
+// requireVoicemailMessage is the shared door of the voicemail write lanes:
+// the session and the message id every lane needs, with each failure
+// answer already written.
+func (h *handlers) requireVoicemailMessage(w http.ResponseWriter, r *http.Request) (session.Session, string, bool) {
 	sess, ok := h.RequireSession(w, r)
 	if !ok {
-		return
+		return session.Session{}, "", false
 	}
-	uuid := r.URL.Query().Get("uuid")
+	uuid := strings.TrimSpace(r.URL.Query().Get("uuid"))
 	if uuid == "" {
 		http.Error(w, "missing message id", http.StatusBadRequest)
+		return session.Session{}, "", false
+	}
+	return sess, uuid, true
+}
+
+// deleteVoicemail removes a message through the phone API.
+func (h *handlers) deleteVoicemail(w http.ResponseWriter, r *http.Request) {
+	sess, uuid, ok := h.requireVoicemailMessage(w, r)
+	if !ok {
 		return
 	}
 	if err := h.deps.PhoneAPI.DeleteVoicemail(r.Context(), sess.PBXCredentials(), uuid); err != nil {
 		h.renderPanelError(w, r, sess, views.TabVoicemail, http.StatusBadGateway, h.T(r, "vm.deleteFailed"))
 		return
 	}
-	// Nudge the extension's other tabs: the "voicemail" SSE event carries
-	// no payload — the voicemail panel re-fetches its partial on receipt.
+	h.mailboxWritten(w, r, sess, h.T(r, "toast.voicemailDeleted"))
+}
+
+// setVoicemailRead sets one message's read state on the PBX. The DESIRED
+// state rides ?read= (the thread-flag `on=N` convention), so a retry
+// re-asserts the same state instead of toggling past it. An htmx caller
+// gets the re-rendered panel; a plain fetch — the shell's and the
+// island's play-marks-read lanes — gets a terse answer, because nothing
+// on screen should swap mid-playback and the nudge below re-renders
+// every open voicemail panel anyway.
+func (h *handlers) setVoicemailRead(w http.ResponseWriter, r *http.Request) {
+	sess, uuid, ok := h.requireVoicemailMessage(w, r)
+	if !ok {
+		return
+	}
+	err := h.deps.PhoneAPI.SetVoicemailRead(r.Context(), sess.PBXCredentials(), uuid, r.URL.Query().Get("read") == "1")
+	if r.Header.Get("HX-Request") != "true" {
+		h.ackVoicemailWrite(w, sess, err, h.T(r, "vm.readFailed"))
+		return
+	}
+	if err != nil {
+		h.renderPanelError(w, r, sess, views.TabVoicemail, http.StatusBadGateway, h.T(r, "vm.readFailed"))
+		return
+	}
+	h.mailboxWritten(w, r, sess, "")
+}
+
+// markAllVoicemailRead sets every unread message of the session's mailbox
+// to read. Each message is one PBX write, so the verdict is COUNTED: a
+// partial run says exactly how many messages it saved, and the failures
+// stay retryable — the next run lists whatever is still unread.
+func (h *handlers) markAllVoicemailRead(w http.ResponseWriter, r *http.Request) {
+	sess, ok := h.RequireSession(w, r)
+	if !ok {
+		return
+	}
+	creds := sess.PBXCredentials()
+	page, err := h.deps.PhoneAPI.VoicemailMessages(r.Context(), creds)
+	if err != nil {
+		h.renderPanelError(w, r, sess, views.TabVoicemail, http.StatusBadGateway, h.T(r, "vm.unreachable"))
+		return
+	}
+	var marked, failed int
+	for _, msg := range page.Messages {
+		if msg.Read {
+			continue
+		}
+		if err := h.deps.PhoneAPI.SetVoicemailRead(r.Context(), creds, msg.UUID, true); err != nil {
+			failed++
+			slog.WarnContext(r.Context(), "voicemail mark-read failed", "error", err, "uuid", msg.UUID)
+			continue
+		}
+		marked++
+	}
+	if failed > 0 {
+		// The rows that DID flip are real: nudge before the error lands so
+		// the re-render shows them saved beside the honest partial verdict.
+		h.deps.Hubs.Publish(sess.Extension, sseEventVoicemail, "")
+		h.renderPanelError(w, r, sess, views.TabVoicemail, http.StatusBadGateway,
+			fmt.Sprintf(h.T(r, "vm.readAllPartial"), marked, marked+failed))
+		return
+	}
+	h.mailboxWritten(w, r, sess, h.T(r, "toast.voicemailAllRead"))
+}
+
+// mailboxWritten finishes a successful voicemail write the same way every
+// time: the extension's "voicemail" SSE nudge (payload-less — every open
+// voicemail panel re-fetches its partial on receipt), the lane's toast,
+// then the caller's own re-rendered panel.
+func (h *handlers) mailboxWritten(w http.ResponseWriter, r *http.Request, sess session.Session, toast string) {
 	h.deps.Hubs.Publish(sess.Extension, sseEventVoicemail, "")
-	notifyToast(w, "ok", h.T(r, "toast.voicemailDeleted"))
+	if toast != "" {
+		notifyToast(w, "ok", toast)
+	}
 	h.partial(w, r, tabFromPath("/voicemail"))
+}
+
+// ackVoicemailWrite answers a non-htmx voicemail write: 204 on success, a
+// terse 502 on failure. The nudge is published either way — the mailbox
+// may have moved under the request (the message was deleted from the
+// handset), and the re-fetch shows what is true now.
+func (h *handlers) ackVoicemailWrite(w http.ResponseWriter, sess session.Session, err error, failure string) {
+	h.deps.Hubs.Publish(sess.Extension, sseEventVoicemail, "")
+	if err != nil {
+		http.Error(w, failure, http.StatusBadGateway)
+		return
+	}
+	w.WriteHeader(http.StatusNoContent)
 }
 
 // saveContact upserts a personal contact.

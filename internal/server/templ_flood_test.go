@@ -29,6 +29,8 @@ func TestTemplFormPostBucketsFenceTheLanes(t *testing.T) {
 		{"contacts import", "/contacts/import", "contacts=%5B%5D", "application/x-www-form-urlencoded", contactsBurst},
 		{"state flag", "/messages/does-not-exist/mute?on=1", "", "", hookBurst},
 		{"state snippet save", "/snippets/save", "label=a&body=b", "application/x-www-form-urlencoded", hookBurst},
+		{"state voicemail read", "/voicemail/read?uuid=x&read=1", "", "", hookBurst},
+		{"state voicemail read-all", "/voicemail/read-all", "", "", hookBurst},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {

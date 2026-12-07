@@ -12,10 +12,11 @@
 // consuming them is the architecture, not a leak.
 package views
 
-// VoicemailSummary is the panel's New/Old counter line.
+// VoicemailSummary is the panel's New/Saved counter line: the mailbox's
+// two MWI counts as the PBX reports them.
 type VoicemailSummary struct {
-	New int
-	Old int
+	New   int
+	Saved int
 }
 
 // VoicemailMessage is one stored voicemail row: the fields the panel and

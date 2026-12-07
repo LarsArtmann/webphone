@@ -1,0 +1,33 @@
+{
+  "source": "nix-international-telephony, packages/telephony-operator/api.py — the only phone API upstream. Captured 2026-12-06 from its routes: summary + messages (GET /phone-api/voicemail), route_post (read/unread) and route_delete. Update here when the stack moves a route or a response shape.",
+  "routes": {
+    "summary": {"method": "GET", "path": "/phone-api/voicemail/{ext}/summary"},
+    "messages": {"method": "GET", "path": "/phone-api/voicemail/{ext}/messages"},
+    "read": {"method": "POST", "path": "/phone-api/voicemail/{ext}/messages/{uuid}/read"},
+    "unread": {"method": "POST", "path": "/phone-api/voicemail/{ext}/messages/{uuid}/unread"},
+    "delete": {"method": "DELETE", "path": "/phone-api/voicemail/{ext}/messages/{uuid}"}
+  },
+  "summary": {"new": 1, "saved": 2},
+  "messages": {
+    "messages": [
+      {
+        "uuid": "be3f1c9a-7d3e-4a5b-9c2d-1f0e8a6b5c4d",
+        "created": 1795000000,
+        "read": false,
+        "cid_name": "Alice Example",
+        "cid_number": "+441632960961",
+        "seconds": 12,
+        "audio_url": "/phone-api/voicemail/1001/messages/be3f1c9a-7d3e-4a5b-9c2d-1f0e8a6b5c4d/audio?t=tok&e=1795003600"
+      },
+      {
+        "uuid": "0d1c2b3a-4455-4666-8777-9888aabbccdd",
+        "created": 1794900000,
+        "read": true,
+        "cid_name": "",
+        "cid_number": "+441632960078",
+        "seconds": 95,
+        "audio_url": "/phone-api/voicemail/1001/messages/0d1c2b3a-4455-4666-8777-9888aabbccdd/audio?t=tok&e=1795003600"
+      }
+    ]
+  }
+}

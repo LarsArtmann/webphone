@@ -2,6 +2,7 @@ package views
 
 import (
 	"fmt"
+	"slices"
 	"time"
 
 	"github.com/larsartmann/templ-components/display"
@@ -45,7 +46,16 @@ templ VoicemailPanel(props VoicemailPanelProps) {
 			if props.Error == "" {
 				<p class="wp-panel-sub">
 					if props.Enabled {
-						{ fmtInt(props.Summary.New) } { T(props.Lang, "vm.new") } · { fmtInt(props.Summary.Old) } { T(props.Lang, "vm.saved") }
+						{ fmtInt(props.Summary.New) } { T(props.Lang, "vm.new") } · { fmtInt(props.Summary.Saved) } { T(props.Lang, "vm.saved") }
+						if vmHasUnread(props.Messages) {
+							<button
+								class="wp-mini wp-vm-read-all"
+								type="button"
+								hx-post="/voicemail/read-all"
+								hx-target="#tab-content"
+								hx-swap="morph:innerHTML"
+							>{ T(props.Lang, "vm.markAllRead") }</button>
+						}
 					} else {
 						{ T(props.Lang, "vm.needsAPI") }
 					}
@@ -95,7 +105,14 @@ templ VoicemailRow(msg VoicemailMessage, contacts CRMContacts, lang Lang, asr bo
 					{ vmCaller(msg, contacts, lang) }
 				}
 			</strong>
-			<span class="wp-muted">{ vmWhen(msg.Created, lang) } · { fmtInt(msg.Seconds) }s</span>
+			<span class="wp-muted">
+				{ vmWhen(msg.Created, lang) }
+				if !msg.Read {
+					{ " " }
+					@display.Badge(display.BadgeProps{Text: T(lang, "vm.unreadChip"), Type: display.BadgeWarning, Dot: true})
+				}
+				{ " · " + fmtInt(msg.Seconds) + "s" }
+			</span>
 		</span>
 		<span class="wp-row-actions">
 			if msg.CIDNumber != "" {
@@ -109,10 +126,18 @@ templ VoicemailRow(msg VoicemailMessage, contacts CRMContacts, lang Lang, asr bo
 				>@icons.Icon(icons.Star, "wp-icon")</button>
 			}
 			<button
+				class="wp-mini wp-vm-read"
+				type="button"
+				id={ "vm-read-" + msg.UUID }
+				hx-post={ "/voicemail/read?uuid=" + msg.UUID + "&read=" + vmStateFlag(!msg.Read) }
+				hx-target="#tab-content"
+				hx-swap="morph:innerHTML"
+			>{ T(lang, vmReadActionKey(msg.Read)) }</button>
+			<button
 				class="wp-mini wp-danger"
 				hx-post={ "/voicemail/delete?uuid=" + msg.UUID }
 				hx-target="#tab-content"
-				hx-swap="innerHTML"
+				hx-swap="morph:innerHTML"
 				hx-confirm={ T(lang, "vm.deleteConfirm") }
 			>{ T(lang, "vm.delete") }</button>
 		</span>
@@ -161,6 +186,28 @@ templ VoicemailRow(msg VoicemailMessage, contacts CRMContacts, lang Lang, asr bo
 			}
 		}
 	</article>
+}
+
+func vmHasUnread(messages []VoicemailMessage) bool {
+	return slices.ContainsFunc(messages, func(msg VoicemailMessage) bool { return !msg.Read })
+}
+
+// vmReadActionKey is the row toggle's label key: the control always
+// names the state it will SET, never the state the message is in.
+func vmReadActionKey(read bool) string {
+	if read {
+		return "vm.markUnread"
+	}
+	return "vm.markRead"
+}
+
+// vmStateFlag renders a desired boolean state as the query flag the
+// write lanes read (1 = on, 0 = off) — the thread-flag `on=N` convention.
+func vmStateFlag(on bool) string {
+	if on {
+		return "1"
+	}
+	return "0"
 }
 
 func vmCaller(msg VoicemailMessage, contacts CRMContacts, lang Lang) string {
