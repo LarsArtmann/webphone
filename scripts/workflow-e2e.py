@@ -774,7 +774,9 @@ class FakePhoneAPI:
                 # The stack's read/unread wire: a desired state per request,
                 # and a uuid outside the mailbox is a 404, never a silent ok.
                 path = self._stripped_path()
-                match = re.fullmatch(r"/voicemail/\d+/messages/([^/]+)/(read|unread)", path)
+                match = re.fullmatch(
+                    r"/voicemail/\d+/messages/([^/]+)/(read|unread)", path
+                )
                 if not match:
                     self._json(404, {"error": "not found"})
                     return
@@ -784,7 +786,9 @@ class FakePhoneAPI:
                     self._json(404, {"error": "no such message"})
                     return
                 held[0]["read"] = state == "read"
-                self._json(200, outer.summary() | {"uuid": uuid, "read": held[0]["read"]})
+                self._json(
+                    200, outer.summary() | {"uuid": uuid, "read": held[0]["read"]}
+                )
 
         self._server = HTTPServer(("127.0.0.1", 0), Handler)
         self.port = self._server.server_address[1]
@@ -1130,8 +1134,8 @@ def journey_voicemail(driver, base: str, c: Check, fake: FakePhoneAPI) -> None:
     # the panel has re-rendered it after the morph. Waiting for the pair
     # keeps a mid-swap snapshot from satisfying either half alone.
     def settled(uuid: str, *, read: bool, read_all: bool):
-        return lambda d: fake.read_state(uuid) is read and dom_shows(
-            uuid, read, read_all
+        return lambda d: (
+            fake.read_state(uuid) is read and dom_shows(uuid, read, read_all)
         )
 
     driver.get(base + "/voicemail")
