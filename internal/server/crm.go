@@ -113,9 +113,10 @@ func crmNumberFor(remote domain.Address) string {
 	return remote.String()
 }
 
-// crmContextShown is how many open deals a strip renders. Two is the most a
-// single line can carry before the chips stop being scannable; the tail is
-// counted, never shipped to the markup.
+// crmContextShown is how many deals a strip renders per list (the open and
+// the won list are capped separately). Two is the most a single line can
+// carry before the chips stop being scannable; the tail is counted, never
+// shipped to the markup.
 const crmContextShown = 2
 
 // crmContextFor resolves the CRM's published context for a thread's remote
@@ -155,29 +156,22 @@ func (h *handlers) crmContextFor(ctx context.Context, remote domain.Address) *vi
 // strip with no chips) is worse than no strip, so the decision is made here,
 // once, instead of in the template.
 func crmContextView(published crm.Context) *views.CRMContext {
-	shown := published.Deals
-	if len(shown) > crmContextShown {
-		shown = shown[:crmContextShown]
-	}
-
 	out := &views.CRMContext{
 		Company:      published.Company,
 		OpenTasks:    published.OpenTasks,
 		LastActivity: published.LastActivity,
 	}
-
-	for _, deal := range shown {
-		out.Deals = append(out.Deals, views.CRMDeal{
-			Title:      deal.Title,
-			Stage:      deal.Stage,
-			ValueCents: deal.ValueCents,
-			Currency:   deal.Currency,
-		})
-	}
+	out.Deals = crmDealsView(published.Deals)
+	out.WonDeals = crmDealsView(published.WonDeals)
 
 	more := published.DealCount - len(out.Deals)
 	if more > 0 {
 		out.MoreDeals = more
+	}
+
+	wonMore := published.WonDealCount - len(out.WonDeals)
+	if wonMore > 0 {
+		out.MoreWonDeals = wonMore
 	}
 
 	if published.NextTask != nil {
@@ -186,8 +180,28 @@ func crmContextView(published crm.Context) *views.CRMContext {
 		out.Overdue = published.NextTask.Overdue
 	}
 
-	if out.Company == "" && len(out.Deals) == 0 && out.OpenTasks == 0 && out.LastActivity.IsZero() {
+	if out.Company == "" && len(out.Deals) == 0 && len(out.WonDeals) == 0 && out.OpenTasks == 0 && out.LastActivity.IsZero() {
 		return nil
+	}
+
+	return out
+}
+
+// crmDealsView projects one deal list (open or won) onto the view's shape,
+// capped at crmContextShown rows: the tail stays behind as a count.
+func crmDealsView(deals []crm.Deal) []views.CRMDeal {
+	if len(deals) > crmContextShown {
+		deals = deals[:crmContextShown]
+	}
+
+	var out []views.CRMDeal
+	for _, deal := range deals {
+		out = append(out, views.CRMDeal{
+			Title:      deal.Title,
+			Stage:      deal.Stage,
+			ValueCents: deal.ValueCents,
+			Currency:   deal.Currency,
+		})
 	}
 
 	return out

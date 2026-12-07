@@ -29,7 +29,7 @@ type CRMContact struct {
 // unknown caller renders exactly as it did before the integration existed.
 type CRMContacts map[string]CRMContact
 
-// CRMDeal is one open CRM deal, reduced to what a strip can say at a
+// CRMDeal is one open or won CRM deal, reduced to what a strip can say at a
 // glance. Value stays integer cents: the CRM's journal is EUR-cents at
 // rest, and inventing sub-cent precision here would be a lie.
 type CRMDeal struct {
@@ -53,6 +53,8 @@ type CRMContext struct {
 	Company      string
 	Deals        []CRMDeal
 	MoreDeals    int
+	WonDeals     []CRMDeal
+	MoreWonDeals int
 	OpenTasks    int
 	NextTask     string
 	NextTaskDue  time.Time
