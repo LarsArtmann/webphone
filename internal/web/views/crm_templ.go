@@ -451,8 +451,8 @@ func crmMutedItem(text string) templ.Component {
 }
 
 // crmContextStrip renders the CRM's published context for the one contact
-// the surface is about: the company, the open deals, the outstanding task
-// count, and when the CRM last saw activity with them.
+// the surface is about: the company, the open and won deals, the outstanding
+// task count, and when the CRM last saw activity with them.
 //
 // It sits BESIDE the panel head, never inside it: ThreadHead is a hot
 // outerHTML swap target (flag toggles re-render exactly it), so a strip
@@ -513,9 +513,9 @@ func crmContextStrip(crm *CRMContext, lang Lang) templ.Component {
 }
 
 // crmContextItems is the ONE home of the context row's content: the
-// company, the open deals, the outstanding task count and the last touch.
-// Two surfaces render these lines — the conversation head's strip and the
-// live-call panel beside the island — and a second hand-kept copy would
+// company, the open and won deals, the outstanding task count and the last
+// touch. Two surfaces render these lines — the conversation head's strip and
+// the live-call panel beside the island — and a second hand-kept copy would
 // drift the day one of them learns a new fact.
 func crmContextItems(crm *CRMContext, lang Lang) templ.Component {
 	return templruntime.GeneratedTemplate(func(templ_7745c5c3_Input templruntime.GeneratedComponentInput) (templ_7745c5c3_Err error) {
@@ -567,7 +567,23 @@ func crmContextItems(crm *CRMContext, lang Lang) templ.Component {
 					return templ_7745c5c3_Err
 				}
 			}
+			for _, deal := range crm.WonDeals {
+				templ_7745c5c3_Err = crmContextItem(T(lang, "crm.wonDeal"), deal.Title, dealValue(deal)).Render(ctx, templ_7745c5c3_Buffer)
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+			}
 			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 27, " ")
+			if templ_7745c5c3_Err != nil {
+				return templ_7745c5c3_Err
+			}
+			if crm.MoreWonDeals > 0 {
+				templ_7745c5c3_Err = crmMutedItem("+"+fmtInt(crm.MoreWonDeals)+" "+T(lang, "crm.won")).Render(ctx, templ_7745c5c3_Buffer)
+				if templ_7745c5c3_Err != nil {
+					return templ_7745c5c3_Err
+				}
+			}
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 28, " ")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -577,7 +593,7 @@ func crmContextItems(crm *CRMContext, lang Lang) templ.Component {
 					return templ_7745c5c3_Err
 				}
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 28, " ")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 29, " ")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}

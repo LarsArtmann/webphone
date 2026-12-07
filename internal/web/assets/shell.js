@@ -2236,7 +2236,7 @@
             document.dispatchEvent(new CustomEvent("wp:voicemail-changed"));
           }
           if (typeof window.htmx !== "undefined") {
-            window.htmx.trigger("#voicemail-panel", "voicemail");
+            window.htmx.trigger("#voicemail-panel", "sse:voicemail");
           }
         })
         .catch(function () {

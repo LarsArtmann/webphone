@@ -1,0 +1,34 @@
+#!/usr/bin/env bash
+# Pre-push gate: runs the battery (scripts/pre-push-gates.sh) before
+# anything leaves the machine, so a red tree cannot reach CI from a
+# push. The battery is read-only; this hook never edits the tree.
+# The auto-commit daemon commits and pushes WITHOUT hooks, so this
+# binds humans and sessions, which is where skipped batteries came
+# from. A deliberate one-time bypass is always available with
+# `git push --no-verify`.
+set -uo pipefail
+
+repo="$(git rev-parse --show-toplevel)" || exit 1
+cd "$repo" || exit 1
+
+# git feeds one line per pushed ref: <local ref> <local sha> <remote ref>
+# <remote sha>. Keep the first local sha that is not the all-zero null
+# sha (deletions push a null local sha); that is the tree the battery
+# must judge, exported for the follow-up that replaces working-tree
+# judgement. HEAD is the fallback when no ref names a sha.
+push_sha=""
+while read -r local_ref local_sha remote_ref remote_sha; do
+	case "$local_sha" in
+	*[!0]*) push_sha="${push_sha:-$local_sha}" ;;
+	esac
+done
+export WEBPHONE_PUSH_SHA="${push_sha:-HEAD}"
+
+battery="${WEBPHONE_PRE_PUSH_GATES:-$repo/scripts/pre-push-gates.sh}"
+if ! "$battery"; then
+	echo "pre-push: the battery is RED, push refused. Fix what the gate named, or bypass once with: git push --no-verify" >&2
+	exit 1
+fi
+
+echo "pre-push: battery green"
+exit 0
