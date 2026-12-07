@@ -500,10 +500,13 @@ export async function refreshVoicemail() {
         play.className = "ghost small";
         play.innerHTML = playIcon();
         play.addEventListener("click", () => {
-          new Audio(msg.audio_url).play().catch((err) => {
-            log(`playback: ${errorMessage(err)}`, "warn");
-            announce(t("vmPlayFailed")(errorMessage(err)), "warn");
-          });
+          new Audio(msg.audio_url)
+            .play()
+            .then(() => markVoicemailRead(msg))
+            .catch((err) => {
+              log(`playback: ${errorMessage(err)}`, "warn");
+              announce(t("vmPlayFailed")(errorMessage(err)), "warn");
+            });
         });
         const del = document.createElement("button");
         del.className = "ghost small";
@@ -520,6 +523,7 @@ export async function refreshVoicemail() {
               announce(t("vmDeleteFailed")(res.status), "error");
               return;
             }
+            document.dispatchEvent(new CustomEvent("wp:voicemail-changed"));
             refreshVoicemail();
           } catch (err) {
             log(`voicemail delete failed: ${errorMessage(err)}`, "error");
@@ -547,6 +551,31 @@ export async function refreshVoicemail() {
   } catch (err) {
     els.vmStatus.textContent = t("vmLoadFailed")(errorMessage(err));
     log(`voicemail unavailable: ${errorMessage(err)}`, "error");
+  }
+}
+
+// Read state is a server write, not a phone-api proxy lane like the delete.
+/**
+ * @param {IslandVoicemailMessage} msg
+ * @returns {Promise<void>}
+ */
+async function markVoicemailRead(msg) {
+  if (msg.read) return;
+  try {
+    const res = await authedFetch(
+      `/voicemail/read?uuid=${encodeURIComponent(msg.uuid)}&read=1`,
+      { method: "POST" },
+    );
+    if (!res.ok) {
+      log(`voicemail mark-read failed: HTTP ${res.status}`, "warn");
+      announce(t("vmReadFailed")(res.status), "warn");
+      return;
+    }
+    document.dispatchEvent(new CustomEvent("wp:voicemail-changed"));
+    refreshVoicemail();
+  } catch (err) {
+    log(`voicemail mark-read failed: ${errorMessage(err)}`, "warn");
+    announce(t("vmReadFailed")(errorMessage(err)), "warn");
   }
 }
 
