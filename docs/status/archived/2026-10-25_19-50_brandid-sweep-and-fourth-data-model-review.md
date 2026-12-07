@@ -55,7 +55,7 @@ Snapshot header (push/CI claims rot fastest): claims verified as of 2026-10-25 ~
 6. Record the branching-flow baseline class (edge doors + six Deps seams) with per-site reasons.
 7. Finish 10-14 item 7: ASR.Provider parsed enum at the next config touch; transcript remote + hub map keys.
 8. Fix the identity-train stubs (pkStub/stubWebAuthn FinishLogin signatures) + vendorHash re-pin + push + CI-watch (unblocks the full suite).
-9. After the daemon push lands: `gh run list` to green, per the check-CI-after-every-push rule.
+9. ~~After the daemon push lands: `gh run list` to green, per the check-CI-after-every-push rule.~~ done at `946fa56a`
 10. If push stalls > 60 min from 19:35 (8041d27): invoke the manual-push bar, state the anchor, push, watch CI.
 11. Drift-test for directive placement (e.2) as an arch_test addition.
 12. Re-run `buildflow` full at next train start (AGENTS.md doctrine) to re-baseline tier timing.
