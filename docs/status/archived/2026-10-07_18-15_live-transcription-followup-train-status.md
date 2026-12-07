@@ -235,7 +235,7 @@ extend to transcript text).
 if the provider supports it cheaply.
 21. Streaming SSE transcription (Speaches supports it) instead of 4 s
 chunks — bigger client change, defer.
-22. Export transcripts with the settings zip.
+22. ~~Export transcripts with the settings zip.~~ done at `3d34190e` — the settings export zip gained its transcripts.json leg, pinned by TestExportDataZipsEverythingTheExtensionOwns
 23. Settings panel: show asr model name alongside the on/off state.
 24. Island spec: pause/resume on the QUEUED hold path (holdQueued
 mid-flight) — currently only the settled path is spec'd.
