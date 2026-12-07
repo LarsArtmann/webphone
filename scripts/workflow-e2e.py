@@ -1072,7 +1072,7 @@ def journey_dial_gate(driver, base: str, c: Check, seed: Seed, remote: str) -> N
         c.ok("J-dial denied dial renders the inline state chip", False, str(err)[:120])
 
 
-def journey_voicemail(driver, base: str, c: Check) -> None:
+def journey_voicemail(driver, base: str, c: Check, fake: FakePhoneAPI) -> None:
     from selenium.common.exceptions import StaleElementReferenceException
 
     # The boot-time voicemail re-fetch morphs the panel shortly after
@@ -1087,6 +1087,53 @@ def journey_voicemail(driver, base: str, c: Check) -> None:
                 time.sleep(0.4)
         driver.find_element("css selector", selector).click()
 
+    # One row's read truth as the DOM holds it, sampled in a single script
+    # call so a morph can never tear the answers apart. The toggle names
+    # the state it will SET: "read=0" on its hx-post means the row is
+    # currently read.
+    row_probe = """
+        var args = arguments[0];
+        var row = document.getElementById('vm-' + args.uuid);
+        if (!row) return {gone: true};
+        var chip = row.querySelector('.wp-muted .inline-flex');
+        var toggle = document.getElementById('vm-read-' + args.uuid);
+        var post = toggle ? (toggle.getAttribute('hx-post') || '') : '';
+        return {
+            gone: false,
+            unread: row.classList.contains('wp-unread'),
+            chip: !!chip,
+            toggleSetsRead: post.indexOf('read=1') !== -1,
+            toggleSetsUnread: post.indexOf('read=0') !== -1,
+        };
+    """
+
+    def row_read(uuid: str) -> dict:
+        return driver.execute_script(row_probe, {"uuid": uuid}) or {}
+
+    def read_all_buttons(d) -> list:
+        return d.find_elements("css selector", "#voicemail-panel .wp-vm-read-all")
+
+    def pbx_states() -> dict:
+        return {m["uuid"]: m["read"] for m in fake.messages}
+
+    def dom_shows(uuid: str, read: bool, read_all: bool) -> bool:
+        dom = row_read(uuid)
+        return (
+            not dom.get("gone")
+            and dom.get("unread") is (not read)
+            and dom.get("chip") is (not read)
+            and dom.get("toggleSetsRead" if read else "toggleSetsUnread") is True
+            and bool(read_all_buttons(driver)) is read_all
+        )
+
+    # The user's truth is BOTH sides agreeing: the PBX holds the state and
+    # the panel has re-rendered it after the morph. Waiting for the pair
+    # keeps a mid-swap snapshot from satisfying either half alone.
+    def settled(uuid: str, *, read: bool, read_all: bool):
+        return lambda d: fake.read_state(uuid) is read and dom_shows(
+            uuid, read, read_all
+        )
+
     driver.get(base + "/voicemail")
     try:
         rows = wait(driver, lambda d: d.find_elements("css selector", "[data-vm-play]"))
@@ -1094,6 +1141,28 @@ def journey_voicemail(driver, base: str, c: Check) -> None:
     except Exception as err:  # noqa: BLE001 - journey assertion failure, not control flow
         c.ok("J-vm rows render from the phone API", False, str(err)[:120])
         return
+
+    try:
+        # Before any click: the live row is unread (the PBX says so, the
+        # row class says so, the chip says so) and the bulk action exists
+        # because an unread row does. The dead row starts read: no chip,
+        # no unread class, its toggle offers to mark read.
+        wait(
+            driver,
+            lambda d: (
+                pbx_states() == {"e2e-live-uuid": False, "e2e-dead-uuid": True}
+                and dom_shows("e2e-live-uuid", read=False, read_all=True)
+                and dom_shows("e2e-dead-uuid", read=True, read_all=True)
+            ),
+            timeout=15,
+        )
+        c.ok("J-vm unread row carries the New chip and offers Mark all read", True)
+    except Exception as err:  # noqa: BLE001 - journey assertion failure, not control flow
+        c.ok(
+            "J-vm unread row carries the New chip and offers Mark all read",
+            False,
+            f"{str(err)[:120]} pbx={pbx_states()} dom={row_read('e2e-live-uuid')}",
+        )
 
     try:
         click_retry("[data-vm-play='e2e-live-uuid']")
@@ -1108,6 +1177,60 @@ def journey_voicemail(driver, base: str, c: Check) -> None:
         c.ok("J-vm live recording plays", True)
     except Exception as err:  # noqa: BLE001 - journey assertion failure, not control flow
         c.ok("J-vm live recording plays", False, str(err)[:120])
+
+    try:
+        # First play of an unread row is the read receipt: the shell posts
+        # it and the morph re-renders chip, toggle and count line from the
+        # PBX. With no unread row left the bulk action goes away.
+        wait(
+            driver,
+            settled("e2e-live-uuid", read=True, read_all=False),
+            timeout=15,
+        )
+        c.ok("J-vm playing an unread row marks it read on the PBX", True)
+    except Exception as err:  # noqa: BLE001 - journey assertion failure, not control flow
+        c.ok(
+            "J-vm playing an unread row marks it read on the PBX",
+            False,
+            f"{str(err)[:120]} pbx={pbx_states()} dom={row_read('e2e-live-uuid')}",
+        )
+
+    try:
+        # The toggle names the state it will SET: on a read row that is
+        # "Mark unread", and the PBX must follow the click back.
+        click_retry("#vm-read-e2e-live-uuid")
+        wait(
+            driver,
+            settled("e2e-live-uuid", read=False, read_all=True),
+            timeout=15,
+        )
+        c.ok("J-vm row toggle marks the live message unread again", True)
+    except Exception as err:  # noqa: BLE001 - journey assertion failure, not control flow
+        c.ok(
+            "J-vm row toggle marks the live message unread again",
+            False,
+            f"{str(err)[:120]} pbx={pbx_states()} dom={row_read('e2e-live-uuid')}",
+        )
+
+    try:
+        click_retry("#voicemail-panel .wp-vm-read-all")
+        wait(
+            driver,
+            lambda d: (
+                bool(pbx_states())
+                and all(state is True for state in pbx_states().values())
+                and not read_all_buttons(d)
+                and not d.find_elements("css selector", "#voicemail-panel .wp-unread")
+            ),
+            timeout=15,
+        )
+        c.ok("J-vm Mark all read holds every message read on the PBX", True)
+    except Exception as err:  # noqa: BLE001 - journey assertion failure, not control flow
+        c.ok(
+            "J-vm Mark all read holds every message read on the PBX",
+            False,
+            f"{str(err)[:120]} pbx={pbx_states()}",
+        )
 
     try:
         # Toasts live 6s and dedup identical consecutive messages: the
