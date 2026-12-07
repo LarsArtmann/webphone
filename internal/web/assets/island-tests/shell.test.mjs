@@ -1330,30 +1330,240 @@ test("a dead recording keeps one toast — the fallback stays silent", async () 
   assert.match(toasts().children.at(-1).textContent, /could not be loaded/);
 });
 
-test("playing marks the row, swaps the label, and clears unread + badge", () => {
-  const badge = doc.getElementById("wp-nav-vm-badge");
-  badge.textContent = "2";
-  badge.hidden = false;
+// C9, rewritten for the confirmed write: playing a message is the user
+// reading it, but the unread styling drops only on the server's 2xx, the
+// nav badge follows from refreshNav instead of an optimistic count, and
+// one request covers a whole play intent (the shell marks the audio at
+// request start; vmTogglePlay spends that mark right before a fresh play).
+const VM_READ_FAILED_TEXT =
+  "voicemail not marked as read: the update failed, press play again or use Mark read";
+
+// Records the mark-read POSTs. vmBuildWave stays out of the recorder's
+// way: no AudioContext is installed here, so the waveform build rejects
+// before it ever reaches fetch.
+const recordReads = (respond) => {
+  const calls = [];
+  const realFetch = globalThis.fetch;
+  globalThis.fetch = (url, init) => {
+    calls.push({ url, init });
+    return Promise.resolve(respond());
+  };
+  return {
+    calls,
+    restore: () => {
+      globalThis.fetch = realFetch;
+    },
+  };
+};
+
+const flushAsync = () => new Promise((resolve) => setTimeout(resolve, 0));
+
+const failedReadToasts = () =>
+  toasts().children.filter((t) => t.textContent === VM_READ_FAILED_TEXT).length;
+
+test("a first playing on an unread row posts the read once, with the CSRF header", async () => {
+  const reads = recordReads(() => ({ ok: true, status: 200 }));
+  // csrfToken() reads the server-rendered meta; the stub DOM resolves
+  // selectors through the exact .selector convention, so the fake carries
+  // it verbatim under a parked host element.
+  const csrfMeta = doc.createElement("");
+  csrfMeta.selector = 'meta[name="csrf-token"]';
+  csrfMeta.setAttribute("content", "vm-spec-csrf-token");
+  doc.getElementById("vm-spec-meta-host").append(csrfMeta);
   const { row, audio, play } = makePlayerRow("u2");
+  try {
+    doc.dispatch("click", { target: play });
+    // The media listeners were wired lazily on first interaction.
+    audio.listeners.playing[0]();
+    audio.listeners.playing[0](); // a stuttering stream fires playing twice
+    audio.listeners.timeupdate[0](); // repaints ride the same play intent
+    assert.deepEqual(
+      reads.calls.map((call) => call.url),
+      ["/voicemail/read?uuid=u2&read=1"],
+      "one POST per play intent, however often playing fires",
+    );
+    const post = reads.calls[0];
+    assert.equal(post.init.method, "POST");
+    assert.equal(post.init.credentials, "same-origin");
+    assert.equal(
+      post.init.headers["X-CSRF-Token"],
+      "vm-spec-csrf-token",
+      "the write carries the CSRF header like every shell POST",
+    );
+    // The repaint doubles as the C3 chrome check on the live row.
+    assert.ok(row.classList.contains("wp-playing"), "C3: the row is marked playing");
+    assert.match(String(play.innerHTML), /<svg/, "the pause control is an inline SVG icon");
 
+    const settled = makePlayerRow("u2-read", { unread: false });
+    doc.dispatch("click", { target: settled.play });
+    settled.audio.listeners.playing[0]();
+    assert.equal(reads.calls.length, 1, "an already-read row posts nothing");
+  } finally {
+    await flushAsync();
+    csrfMeta.remove();
+    reads.restore();
+  }
+});
+
+test("a confirmed read drops the unread styling and nudges the panel and nav", async () => {
+  const reads = recordReads(() => ({ ok: true, status: 200 }));
+  const realHtmx = globalThis.window.htmx;
+  const triggered = [];
+  const navLoads = [];
+  globalThis.window.htmx = {
+    trigger: (target, eventName) => triggered.push([target, eventName]),
+    ajax: (_verb, source) => {
+      navLoads.push(source);
+      return Promise.resolve();
+    },
+  };
+  let changed = 0;
+  const probe = () => {
+    changed += 1;
+  };
+  document.addEventListener("wp:voicemail-changed", probe);
+  const { row, audio, play } = makePlayerRow("u4");
+  try {
+    doc.dispatch("click", { target: play });
+    audio.listeners.playing[0]();
+    await flushAsync();
+    assert.ok(
+      !row.classList.contains("wp-unread"),
+      "the server's confirmation drops the unread styling",
+    );
+    assert.equal(changed, 1, "the confirmation announces itself on document");
+    assert.deepEqual(
+      triggered,
+      [["#voicemail-panel", "sse:voicemail"]],
+      "the panel re-render rides htmx.trigger",
+    );
+    assert.ok(
+      navLoads.some((source) => source.startsWith("/partials/nav")),
+      "the change event refreshes the nav badges",
+    );
+  } finally {
+    document.removeEventListener("wp:voicemail-changed", probe);
+    globalThis.window.htmx = realHtmx;
+    reads.restore();
+  }
+});
+
+test("a refused read keeps the row unread and toasts the exact failure once", async () => {
+  const reads = recordReads(() => ({ ok: false, status: 500 }));
+  const { row, audio, play } = makePlayerRow("u5");
   doc.dispatch("click", { target: play });
-  // The play listener was wired lazily on first interaction.
-  const onPlay = audio.listeners.play[0];
-  onPlay();
-  assert.ok(row.classList.contains("wp-playing"), "C3: the row is marked playing");
-  assert.match(String(play.innerHTML), /<svg/, "the pause control is an inline SVG icon");
-  assert.equal(play.getAttribute("aria-label"), "Pause", "label swaps per the session language");
-  assert.ok(!row.classList.contains("wp-unread"), "C9: unread styling drops on play");
-  assert.equal(badge.textContent, "1", "C9: the nav badge mirrors the clear");
+  const onPlaying = audio.listeners.playing[0];
+  onPlaying();
+  await flushAsync();
+  assert.equal(reads.calls.length, 1);
+  assert.ok(
+    row.classList.contains("wp-unread"),
+    "without the server's yes the unread styling stays",
+  );
+  assert.equal(failedReadToasts(), 1, "the refusal owns exactly one honest toast");
+  assert.equal(
+    toasts().children.at(-1).textContent,
+    VM_READ_FAILED_TEXT,
+    "the toast names the remedy: press play again or use Mark read",
+  );
+  onPlaying(); // the same play intent again: no new request, no new toast
+  await flushAsync();
+  assert.equal(reads.calls.length, 1, "the open intent is never re-posted");
+  assert.equal(failedReadToasts(), 1);
+  reads.restore();
+});
 
-  const onPause = audio.listeners.pause[0];
-  onPause();
-  assert.ok(!row.classList.contains("wp-playing"));
-  assert.match(String(play.innerHTML), /<svg/, "the play control is an inline SVG icon");
-  assert.equal(play.getAttribute("aria-label"), "Play");
+test("a new user-initiated play after a refused read posts again, still one toast", async () => {
+  // The network dies outright this time: a thrown fetch failure must
+  // degrade exactly like an HTTP refusal.
+  const networkGone = () => Promise.reject(new TypeError("network gone"));
+  const reads = recordReads(networkGone);
+  const { audio, play } = makePlayerRow("u6");
+  doc.dispatch("click", { target: play });
+  audio.listeners.playing[0]();
+  await flushAsync();
+  assert.equal(reads.calls.length, 1);
+  // A fresh play intent: vmTogglePlay spends the WeakSet mark right before
+  // play(), so the replay posts again, while the one-warn-toast budget per
+  // page keeps the noise down.
+  audio.paused = true;
+  doc.dispatch("click", { target: play });
+  audio.listeners.playing[0]();
+  await flushAsync();
+  assert.equal(
+    reads.calls.length,
+    2,
+    "the replay is a new intent and posts the read again",
+  );
+  assert.equal(failedReadToasts(), 1, "the per-page toast budget holds");
+  reads.restore();
+});
 
-  badge.hidden = true;
-  badge.textContent = "";
+test("the nav refresh follows voicemail write successes and change nudges only", () => {
+  const realHtmx = globalThis.window.htmx;
+  const navLoads = [];
+  globalThis.window.htmx = {
+    trigger: () => {},
+    ajax: (_verb, source) => {
+      navLoads.push(source);
+      return Promise.resolve();
+    },
+  };
+  const navRefreshes = () =>
+    navLoads.filter((source) => source.startsWith("/partials/nav")).length;
+  try {
+    const before = navRefreshes();
+    doc.dispatch("htmx:afterRequest", {
+      detail: {
+        successful: true,
+        pathInfo: { requestPath: "/voicemail/read?uuid=u7&read=1" },
+      },
+    });
+    assert.equal(
+      navRefreshes() - before,
+      1,
+      "a successful voicemail write refreshes the nav badge",
+    );
+    doc.dispatch("htmx:afterRequest", {
+      detail: {
+        successful: true,
+        pathInfo: { requestPath: "/partials/voicemail?unread=1" },
+      },
+    });
+    assert.equal(
+      navRefreshes() - before,
+      1,
+      "loading the panel partial is not a voicemail write",
+    );
+    doc.dispatch("htmx:afterRequest", {
+      detail: {
+        successful: false,
+        pathInfo: { requestPath: "/voicemail/read?uuid=u7&read=1" },
+      },
+    });
+    assert.equal(navRefreshes() - before, 1, "a failed request refreshes nothing");
+    doc.dispatch("wp:voicemail-changed", {});
+    assert.equal(
+      navRefreshes() - before,
+      2,
+      "the change nudge refreshes the nav too",
+    );
+  } finally {
+    globalThis.window.htmx = realHtmx;
+  }
+});
+
+test("a morph-stale speed label heals to the live rate on the next repaint", () => {
+  const { audio, play, speed } = makePlayerRow("u8");
+  doc.dispatch("click", { target: play });
+  audio.playbackRate = 1.5;
+  speed.textContent = "1×"; // a panel morph re-rendered the default label
+  audio.listeners.timeupdate[0]();
+  assert.equal(
+    speed.textContent,
+    "1.5×",
+    "the repaint re-asserts the label from the audio's live rate",
+  );
 });
 
 test("the speed toggle walks the ladder and writes it back", () => {
