@@ -165,14 +165,14 @@ session would rewrite something.
 
 <!-- check-rows:ledger -->
 
-| #  | Task                                                                                                       | Min |
-| -- | ---------------------------------------------------------------------------------------------------------- | --- |
-| 17 | Link the voicemail caller label (needs `vmCaller` split into name + fallback text)                         | 30  |
-| 18 | Link the drafts panel's contact label                                                                      | 20  |
-| 19 | Decide + implement the call card's CRM context (or record the NO)                                          | 45  |
-| 20 | "Add to CRM" deep link on a miss (config template + view affordance, no write)                             | 45  |
-| 21 | Batch `by-phone?numbers=` on the producer, consumer joins it behind a feature test                         | 60  |
-| 22 | Cache-key normalisation: the same contact reached via two number spellings costs two context entries today | 30  |
+| #                         | Task                                                                                                       | Min    |
+| ------------------------- | ---------------------------------------------------------------------------------------------------------- | ------ |
+| 17                        | Link the voicemail caller label (needs `vmCaller` split into name + fallback text)                         | 30     |
+| ~~18~~ done at `00528bcb` | ~~Link the drafts panel's contact label~~                                                                  | ~~20~~ |
+| 19                        | Decide + implement the call card's CRM context (or record the NO)                                          | 45     |
+| 20                        | "Add to CRM" deep link on a miss (config template + view affordance, no write)                             | 45     |
+| 21                        | Batch `by-phone?numbers=` on the producer, consumer joins it behind a feature test                         | 60     |
+| 22                        | Cache-key normalisation: the same contact reached via two number spellings costs two context entries today | 30     |
 
 **Tier 3 — governance and tooling (~4 h)**
 
