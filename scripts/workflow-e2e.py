@@ -1120,13 +1120,16 @@ def journey_voicemail(driver, base: str, c: Check, fake: FakePhoneAPI) -> None:
     def pbx_states() -> dict:
         return {m["uuid"]: m["read"] for m in fake.messages}
 
+    # The row's DOM verdict for one read state. The toggle names the state
+    # it will SET, the inverse of the row's current one: an unread row's
+    # toggle posts read=1, a read row's posts read=0.
     def dom_shows(uuid: str, read: bool, read_all: bool) -> bool:
         dom = row_read(uuid)
         return (
             not dom.get("gone")
             and dom.get("unread") is (not read)
             and dom.get("chip") is (not read)
-            and dom.get("toggleSetsRead" if read else "toggleSetsUnread") is True
+            and dom.get("toggleSetsUnread" if read else "toggleSetsRead") is True
             and bool(read_all_buttons(driver)) is read_all
         )
 
