@@ -146,22 +146,15 @@ func (w contextWire) toContext() Context {
 		OpenTasks:    max(w.OpenTasks, 0),
 	}
 
+	// Deal and dealWire are field-identical by construction (S1016), so the
+	// mapping is a conversion: a new wire field must be added to the seam's
+	// Deal first, which keeps the two shapes from drifting silently.
 	for _, deal := range w.OpenDeals {
-		out.Deals = append(out.Deals, Deal{
-			Title:      deal.Title,
-			Stage:      deal.Stage,
-			ValueCents: deal.ValueCents,
-			Currency:   deal.Currency,
-		})
+		out.Deals = append(out.Deals, Deal(deal))
 	}
 
 	for _, deal := range w.WonDeals {
-		out.WonDeals = append(out.WonDeals, Deal{
-			Title:      deal.Title,
-			Stage:      deal.Stage,
-			ValueCents: deal.ValueCents,
-			Currency:   deal.Currency,
-		})
+		out.WonDeals = append(out.WonDeals, Deal(deal))
 	}
 
 	if w.NextTask != nil && w.NextTask.Title != "" {
