@@ -9,6 +9,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **The Voicemail tab has a real read state**: each row carries a toggle
+  whose label names the state it will set ("Mark read" / "Mark unread"),
+  an unread row shows a "New" chip, and a "Mark all read" button sits in
+  the count line exactly while an unread message exists (it reports a
+  partial verdict, "1 of 2 messages marked read", when the PBX refuses
+  one).
+- **Playing a message marks it read on the PBX**: the browser POSTs the
+  read through the server on the first `playing` event, and the row
+  styling, the chip, the toggle label and the nav badge follow only a
+  confirmed answer (one honest toast when the write fails). Listening in
+  the browser used to never clear the message-waiting lamp on the desk
+  phones.
+
 - **Receiver retry state is one object**: each chat receiver loop owns a
   `chatloop.Ladder` (its retry attempts and delay cap) instead of
   threading an attempt counter through every failure branch; a rejected
@@ -115,6 +128,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   side moved second.
 
 ### Changed
+
+- **The voicemail nudge is quiet for reads that change nothing**: the
+  `/phone-api` proxy publishes the `voicemail` SSE nudge for the
+  message-list read and for every write; the summary count probe and the
+  audio stream stay silent (every audio range fetch used to re-render
+  the open panel).
+- **The new read routes ride the hook-grade templ rate-limit bucket**:
+  `POST /voicemail/read` (desired state `read=1|0`, a retry re-asserts
+  instead of toggling past its goal) and `POST /voicemail/read-all`
+  answer an htmx request with the re-rendered panel and a plain fetch
+  with a terse 204, so nothing swaps mid-playback.
 
 - **CI stops doing the same work several times (2026-12-05)**: superseded
   pull-request runs are cancelled (main pushes never are, so every commit
@@ -303,6 +327,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   admin re-validation are deleted. Wire and stored bytes unchanged.
 
 ### Fixed
+
+- **The Voicemail count spoke a key the phone API never sent**: the
+  summary decoder read `old` while the stack has answered `saved` since
+  its API was born, so the tab showed "0 saved" against every real PBX
+  for eleven weeks while every test fake echoed the decoder's spelling.
+  The decoder reads `saved`, and a wire-contract fixture captured from
+  the stack's routes (`internal/pbx/testdata/phone_api_voicemail.json`)
+  pins summary, messages, read, unread and delete.
+- **The German delete toast says what was deleted**: it said "Mailbox
+  gelöscht." ("mailbox deleted") for one removed message; it now names
+  the message ("Mailbox-Nachricht gelöscht.").
+- **The speed label survives a panel morph**: the player re-asserts it
+  from the audio element's actual playback rate (it used to reset to
+  "1×" while the rate stayed where the user set it).
 
 - **A failed boot closes the flight recorder it built**: the
   recorder lives outside the container, so the failed-build defer
