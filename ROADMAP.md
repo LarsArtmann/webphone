@@ -577,6 +577,7 @@ the stack browser E2E passed on the bumped tree. What remains:
 - **Does a WAIT override the ratified manual-push bar until the owner says go, or may a session push under the bar without asking first?** (2026-12-04_21-59_health-followup-resumed-red-main-healed-ci-green-two-reports-archived-status.md)
 - **Should the auto-commit daemon be allowed to reformat files other sessions own, or is refusing formatter-red daemon commits the f26 guard’s job?** (2026-12-04_21-59_health-followup-resumed-red-main-healed-ci-green-two-reports-archived-status.md)
 - **Unknown-number login and the German line label: refuse a typed number no identity presents with an "unknown number" error or keep the extension-door fall-through, and should the line switcher say "Linie" or "Rufnummer"?** (2026-12-03_12-27_number-first-residue-closed-status.md)
+- **Run one owner-approved live call to a mobile over the trunk (costs trunk money) to verify the originate-to-gateway demo variant? (2026-10-01_02-54_prod-call-demo-webtransport-qa-and-island-latency-diagnosis.md)
 
 ## Raw ideas (2026-10-12 harvest — SUPERB brokering train tails)
 
@@ -608,6 +609,7 @@ the 06-55 webphone-backlog residuals, routed here as ROADMAP fuel
   preflight (validates the brokering pair: secret file readable +
   directory self-probe) · island registration-failure hint when
   `sipCredential` is on.
+- **Stack vhost HTTP/3 check** — read the stack vhost in nix-international-telephony and record whether UDP 443/h3 is actually served before proposing any enablement; the encode half is already shipped in this module (2026-10-01_05-27_performance-inventory-train-status.md)
 
 ## Raw ideas (2026-10-01 harvest; shipped bits marked 2026-10-02)
 

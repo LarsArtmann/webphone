@@ -172,7 +172,7 @@ F9 row is not struck; `docs/status/INDEX.md` not regenerated for this report.
     `nix flake check`, smoke, `docs-gates.sh --check`, ci-verdict.
 22. Regenerate `docs/status/INDEX.md` (`python3 scripts/status-index.py`).
 23. Record the recipe erratum for the vendorHash blank state in AGENTS.
-24. Add `TestEveryComposerCanTrim`.
+24. Add `TestEveryComposerCanTrim`. → resolved — routed to TODO_LIST § 2026-12-05 docs-health v11 residue
 25. Write `scripts/repin-vendorhash.sh` with a self-test.
 26. Re-run `scripts/audit-verify.sh` after the pin batch moved (report
     claims cite versions).

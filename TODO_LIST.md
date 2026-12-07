@@ -2157,6 +2157,9 @@ T01–T16 are done (strikes live in the plan file + the 2026-11-12 status report
 10. **Formatter guard for daemon commits (f26)** — extend daemon-audit's drift flag to dprint-canonical markdown (the class a sweep left behind); the refusal needs the nix-config pma edit (2026-12-04_21-59_health-followup-resumed-red-main-healed-ci-green-two-reports-archived-status.md § f row 7)
 11. **MMS attachment DOM ids without the id prefix** — render the transcribe ids from the raw attachment id (drop the prefix that String() adds) in the MMS thread view, and pin the raw id shape in the pairing test (2026-10-07_16-54_live-transcription-all-audio-streams-status.md § f row 34)
 12. **Stack browser E2E re-run** (repo: nix-international-telephony) — owed after the health train, never run; release-runbook step 7b has the technique; rides the next release train (2026-12-04_21-59_health-followup-resumed-red-main-healed-ci-green-two-reports-archived-status.md § f row 6)
+13. **buildflow timing-regression rebaseline on an idle host** — run buildflow timings --regressions on an idle host to check the load attribution (the 2026-10-28 verdict was self-inflicted KVM-VM load, never re-measured) and rebaseline (2026-10-28_01-00_nix-review-train-status.md § b row 2)
+14. **Island spec gaps from the honesty train** — a test for the window offline event, one function for the Registered pill and its notice-off pair in `connection.js` (it sits twice), and a test that dials while every call is held (2026-10-01_05-26_island-honesty report § f rows 27, 30, 32)
+15. **Add `TestEveryComposerCanTrim`** — a boot-level contract test that boots via `Domain` and calls `TrimStream` through every composer shape so a trim regression names its cause (2026-12-02_10-45_leverage-train-mid-flight-status.md § f row 24)
 
 ### 2026-12-06 CI deduplication train harvest (report: docs/status/2026-12-06_04-26_ci-deduplication-train-and-the-statix-regression-it-caused.md)
 
