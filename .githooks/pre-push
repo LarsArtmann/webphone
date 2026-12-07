@@ -17,6 +17,7 @@ cd "$repo" || exit 1
 # must judge, exported for the follow-up that replaces working-tree
 # judgement. HEAD is the fallback when no ref names a sha.
 push_sha=""
+# shellcheck disable=SC2034  # the four names are git's pre-push stdin contract
 while read -r local_ref local_sha remote_ref remote_sha; do
 	case "$local_sha" in
 	*[!0]*) push_sha="${push_sha:-$local_sha}" ;;

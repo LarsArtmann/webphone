@@ -75,7 +75,7 @@ globalThis.Audio = class {
 const changed = [];
 doc.addEventListener("wp:voicemail-changed", () => changed.push(1));
 
-// Credentials ride the SHARED no-query auth.js instance — panels.js
+// Credentials ride the SHARED no-query auth.js instance: panels.js
 // resolves "./auth.js" unqualified, and a ?query import would mint a
 // second instance whose credentials panels never sees.
 const i18n = await import("../island/app/i18n.js");
@@ -87,16 +87,19 @@ const flush = () => new Promise((resolve) => setTimeout(resolve, 20));
 const toasts = () =>
   [...doc.getElementById("toasts").children].map((el) => el.textContent);
 const row = () => doc.getElementById("vm-list").children[0];
-// Asr off: the row is caller, len, when, play, del — buttons at 3 and 4.
+// Asr off: the row is caller, len, when, play, del (buttons at 3 and 4).
 const playButton = () => row().children[3];
 const deleteButton = () => row().children[4];
 
-test("play on an unread row posts the read route once playback starts", async () => {
+test("an unread row posts the read route once playback starts", async () => {
   message.read = false;
   readStatus = 204;
   await panels.refreshVoicemail();
   assert.equal(row().className, "unread", "the fixture row renders unread");
-  assert.ok(playButton().listeners.click, "the row carries a wired play button");
+  assert.ok(
+    playButton().listeners.click,
+    "the row carries a wired play button",
+  );
 
   fetchCalls = [];
   playButton().listeners.click[0]();
@@ -118,7 +121,7 @@ test("play on an unread row posts the read route once playback starts", async ()
   );
 });
 
-test("a 204 answer dispatches the changed event and re-reads the list", async () => {
+test("a 204 answer dispatches the nudge and re-reads the list", async () => {
   message.read = false;
   readStatus = 204;
   await panels.refreshVoicemail();
@@ -168,7 +171,7 @@ test("play on an already-read row posts nothing", async () => {
   assert.equal(changed.length, 0, "no nudge without a write");
 });
 
-test("a refused read answer announces once and leaves the row alone", async () => {
+test("a refused answer announces once and changes nothing", async () => {
   message.read = false;
   readStatus = 502;
   await panels.refreshVoicemail();
@@ -232,7 +235,7 @@ test("a successful delete dispatches the same changed event", async () => {
   );
 });
 
-test("the refusal toast speaks German when the language is German", async () => {
+test("the refusal toast speaks German when the ui is German", async () => {
   i18n.setLang("de");
   try {
     message.read = false;
