@@ -190,7 +190,7 @@ Near-misses of THIS session, honestly:
 2. `[O]` Leg 1: `nix run .#deploy` — guards green, deploy-freshness FRESH, legs printed (expect NEW docs-churn paths vs `a2slrp3c`).
 3. `[O]` Leg 2: `nixos-rebuild test` + the two journal probes — NO `unknown configuration keys` WARN.
 4. `[O]` Leg 3: restart `telephony-secrets-perms webphone telephony-agent`.
-5. `[O]` Leg 4: `./tests/installer/verify-live.sh` — the PASS battery.
+5. ~~`[O]` Leg 4: `./tests/installer/verify-live.sh` — the PASS battery.~~ done 2026-11-22 — CHANGELOG [2.15.0] verify-live readback 97 pass / 0 fail / 10 warn / 12 skip on the live host carrying the fax-truth build
 6. `[O]` Journal quiet-check over a LONG window (hours, not `-n 40`) — the pin-gap alarm's silence is the acceptance test.
 7. `[O]` Leg: `nixos-rebuild switch` — make it permanent.
 8. `[A]` Authenticated `GET /fax`: `wp-fax-off` ≥ 1, `wp-compose-fax` = 0 (execution mode per §g-Q2).
