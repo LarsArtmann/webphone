@@ -9,6 +9,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **A git hook guards every manual push**: `.githooks/pre-push` runs the
+  six-gate battery (`scripts/pre-push-gates.sh`) before anything leaves the
+  machine and refuses the push while a gate is red; `git push --no-verify`
+  bypasses it once. The battery judges the pushed commit in a detached
+  worktree whenever the shared working tree is dirty, re-runs inside `nix
+  develop` when the Go toolchain is missing, warns when `core.hooksPath`
+  is unset, and `scripts/pre-push-guard-selftest.sh` proves all of it.
+- **Fix commits are one printable number**: `scripts/bug-census.sh
+  --since=<date>` counts fix-type commits per ISO week and splits them into
+  tooling and other, the bug-rate figure the halving plan is graded on.
 - **The CRM context strip shows won deals too**: the conversation strip and
   the live-call panel (which share the markup) render the contact's
   closed-won deals under a "Won deal" label after the open ones, with a
