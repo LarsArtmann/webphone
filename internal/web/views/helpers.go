@@ -21,9 +21,9 @@ const AccentColor = "#17a467"
 // directly with a plain int conversion).
 func fmtInt(n int) string { return strconv.Itoa(n) }
 
-// vmDuration speaks the metadata line in the player's language: short messages stay "45s", minute-long ones read "1:35" via vmClock.
+// vmDuration speaks the metadata line in the player's language: short messages stay "45s", minute-long ones read "1:35" via vmClock, whose negative clamp also gives "0:00" here.
 func vmDuration(seconds int) string {
-	if seconds < 60 {
+	if seconds >= 0 && seconds < 60 {
 		return fmtInt(seconds) + "s"
 	}
 	return vmClock(seconds)
