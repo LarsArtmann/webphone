@@ -1212,7 +1212,16 @@ def journey_voicemail(driver, base: str, c: Check, fake: FakePhoneAPI) -> None:
         }).join(',') + '] panels=' + document.querySelectorAll('[id="voicemail-panel"]').length
             + ' dupIds=[' + dups.join(',') + '] vt='
             + typeof document.startViewTransition + ' gvt='
-            + (window.htmx && window.htmx.config && window.htmx.config.globalViewTransitions);
+            + (window.htmx && window.htmx.config && window.htmx.config.globalViewTransitions)
+            + ' defaultSwap='
+            + (window.htmx && window.htmx.config && window.htmx.config.defaultSwapStyle)
+            + ' hxExtChain=[' + (function () {
+                var out = [];
+                for (var n = document.getElementById('tab-content'); n; n = n.parentElement) {
+                    if (n.getAttribute && n.getAttribute('hx-ext')) out.push(place(n) + '=' + n.getAttribute('hx-ext'));
+                }
+                return out.join(' ');
+            }()) + ']';
         var origWarn = console.warn;
         console.warn = function () {
             probe.events.push(now() + ':console.warn ' + Array.prototype.map.call(
@@ -1346,44 +1355,11 @@ def journey_voicemail(driver, base: str, c: Check, fake: FakePhoneAPI) -> None:
 
     try:
         driver.execute_script(PLAY_PROBE_INSTALL, "e2e-live-uuid")
-        # TEMP EXPERIMENT (single swap): drop the shell's local re-fetch (its
-        # call passes a SELECTOR string), keep the SSE nudge (element arg).
+        # TEMP EXPERIMENT (fix candidate): enable the registered morph
+        # extension for the panel's subtree, the way an hx-ext listing would.
         driver.execute_script(
-            "window.__vmTriggerOrig = window.htmx.trigger;"
-            " window.htmx.trigger = function (elt, name) {"
-            "  if (typeof elt === 'string' && name === 'sse:voicemail') return;"
-            "  return window.__vmTriggerOrig.apply(this, arguments);"
-            " };"
+            "document.getElementById('tab-content').setAttribute('hx-ext', 'morph');"
         )
-        # TEMP EXPERIMENT (no nav swap): the nav re-fetch goes through
-        # htmx.ajax("GET", "/partials/nav...").
-        driver.execute_script(
-            "window.__vmAjaxOrig = window.htmx.ajax;"
-            " window.htmx.ajax = function (verb, path) {"
-            "  if (typeof path === 'string' && path.indexOf('/partials/nav') === 0) {"
-            "   return Promise.resolve();"
-            "  }"
-            "  return window.__vmAjaxOrig.apply(this, arguments);"
-            " };"
-        )
-        # TEMP EXPERIMENT (dry morph): the same partial morphed while nothing
-        # is playing and nothing changed, to see whether a no-op morph keeps
-        # the section.
-        driver.execute_script(
-            "var p = window.__vmPlayProbe; p.dryPending = 1;"
-            " p.mark('dryMorph:issue');"
-            " window.__vmAjaxOrig('GET', '/partials/voicemail',"
-            "  {target: '#tab-content', swap: 'morph:innerHTML'});"
-        )
-        wait(
-            driver,
-            lambda d: d.execute_script(
-                "return !window.__vmPlayProbe.dryPending;"
-            ),
-            timeout=15,
-        )
-        time.sleep(1)
-        driver.execute_script("window.__vmPlayProbe.mark('dryMorph:settled');")
         click_retry("[data-vm-play='e2e-live-uuid']")
         wait(
             driver,
