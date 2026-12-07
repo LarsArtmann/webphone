@@ -1171,19 +1171,107 @@ def journey_voicemail(driver, base: str, c: Check, fake: FakePhoneAPI) -> None:
             f"{str(err)[:120]} pbx={pbx_states()} dom={row_read('e2e-live-uuid')}",
         )
 
+    # Playback is a MOMENT, not a state: the clip is short and a media
+    # element that reaches its end is paused again, so a poll can miss the
+    # whole run. The probe latches what the DOM's own element did: played
+    # (not paused, time advanced), ended (reached its end in place) or
+    # reset (replaced or reloaded mid-play). A panel morph lands at
+    # playback start, which makes "ended in place" the regression pin.
+    PLAY_PROBE_INSTALL = """
+        var uuid = arguments[0];
+        var id = 'vm-audio-' + uuid;
+        var probe = window.__vmPlayProbe = {
+            events: [], samples: [], played: 0, ended: 0, reset: 0,
+        };
+        probe.t0 = performance.now();
+        var now = function () {
+            return Math.round(performance.now() - probe.t0);
+        };
+        var mark = function (type, el) {
+            probe.events.push(
+                now() + ':' + type + (el && !el.isConnected ? '(detached)' : '')
+            );
+        };
+        var latch = function (el) {
+            if (probe.played || document.getElementById(id) !== el) return;
+            if (el.isConnected && !el.paused && el.currentTime > 0) {
+                probe.played = now();
+            }
+        };
+        var interrupt = function () {
+            if (probe.played && !probe.ended && !probe.reset) probe.reset = now();
+        };
+        var wire = function (el) {
+            probe.orig = el;
+            ['play', 'playing', 'pause', 'ended', 'emptied', 'abort', 'error']
+                .forEach(function (type) {
+                    el.addEventListener(type, function () {
+                        mark(type, el);
+                        latch(el);
+                        if (type === 'ended' && document.getElementById(id) === el) {
+                            probe.ended = now();
+                        }
+                        if (type === 'emptied' || type === 'abort') interrupt();
+                    });
+                });
+            el.addEventListener('timeupdate', function () { latch(el); });
+        };
+        wire(document.getElementById(id));
+        document.addEventListener('htmx:beforeSwap', function (e) {
+            var target = e.detail && e.detail.target;
+            mark('beforeSwap:' + (target ? target.id : '?'));
+        });
+        document.addEventListener('htmx:afterSwap', function (e) {
+            var target = e.detail && e.detail.target;
+            mark('afterSwap:' + (target ? target.id : '?'));
+        });
+        probe.timer = setInterval(function () {
+            var a = document.getElementById(id);
+            if (a && a !== probe.orig) {
+                mark('replaced', a);
+                if (probe.played) interrupt();
+                else wire(a);  # swapped before any play: follow the DOM's element
+            }
+            var t = a ? Math.round(a.currentTime * 100) / 100 : null;
+            var last = probe.samples[probe.samples.length - 1];
+            var moved = !last || last[1] !== !!a || last[2] !== (a ? a.paused : null)
+                || (t > 0) !== (last[3] > 0);
+            if (moved) probe.samples.push([now(), !!a, a ? a.paused : null, t]);
+            if (a) latch(a);
+        }, 100);
+        setTimeout(function () { clearInterval(probe.timer); }, 12000);
+    """
+    PLAY_PROBE_FLAGS = """
+        var p = window.__vmPlayProbe;
+        return p ? {played: p.played, ended: p.ended, reset: p.reset} : {};
+    """
+    PLAY_PROBE_TIMELINE = """
+        var p = window.__vmPlayProbe;
+        if (!p) return 'no probe';
+        clearInterval(p.timer);
+        var samples = p.samples.map(function (x) {
+            return x[0] + 'ms ' + (x[1] ? (x[2] ? 'paused' : 'running') : 'gone') + ' t=' + x[3];
+        }).join(' > ');
+        var flags = 'played=' + p.played + ' ended=' + p.ended + ' reset=' + p.reset;
+        return flags + ' samples[' + samples + '] events[' + p.events.join(' ') + ']';
+    """
+
     try:
+        driver.execute_script(PLAY_PROBE_INSTALL, "e2e-live-uuid")
         click_retry("[data-vm-play='e2e-live-uuid']")
         wait(
             driver,
             lambda d: d.execute_script(
-                "var a = document.getElementById('vm-audio-e2e-live-uuid');"
-                " return !!a && !a.paused && a.currentTime > 0;"
+                "var p = window.__vmPlayProbe;"
+                " return !!(p && (p.ended || p.reset));"
             ),
             timeout=15,
         )
-        c.ok("J-vm live recording plays", True)
+        flags = driver.execute_script(PLAY_PROBE_FLAGS)
+        played = bool(flags.get("played")) and not flags.get("reset")
+        c.ok("J-vm live recording plays", played, f"flags={flags}")
     except Exception as err:  # noqa: BLE001 - journey assertion failure, not control flow
-        c.ok("J-vm live recording plays", False, str(err)[:120])
+        c.ok("J-vm live recording plays", False, f"{str(err)[:120]} {probe_timeline()}")
 
     try:
         # First play of an unread row is the read receipt: the shell posts
