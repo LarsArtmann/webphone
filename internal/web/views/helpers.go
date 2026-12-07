@@ -21,6 +21,14 @@ const AccentColor = "#17a467"
 // directly with a plain int conversion).
 func fmtInt(n int) string { return strconv.Itoa(n) }
 
+// vmDuration speaks the metadata line in the player's language: short messages stay "45s", minute-long ones read "1:35" via vmClock.
+func vmDuration(seconds int) string {
+	if seconds < 60 {
+		return fmtInt(seconds) + "s"
+	}
+	return vmClock(seconds)
+}
+
 // dispositionFilterOptions builds the History verdict filter's rows: the
 // empty "any" row plus the five verdicts an operator can confirm.
 // DispositionUnknown is deliberately absent — it is a machine observation,
