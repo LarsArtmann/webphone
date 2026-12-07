@@ -347,9 +347,9 @@ func VoicemailRow(msg VoicemailMessage, contacts CRMContacts, lang Lang, asr boo
 			}
 		}
 		var templ_7745c5c3_Var18 string
-		templ_7745c5c3_Var18, templ_7745c5c3_Err = templ.JoinStringErrs(" · " + fmtInt(msg.Seconds) + "s")
+		templ_7745c5c3_Var18, templ_7745c5c3_Err = templ.JoinStringErrs(" · " + vmDuration(msg.Seconds))
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/views/voicemail.templ`, Line: 114, Col: 40}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/views/voicemail.templ`, Line: 114, Col: 38}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var18))
 		if templ_7745c5c3_Err != nil {
@@ -906,6 +906,14 @@ func vmClock(seconds int) string {
 		seconds = 0
 	}
 	return fmt.Sprintf("%d:%02d", seconds/60, seconds%60)
+}
+
+// vmDuration speaks the metadata line in the player's language: short messages stay "45s", minute-long ones read "1:35" via vmClock.
+func vmDuration(seconds int) string {
+	if seconds < 60 {
+		return fmtInt(seconds) + "s"
+	}
+	return vmClock(seconds)
 }
 
 var _ = templruntime.GeneratedTemplate

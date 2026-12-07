@@ -54,10 +54,9 @@ done
 
 # The battery reads a working tree, and several sessions share this one: a
 # push of commit X would be judged against X plus everyone's uncommitted
-# edits. A half-written file of another session then reds a good push, and
-# an edit that only sits uncommitted greens a bad one. So when the pre-push
-# hook names the pushed sha and the tree is dirty, judge exactly that sha in
-# a detached worktree of it.
+# edits, so a half-written file of another session reds a good push and an
+# edit that only sits uncommitted greens a bad one. When the pre-push hook
+# names the pushed sha and the tree is dirty, judge exactly that sha instead.
 if [ -n "${WEBPHONE_PUSH_SHA:-}" ] && [ -n "$(git status --porcelain)" ]; then
 	scratch="$(mktemp -d -t wp-pre-push-tree.XXXXXX)" || exit 1
 	tree="$scratch/tree"
