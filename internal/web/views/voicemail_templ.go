@@ -908,12 +908,4 @@ func vmClock(seconds int) string {
 	return fmt.Sprintf("%d:%02d", seconds/60, seconds%60)
 }
 
-// vmDuration speaks the metadata line in the player's language: short messages stay "45s", minute-long ones read "1:35" via vmClock.
-func vmDuration(seconds int) string {
-	if seconds < 60 {
-		return fmtInt(seconds) + "s"
-	}
-	return vmClock(seconds)
-}
-
 var _ = templruntime.GeneratedTemplate
