@@ -303,7 +303,7 @@ func TestEveryCRMContextFieldIsRead(t *testing.T) {
 // of the projection: the SAME crmContextShown cap applies to the won list,
 // the overflow is counted into MoreWonDeals (the template's "+N won" tail),
 // and a context whose only fact is a won deal must still project to a strip
-// — the nil gate is "nothing to say", and a won deal is something to say.
+// (the nil gate is "nothing to say", and a won deal is something to say).
 func TestCRMContextViewCapsWonDealsAndKeepsAWonOnlyStripAlive(t *testing.T) {
 	t.Parallel()
 
