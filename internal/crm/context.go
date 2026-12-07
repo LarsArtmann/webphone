@@ -20,8 +20,8 @@ import (
 var ErrNoContext = errors.New("crm has no context for this contact")
 
 // Context is the CRM's published context for one contact, as far as the phone
-// can see it: the company they belong to, the deals in flight, the follow-up
-// that is due, and when the CRM last saw activity.
+// can see it: the company they belong to, the deals in flight and the ones
+// already won, the follow-up that is due, and when the CRM last saw activity.
 //
 // It is a SNAPSHOT of a published product, never a replica: the phone keeps it
 // only in the render-time cache below, never in SQLite, never in an event.
@@ -35,16 +35,18 @@ var ErrNoContext = errors.New("crm has no context for this contact")
 // means a payload can never redirect a strip onto another contact: the value
 // is not addressable from the wire at all.
 type Context struct {
-	Company   string
-	Deals     []Deal
-	DealCount int
-	OpenTasks int
-	NextTask  *Task
+	Company      string
+	Deals        []Deal
+	DealCount    int
+	WonDeals     []Deal
+	WonDealCount int
+	OpenTasks    int
+	NextTask     *Task
 	// LastActivity is zero when the CRM published no activity timestamp.
 	LastActivity time.Time
 }
 
-// Deal is one open deal, reduced to what a single line of UI can say.
+// Deal is one open or won deal, reduced to what a single line of UI can say.
 type Deal struct {
 	Title      string
 	Stage      string
@@ -59,20 +61,27 @@ type Task struct {
 	Overdue bool
 }
 
+// dealWire is one deal row on the producer's wire. Both deal lists share
+// this ONE shape (open_deals and won_deals), so the producer cannot drift
+// the two lists apart.
+type dealWire struct {
+	Title      string `json:"title"`
+	Stage      string `json:"stage"`
+	ValueCents int64  `json:"value_cents"`
+	Currency   string `json:"currency,omitempty"`
+}
+
 // contextWire is the producer's wire shape, narrowed to the facts the strip
 // renders. Unknown fields are tolerated and EXPECTED (a newer CRM must not
 // break an older phone) — the producer's id/name/tags/email arrive here and are
 // dropped on purpose, because identity belongs to the lookup product.
 type contextWire struct {
-	Company   string `json:"company"`
-	OpenDeals []struct {
-		Title      string `json:"title"`
-		Stage      string `json:"stage"`
-		ValueCents int64  `json:"value_cents"`
-		Currency   string `json:"currency"`
-	} `json:"open_deals"`
-	OpenDealCount int `json:"open_deal_count"`
-	OpenTasks     int `json:"open_tasks"`
+	Company       string     `json:"company"`
+	OpenDeals     []dealWire `json:"open_deals"`
+	OpenDealCount int        `json:"open_deal_count"`
+	WonDeals      []dealWire `json:"won_deals"`
+	WonDealCount  int        `json:"won_deal_count"`
+	OpenTasks     int        `json:"open_tasks"`
 	NextTask      *struct {
 		Title   string `json:"title"`
 		DueAt   string `json:"due_at"`
@@ -131,13 +140,23 @@ func (c *Client) ContactContext(ctx context.Context, ref ContactRef) (Context, e
 // never the whole strip, because the phone must render whatever arrived.
 func (w contextWire) toContext() Context {
 	out := Context{
-		Company:   w.Company,
-		DealCount: max(w.OpenDealCount, len(w.OpenDeals)),
-		OpenTasks: max(w.OpenTasks, 0),
+		Company:      w.Company,
+		DealCount:    max(w.OpenDealCount, len(w.OpenDeals)),
+		WonDealCount: max(w.WonDealCount, len(w.WonDeals)),
+		OpenTasks:    max(w.OpenTasks, 0),
 	}
 
 	for _, deal := range w.OpenDeals {
 		out.Deals = append(out.Deals, Deal{
+			Title:      deal.Title,
+			Stage:      deal.Stage,
+			ValueCents: deal.ValueCents,
+			Currency:   deal.Currency,
+		})
+	}
+
+	for _, deal := range w.WonDeals {
+		out.WonDeals = append(out.WonDeals, Deal{
 			Title:      deal.Title,
 			Stage:      deal.Stage,
 			ValueCents: deal.ValueCents,

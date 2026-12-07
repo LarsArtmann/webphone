@@ -62,7 +62,7 @@ func TestKithContextSnapshotParsesToTheMappedContext(t *testing.T) {
 // producerContextKeys is the producer's DECLARED key universe, mirrored from
 // contextResponse (crm@85c7f2e). omitempty keys may be absent from any given
 // capture (this one carries no tags), but the fixture may not invent keys
-// outside it.
+// outside it. The won_deals keys arrived in crm commit 7bf530d, 2026-12-07.
 var producerContextKeys = map[string]string{
 	"id":                       "string",
 	"name":                     "string",
@@ -71,6 +71,8 @@ var producerContextKeys = map[string]string{
 	"tags":                     "array",
 	"open_deals":               "array",
 	"open_deal_count":          "number",
+	"won_deals":                "array",
+	"won_deal_count":           "number",
 	"open_tasks":               "number",
 	"next_task":                "object",
 	"last_activity_at":         "string",
@@ -78,6 +80,10 @@ var producerContextKeys = map[string]string{
 	"open_deals[].stage":       "string",
 	"open_deals[].value_cents": "number",
 	"open_deals[].currency":    "string",
+	"won_deals[].title":        "string",
+	"won_deals[].stage":        "string",
+	"won_deals[].value_cents":  "number",
+	"won_deals[].currency":     "string",
 	"next_task.title":          "string",
 	"next_task.due_at":         "string",
 	"next_task.overdue":        "bool",

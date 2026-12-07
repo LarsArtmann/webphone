@@ -1654,6 +1654,15 @@
     // A freshly summarized call became a draft in Messages (island
     // summarize affordance); the nav badges are shell territory too.
     document.addEventListener("wp:drafts-changed", refreshNav);
+    document.addEventListener("wp:voicemail-changed", refreshNav);
+    document.addEventListener("htmx:afterRequest", function (event) {
+      var detail = eventDetail(event);
+      if (!detail || !detail.successful) return;
+      var path = detail.pathInfo && detail.pathInfo.requestPath;
+      if (typeof path === "string" && path.indexOf("/voicemail/") === 0) {
+        refreshNav();
+      }
+    });
 
     // 3c. Error surfacing for htmx requests: htmx swaps NOTHING on error
     //     responses (responseHandling defaults: 4xx/5xx → error, no swap),
@@ -2087,6 +2096,10 @@
 
     var VM_BARS = 48;
     var VM_SPEED_LADDER = [1, 1.5, 2, 0.5];
+    /** @param {number} rate @returns {string} */
+    var vmSpeedLabel = function (rate) {
+      return rate + "×";
+    };
 
     // vmPeaks reduces decoded PCM (−1..1) to one normalized max-abs peak
     // per bar. Pure and unit-tested: empty input renders silence, and a
@@ -2189,24 +2202,49 @@
       }
     };
 
-    // vmClearUnread (C9): the row's unread styling drops on first play,
-    // and the nav badge count follows (the server re-renders the real
-    // counts on the next nudge — this is the same optimistic shape the
-    // mark-read path uses, grounded in the user's own play action).
-    /** @param {Element | null} row */
-    var vmClearUnread = function (row) {
+    var vmMarkRequested = new WeakSet();
+    var vmMarkFailedToasted = false;
+    var VM_MARK_READ_FAILED_TEXT =
+      "voicemail not marked as read: the update failed, press play again or use Mark read";
+    // vmMarkRead (C9): playing a message is the user reading it, so the
+    // row's unread styling drops on the server's CONFIRMED write (the
+    // optimistic drop was undone by the next panel morph). One request
+    // per play intent; a failure changes nothing, a fresh play retries.
+    /**
+     * @param {string} uuid
+     * @param {HTMLAudioElement} audio
+     */
+    var vmMarkRead = function (uuid, audio) {
+      var row = vmRowOf(audio);
       if (!row || !row.classList || !row.classList.contains("wp-unread")) {
         return;
       }
-      row.classList.remove("wp-unread");
-      var badge = document.getElementById("wp-nav-vm-badge");
-      if (!badge) return;
-      var count = parseInt(badge.textContent, 10);
-      if (isNaN(count) || count <= 1) {
-        badge.hidden = true;
-      } else {
-        badge.textContent = String(count - 1);
-      }
+      if (vmMarkRequested.has(audio)) return;
+      vmMarkRequested.add(audio);
+      fetch("/voicemail/read?uuid=" + encodeURIComponent(uuid) + "&read=1", {
+        method: "POST",
+        credentials: "same-origin",
+        headers: { "X-CSRF-Token": csrfToken() },
+      })
+        .then(function (res) {
+          if (!res.ok) throw new Error("HTTP " + res.status);
+          var fresh = vmRowOf(audio);
+          if (fresh && fresh.classList) {
+            fresh.classList.remove("wp-unread");
+          }
+          if (typeof CustomEvent === "function") {
+            document.dispatchEvent(new CustomEvent("wp:voicemail-changed"));
+          }
+          if (typeof window.htmx !== "undefined") {
+            window.htmx.trigger("#voicemail-panel", "voicemail");
+          }
+        })
+        .catch(function () {
+          if (!vmMarkFailedToasted) {
+            vmMarkFailedToasted = true;
+            shellToast(VM_MARK_READ_FAILED_TEXT, "warn");
+          }
+        });
     };
 
     /**
@@ -2228,7 +2266,6 @@
         );
         if (label) btn.setAttribute("aria-label", label);
       }
-      if (playing) vmClearUnread(row);
     };
 
     /** @param {string} uuid @param {HTMLAudioElement} audio */
@@ -2239,6 +2276,13 @@
       var time = document.getElementById("vm-time-" + uuid);
       if (time) {
         time.textContent = vmClock(current) + " / " + vmClock(duration);
+      }
+      var speed = document.getElementById("vm-speed-" + uuid);
+      if (speed) {
+        var label = vmSpeedLabel(Number(audio.playbackRate) || 1);
+        if (speed.textContent !== label) {
+          speed.textContent = label;
+        }
       }
       var canvas = canvasElement("vm-wave-" + uuid);
       if (canvas) {
@@ -2257,6 +2301,7 @@
       });
       audio.addEventListener("playing", function () {
         vmErrorNotified.delete(audio); // re-arm honest reporting after a success
+        vmMarkRead(uuid, audio);
       });
       audio.addEventListener("error", function () {
         vmPlaybackFailed(audio);
@@ -2391,6 +2436,7 @@
       // Bound once: the promise callbacks below run in a later frame, where
       // the checker can no longer narrow the nullable lookup.
       var player = /** @type {HTMLAudioElement} */ (audio);
+      vmMarkRequested.delete(audio);
       var started = audio.play();
       if (started && hasMethod(started, "catch")) {
         started.catch(function (reason) {
@@ -2418,7 +2464,7 @@
       var next =
         idx >= 0 ? VM_SPEED_LADDER[(idx + 1) % VM_SPEED_LADDER.length] : 1;
       audio.playbackRate = next;
-      btn.textContent = next + "×";
+      btn.textContent = vmSpeedLabel(next);
     };
 
     document.addEventListener("click", function (event) {
