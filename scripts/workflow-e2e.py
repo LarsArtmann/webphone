@@ -685,10 +685,11 @@ def wav_silence(seconds: float = 0.6, rate: int = 8000) -> bytes:
 
 class FakePhoneAPI:
     """The loopback stand-in for the telephony stack's phone API: the
-    voicemail summary/messages rows, DELETE, the message recordings
-    (one live WAV, one dead 404 — the honest-toast-once contract), and
-    an empty CDR history. The webphone server directory-verifies logins
-    against GET summary, so this must be up before boot."""
+    voicemail summary/messages rows, the read/unread writes, DELETE, the
+    message recordings (one live WAV, one dead 404 — the honest-toast-once
+    contract), and an empty CDR history. The webphone server
+    directory-verifies logins against GET summary, so this must be up
+    before boot."""
 
     def __init__(self) -> None:
         import threading
@@ -741,9 +742,7 @@ class FakePhoneAPI:
             def do_GET(self):
                 path = self._stripped_path()
                 if path.endswith("/summary"):
-                    fresh = sum(1 for m in outer.messages if not m["read"])
-                    saved = sum(1 for m in outer.messages if m["read"])
-                    self._json(200, {"new": fresh, "saved": saved})
+                    self._json(200, outer.summary())
                     return
                 if "/messages" in path:
                     self._json(200, {"messages": outer.messages})
@@ -771,6 +770,22 @@ class FakePhoneAPI:
                 outer.messages = [m for m in outer.messages if m["uuid"] != uuid]
                 self._json(204 if len(outer.messages) < before else 404, {})
 
+            def do_POST(self):
+                # The stack's read/unread wire: a desired state per request,
+                # and a uuid outside the mailbox is a 404, never a silent ok.
+                path = self._stripped_path()
+                match = re.fullmatch(r"/voicemail/\d+/messages/([^/]+)/(read|unread)", path)
+                if not match:
+                    self._json(404, {"error": "not found"})
+                    return
+                uuid, state = match.groups()
+                held = [m for m in outer.messages if m["uuid"] == uuid]
+                if not held:
+                    self._json(404, {"error": "no such message"})
+                    return
+                held[0]["read"] = state == "read"
+                self._json(200, outer.summary() | {"uuid": uuid, "read": held[0]["read"]})
+
         self._server = HTTPServer(("127.0.0.1", 0), Handler)
         self.port = self._server.server_address[1]
         self.base = f"http://127.0.0.1:{self.port}"
@@ -781,6 +796,19 @@ class FakePhoneAPI:
             suffix = ".wav" if message["uuid"] == "e2e-live-uuid" else "/missing.wav"
             message["audio_url"] = f"/phone-api/vm/{message['uuid']}{suffix}"
         self._thread = threading.Thread(target=self._server.serve_forever, daemon=True)
+
+    def summary(self) -> dict:
+        # Derived from the rows on every call, so the read writes and the
+        # deletes below cannot leave the count line disagreeing with them.
+        return {
+            "new": sum(1 for m in self.messages if not m["read"]),
+            "saved": sum(1 for m in self.messages if m["read"]),
+        }
+
+    def read_state(self, uuid: str) -> bool | None:
+        """The PBX's truth for one message, or None once it is deleted."""
+        held = [m for m in self.messages if m["uuid"] == uuid]
+        return held[0]["read"] if held else None
 
     def start(self) -> FakePhoneAPI:
         self._thread.start()
