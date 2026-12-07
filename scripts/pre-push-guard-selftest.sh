@@ -155,8 +155,8 @@ judge() {
 	local push_sha="${1:-}"
 	: >"$golog"
 	(
-		cd "$scr" &&
-			TMPDIR="$work/tmp" GO_LOG="$golog" PATH="$work/bin:$PATH" WEBPHONE_PUSH_SHA="$push_sha" &&
+		cd "$scr" || exit 1
+		TMPDIR="$work/tmp" GO_LOG="$golog" PATH="$work/bin:$PATH" WEBPHONE_PUSH_SHA="$push_sha" \
 			bash scripts/pre-push-gates.sh --only=registry
 	) >"$work/judge.out" 2>&1 || fail "the battery failed: $(cat "$work/judge.out")"
 }
