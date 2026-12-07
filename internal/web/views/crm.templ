@@ -102,8 +102,8 @@ templ crmMutedItem(text string) {
 }
 
 // crmContextStrip renders the CRM's published context for the one contact
-// the surface is about: the company, the open deals, the outstanding task
-// count, and when the CRM last saw activity with them.
+// the surface is about: the company, the open and won deals, the outstanding
+// task count, and when the CRM last saw activity with them.
 //
 // It sits BESIDE the panel head, never inside it: ThreadHead is a hot
 // outerHTML swap target (flag toggles re-render exactly it), so a strip
@@ -124,9 +124,9 @@ templ crmContextStrip(crm *CRMContext, lang Lang) {
 }
 
 // crmContextItems is the ONE home of the context row's content: the
-// company, the open deals, the outstanding task count and the last touch.
-// Two surfaces render these lines — the conversation head's strip and the
-// live-call panel beside the island — and a second hand-kept copy would
+// company, the open and won deals, the outstanding task count and the last
+// touch. Two surfaces render these lines — the conversation head's strip and
+// the live-call panel beside the island — and a second hand-kept copy would
 // drift the day one of them learns a new fact.
 templ crmContextItems(crm *CRMContext, lang Lang) {
 	if crm != nil {
@@ -141,6 +141,12 @@ templ crmContextItems(crm *CRMContext, lang Lang) {
 		}
 		if crm.MoreDeals > 0 {
 			@crmMutedItem("+" + fmtInt(crm.MoreDeals))
+		}
+		for _, deal := range crm.WonDeals {
+			@crmContextItem(T(lang, "crm.wonDeal"), deal.Title, dealValue(deal))
+		}
+		if crm.MoreWonDeals > 0 {
+			@crmMutedItem("+" + fmtInt(crm.MoreWonDeals) + " " + T(lang, "crm.won"))
 		}
 		if crm.OpenTasks > 0 {
 			@crmContextItem(T(lang, "crm.tasks"), fmtInt(crm.OpenTasks), crmNextTaskTail(*crm, lang))
