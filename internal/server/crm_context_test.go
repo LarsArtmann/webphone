@@ -298,3 +298,32 @@ func TestEveryCRMContextFieldIsRead(t *testing.T) {
 		t.Fatalf("crm.Context fields no surface reads (render or delete them): %v", unread)
 	}
 }
+
+// TestCRMContextViewCapsWonDealsAndKeepsAWonOnlyStripAlive pins the won half
+// of the projection: the SAME crmContextShown cap applies to the won list,
+// the overflow is counted into MoreWonDeals (the template's "+N won" tail),
+// and a context whose only fact is a won deal must still project to a strip
+// — the nil gate is "nothing to say", and a won deal is something to say.
+func TestCRMContextViewCapsWonDealsAndKeepsAWonOnlyStripAlive(t *testing.T) {
+	t.Parallel()
+
+	capped := crm.Context{
+		WonDeals: []crm.Deal{
+			{Title: "Migration 2026", Stage: "won", ValueCents: 4500000, Currency: "EUR"},
+			{Title: "Hardware refresh", Stage: "won", ValueCents: 890000, Currency: "EUR"},
+			{Title: "Training block", Stage: "won", ValueCents: 120000, Currency: "EUR"},
+		},
+		WonDealCount: 5,
+	}
+
+	view := crmContextView(capped)
+	if view == nil {
+		t.Fatalf("a won-only context must render a strip")
+	}
+	if len(view.WonDeals) != crmContextShown {
+		t.Fatalf("won deals shipped = %d, want the crmContextShown cap (%d)", len(view.WonDeals), crmContextShown)
+	}
+	if view.MoreWonDeals != 3 {
+		t.Fatalf("MoreWonDeals = %d, want the unshipped tail (5 - 2 = 3)", view.MoreWonDeals)
+	}
+}
