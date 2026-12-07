@@ -107,7 +107,7 @@ Phases 1–3 of the 20-task plan (ring queue, call dock, live captions — the 1
 6. M12/F070–F072: i18n en+de, seam-off absence spec, smoke coverage check.
 7. M13/F073: extend `sessionIdentityResponse` with `agent` (mode/mode_source/default_mode/modes, best-effort Reviews fetch under the panel timeout, absent when seam off or fetch fails) — rides the `auth:` convention + `TestServer` suite.
 8. M13/F074–F079: shell.js pill beside the call badge (hidden when absent), click cycles via `POST /messages/drafts/mode`, runtime-override reset affordance, polite English announce, pill states spec, Messages panel stays the settings home.
-9. M13/F080: CHANGELOG line.
+9. ~~M13/F080: CHANGELOG line.~~ done 2026-11-08 — CHANGELOG [2.10.0] line "Next to the header badges, an agent-mode pill" covers M13/F080
 10. M14/F081–F083: `push.EventDraftReady` + `Draft` fact; `Sender.SendDraft` on ntfy (priority 3, memo tag) + FCM (NORMAL, data event/count); `Fanout.SendDraft`; zero new config knobs.
 11. M14: `readmodels.PushDevices.ListAll` (all owners' devices; the review queue is deployment-wide).
 12. M14: drafts watcher goroutine in `App.Start` (60s ticker when TextAgent+Push live; diff pending draft ids; fan out on NEW ids; prune dead devices; stop in `App.Shutdown`; unreachable agent WARNs, never crashes — the chat-loop boot doctrine).
