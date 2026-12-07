@@ -1184,13 +1184,18 @@ def journey_voicemail(driver, base: str, c: Check, fake: FakePhoneAPI) -> None:
             events: [], samples: [], played: 0, ended: 0, reset: 0,
         };
         probe.t0 = performance.now();
+        probe.moveBefore = typeof Element.prototype.moveBefore;
         var now = function () {
             return Math.round(performance.now() - probe.t0);
         };
+        var place = function (node) {
+            if (!node) return 'none';
+            return node.nodeName + (node.id ? '#' + node.id : '');
+        };
         var mark = function (type, el) {
-            probe.events.push(
-                now() + ':' + type + (el && !el.isConnected ? '(detached)' : '')
-            );
+            var where = '';
+            if (el && !el.isConnected) where = '(detached in ' + place(el.parentNode) + ')';
+            probe.events.push(now() + ':' + type + where);
         };
         var latch = function (el) {
             if (probe.played || document.getElementById(id) !== el) return;
@@ -1225,6 +1230,33 @@ def journey_voicemail(driver, base: str, c: Check, fake: FakePhoneAPI) -> None:
             var target = e.detail && e.detail.target;
             mark('afterSwap:' + (target ? target.id : '?'));
         });
+        // Element moves per swap: a morph runs sync, so the observer batch
+        // lands between its beforeSwap and afterSwap marks.
+        var describe = function (list) {
+            var out = [];
+            for (var j = 0; j < list.length; j++) {
+                if (list[j].nodeType === 1) out.push(place(list[j]));
+            }
+            return out.join(',');
+        };
+        probe.mo = new MutationObserver(function (records) {
+            var parts = [];
+            for (var i = 0; i < records.length; i++) {
+                var gone = describe(records[i].removedNodes);
+                var came = describe(records[i].addedNodes);
+                if (gone || came) parts.push('-' + gone + ' +' + came);
+            }
+            if (parts.length) {
+                probe.events.push(
+                    now() + ':mut{' + parts.join(' | ') + '} orig-in='
+                    + place(probe.orig && probe.orig.parentNode)
+                );
+            }
+        });
+        probe.mo.observe(document.getElementById('tab-content'), {
+            childList: true,
+            subtree: true,
+        });
         probe.timer = setInterval(function () {
             var a = document.getElementById(id);
             if (a && a !== probe.orig) {
@@ -1250,11 +1282,15 @@ def journey_voicemail(driver, base: str, c: Check, fake: FakePhoneAPI) -> None:
         var p = window.__vmPlayProbe;
         if (!p) return 'no probe';
         clearInterval(p.timer);
+        if (window.__vmTriggerOrig) {
+            window.htmx.trigger = window.__vmTriggerOrig;  // TEMP EXPERIMENT restore
+        }
         var samples = p.samples.map(function (x) {
             return x[0] + 'ms ' + (x[1] ? (x[2] ? 'paused' : 'running') : 'gone') + ' t=' + x[3];
         }).join(' > ');
         var flags = 'played=' + p.played + ' ended=' + p.ended + ' reset=' + p.reset;
-        return flags + ' samples[' + samples + '] events[' + p.events.join(' ') + ']';
+        return flags + ' moveBefore=' + p.moveBefore + ' samples[' + samples + ']'
+            + ' events[' + p.events.join(' ') + ']';
     """
 
     def probe_timeline() -> str:
@@ -1262,6 +1298,15 @@ def journey_voicemail(driver, base: str, c: Check, fake: FakePhoneAPI) -> None:
 
     try:
         driver.execute_script(PLAY_PROBE_INSTALL, "e2e-live-uuid")
+        # TEMP EXPERIMENT (single swap): drop the shell's local re-fetch (its
+        # call passes a SELECTOR string), keep the SSE nudge (element arg).
+        driver.execute_script(
+            "window.__vmTriggerOrig = window.htmx.trigger;"
+            " window.htmx.trigger = function (elt, name) {"
+            "  if (typeof elt === 'string' && name === 'sse:voicemail') return;"
+            "  return window.__vmTriggerOrig.apply(this, arguments);"
+            " };"
+        )
         click_retry("[data-vm-play='e2e-live-uuid']")
         wait(
             driver,
