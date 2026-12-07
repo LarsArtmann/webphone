@@ -449,6 +449,17 @@ export function renderContacts() {
 /** @type {ReturnType<typeof setTimeout> | null} */
 let voicemailPoll = null;
 
+// vmDuration mirrors the tab's vmDuration (voicemail.templ) so lists agree.
+/** @param {number} seconds @returns {string} */
+const vmDuration = (seconds) => {
+  if (!Number.isFinite(seconds) || seconds < 0) seconds = 0;
+  const s = Math.floor(seconds);
+  if (s < 60) return `${s}s`;
+  const mm = Math.floor(s / 60);
+  const ss = s % 60;
+  return `${mm}:${ss < 10 ? "0" : ""}${ss}`;
+};
+
 export async function refreshVoicemail() {
   if (!phoneApiEnabled || !authHeaderValue()) return;
   // phoneApiEnabled + a session check precede this (the credentials are
@@ -492,7 +503,7 @@ export async function refreshVoicemail() {
         caller.textContent = msg.cid_number || msg.cid_name || "?";
         const len = document.createElement("span");
         len.className = "len";
-        len.textContent = `${msg.seconds}s`;
+        len.textContent = vmDuration(msg.seconds);
         const when = document.createElement("span");
         when.className = "when";
         when.textContent = new Date(msg.created * 1000).toLocaleString();
