@@ -68,7 +68,7 @@ Nothing destroyed; every edit this session is comment-only or docs. The honest d
 8. machineSurface bool-last reorder.
 9. Record the branching-flow baseline class (edge doors + six Deps seams) with per-site reasons, CI-pinned detector.
 10. Sync TODO_LIST.md with the review roadmap (items 4-9 above) as bounded entries.
-11. Full `buildflow` run at the next train start (and owe one for this train's end).
+11. ~~Full `buildflow` run at the next train start (and owe one for this train's end).~~ done 2026-12-06 — a full no-result-cache buildflow run on a clean clone of the tip (run 20261206-193922-a9ed6291): 79 steps success, 0 failed, findings gate green
 12. Directive-placement drift test (self-audit #4).
 13. 10-14 item 7 leftovers: ASR.Provider parsed enum at the next config touch; transcript remote; hub map keys.
 14. Re-run `brandid-lint -rules all` after each roadmap train to keep the clean claim dated.
