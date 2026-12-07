@@ -194,7 +194,7 @@ This session:
 6. Island tests (M100): deny → chip renders + no INVITE; override →
    INVITE; gate off → direct INVITE; 502 → INVITE (fail-open).
 7. Morph-safety pass on the chip (stable ids, no re-render tear) (M101).
-8. Family pins for the dial codes (`readmodels.dial_*`) in
+8. ~~Family pins for the dial codes (`readmodels.dial_*`) in~~ moot — the `readmodels.dial_*` codes were deleted with the readmodels dial store at `7159b8f0` (dial codes now `cqrs.dial_*`), so there is nothing left to pin in `internal/readmodels/family_test.go`
    `readmodels/family_test.go` + arch registry check green.
 9. T16 gates + ONE narrative commit (post-heal) + CI-watch.
 10. Decide T17 contacts-row chip with owner (§g Q2); implement if GO.
