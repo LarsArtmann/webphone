@@ -24,12 +24,12 @@ webphone keeps a ledger of every red CI run (`docs/ci-flake-ledger.md`).
 Rows a pre-push gate would have stopped, because webphone's gate already
 checks exactly these lanes:
 
-| Run          | Date       | What the daemon pushed                              | Gates that reddened                                    |
-| ------------ | ---------- | --------------------------------------------------- | ------------------------------------------------------ |
-| 38282396056  | 2026-10-12 | `fbe1c8d`: another session's in-flight text-agent    | error registry (a battery gate), i18n keys            |
-| 42209008464  | 2026-11-06 | `58996d95`: a 197-file sweep                         | CSS artifact freshness, 10 new clone groups            |
-| 42306288548 | 2026-11-06 | a dependency bump plus sweeps, no hash re-pin        | the Nix vendor hash (not in the battery today)         |
-| 47811908778 | 2026-12-07 | `53d96bf7`: the voicemail train mid-flight           | docs format, CSS artifact freshness, 2 clone groups, 4 browser journeys |
+| Run         | Date       | What the daemon pushed                            | Gates that reddened                                                     |
+| ----------- | ---------- | ------------------------------------------------- | ----------------------------------------------------------------------- |
+| 38282396056 | 2026-10-12 | `fbe1c8d`: another session's in-flight text-agent | error registry (a battery gate), i18n keys                              |
+| 42209008464 | 2026-11-06 | `58996d95`: a 197-file sweep                      | CSS artifact freshness, 10 new clone groups                             |
+| 42306288548 | 2026-11-06 | a dependency bump plus sweeps, no hash re-pin     | the Nix vendor hash (not in the battery today)                          |
+| 47811908778 | 2026-12-07 | `53d96bf7`: the voicemail train mid-flight        | docs format, CSS artifact freshness, 2 clone groups, 4 browser journeys |
 
 In the ledger's 19 red rows, 12 are of this class: 6 daemon or concurrent
 session sweeps, 6 trains pushed without their regeneration tail. Two CI jobs
