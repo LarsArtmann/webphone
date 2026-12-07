@@ -15,7 +15,8 @@ minutes and pushes without running any git hook (its unit overrides
 therefore pushes other sessions' half-finished trees, and CI goes red until
 the owning session finishes. The ask: before pma pushes a repository, run
 that repository's own pre-push gate against the exact commit it is about
-to push, and defer the push (never the commit) while that gate is red.
+to push, and defer the push (never the commit) while that gate is red. No git config and
+no pma file were changed for this draft.
 
 ## Problem, with evidence
 
@@ -25,7 +26,7 @@ checks exactly these lanes:
 
 | Run          | Date       | What the daemon pushed                              | Gates that reddened                                    |
 | ------------ | ---------- | --------------------------------------------------- | ------------------------------------------------------ |
-| 38282396056  | 2026-10-12 | `fbe1c8d`: another session's in-flight text-agent    | error registry, i18n keys (both are battery gates)     |
+| 38282396056  | 2026-10-12 | `fbe1c8d`: another session's in-flight text-agent    | error registry (a battery gate), i18n keys            |
 | 42209008464  | 2026-11-06 | `58996d95`: a 197-file sweep                         | CSS artifact freshness, 10 new clone groups            |
 | 42306288548 | 2026-11-06 | a dependency bump plus sweeps, no hash re-pin        | the Nix vendor hash (not in the battery today)         |
 | 47811908778 | 2026-12-07 | `53d96bf7`: the voicemail train mid-flight           | docs format, CSS artifact freshness, 2 clone groups, 4 browser journeys |
@@ -54,7 +55,7 @@ Read at pma `520ade0a` (2026-12-07):
 - Both legs sit behind the push-heat gate: `commitWithPushHeatGate`
   (`pma-daemon/pushheat.go:99`, called from `pma-daemon/batch.go:385` and
   `pma-daemon/flush.go:250`) and the heat check at the top of
-  `pushProject` (`pma-daemon/operations.go:133`).
+  `pushProject` (`pma-daemon/operations.go:134`).
 - The heat gate measures one thing: the age of the youngest file in the
   working tree (`youngestTreeWrite`, `pushheat.go:29`) against
   `CommitSettings.PushDeferSeconds` (`pma-daemon/config/config.go:54`,
@@ -107,9 +108,9 @@ worktree, depending on the docs gate.
 ## Rollback
 
 One flag per project turns the gate off; nothing else changes. A wrongly
-red gate shows up as a push stall: webphone already alarms on those
-(`scripts/push-stall-watch.sh` fires when the oldest unpushed commit is
-older than 60 minutes), so a blocked push is never silent.
+red gate shows up as a push stall, and webphone has a local check for
+those (`scripts/push-stall-watch.sh` exits 1 when the oldest unpushed
+commit is older than 60 minutes), so a blocked push is observable.
 
 ## Risks and non-goals
 
