@@ -217,7 +217,7 @@ func TestAccentColorIsTheOneBrandGreen(t *testing.T) {
 	if err != nil {
 		t.Fatalf("read app.css: %v", err)
 	}
-		if !strings.Contains(string(appCSS), "--accent: "+AccentColor+";") {
+	if !strings.Contains(string(appCSS), "--accent: "+AccentColor+";") {
 		t.Errorf("app.css --accent is not the brand green %s (the constant's comment names the token as the CSS home)", AccentColor)
 	}
 }
