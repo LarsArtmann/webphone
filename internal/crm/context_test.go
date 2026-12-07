@@ -115,6 +115,42 @@ func TestContactContextDecodesTheProducersShape(t *testing.T) {
 	}
 }
 
+// TestContactContextDecodesWonDealsAndFloorsTheCount pins the won-deal half
+// of the wire contract: the rows decode onto Context.WonDeals, and the count
+// keeps the producer's TRUE total when the shipped list is truncated (the
+// same floor rule as the open count), so the strip's "+N won" tail stays
+// honest. An older CRM that omits the keys entirely (omitempty) decodes as
+// zero and renders no won chips.
+func TestContactContextDecodesWonDealsAndFloorsTheCount(t *testing.T) {
+	t.Parallel()
+
+	body := `{
+	  "id": "01M",
+	  "name": "Ada Lovelace",
+	  "won_deals": [
+	    {"title": "Migration 2026", "stage": "won", "value_cents": 4500000, "currency": "EUR"}
+	  ],
+	  "won_deal_count": 3
+	}`
+
+	client, _ := newContextClient(t, &contextStub{status: http.StatusOK, body: body})
+
+	got, err := client.ContactContext(context.Background(), NewContactRef("01M"))
+	if err != nil {
+		t.Fatalf("context: %v", err)
+	}
+
+	if len(got.WonDeals) != 1 || got.WonDeals[0].Title != "Migration 2026" ||
+		got.WonDeals[0].Stage != "won" || got.WonDeals[0].ValueCents != 4500000 ||
+		got.WonDeals[0].Currency != "EUR" {
+		t.Errorf("won deals: %+v", got.WonDeals)
+	}
+
+	if got.WonDealCount != 3 {
+		t.Errorf("won deal count = %d, want the producer's TRUE total (3)", got.WonDealCount)
+	}
+}
+
 // TestContactContextAbsenceIsNotAnError: a 404 means "no context for this
 // contact / not published". The phone renders nothing, so it must be its own
 // sentinel rather than a transient failure the caller might retry or toast.
