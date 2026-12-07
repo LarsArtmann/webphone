@@ -1646,3 +1646,35 @@ they are behaviour rules, not chronology:
   answer was correct but stopped there, which costs one round-trip
   whenever the owner wanted a plan; end with the fork, curiosity or
   mandate, so the intent costs one word instead of a turn.
+
+## A fake that echoes the decoder proves nothing: the phantom `old` key (2026-12-07)
+
+- **What happened.** The stack's phone API has answered the voicemail
+  summary as `{"new":N,"saved":M}` since its API was born (2026-09-17);
+  webphone's decoder shipped `json:"old"` on 2026-09-18 and read the
+  saved count as 0 for eleven weeks — "0 saved" against every real PBX.
+- **Why every gate was blind.** All twelve files that model the summary
+  (the Go test fakes, the browser E2E's `FakePhoneAPI`, the README
+  examples) were hand-written FROM THE DECODER, so each echoed the
+  wrong key and every test stayed green: the tests compared the decoder
+  with itself.
+- **The repair captures the wire instead of the decoder.** The decoder
+  reads `saved`, and `TestPhoneAPIVoicemailWireContract` in
+  `internal/pbx/client_test.go` pins it over the fixture
+  `internal/pbx/testdata/phone_api_voicemail.json`, CAPTURED from the
+  stack's summary, messages, read, unread and delete routes in
+  `packages/telephony-operator/api.py`, bodies included, then
+  mutation-checked by hand: re-keying the decoder to `old` fails.
+- **The rule.** A fake of an external wire is captured from the wire,
+  never written from the client's decoder; when a contract test and
+  its fixture agree, prove the test can fail. The fixture is now the
+  comparison the tree never had — the gap that left the stack's
+  read/unread routes (up since 2026-09-24) uncalled ever since.
+- **The optimistic-UI moral: a write is not done until the server
+  confirms it.** The old `vmClearUnread` in `shell.js` dropped the row's
+  unread styling on play and never told the PBX: the row looked read,
+  every spec was green, and the message-waiting lamp stayed lit — the
+  PBX still held the message as new, and the next idiomorph panel
+  morph re-added the class from server truth. Read is now a CONFIRMED
+  write (`POST /voicemail/read?uuid=…&read=1`): row styling and nav
+  badge follow only a 2xx answer, one toast per page on failure.
