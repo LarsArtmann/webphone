@@ -111,7 +111,7 @@ templ VoicemailRow(msg VoicemailMessage, contacts CRMContacts, lang Lang, asr bo
 					{ " " }
 					@display.Badge(display.BadgeProps{Text: T(lang, "vm.unreadChip"), Type: display.BadgeWarning, Dot: true})
 				}
-				{ " · " + fmtInt(msg.Seconds) + "s" }
+				{ " · " + vmDuration(msg.Seconds) }
 			</span>
 		</span>
 		<span class="wp-row-actions">
@@ -258,4 +258,14 @@ func vmClock(seconds int) string {
 		seconds = 0
 	}
 	return fmt.Sprintf("%d:%02d", seconds/60, seconds%60)
+}
+
+// vmDuration keeps the metadata line in the player's language: under a
+// minute it stays "45s", from a minute on it reads "1:35" like vmClock,
+// so one message never spells its length two ways.
+func vmDuration(seconds int) string {
+	if seconds < 60 {
+		return fmtInt(seconds) + "s"
+	}
+	return vmClock(seconds)
 }
