@@ -74,7 +74,10 @@ if [ ! -f "$ANNOTATE_GO" ]; then
 		fatal "annotate.go not found at $ANNOTATE_GO — the docs-health skill fan-out is missing (override via DOCS_HEALTH_ANNOTATE_GO)"
 	fi
 fi
-[ -d "$ROOT/.git" ] || fatal "no .git under $ROOT — the annotate hash/tag rules need a checkout"
+# A linked worktree carries .git as a FILE pointing at the shared history;
+# the hash/tag rules resolve there exactly as in the main checkout (the
+# pre-push battery judges the pushed commit in such a worktree).
+[ -d "$ROOT/.git" ] || [ -f "$ROOT/.git" ] || fatal "no .git under $ROOT — the annotate hash/tag rules need a checkout"
 [ -f "$ROOT/dprint.json" ] || fatal "no dprint.json under $ROOT — wrong repo?"
 
 cd "$ROOT"

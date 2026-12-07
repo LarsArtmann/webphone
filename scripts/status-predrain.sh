@@ -51,7 +51,8 @@ while [ $# -gt 0 ]; do
 		;;
 	esac
 done
-[ -d "$ROOT/.git" ] || die "no .git under $ROOT — check-rows resolves verdicts against git history"
+# A linked worktree carries .git as a FILE pointing at the shared history.
+[ -d "$ROOT/.git" ] || [ -f "$ROOT/.git" ] || die "no .git under $ROOT — check-rows resolves verdicts against git history"
 
 # The tool is rebuilt per session (/tmp is wiped); rebuilt again when the
 # skill fan-out source is newer than the cached binary.

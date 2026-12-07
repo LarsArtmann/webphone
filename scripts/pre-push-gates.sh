@@ -18,6 +18,14 @@
 #
 # Skippable per gate with --only a,b,c / --skip a,b,c. Exit 1 on the
 # first red (fail fast — a red gate names its own fix).
+#
+# The battery judges the PUSHED commit, not the working tree: when the
+# pre-push hook (.githooks/pre-push) names it in WEBPHONE_PUSH_SHA and the
+# working tree is dirty, every gate runs in a detached worktree of exactly
+# that sha, removed afterwards. Several sessions share this tree, so judging
+# the working tree would fold their uncommitted edits into the verdict. A
+# hand run (no sha in the environment) judges the working tree, which is
+# what a session about to commit wants.
 set -uo pipefail
 
 cd "$(git rev-parse --show-toplevel)" || exit 1
