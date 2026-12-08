@@ -2359,8 +2359,35 @@ a:focus-visible {
 
 /* --- voicemail player (M13): custom chrome over a controls-free audio --- */
 
+/* Five actions around a caller label of unbounded length (CIDName is
+ * network text): the shared `auto minmax(0, 1fr) auto` row grid let the
+ * caller column claim its full width first and left the actions whatever
+ * remained, four wrapped lines on a desktop panel and on a phone a column
+ * narrower than one button, clipped at the panel edge (2026-12-08). Here
+ * the caller is the flexible track and the actions a content-sized track
+ * with a ceiling that holds two lines; below 34rem the tab column cannot
+ * pay for both, so the actions drop under the caller at full width. */
 .wp-vm-row {
+  grid-template-columns: minmax(0, 1fr) fit-content(16rem);
   row-gap: 8px;
+}
+
+/* The caller wraps instead of truncating: the number's tail is the
+ * callback. */
+.wp-vm-row > .wp-thread-remote {
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+@container tabcol (max-width: 34rem) {
+  .wp-vm-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .wp-vm-row > .wp-row-actions {
+    grid-column: 1 / -1;
+    justify-content: flex-start;
+  }
 }
 
 .wp-vm-player {
