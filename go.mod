@@ -11,12 +11,12 @@ require (
 	github.com/knadh/koanf/providers/env v1.1.0
 	github.com/knadh/koanf/providers/file v1.2.1
 	github.com/knadh/koanf/v2 v2.4.1
-	github.com/larsartmann/cqrs-htmx/identity-model/v4 v4.18.0
-	github.com/larsartmann/cqrs-htmx/loginpage/v4 v4.19.0
-	github.com/larsartmann/cqrs-htmx/usermgmt/v4 v4.21.0
+	github.com/larsartmann/cqrs-htmx/identity-model/v4 v4.18.1
+	github.com/larsartmann/cqrs-htmx/loginpage/v4 v4.19.1
+	github.com/larsartmann/cqrs-htmx/usermgmt/v4 v4.21.1
 	github.com/larsartmann/cqrs-htmx/usermgmt/webauthn/v4 v4.13.0
-	github.com/larsartmann/cqrs-htmx/v4 v4.19.0
-	github.com/larsartmann/go-atomic-write v0.6.2
+	github.com/larsartmann/cqrs-htmx/v4 v4.19.1
+	github.com/larsartmann/go-atomic-write v0.7.0
 	github.com/larsartmann/go-branded-id v0.8.0
 	github.com/larsartmann/go-codec v0.3.4
 	github.com/larsartmann/go-cqrs-lite/catalog/v4 v4.16.1
@@ -25,8 +25,8 @@ require (
 	github.com/larsartmann/go-cqrs-lite/decider/v4 v4.8.0
 	github.com/larsartmann/go-cqrs-lite/event/v4 v4.15.3
 	github.com/larsartmann/go-cqrs-lite/id/v4 v4.7.6
-	github.com/larsartmann/go-cqrs-lite/metaengine/sqliteengine/v4 v4.9.2
-	github.com/larsartmann/go-cqrs-lite/metaengine/v4 v4.26.1
+	github.com/larsartmann/go-cqrs-lite/metaengine/sqliteengine/v4 v4.10.0
+	github.com/larsartmann/go-cqrs-lite/metaengine/v4 v4.27.0
 	github.com/larsartmann/go-cqrs-lite/middleware/v4 v4.7.2
 	github.com/larsartmann/go-cqrs-lite/otel/v4 v4.5.5
 	github.com/larsartmann/go-cqrs-lite/projectionhost/v4 v4.7.2
@@ -34,30 +34,30 @@ require (
 	github.com/larsartmann/go-cqrs-lite/record/v4 v4.6.2
 	github.com/larsartmann/go-cqrs-lite/schema/v4 v4.7.2
 	github.com/larsartmann/go-cqrs-lite/snapshot/v4 v4.7.0
-	github.com/larsartmann/go-cqrs-lite/system/v4 v4.19.1
+	github.com/larsartmann/go-cqrs-lite/system/v4 v4.20.0
 	github.com/larsartmann/go-error-family v0.12.0
 	github.com/larsartmann/go-etag/entitytag v0.6.2
 	github.com/larsartmann/go-etag/server v0.6.2
-	github.com/larsartmann/go-flightrecorder v0.2.1
-	github.com/larsartmann/go-health v0.10.0
-	github.com/larsartmann/go-health-dashboard v0.13.3
+	github.com/larsartmann/go-flightrecorder v0.2.2
+	github.com/larsartmann/go-health v0.11.0
+	github.com/larsartmann/go-health-dashboard v0.15.0
 	github.com/larsartmann/go-idempotency v0.6.0
 	github.com/larsartmann/go-idempotency/idemtest v0.1.1
 	github.com/larsartmann/go-paperless v0.5.3
 	github.com/larsartmann/go-retry v0.9.0
 	github.com/larsartmann/go-sse v0.7.0
 	github.com/larsartmann/go-sse/ssetest v0.5.0
-	github.com/larsartmann/httputil v1.9.0
+	github.com/larsartmann/httputil v1.9.1
 	github.com/larsartmann/httputil/endpoints v0.2.0
 	github.com/larsartmann/httputil/server_timing v1.0.3
 	github.com/larsartmann/samber-do-auditlog v0.12.3
-	github.com/larsartmann/templ-components v1.27.2
-	github.com/larsartmann/templ-components/icons v1.27.2
-	github.com/larsartmann/templ-components/utils v1.27.2
+	github.com/larsartmann/templ-components v1.28.0
+	github.com/larsartmann/templ-components/icons v1.28.0
+	github.com/larsartmann/templ-components/utils v1.28.0
 	github.com/onsi/ginkgo/v2 v2.34.0
 	github.com/onsi/gomega v1.44.0
 	github.com/prometheus/client_golang v1.25.0
-	github.com/prometheus/common v0.73.1
+	github.com/prometheus/common v0.74.0
 	github.com/samber/do/v2 v2.1.0
 	github.com/sixafter/nanoid v1.67.0
 	golang.org/x/oauth2 v0.38.0
@@ -116,13 +116,13 @@ require (
 	github.com/larsartmann/go-cqrs-lite/metadata/v4 v4.7.3 // indirect
 	github.com/larsartmann/go-cqrs-lite/metaengine/projectionadapter/v4 v4.6.3 // indirect
 	github.com/larsartmann/go-cqrs-lite/projection/v4 v4.4.2 // indirect
-	github.com/larsartmann/go-cqrs-lite/query/v4 v4.10.1 // indirect
+	github.com/larsartmann/go-cqrs-lite/query/v4 v4.11.0 // indirect
 	github.com/larsartmann/go-cqrs-lite/scheduling/v4 v4.7.0 // indirect
-	github.com/larsartmann/go-cqrs-lite/stack/v4 v4.5.1 // indirect
+	github.com/larsartmann/go-cqrs-lite/stack/v4 v4.5.2 // indirect
 	github.com/larsartmann/go-cqrs-lite/storage/memory/v4 v4.6.2 // indirect
 	github.com/larsartmann/go-cqrs-lite/storage/v4 v4.11.2 // indirect
 	github.com/larsartmann/go-cqrs-lite/watermill/v4 v4.7.0 // indirect
-	github.com/larsartmann/go-datastar v0.6.2 // indirect
+	github.com/larsartmann/go-datastar v0.7.0 // indirect
 	github.com/larsartmann/go-datastar/static v0.8.0 // indirect
 	github.com/larsartmann/go-ndjson v0.0.1 // indirect
 	github.com/larsartmann/go-output v0.38.7 // indirect
@@ -139,8 +139,8 @@ require (
 	github.com/larsartmann/go-output/tree v0.38.7 // indirect
 	github.com/larsartmann/go-sqlitestore v0.1.2 // indirect
 	github.com/larsartmann/go-sse/sseparse v0.2.1 // indirect
-	github.com/larsartmann/templ-components/datastar v1.27.2 // indirect
-	github.com/larsartmann/templ-components/htmx v1.27.2 // indirect
+	github.com/larsartmann/templ-components/datastar v1.28.0 // indirect
+	github.com/larsartmann/templ-components/htmx v1.28.0 // indirect
 	github.com/lithammer/shortuuid/v3 v3.0.7 // indirect
 	github.com/lucasb-eyer/go-colorful v1.4.1 // indirect
 	github.com/mattn/go-isatty v0.0.24 // indirect
