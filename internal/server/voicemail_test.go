@@ -203,7 +203,7 @@ func TestVoicemailRowsCarryTheReadStateContract(t *testing.T) {
 		t.Fatal(err)
 	}
 	german := string(readAll(t, resp))
-	for _, want := range []string{"Als gelesen markieren", "Als ungelesen markieren", "Alle als gelesen markieren", ">Neu</span>"} {
+	for _, want := range []string{">Als gelesen</button>", ">Als ungelesen</button>", "Alle als gelesen markieren", ">Neu</span>"} {
 		if !strings.Contains(german, want) {
 			t.Errorf("German read-state surface missing %s: %.600s", want, german)
 		}
