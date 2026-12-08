@@ -23,6 +23,7 @@ package app
 import (
 	"flag"
 	"os"
+	"path/filepath"
 	"reflect"
 	"sort"
 	"strings"
@@ -126,6 +127,11 @@ func typeName(t reflect.Type) string {
 func TestConfigToggleGolden(t *testing.T) {
 	inventory := configTogglePaths()
 	if *updateSeamToggles {
+		// os.WriteFile does not create parents: a fresh checkout has no
+		// testdata dir yet, and -update must work from exactly that state.
+		if err := os.MkdirAll(filepath.Dir(seamTogglesGoldenPath), 0o755); err != nil {
+			t.Fatal(err)
+		}
 		if err := os.WriteFile(seamTogglesGoldenPath, []byte(strings.Join(inventory, "\n")+"\n"), 0o644); err != nil {
 			t.Fatal(err)
 		}
