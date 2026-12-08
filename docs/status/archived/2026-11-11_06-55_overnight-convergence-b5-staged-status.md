@@ -1,5 +1,7 @@
 # Status — overnight convergence: main GREEN, release verified, B5 staged; one evidence loss
 
+> ARCHIVED 2026-12-09 (docs-health v10 sweep): pre-drain verified (check-rows --strict + bare-rows green), drained for cadence.
+
 **Claims verified as of 06:54 CET, 2026-11-11.** Load average 27 (other sessions'
 emulator + builds — the quiet-host rule is fleet-violated right now); CI verdicts read
 from `gh run list` minutes ago.
@@ -91,18 +93,18 @@ from `gh run list` minutes ago.
 
 ## f) WHAT WE SHOULD GET DONE NEXT (consolidated — the 50-row table lives in the 00-45 report §f; these are the live deltas)
 
-| #  | Item                                                                                                           |
-| -- | -------------------------------------------------------------------------------------------------------------- |
-| 1  | Answer the remaining §g operator questions: B5 switch timing/authority, E3 budget number                       |
-| 2  | Execute the B5 prod switch when Q1 lands; then the full post-switch battery                                    |
-| 3  | pbx-artmann telephony bump to stack main AFTER the switch, `lock-drift-probe` re-run                           |
-| 4  | Post-refactor attribution pass on the cqrs split (art-dupl check, arch tests, fleet-libs reopen triggers)      |
-| 5  | 18-08 report drain train before ~2026-12-07                                                                    |
-| 6  | `scripts/cadence-candidates.sh` — script the archive-candidate scan                                            |
-| 7  | Runbook: the four additions (check-mode battery, HEAD-assert push, archive-when-filing, logs-home-at-creation) |
-| 8  | erraudit tier re-measure (overdue)                                                                             |
-| 9  | Red-main watcher dedup check (four tips red, no issues visible)                                                |
-| 10 | Quiet-host window for the heavy suites (VM/E2E)                                                                |
+| #      | Item                                                                                                                                                                                                                                                                                                                  |
+| ------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| ~~1~~  | ~~Answer the remaining §g operator questions: B5 switch timing/authority, E3 budget number~~ → done 2026-11-12 — owner-calls batch Q12 answered B5 authority/timing (docs/planning/2026-11-12_07-05_owner-calls-batch.md); E3 landed as reports.weekly_talk_budget (internal/config/validate.go:127, family_test pin) |
+| ~~2~~  | ~~Execute the B5 prod switch when Q1 lands; then the full post-switch battery~~ → superseded 2026-11-21 — the staged switch was overtaken by routine release trains (v2.14.0 closeout archived 2026-11-12; v2.15.0 fired 2026-11-21); prod cutover rides docs/release-runbook.md                                      |
+| ~~3~~  | ~~pbx-artmann telephony bump to stack main AFTER the switch, `lock-drift-probe` re-run~~ → done 2026-11-10 — relock executed three times in the v2.13.0 train (archived 2026-11-10_23-32 report §1); the stack rides per-train lock bumps since (AGENTS tri-repo rules)                                               |
+| ~~4~~  | ~~Post-refactor attribution pass on the cqrs split (art-dupl check, arch tests, fleet-libs reopen triggers)~~ → done 2026-11-22 — full-fleet re-audit replayed audit-verify 124/124 green and consolidated the reopen-trigger registry in TODO_LIST (AGENTS fleet-libs currency bullet)                               |
+| ~~5~~  | ~~18-08 report drain train before ~2026-12-07~~ → done 2026-11-11 — drained in the standalone-queue train (archived 2026-11-11_13-54 report; docs/status/archived/2026-10-23_18-08_*)                                                                                                                                 |
+| ~~6~~  | ~~`scripts/cadence-candidates.sh` — script the archive-candidate scan~~ → done — the script exists beside scripts/status-predrain.sh (ls, 2026-12-09)                                                                                                                                                                 |
+| ~~7~~  | ~~Runbook: the four additions (check-mode battery, HEAD-assert push, archive-when-filing, logs-home-at-creation)~~ → done 2026-12-07 — release-runbook.md carries the check-mode pre-push verdict and .githooks/pre-push judges the pushed commit (pre-push-gates.sh, selftest 16 checks)                             |
+| ~~8~~  | ~~erraudit tier re-measure (overdue)~~ → done 2026-11-08 — tiers re-measured, check --max --no-suppress 0 violations (AGENTS § erraudit bullet)                                                                                                                                                                       |
+| ~~9~~  | ~~Red-main watcher dedup check (four tips red, no issues visible)~~ → done 2026-11-04 — the LIST-api dedup shipped; 199 duplicate literal-HEAD issues closed (AGENTS watch bullet)                                                                                                                                    |
+| ~~10~~ | ~~Quiet-host window for the heavy suites (VM/E2E)~~ → done 2026-11-21 — the quiet-window practice is routinized (the v2.15.0 release fired at load <8, archived 2026-11-21_03-16 report)                                                                                                                              |
 
 ## g) QUESTIONS (the two still open)
 
