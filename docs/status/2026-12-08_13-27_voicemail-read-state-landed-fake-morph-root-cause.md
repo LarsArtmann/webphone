@@ -18,6 +18,14 @@ repo; a served-markup change makes it owed), production (nothing of this
 train has been pushed). Nothing in this report was researched beyond what
 this session touched.
 
+> **Post-report verification (14:42 CET, same tree content as `d9b6231b`
+> plus this report):** the three gates that were still running when the
+> first draft went down are green. `nix fmt` exit 0 (0 files changed),
+> `scripts/format-check.sh` (the `.#checks.x86_64-linux.format` authority)
+> exit 0, and `env -u GOEXPERIMENT go test -count=1 ./...` exit 0 with all
+> 39 packages ok, both depth budgets included. Still unrun on this tree:
+> `buildflow`, the docs-gates battery, `nix flake check`.
+
 ## 0. Read this first (open risks at HEAD `d9b6231b`)
 
 1. **Nothing of the repair has met CI.** `origin/main` is still `53d96bf7`,
@@ -65,9 +73,9 @@ Gates this session ran itself on the final tree: browser E2E 47/0 (twice),
 `tsc -p . --noEmit` exit 0, `nix build .#checks.x86_64-linux.island-lint`
 exit 0 (before the last one-line JS edit), the CI-pinned `art-dupl` (0 new
 clones against the re-recorded baseline), `dprint check` exit 0, E2E
-self-test 11/0, `ruff format --check` clean. The full Go suite, `nix fmt`
-and `scripts/format-check.sh` were started on the final tree at report
-time; their verdicts are not in this report.
+self-test 11/0, `ruff format --check` clean. The full Go suite, `nix fmt` and
+`scripts/format-check.sh` finished after the first draft: all three exit 0
+(the post-report note under the scope line carries the numbers).
 
 ## b) PARTIALLY DONE
 
