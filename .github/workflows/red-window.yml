@@ -1,0 +1,53 @@
+# The SECOND red-main detector (issue #355). The */15 `watch` observer is
+# ONE detector, and every failure mode it has had (pagination, workflow-name
+# misreads, search-index lag, its own runs crowding the listing) silently
+# disabled it: main sat red ~32h in 2026-11-22..24 with no tracker issue.
+#
+# This lane is deliberately slower and shares NOTHING with that one: its own
+# reader (the runs API scoped by workflow ID, concluded runs only), its own
+# hourly cadence, its own dedup (the run id found in any open issue's title
+# or body). A silent failure in either lane still leaves a detector standing.
+#
+# Every verdict is advisory (the issue IS the signal, so a red main keeps
+# this workflow green); only a broken reader or a failed tracker write exits
+# non-zero, because then the lane neither looked nor spoke.
+name: red-window
+
+# The displayTitle a name-less `gh run list` shows: without this, hourly
+# green rows masquerade as CI verdicts (the 2026-11-09 misread-green class).
+run-name: red-window (hourly persistence alarm, NOT a CI verdict)
+
+on:
+  schedule:
+    # Hourly, at a minute the */15 lane never uses, so the two clocks cannot
+    # coincide by construction.
+    - cron: "23 * * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: red-window
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  issues: write
+  # the runs/workflows API reads need actions: read; an explicit
+  # permissions block sets EVERYTHING unlisted to none.
+  actions: read
+
+jobs:
+  persist:
+    name: red-window-persist (hourly red-window persistence alarm)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      # depth 1: the step reads the API, not the history.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 1
+
+      - name: red-window-persist (latest concluded CI run on main -> issue/comment)
+        run: scripts/red-window-persist.sh
