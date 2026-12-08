@@ -9,6 +9,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **A second, hourly detector watches main** (2026-12-08, issue #355): the
+  `*/15` observer was the only thing watching main, so every failure mode it
+  ever had (listing pagination, workflow-name misreads, search-index lag, its
+  own runs crowding the listing) silently disabled detection — main sat red
+  ~32h in 2026-11-22..24 with no tracker issue. `scripts/red-window-persist.sh`
+  (`.github/workflows/red-window.yml`, hourly at :23) shares no reader code, no
+  cadence and no dedup with it: it resolves the CI workflow to its workflow ID
+  and reads the latest CONCLUDED run of that ID on main through the runs API —
+  a green observer row cannot answer for it, and a foreign workflow id is a
+  loud reader error rather than a verdict. Nothing open naming the run means it
+  files one; past the 4h bar it comments once per bar-sized bucket whether or
+  not the run is already tracked, because a long red window is itself the
+  signal. Dedup reads the run id out of open issue titles AND bodies through
+  the LIST api, never the lagging search index. Verdicts stay advisory (exit 0
+  — the issue is the signal), while a broken reader or a failed tracker write
+  exits 3/4 so the lane pages instead of passing silently. `--self-test` pins
+  18 decision-core checks.
 - **A git hook guards every manual push**: `.githooks/pre-push` runs the
   six-gate battery (`scripts/pre-push-gates.sh`) before anything leaves the
   machine and refuses the push while a gate is red; `git push --no-verify`
