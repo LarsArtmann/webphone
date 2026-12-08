@@ -293,13 +293,10 @@ func (h *handlers) deleteVoicemail(w http.ResponseWriter, r *http.Request) {
 	h.mailboxWritten(w, r, sess, h.T(r, "toast.voicemailDeleted"))
 }
 
-// setVoicemailRead sets one message's read state on the PBX. The DESIRED
-// state rides ?read= (the thread-flag `on=N` convention), so a retry
-// re-asserts the same state instead of toggling past it. An htmx caller
-// gets the re-rendered panel; a plain fetch — the shell's and the
-// island's play-marks-read lanes — gets a terse answer, because nothing
-// on screen should swap mid-playback and the nudge below re-renders
-// every open voicemail panel anyway.
+// setVoicemailRead sets one message's read state on the PBX. The DESIRED state rides ?read= (the thread-flag
+// `on=N` convention), so a retry re-asserts the same state instead of toggling past it. An htmx caller
+// gets the re-rendered panel; a plain fetch (the shell's and island's play-marks-read lanes) gets a terse
+// answer: nothing on screen should swap mid-playback, and the nudge below re-renders every open voicemail panel anyway.
 func (h *handlers) setVoicemailRead(w http.ResponseWriter, r *http.Request) {
 	sess, uuid, ok := h.requireVoicemailMessage(w, r)
 	if !ok {
@@ -367,10 +364,9 @@ func (h *handlers) mailboxWritten(w http.ResponseWriter, r *http.Request, sess s
 	h.partial(w, r, tabFromPath("/voicemail"))
 }
 
-// ackVoicemailWrite answers a non-htmx voicemail write: 204 on success, a
-// terse 502 on failure. The nudge is published either way — the mailbox
-// may have moved under the request (the message was deleted from the
-// handset), and the re-fetch shows what is true now.
+// ackVoicemailWrite answers a non-htmx voicemail write: 204 on success, a terse 502 on failure.
+// The nudge is published either way: the mailbox may have moved under the request (the message
+// was deleted from the handset), and the re-fetch shows what is true now.
 func (h *handlers) ackVoicemailWrite(w http.ResponseWriter, sess session.Session, err error, failure string) {
 	h.deps.Hubs.Publish(sess.Extension, sseEventVoicemail, "")
 	if err != nil {
