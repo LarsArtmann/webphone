@@ -344,6 +344,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **Live updates really morph now**: the live-update surfaces have declared
+  `hx-swap="morph:innerHTML"` (idiomorph) since 2026-09-18 so a re-render
+  keeps stateful nodes such as a playing voicemail alive, but htmx 2
+  applies a `morph:*` swap style only when the `morph` extension is
+  enabled through `hx-ext` on the element or an ancestor — the extension
+  was served and registered by `/htmx-ext.js` yet `hx-ext` named only
+  `sse`, so every "morph" silently fell back to a plain `innerHTML`
+  replacement and re-created the whole panel on every nudge, and a
+  voicemail stopped playing at its first re-render (the read-state train
+  made that nudge land right at playback start, which exposed it). The
+  shell root now opts into `morph` too, in the server render
+  (`layout.templ`) AND in the island's `connectLiveUpdates`, which
+  replaces the attribute at runtime for client-side sessions; a
+  served-bytes test (`TestEveryPrefixedSwapStyleHasItsExtensionEnabled`)
+  pins every prefixed swap style to an enabled extension at both sites.
+
 - **The Voicemail count spoke a key the phone API never sent**: the
   summary decoder read `old` while the stack has answered `saved` since
   its API was born, so the tab showed "0 saved" against every real PBX
