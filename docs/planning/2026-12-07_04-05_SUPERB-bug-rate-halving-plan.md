@@ -407,6 +407,15 @@ edit, `scripts/pre-push-gates.sh` before every push, `scripts/ci-verdict.sh
   NO-GO with evidence is a finished task (T22).
 - Every landing follows the linter-finding decision table in AGENTS.md: fix,
   directive, keep-visible, or config-disable, never silence.
+- Subagent budget (owner process, 2026-12-07): one deliverable per dispatch
+  (a single file or a single test) with its exact verification command and a
+  five-line report; at most four workers at once, at most two of them on
+  glm-5.4, never a heavy model on a small file. The Z.ai five-hour window
+  died after about 90 minutes of four parallel workers, so the heavy items
+  go first in every window.
+- A worker never regenerates a baseline or a registry block on its own:
+  regeneration accepts whatever the tree holds, so it is a manager step
+  followed by a set diff and one ruling per new entry.
 
 ## 12. Execution ledger
 

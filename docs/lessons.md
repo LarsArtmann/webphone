@@ -1712,3 +1712,27 @@ they are behaviour rules, not chronology:
   that site owes a test. A claim about a DOM library's behaviour is
   a hypothesis until a browser has seen it — a timestamped latch
   probe settles in one run what reasoning cannot.
+
+## Bug-rate halving plan, wave one lessons (2026-12-07/08)
+
+- **A hand count is not a measurement.** The plan's first draft counted
+  202 fix commits, 149 of them tooling, by reading `git log` output. The
+  reproducible pipeline (`scripts/bug-census.sh`) answers 211 and 157 at
+  the plan commit itself. Nothing broke, the targets never moved. But a
+  number typed from reading carries no command, so nobody can re-run it
+  or dispute it. Count with a script in the same step that records the
+  number, even when the script looks throwaway.
+- **A regenerated baseline accepts every clone in the tree.** The
+  art-dupl regeneration that healed the red main also accepted the CRM
+  session's in-flight clone pair (`19fd5c13`) without a ruling, because
+  regeneration records what the tree holds and says nothing about what
+  is deliberate. Regenerating a baseline is an adjudication, not a
+  command: run it once, diff the group set old against new, rule every
+  added group in `docs/dedup-registry.md`, then record. A worker is
+  never handed the regenerate step on its own.
+- **`cd X && VAR=value && cmd` does not export VAR.** In bash an
+  assignment that follows `&&` is a plain assignment to a shell
+  variable; only the prefix form `VAR=value cmd` puts it into the
+  environment of `cmd`. The pre-push battery silently ran in place
+  instead of in worktree mode because the pushed sha reached it that
+  way. Prefix the command, or `export` in a statement of its own.

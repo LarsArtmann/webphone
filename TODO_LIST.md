@@ -17,9 +17,9 @@ front matter does not carry their history (one home per fact, per the rule above
 
 ### 2026-12-07 bug-rate halving (plan: docs/planning/2026-12-07_04-05_SUPERB-bug-rate-halving-plan.md)
 
-- [ ] **Fix-commit census script** (plan T01): per-week fix commits split tooling vs product, with a self-test; the plan's metric.
-- [ ] **Wire the pre-push hook** (plan T02-T03): `.githooks/pre-push` runs `scripts/pre-push-gates.sh` on the pushed tree; warn when `core.hooksPath` is unset.
-- [ ] **Owner: daemon push gate** (plan T04): pma runs the repo gate before pushing; arm the webphone push-heat canary.
+- ~~[ ] **Fix-commit census script** (plan T01): per-week fix commits split tooling vs product, with a self-test; the plan's metric.~~ → done 2026-12-07 — `scripts/bug-census.sh` (`7c0ee385`), self-test 14 passed; the census at the plan commit reads 211 / 157 / 54
+- ~~[ ] **Wire the pre-push hook** (plan T02-T03): `.githooks/pre-push` runs `scripts/pre-push-gates.sh` on the pushed tree; warn when `core.hooksPath` is unset.~~ → done 2026-12-07 — `.githooks/pre-push` (`2fcb12af`), worktree mode (`98350797`, `d4c4f5d4`), `scripts/pre-push-guard-selftest.sh` 16 passed (`9d99b2b4`)
+- [ ] **Owner: daemon push gate** (plan T04): pma runs the repo gate before pushing; arm the webphone push-heat canary. Drafted 2026-12-07: `docs/drafts/pma-asks/push-leg-gate.md` (`294ac033`) awaits the owner; arming the canary is the owner's act.
 - [ ] **Seam matrix as data** (plan T05): every config toggle has a boot-test row; a new seam without one fails.
 - [ ] **All-seams boot suite** (plan T06-T10): one boot with every seam on against fakes, then one failing fake per seam; health flips name the seam.
 - [ ] **One regeneration command** (plan T11-T12): every committed generated artifact rebuilt or checked by one script; the battery calls its check.
