@@ -1678,3 +1678,37 @@ they are behaviour rules, not chronology:
   morph re-added the class from server truth. Read is now a CONFIRMED
   write (`POST /voicemail/read?uuid=…&read=1`): row styling and nav
   badge follow only a 2xx answer, one toast per page on failure.
+
+## A registered extension is not an enabled one: eleven weeks of fake morphs (2026-12-07)
+
+- **What happened.** Every live-update surface has declared
+  `hx-swap="morph:innerHTML"` since 2026-09-18, but `hx-ext` on `.wp-root`
+  named only `sse` while `/htmx-ext.js` served and registered `morph`;
+  htmx 2 applies a `prefix:` swap style only when the extension is
+  enabled on the element or an ancestor, so the style was unknown and
+  every swap silently fell back to plain `innerHTML` — each
+  nudge re-created the whole panel.
+- **How it surfaced.** The read-state train's server nudge landed
+  right at playback start; the browser E2E's "live recording plays"
+  check went red, and a latch probe showed the audio element
+  detached within 55 ms of `playing`. Stubbing one re-fetch at a
+  time showed a SINGLE swap was fatal — idiomorph was never the
+  suspect, the extension never ran; with `hx-ext="morph"` in the
+  browser the audio survived two swaps and played to its end.
+- **Why no gate saw it.** The served-bytes tests pinned the
+  `hx-swap` literal and the stable ids, never the enable site, and
+  the fallback is silent. Two of the train's findings (the unread
+  class re-added after a nudge, the speed label reset) were marked
+  "reasoned from the code, not verified in a browser" and described
+  the right effect through the wrong mechanism.
+- **The repair.** `hx-ext="sse, morph"` now sits on `.wp-root` in
+  `layout.templ` AND in the island's `connectLiveUpdates` in
+  `session.js` (it replaces the attribute at runtime for client-side
+  sessions, so the server-side fix alone would have been stripped
+  again), pinned by `TestEveryPrefixedSwapStyleHasItsExtensionEnabled`
+  over the served page and the served JavaScript.
+- **The rule.** A registered extension is not an enabled one: every
+  prefixed swap style or trigger owes its `hx-ext` enable site, and
+  that site owes a test. A claim about a DOM library's behaviour is
+  a hypothesis until a browser has seen it — a timestamped latch
+  probe settles in one run what reasoning cannot.
