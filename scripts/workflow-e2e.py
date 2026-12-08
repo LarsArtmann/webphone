@@ -10,7 +10,8 @@ a LIVE inbound webhook appearing through SSE->morph in the open page,
 thread flags, snippet fills, contacts CRUD through the real forms, the
 language cookie, the styled 404, the command palette, and the island's
 cascade (generic classes scoped to .island; the body-level live dot styled).
-DOM assertions only — no screenshots, no visual budget.
+DOM assertions only; the optional --shots DIR mode saves the voicemail
+UI (chip, row toggle, Mark all read pill) for the owner's eyes.
 
 Run inside the browser shell (the PYSEL dance):
 
@@ -1076,7 +1077,9 @@ def journey_dial_gate(driver, base: str, c: Check, seed: Seed, remote: str) -> N
         c.ok("J-dial denied dial renders the inline state chip", False, str(err)[:120])
 
 
-def journey_voicemail(driver, base: str, c: Check, fake: FakePhoneAPI) -> None:
+def journey_voicemail(
+    driver, base: str, c: Check, fake: FakePhoneAPI, shots: str | None = None
+) -> None:
     from selenium.common.exceptions import StaleElementReferenceException
 
     # The boot-time voicemail re-fetch morphs the panel shortly after
@@ -1090,6 +1093,26 @@ def journey_voicemail(driver, base: str, c: Check, fake: FakePhoneAPI) -> None:
             except StaleElementReferenceException:
                 time.sleep(0.4)
         driver.find_element("css selector", selector).click()
+
+    # The owner's eyes are the UI bar: the shots ride the same settled
+    # states the checks just proved and must never fail the journey.
+    shots_dir = shots or ""
+    if shots_dir:
+        try:
+            os.makedirs(shots_dir, exist_ok=True)
+        except Exception as err:  # noqa: BLE001 - shots are best effort
+            print(f"  [shot] {shots_dir} not usable: {str(err)[:120]}")
+            shots_dir = ""
+
+    def shot(name: str) -> None:
+        if not shots_dir:
+            return
+        try:
+            path = os.path.join(shots_dir, name)
+            driver.get_screenshot_as_file(path)
+            print(f"  [shot] {path}")
+        except Exception as err:  # noqa: BLE001 - shots are best effort
+            print(f"  [shot] {name} failed: {str(err)[:120]}")
 
     # One row's read truth as the DOM holds it, sampled in a single script
     # call so a morph can never tear the answers apart. The toggle names
@@ -1164,12 +1187,24 @@ def journey_voicemail(driver, base: str, c: Check, fake: FakePhoneAPI) -> None:
             timeout=15,
         )
         c.ok("J-vm unread row carries the New chip and offers Mark all read", True)
+        shot("voicemail-desktop-unread.png")
     except Exception as err:  # noqa: BLE001 - journey assertion failure, not control flow
         c.ok(
             "J-vm unread row carries the New chip and offers Mark all read",
             False,
             f"{str(err)[:120]} pbx={pbx_states()} dom={row_read('e2e-live-uuid')}",
         )
+
+    if shots_dir:
+        try:
+            # The owner's phone is the other eye: the same unread state at
+            # its width, restored before the journey resumes clicking.
+            previous = driver.get_window_size()
+            driver.set_window_size(390, 844)
+            shot("voicemail-mobile-unread.png")
+            driver.set_window_size(previous["width"], previous["height"])
+        except Exception as err:  # noqa: BLE001 - shots are best effort
+            print(f"  [shot] voicemail-mobile-unread.png failed: {str(err)[:120]}")
 
     # Playback is a MOMENT, not a state: the clip is short and a media
     # element that reaches its end is paused again, so polling the element
@@ -1333,6 +1368,7 @@ def journey_voicemail(driver, base: str, c: Check, fake: FakePhoneAPI) -> None:
             timeout=15,
         )
         c.ok("J-vm playing an unread row marks it read on the PBX", True)
+        shot("voicemail-desktop-read.png")
     except Exception as err:  # noqa: BLE001 - journey assertion failure, not control flow
         c.ok(
             "J-vm playing an unread row marks it read on the PBX",
@@ -1520,6 +1556,11 @@ def main() -> int:
     parser.add_argument("--base", help="drive an already-running server")
     parser.add_argument("--self-test", action="store_true", help="pure helpers only")
     parser.add_argument("--keep", action="store_true", help="keep the datadir")
+    parser.add_argument(
+        "--shots",
+        metavar="DIR",
+        help="save voicemail UI screenshots into DIR (unread desktop/mobile, read desktop)",
+    )
     args = parser.parse_args()
 
     if args.self_test:
@@ -1684,7 +1725,9 @@ def main() -> int:
                 if phone_api is not None:
                     attempt(
                         "J-vm lane",
-                        lambda: journey_voicemail(driver, base, c, phone_api),
+                        lambda: journey_voicemail(
+                            driver, base, c, phone_api, shots=args.shots
+                        ),
                     )
         finally:
             driver.quit()
