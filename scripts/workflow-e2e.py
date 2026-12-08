@@ -1172,62 +1172,33 @@ def journey_voicemail(driver, base: str, c: Check, fake: FakePhoneAPI) -> None:
         )
 
     # Playback is a MOMENT, not a state: the clip is short and a media
-    # element that reaches its end is paused again, so a poll can miss the
-    # whole run. The probe latches what the DOM's own element did: played
-    # (not paused, time advanced), ended (reached its end in place) or
-    # reset (replaced or reloaded mid-play). A panel morph lands at
-    # playback start, which makes "ended in place" the regression pin.
+    # element that reaches its end is paused again, so polling the element
+    # can miss the whole run. The probe latches what the DOM's own element
+    # did: played (not paused, time advanced), ended (reached its end in
+    # place) or reset (the element was replaced or detached after playback
+    # started). Playing an unread row triggers a panel re-render at
+    # playback start, and the panel's morph swap only does its job if that
+    # re-render keeps the row's audio element alive: hearing the clip
+    # through to its end is what this check pins.
     PLAY_PROBE_INSTALL = """
         var uuid = arguments[0];
         var id = 'vm-audio-' + uuid;
         var probe = window.__vmPlayProbe = {
-            events: [], samples: [], played: 0, ended: 0, reset: 0,
+            events: [], played: 0, ended: 0, reset: 0, started: 0,
         };
         probe.t0 = performance.now();
-        probe.moveBefore = typeof Element.prototype.moveBefore;
         var now = function () {
             return Math.round(performance.now() - probe.t0);
         };
         var place = function (node) {
-            if (!node) return 'none';
-            return node.nodeName + (node.id ? '#' + node.id : '');
+            return node ? node.nodeName + (node.id ? '#' + node.id : '') : 'none';
         };
         var mark = function (type, el) {
             var where = '';
-            if (el && !el.isConnected) where = '(detached in ' + place(el.parentNode) + ')';
+            if (el && !el.isConnected) {
+                where = '(detached in ' + place(el.parentNode) + ')';
+            }
             probe.events.push(now() + ':' + type + where);
-        };
-        probe.mark = mark;
-        // TEMP EXPERIMENT: the DOM idiomorph will see, plus its own warnings.
-        var seen = {};
-        var dups = [];
-        document.querySelectorAll('#tab-content [id]').forEach(function (n) {
-            if (seen[n.id]) dups.push(n.id);
-            seen[n.id] = 1;
-        });
-        probe.dom0 = 'tab-content kids=[' + Array.from(
-            document.getElementById('tab-content').childNodes
-        ).map(function (n) {
-            return n.nodeType === 1 ? place(n) : '#text(' + (n.nodeValue || '').trim().length + ')';
-        }).join(',') + '] panels=' + document.querySelectorAll('[id="voicemail-panel"]').length
-            + ' dupIds=[' + dups.join(',') + '] vt='
-            + typeof document.startViewTransition + ' gvt='
-            + (window.htmx && window.htmx.config && window.htmx.config.globalViewTransitions)
-            + ' defaultSwap='
-            + (window.htmx && window.htmx.config && window.htmx.config.defaultSwapStyle)
-            + ' hxExtChain=[' + (function () {
-                var out = [];
-                for (var n = document.getElementById('tab-content'); n; n = n.parentElement) {
-                    if (n.getAttribute && n.getAttribute('hx-ext')) out.push(place(n) + '=' + n.getAttribute('hx-ext'));
-                }
-                return out.join(' ');
-            }()) + ']';
-        var origWarn = console.warn;
-        console.warn = function () {
-            probe.events.push(now() + ':console.warn ' + Array.prototype.map.call(
-                arguments, function (a) { return typeof a === 'string' ? a : JSON.stringify(a); }
-            ).join(' ').slice(0, 500));
-            return origWarn.apply(this, arguments);
         };
         var latch = function (el) {
             if (probe.played || document.getElementById(id) !== el) return;
@@ -1236,7 +1207,7 @@ def journey_voicemail(driver, base: str, c: Check, fake: FakePhoneAPI) -> None:
             }
         };
         var interrupt = function () {
-            if (probe.played && !probe.ended && !probe.reset) probe.reset = now();
+            if (probe.started && !probe.ended && !probe.reset) probe.reset = now();
         };
         var wire = function (el) {
             probe.orig = el;
@@ -1245,6 +1216,9 @@ def journey_voicemail(driver, base: str, c: Check, fake: FakePhoneAPI) -> None:
                     el.addEventListener(type, function () {
                         mark(type, el);
                         latch(el);
+                        if (type === 'play' || type === 'playing') {
+                            probe.started = now();
+                        }
                         if (type === 'ended' && document.getElementById(id) === el) {
                             probe.ended = now();
                         }
@@ -1256,58 +1230,42 @@ def journey_voicemail(driver, base: str, c: Check, fake: FakePhoneAPI) -> None:
         wire(document.getElementById(id));
         document.addEventListener('htmx:beforeSwap', function (e) {
             var target = e.detail && e.detail.target;
-            mark('beforeSwap:' + (target ? target.id : '?'));
+            if (target && target.id === 'tab-content') {
+                probe.events.push(now() + ':beforeSwap');
+            }
         });
         document.addEventListener('htmx:afterSwap', function (e) {
             var target = e.detail && e.detail.target;
-            mark('afterSwap:' + (target ? target.id : '?'));
-            if (target && target.id === 'tab-content' && probe.dryPending) {
-                probe.dryPending = 0;
-                mark('dryMorph:done');
+            if (target && target.id === 'tab-content') {
+                probe.events.push(now() + ':afterSwap');
             }
         });
-        if (document.startViewTransition) {
-            var origVT = document.startViewTransition.bind(document);
-            document.startViewTransition = function (cb) {
-                mark('viewTransition:start');
-                return origVT(function () {
-                    mark('viewTransition:cb');
-                    return cb();
-                });
-            };
-        }
-        // Element moves per swap: a morph runs sync, so the observer batch
-        // lands between its beforeSwap and afterSwap marks.
-        var describe = function (list) {
-            var out = [];
-            for (var j = 0; j < list.length; j++) {
-                if (list[j].nodeType === 1) out.push(place(list[j]));
-            }
-            return out.join(',');
+        // A morph runs sync, so the observer batch lands right after it:
+        // a removal or insertion touching the panel or this row is the
+        // swap re-rendering around the player.
+        var watched = function (node) {
+            return node.nodeType === 1
+                && (node.id === 'voicemail-panel' || node.id === 'vm-' + uuid
+                    || node.id === id);
         };
         var rootOf = function (node) {
             while (node && node.parentNode) node = node.parentNode;
             return node;
         };
-        probe.mo = new MutationObserver(function (records) {
-            var parts = [];
+        new MutationObserver(function (records) {
             for (var i = 0; i < records.length; i++) {
-                var gone = describe(records[i].removedNodes);
-                var came = describe(records[i].addedNodes);
-                if (gone || came) {
-                    parts.push(place(records[i].target) + ' -' + gone + ' +' + came);
-                }
-            }
-            if (parts.length) {
+                var touched = Array.prototype.slice.call(records[i].removedNodes)
+                    .concat(Array.prototype.slice.call(records[i].addedNodes))
+                    .some(watched);
+                if (!touched) continue;
                 var root = rootOf(probe.orig);
                 probe.events.push(
-                    now() + ':mut{' + parts.join(' | ') + '} orig-root='
-                    + place(root) + (root && root.hidden ? '[hidden]' : '')
+                    now() + ':rerendered orig-root=' + place(root)
                     + ' connected=' + !!(probe.orig && probe.orig.isConnected)
                 );
+                interrupt();
             }
-        });
-        probe.mo.observe(document.getElementById('tab-content'), {
+        }).observe(document.getElementById('tab-content'), {
             childList: true,
             subtree: true,
         });
@@ -1315,15 +1273,10 @@ def journey_voicemail(driver, base: str, c: Check, fake: FakePhoneAPI) -> None:
             var a = document.getElementById(id);
             if (a && a !== probe.orig) {
                 mark('replaced', a);
-                if (probe.played) interrupt();
+                if (probe.started) interrupt();
                 // swapped before any play: follow the DOM's element
                 else wire(a);
             }
-            var t = a ? Math.round(a.currentTime * 100) / 100 : null;
-            var last = probe.samples[probe.samples.length - 1];
-            var moved = !last || last[1] !== !!a || last[2] !== (a ? a.paused : null)
-                || (t > 0) !== (last[3] > 0);
-            if (moved) probe.samples.push([now(), !!a, a ? a.paused : null, t]);
             if (a) latch(a);
         }, 100);
         setTimeout(function () { clearInterval(probe.timer); }, 12000);
@@ -1336,18 +1289,8 @@ def journey_voicemail(driver, base: str, c: Check, fake: FakePhoneAPI) -> None:
         var p = window.__vmPlayProbe;
         if (!p) return 'no probe';
         clearInterval(p.timer);
-        if (window.__vmTriggerOrig) {
-            window.htmx.trigger = window.__vmTriggerOrig;  // TEMP EXPERIMENT restore
-        }
-        if (window.__vmAjaxOrig) {
-            window.htmx.ajax = window.__vmAjaxOrig;  // TEMP EXPERIMENT restore
-        }
-        var samples = p.samples.map(function (x) {
-            return x[0] + 'ms ' + (x[1] ? (x[2] ? 'paused' : 'running') : 'gone') + ' t=' + x[3];
-        }).join(' > ');
         var flags = 'played=' + p.played + ' ended=' + p.ended + ' reset=' + p.reset;
-        return flags + ' moveBefore=' + p.moveBefore + ' dom0{' + p.dom0 + '} samples['
-            + samples + '] events[' + p.events.join(' ') + ']';
+        return flags + ' events[' + p.events.join(' ') + ']';
     """
 
     def probe_timeline() -> str:
@@ -1355,26 +1298,30 @@ def journey_voicemail(driver, base: str, c: Check, fake: FakePhoneAPI) -> None:
 
     try:
         driver.execute_script(PLAY_PROBE_INSTALL, "e2e-live-uuid")
-        # TEMP EXPERIMENT (fix candidate): enable the registered morph
-        # extension for the panel's subtree, the way an hx-ext listing would.
-        driver.execute_script(
-            "document.getElementById('tab-content').setAttribute('hx-ext', 'morph');"
-        )
         click_retry("[data-vm-play='e2e-live-uuid']")
         wait(
             driver,
             lambda d: d.execute_script(
-                "var p = window.__vmPlayProbe;"
-                " return !!(p && (p.ended || p.reset));"
+                "var p = window.__vmPlayProbe; return !!(p && (p.ended || p.reset));"
             ),
             timeout=15,
         )
         flags = driver.execute_script(PLAY_PROBE_FLAGS)
-        played = bool(flags.get("played")) and not flags.get("reset")
-        print(f"  [probe] {probe_timeline()}")
-        c.ok("J-vm live recording plays", played, f"flags={flags}")
+        heard = (
+            bool(flags.get("played"))
+            and bool(flags.get("ended"))
+            and not flags.get("reset")
+        )
+        # The timeline rides every failure: the flags say the run was cut,
+        # the events say who cut it.
+        detail = f"flags={flags}" if heard else f"flags={flags} {probe_timeline()}"
+        c.ok("J-vm live recording plays", heard, detail)
     except Exception as err:  # noqa: BLE001 - journey assertion failure, not control flow
-        c.ok("J-vm live recording plays", False, f"{str(err)[:120]} {probe_timeline()}")
+        c.ok(
+            "J-vm live recording plays",
+            False,
+            f"{str(err)[:80] or 'timeout'} {probe_timeline()}",
+        )
 
     try:
         # First play of an unread row is the read receipt: the shell posts
