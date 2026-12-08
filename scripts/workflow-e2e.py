@@ -1559,7 +1559,8 @@ def main() -> int:
     parser.add_argument(
         "--shots",
         metavar="DIR",
-        help="save voicemail UI screenshots into DIR (unread desktop/mobile, read desktop)",
+        help="save voicemail UI screenshots into DIR"
+        " (unread desktop/mobile, read desktop)",
     )
     args = parser.parse_args()
 
