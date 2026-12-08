@@ -1,0 +1,24 @@
+field Dashboard.Enable bool
+field Fax.Receive *bool
+field Fax.Send *bool
+field Metrics.IslandBeacon bool
+field Observability.Prometheus.Enable bool
+method config.ASR.Enabled()
+method config.ASR.Google()
+method config.Fax.AnyEnabled()
+method config.Fax.ReceiveEnabled()
+method config.Fax.SendEnabled()
+method config.Matrix.Enabled()
+method config.OAuth2.Enabled()
+method config.Observability.MetricsOn()
+method config.Observability.On()
+method config.Observability.TracingOn()
+method config.Paperless.Enabled()
+method config.Passkey.Enabled()
+method config.Push.Enabled()
+method config.PushFcm.Enabled()
+method config.PushNtfy.Enabled()
+method config.SIP.DerivedCredentials()
+method config.Signal.Enabled()
+method config.TextAgent.Enabled()
+method domain.Extension.IsZero()
