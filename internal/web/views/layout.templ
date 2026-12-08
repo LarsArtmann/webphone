@@ -141,7 +141,8 @@ templ Shell(props ShellProps) {
 		BodyDataAttrs: bodyAttrs(props),
 	}) {
 		if props.SignedIn != "" {
-			<div class="wp-root" hx-ext="sse" sse-connect="/events">
+			// morph must be named in hx-ext: htmx applies a morph:* swap style only when the extension is enabled on the element or an ancestor, otherwise it falls back to a plain innerHTML swap.
+			<div class="wp-root" hx-ext="sse, morph" sse-connect="/events">
 				@ShellBody(props)
 			</div>
 		} else {

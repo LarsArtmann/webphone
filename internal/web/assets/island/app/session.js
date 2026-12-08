@@ -122,11 +122,14 @@ export async function signOutQuiet() {
 // session created client-side (or resumed from the cookie) attaches the
 // SSE feed dynamically so live tab updates work from this login on —
 // without a reload, which would drop the in-memory password and any
-// call in progress.
+// call in progress. hx-ext must name both sse and morph: htmx applies a
+// morph:* swap style only when the morph extension is enabled on an
+// ancestor, and without it every morph swap silently falls back to a
+// plain innerHTML replacement.
 export function connectLiveUpdates() {
   const root = document.querySelector(".wp-root");
   if (!root || root.hasAttribute("sse-connect")) return;
-  root.setAttribute("hx-ext", "sse");
+  root.setAttribute("hx-ext", "sse, morph");
   root.setAttribute("sse-connect", "/events");
   if (window.htmx) window.htmx.process(root);
 }
