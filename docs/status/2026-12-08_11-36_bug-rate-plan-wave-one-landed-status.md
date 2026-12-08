@@ -180,48 +180,48 @@
 
 <!-- check-rows:ledger -->
 
-| #  | Item                                                                                                  | Why it matters                                                |
-| -- | ----------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
-| 1  | Push the 48 commits, or tell me to push (owner call, see question 1)                                  | Origin is red and every fix sits unpushed                     |
-| 2  | Add the flake ledger row for run 47811908778 to `docs/ci-flake-ledger.md`                             | The ledger is the evidence the plan and the pma draft cite    |
-| 3  | Strike the TODO_LIST rows for T01 to T04 with their commits as evidence                               | The interactive ledger must say what is done                  |
-| 4  | Write the worker budget rule (two heavy, four light) into the plan's section 11                       | The quota is the plan's real limit                            |
-| 5  | Write `docs/lessons.md`: the hand count, the blind baseline regeneration, the bash assignment trap    | Three war stories that prevent repeats                        |
-| 6  | T05: golden of every config toggle by reflection, in `internal/app`, with an update flag              | The matrix needs a machine-written list to be checked against |
-| 7  | T05: `TestSeamMatrixCoversEveryConfigToggle`, rows reference boot test functions                      | A new toggle then reds naming the field                       |
-| 8  | T06: CRM fake (by-phone, context, calls, failure modes, hit counter)                                  | Makes the all-seams boot possible                             |
-| 9  | T06: ASR and text agent fakes                                                                         | Same                                                          |
-| 10 | T06: ntfy and paperless fakes                                                                         | Same                                                          |
-| 11 | T06: Matrix homeserver fake, ported from the chat loop test                                           | Same                                                          |
-| 12 | T07: all-seams-on boot test with route, health, activity and config.js probes, under 10 s             | Catches the configured-but-never-started class                |
-| 13 | T08: negative boot tests for the core seams (CRM, ASR, agent, Matrix)                                 | A dead seam must name itself in health                        |
-| 14 | T09: negative boot tests for the edge seams (push, paperless, SSO, passkey, fax)                      | A dead push transport must never block a ring                 |
-| 15 | T10: goroutine baseline after shutdown, 20 runs under the race detector                               | Restarts stay clean                                           |
-| 16 | T11: `docs/regen.md`, every committed generated artifact with its generator and gate                  | The forgot-the-tail class gets a map                          |
-| 17 | T12: `scripts/regen.sh` with `--check`, wired as battery gate seven, with a self-test                 | One command regenerates or verifies everything                |
-| 18 | T13: AGENTS.md carve pass 1, its no-loss proof (`scripts/agents-md-carve-check.sh`) and size guard (`TestAgentsMdStaysReadable`) | The diet cannot silently drop a rule |
-| 19 | T14: AGENTS.md carve pass 1a, architecture invariants, verbatim moves                                 | Rules become readable                                         |
-| 20 | T15: AGENTS.md carve pass 1b, hard-won rules, commands, the rest, target 60 KB                        | Same                                                          |
-| 21 | T16: negative browser journeys (CRM, ASR, agent die mid-journey)                                      | A dead integration shows one honest surface                   |
-| 22 | T17: stale-agent spec audit and offline banner journey                                                | The forked inbound call storm cannot return silently          |
-| 23 | T18: `docs/bugpins.md`, every closed bug with the test that pins it                                   | Closed bugs stay closed                                       |
-| 24 | T19: make the CSS freshness job blocking once the daemon gate is armed for a clean week               | Stale CSS stops reaching main                                 |
-| 25 | T20 and T21: AGENTS.md pass two with the owner reading every section                                  | Rewriting rules is where one gets lost                        |
-| 26 | T22: spike building the CSS artifacts in nix instead of committing them                               | The staleness class disappears at its source                  |
-| 27 | T23: one formatter owner per file type, written down                                                  | Fewer format fix commits                                      |
-| 28 | T24: `docs/bug-ritual.md` and one AGENTS.md line                                                      | The rate is watched weekly instead of rediscovered            |
-| 29 | T25: file-size gate disposition (blocks `release.sh`)                                                 | Releases unblock                                              |
-| 30 | T26: the plan's decisions with reopen triggers into ROADMAP.md                                        | No session re-proposes a rewrite                              |
-| 31 | Owner reads `docs/drafts/pma-asks/push-leg-gate.md` and answers its five decisions                    | T19 and the end of red-mid-train main depend on it            |
-| 32 | Verify the voicemail browser journeys locally once that train stops editing `scripts/workflow-e2e.py` | The blocking E2E job is red on origin                         |
-| 33 | Archive one READY status report gates-first                                                           | This report pushes the cadence to 70 against 69               |
-| 34 | Decide the battery's test gates: island node tests, changed Go packages, the vendor hash pin          | Three red classes the battery cannot see today                |
-| 35 | Give the pre-push hook a stated timeout and a "may take minutes under load" line                      | 49 s one day, 510 s the next                                  |
-| 36 | Document or shrink the 802 MB `pre-push-gocache`                                                      | A cost nobody knows about                                     |
-| 37 | Run `scripts/status-predrain.sh` once inside a worktree                                               | The same fix as the docs wrapper, untested there              |
-| 38 | Monday census 2026-12-14: `scripts/bug-census.sh --since=2026-10-20`, result into plan section 12     | The outcome number                                            |
-| 39 | A cron or timer for `scripts/push-stall-watch.sh` until the daemon gate exists                        | A stalled push leg is silent today                            |
-| 40 | Measure one commit with the hooks active under load                                                   | The hooks path is set; the cost is unknown                    |
+| #  | Item                                                                                                                             | Why it matters                                                |
+| -- | -------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
+| 1  | Push the 48 commits, or tell me to push (owner call, see question 1)                                                             | Origin is red and every fix sits unpushed                     |
+| 2  | Add the flake ledger row for run 47811908778 to `docs/ci-flake-ledger.md`                                                        | The ledger is the evidence the plan and the pma draft cite    |
+| 3  | Strike the TODO_LIST rows for T01 to T04 with their commits as evidence                                                          | The interactive ledger must say what is done                  |
+| 4  | Write the worker budget rule (two heavy, four light) into the plan's section 11                                                  | The quota is the plan's real limit                            |
+| 5  | Write `docs/lessons.md`: the hand count, the blind baseline regeneration, the bash assignment trap                               | Three war stories that prevent repeats                        |
+| 6  | T05: golden of every config toggle by reflection, in `internal/app`, with an update flag                                         | The matrix needs a machine-written list to be checked against |
+| 7  | T05: `TestSeamMatrixCoversEveryConfigToggle`, rows reference boot test functions                                                 | A new toggle then reds naming the field                       |
+| 8  | T06: CRM fake (by-phone, context, calls, failure modes, hit counter)                                                             | Makes the all-seams boot possible                             |
+| 9  | T06: ASR and text agent fakes                                                                                                    | Same                                                          |
+| 10 | T06: ntfy and paperless fakes                                                                                                    | Same                                                          |
+| 11 | T06: Matrix homeserver fake, ported from the chat loop test                                                                      | Same                                                          |
+| 12 | T07: all-seams-on boot test with route, health, activity and config.js probes, under 10 s                                        | Catches the configured-but-never-started class                |
+| 13 | T08: negative boot tests for the core seams (CRM, ASR, agent, Matrix)                                                            | A dead seam must name itself in health                        |
+| 14 | T09: negative boot tests for the edge seams (push, paperless, SSO, passkey, fax)                                                 | A dead push transport must never block a ring                 |
+| 15 | T10: goroutine baseline after shutdown, 20 runs under the race detector                                                          | Restarts stay clean                                           |
+| 16 | T11: `docs/regen.md`, every committed generated artifact with its generator and gate                                             | The forgot-the-tail class gets a map                          |
+| 17 | T12: `scripts/regen.sh` with `--check`, wired as battery gate seven, with a self-test                                            | One command regenerates or verifies everything                |
+| 18 | T13: AGENTS.md carve pass 1, its no-loss proof (`scripts/agents-md-carve-check.sh`) and size guard (`TestAgentsMdStaysReadable`) | The diet cannot silently drop a rule                          |
+| 19 | T14: AGENTS.md carve pass 1a, architecture invariants, verbatim moves                                                            | Rules become readable                                         |
+| 20 | T15: AGENTS.md carve pass 1b, hard-won rules, commands, the rest, target 60 KB                                                   | Same                                                          |
+| 21 | T16: negative browser journeys (CRM, ASR, agent die mid-journey)                                                                 | A dead integration shows one honest surface                   |
+| 22 | T17: stale-agent spec audit and offline banner journey                                                                           | The forked inbound call storm cannot return silently          |
+| 23 | T18: `docs/bugpins.md`, every closed bug with the test that pins it                                                              | Closed bugs stay closed                                       |
+| 24 | T19: make the CSS freshness job blocking once the daemon gate is armed for a clean week                                          | Stale CSS stops reaching main                                 |
+| 25 | T20 and T21: AGENTS.md pass two with the owner reading every section                                                             | Rewriting rules is where one gets lost                        |
+| 26 | T22: spike building the CSS artifacts in nix instead of committing them                                                          | The staleness class disappears at its source                  |
+| 27 | T23: one formatter owner per file type, written down                                                                             | Fewer format fix commits                                      |
+| 28 | T24: `docs/bug-ritual.md` and one AGENTS.md line                                                                                 | The rate is watched weekly instead of rediscovered            |
+| 29 | T25: file-size gate disposition (blocks `release.sh`)                                                                            | Releases unblock                                              |
+| 30 | T26: the plan's decisions with reopen triggers into ROADMAP.md                                                                   | No session re-proposes a rewrite                              |
+| 31 | Owner reads `docs/drafts/pma-asks/push-leg-gate.md` and answers its five decisions                                               | T19 and the end of red-mid-train main depend on it            |
+| 32 | Verify the voicemail browser journeys locally once that train stops editing `scripts/workflow-e2e.py`                            | The blocking E2E job is red on origin                         |
+| 33 | Archive one READY status report gates-first                                                                                      | This report pushes the cadence to 70 against 69               |
+| 34 | Decide the battery's test gates: island node tests, changed Go packages, the vendor hash pin                                     | Three red classes the battery cannot see today                |
+| 35 | Give the pre-push hook a stated timeout and a "may take minutes under load" line                                                 | 49 s one day, 510 s the next                                  |
+| 36 | Document or shrink the 802 MB `pre-push-gocache`                                                                                 | A cost nobody knows about                                     |
+| 37 | Run `scripts/status-predrain.sh` once inside a worktree                                                                          | The same fix as the docs wrapper, untested there              |
+| 38 | Monday census 2026-12-14: `scripts/bug-census.sh --since=2026-10-20`, result into plan section 12                                | The outcome number                                            |
+| 39 | A cron or timer for `scripts/push-stall-watch.sh` until the daemon gate exists                                                   | A stalled push leg is silent today                            |
+| 40 | Measure one commit with the hooks active under load                                                                              | The hooks path is set; the cost is unknown                    |
 
 ## g) Questions I can not answer myself
 
@@ -229,7 +229,11 @@
    commits have waited since 2026-12-07 17:15 because the first one is
    another session's and the rule says the bar is not mine. Do you push,
    or do I push now with the battery as the gate? If the daemon's push leg
-   is broken, that is a pma matter I should not touch.
+   is broken, that is a pma matter I should not touch. One fact for that
+   call: this report makes 70 unarchived status reports against the cadence
+   pin of 69, so the docs gate, and with it the new pre-push hook, refuse a
+   push until one report is archived gates-first (a push before that needs
+   `git push --no-verify`).
 2. **How should I work now that the quota is back?** Option A: subagents
    only, at most two heavy and four light at a time (slow, cheap, obeys
    the manager rule). Option B: I execute directly (fast, no quota risk,
