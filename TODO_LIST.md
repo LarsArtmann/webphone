@@ -15,6 +15,14 @@ front matter does not carry their history (one home per fact, per the rule above
 
 ## Open tasks
 
+### 2026-12-09 Python-to-Go scripts conversion (plan: docs/planning/2026-12-09_00-24_SUPERB-python-to-go-scripts.md)
+
+- [ ] **Train 0**: chromedp pin + vendorHash re-pin; `cmd/webphone-smoke` harness seam (plan T0.1-T0.2).
+- [ ] **Train 1, the 1%**: port `webphone-smoke.py` (13 scenarios) to `cmd/webphone-smoke`, parity-gated cutover of the CI + release lanes; ci-shell python3 out (plan T1.1-T1.7).
+- [ ] **Train 2, the 4%**: port `workflow-e2e.py` (16 journeys) to chromedp; selenium + chromedriver out of the flake; blocking CI job cutover (plan T2.0-T2.4).
+- [ ] **Train 3, the 20%**: port the six wired utilities with self-test parity (strike-safety, citation-sweep, error-context, status-index, catalog-contract, backup-drill); bandit + python3 leave the devshell (plan T3.1-T3.7).
+- [ ] **Train 4, to 100%**: port `ui-capture.py`; adjudicate the unwired four (delete md-table-shape + render-diff, park perf-baseline, port prod-cdr-read); python-free gate + decommission (plan T4.1-T4.7).
+
 ### 2026-12-07 bug-rate halving (plan: docs/planning/2026-12-07_04-05_SUPERB-bug-rate-halving-plan.md)
 
 - ~~[ ] **Fix-commit census script** (plan T01): per-week fix commits split tooling vs product, with a self-test; the plan's metric.~~ → done 2026-12-07 — `scripts/bug-census.sh` (`7c0ee385`), self-test 14 passed; the census at the plan commit reads 211 / 157 / 54
