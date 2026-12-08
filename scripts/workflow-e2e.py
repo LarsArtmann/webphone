@@ -634,6 +634,45 @@ def dot_verdict(probe: dict) -> tuple[bool, str]:
     return ok, f"sseDot={dot}"
 
 
+def actions_verdict(measured: dict) -> tuple[bool, str]:
+    """Pure decision over one ACTIONS_PROBE result (self-tested).
+
+    Every action button of every voicemail row must sit inside its row's
+    content box AND the viewport, in at most two lines, and the page must
+    not scroll sideways: the shared row grid once gave the actions a
+    column narrower than one button and they left the panel at 390px
+    (2026-12-08)."""
+    rows = measured.get("rows") or []
+    clipped = [row["id"] for row in rows if row["clipped"]]
+    detail = (
+        f"vw={measured.get('vw')} docW={measured.get('docW')} rows="
+        + " ".join(f"{row['id']}:lines={row['lines']}" for row in rows)
+    )
+    ok = (
+        bool(rows)
+        and not clipped
+        and max(row["lines"] for row in rows) <= 2
+        and measured.get("docW", 1) <= measured.get("vw", 0)
+    )
+    return ok, detail
+
+
+def playback_verdict(state: dict) -> tuple[bool, str]:
+    """Pure decision over one PLAYBACK_STATE probe (self-tested): after two
+    panel swaps the SAME audio element is still connected and playing."""
+    flags = state.get("flags") or {}
+    ok = (
+        state.get("swaps", 0) >= 2
+        and bool(flags.get("played"))
+        and not flags.get("ended")
+        and not flags.get("reset")
+        and state.get("same") is True
+        and state.get("paused") is False
+        and state.get("advanced") is True
+    )
+    return ok, f"{state}"
+
+
 def journey_island_scope(driver, base: str, c: Check) -> None:
     driver.get(base + "/")
     try:
@@ -717,7 +756,14 @@ class FakePhoneAPI:
             },
         ]
         outer = self
-        wav = wav_silence()
+        # Every recording the fake serves; a path outside this map answers
+        # 404 (the dead-recording contract). The long clip is sixty seconds
+        # of silence: at 8x it plays for about seven, long enough for two
+        # panel nudges to land well inside it on a loaded host.
+        recordings = {
+            "/vm/e2e-live-uuid.wav": wav_silence(),
+            "/vm/e2e-long-uuid.wav": wav_silence(60.0),
+        }
 
         class Handler(BaseHTTPRequestHandler):
             def log_message(self, fmt, *args):  # silence the default stderr spam
@@ -749,12 +795,13 @@ class FakePhoneAPI:
                     self._json(200, {"messages": outer.messages})
                     return
                 if path.startswith("/vm/"):
-                    if path == "/vm/e2e-live-uuid.wav":
+                    body = recordings.get(path)
+                    if body is not None:
                         self.send_response(200)
                         self.send_header("Content-Type", "audio/wav")
-                        self.send_header("Content-Length", str(len(wav)))
+                        self.send_header("Content-Length", str(len(body)))
                         self.end_headers()
-                        self.wfile.write(wav)
+                        self.wfile.write(body)
                     else:
                         self.send_response(404)
                         self.send_header("Content-Length", "0")
@@ -1195,16 +1242,51 @@ def journey_voicemail(
             f"{str(err)[:120]} pbx={pbx_states()} dom={row_read('e2e-live-uuid')}",
         )
 
-    if shots_dir:
+    # The phone is a first-class surface, and the shared row grid once gave
+    # the actions a column narrower than one button: they left the panel at
+    # 390px (2026-12-08) while every byte-level pin stayed green. At the
+    # journey's own width and at two phone widths every action must sit
+    # inside its row and the viewport, in at most two lines. Measured, never
+    # shot; the mobile shot rides the same resize.
+    ACTIONS_PROBE = """
+        var vw = document.documentElement.clientWidth;
+        var out = {vw: vw, docW: document.documentElement.scrollWidth, rows: []};
+        Array.prototype.slice.call(document.querySelectorAll('#voicemail-panel .wp-vm-row'))
+            .forEach(function (row) {
+                var cs = getComputedStyle(row);
+                var b = row.getBoundingClientRect();
+                var left = b.left + parseFloat(cs.paddingLeft) + parseFloat(cs.borderLeftWidth);
+                var right = b.right - parseFloat(cs.paddingRight) - parseFloat(cs.borderRightWidth);
+                var clipped = 0;
+                var tops = [];
+                Array.prototype.slice.call(row.querySelectorAll('.wp-row-actions button'))
+                    .forEach(function (btn) {
+                        var r = btn.getBoundingClientRect();
+                        if (r.right > right + 0.5 || r.left < left - 0.5
+                            || r.right > vw + 0.5 || r.left < -0.5) clipped += 1;
+                        if (tops.indexOf(Math.round(r.top)) === -1) tops.push(Math.round(r.top));
+                    });
+                out.rows.push({id: row.id, clipped: clipped, lines: tops.length});
+            });
+        return out;
+    """
+    for width, height, name in ((0, 0, "desktop"), (390, 844, "mobile"), (360, 740, "narrow")):
+        label = f"J-vm actions stay inside the panel at {name} width"
+        previous = driver.get_window_size()
         try:
-            # The owner's phone is the other eye: the same unread state at
-            # its width, restored before the journey resumes clicking.
-            previous = driver.get_window_size()
-            driver.set_window_size(390, 844)
-            shot("voicemail-mobile-unread.png")
-            driver.set_window_size(previous["width"], previous["height"])
-        except Exception as err:  # noqa: BLE001 - shots are best effort
-            print(f"  [shot] voicemail-mobile-unread.png failed: {str(err)[:120]}")
+            if width:
+                driver.set_window_size(width, height)
+            time.sleep(0.6)
+            ok, detail = actions_verdict(driver.execute_script(ACTIONS_PROBE) or {})
+            c.ok(label, ok, detail)
+            if name == "mobile":
+                shot("voicemail-mobile-unread.png")
+        except Exception as err:  # noqa: BLE001 - journey assertion failure, not control flow
+            c.ok(label, False, str(err)[:120])
+        finally:
+            if width:
+                driver.set_window_size(previous["width"], previous["height"])
+    time.sleep(0.4)
 
     # Playback is a MOMENT, not a state: the clip is short and a media
     # element that reaches its end is paused again, so polling the element
