@@ -19,6 +19,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **The desktop sidebar leads with a dedicated Phone area** (2026-12-09):
+  the rail's first group is `Phone` with a `Dial pad` entry (`#wp-nav-phone-open`,
+  en/de) that brings a collapsed phone panel back and puts the caret in the
+  dial field, and carries the live-call count as its badge. It is a view
+  control, not a route, so the island never reloads; the phone-width bottom
+  bar keeps its own Phone tab.
+
 - **A second, hourly detector watches main** (2026-12-08, issue #355): the
   `*/15` observer was the only thing watching main, so every failure mode it
   ever had (listing pagination, workflow-name misreads, search-index lag, its
