@@ -16,6 +16,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   now sets `query.AuditMetadata` in one decl so the carriage is pinned —
   the field-scan test had been failing on the never-run backlog CI only saw
   after the 2026-12-09 push.
+- **The fleet-audit rot lane verifies again** (2026-12-09): the watch
+  lane now installs ripgrep (ubuntu-latest stopped shipping it — every
+  rg claim died as `command not found`, which the harness's
+  largest-number extraction reported as `got 70`, reding all 23 reports
+  at once, issues #268–#290), and the fleet-checkout verify commands in
+  five reports moved to the `../<lib>` sibling form the harness skips
+  when absent. Ten genuinely rotted claims were re-adjudicated in place
+  (go-appkit ×7 — including the sharpened re-rule trigger FIRING on
+  v0.14.0; go-datastar; go-health; go-retry) and the full replay is
+  127/127 green.
 
 ### Added
 
