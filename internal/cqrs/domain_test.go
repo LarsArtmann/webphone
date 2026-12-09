@@ -10,6 +10,7 @@ import (
 	"github.com/larsartmann/go-cqrs-lite/command/v4"
 	"github.com/larsartmann/go-cqrs-lite/event/v4"
 	"github.com/larsartmann/go-cqrs-lite/id/v4"
+	"github.com/larsartmann/go-cqrs-lite/query/v4"
 	"github.com/larsartmann/go-cqrs-lite/schema/v4"
 	"github.com/larsartmann/go-cqrs-lite/system/v4"
 
@@ -37,6 +38,7 @@ func TestDomainMergeCarriesEveryField(t *testing.T) {
 		Events:                  []event.Type{"merge.a"},
 		Schema:                  []schema.EventSchema{schema.Event("merge.a", 1)},
 		Middleware:              []command.Middleware{func(command.Handler) command.Handler { return nil }},
+		QueryAudit:              query.AuditMetadata,
 		StampSchemaFingerprints: true,
 		ProjectionDecoder:       decoderA,
 		ShutdownDependencies: []system.ShutdownDependency{

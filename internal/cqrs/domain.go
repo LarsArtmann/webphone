@@ -15,7 +15,7 @@ import (
 var (
 	domainChainFields  = []string{"Commands", "Queries", "Timers"}
 	domainAppendFields = []string{"Projections", "Evolutions", "Events", "Schema", "Middleware", "ProjectionHostOptions", "ShutdownDependencies"}
-	domainSingleFields = []string{"ProjectionDecoder", "ProjectionTypeDecoder", "ProjectionEventDecoder", "CheckpointStore"}
+	domainSingleFields = []string{"ProjectionDecoder", "ProjectionTypeDecoder", "ProjectionEventDecoder", "CheckpointStore", "QueryAudit"}
 	domainFlagFields   = []string{"StampSchemaFingerprints", "DisableCoeffectValidation"}
 )
 

@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- **`cqrs.Domain` carries `DomainConfig.QueryAudit`** (the go-cqrs-lite
+  system v4.19 field the 2026-11-27 deps train brought in): the merge
+  treats it as a single-owner field (two decls naming different audit
+  levels panic at composition, DO-1), and `TestDomainMergeCarriesEveryField`
+  now sets `query.AuditMetadata` in one decl so the carriage is pinned —
+  the field-scan test had been failing on the never-run backlog CI only saw
+  after the 2026-12-09 push.
+
 ### Added
 
 - **A second, hourly detector watches main** (2026-12-08, issue #355): the
