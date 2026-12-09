@@ -892,6 +892,14 @@ html.wp-rail-collapsed .wp-rail-toggle {
   opacity: 0.85;
 }
 
+/* The rail's Phone entry (server-rendered, desktop only): it leads the
+ * rail, set apart from the route groups — it opens the island's dial pad,
+ * it is not a tab. The phone-width bar has its own Phone tab instead. */
+.wp-nav-phone-group {
+  padding-bottom: 12px;
+  border-bottom: var(--hairline);
+}
+
 .wp-nav-link {
   position: relative;
   display: flex;
@@ -3013,6 +3021,10 @@ a:focus-visible {
   }
 
   .wp-nav-group-label {
+    display: none;
+  }
+
+  .wp-nav-phone-group {
     display: none;
   }
 
