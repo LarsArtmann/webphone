@@ -2200,3 +2200,7 @@ T01–T16 are done (strikes live in the plan file + the 2026-11-12 status report
 4. **Name `chatloop.Ladder`** in the AGENTS.md chat-network bullet next to the `Backoff` sentence, so the next reader finds the method home (report §f row 12).
 5. **Disk-floor test stability**: get `/tmp` below 70 % or move the test tmpdir off the tmpfs, then prove `TestTraceRecorderCapturesAndCloses` stable over 5 runs (report §f row 16).
 6. **Release-runbook line**: after a hash pin changes, read the committed diff, not the stat (report §f row 21).
+
+### 2026-12-09 audit-verify wave heal + the appkit re-rule trigger
+
+1. **Appkit re-rule (owner-grade)** — the sharpened trigger FIRED 2026-12-07: root v0.14.0 carries 7adc8f3 (asks #59/#60/#61 are TAGGED); adjudicate per-surface health grading vs WithStrictReadiness, AggregatesOnly vs the /metrics doctrine, and httpx.WithStatus vs the 202 lane (docs/review/libs/go-appkit.md, 2026-12-09 re-verify section).
