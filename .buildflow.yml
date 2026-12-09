@@ -182,15 +182,25 @@ exclude:
 #   journaled tombstones (byte-neutral). STILL VISIBLE by choice (each
 #   must stay armed): C014 time.Local x2 (app.go boots the validated
 #   cfg.Timezone deliberately; reports.go windows ride that same
-#   deployment zone per the Reports ruling), D006
-#   errTraceRequestFailed sentinel (recorder trigger vocabulary,
-#   erraudit-clean), E023 database/sql mixing (sessions SQL per the D2
+#   deployment zone per the Reports ruling), E023 database/sql mixing (sessions SQL per the D2
 #     ruling + DLQ engine-tier exempt — the rule's own text; the
 #     export-legacy raw read-only history handle joined the class
 #     2026-11-22, design memo §2: never store.Open), F009
 #   visibility poll time.After (the in-process D7 read-your-writes
-#   budget, not a durable timer), F021 fold-count advisories (deliberate
-#   view decomposition). JOINED the keep-visible set 2026-12-01 (owner
+#   budget, not a durable timer; the standalone analyzer reports the
+#   class at app/dedup.go's sweep ticker instead — same ruling, an
+#   in-process reclamation loop that loses nothing across a restart),
+#   F021 fold-count advisories (deliberate view decomposition). D006
+#   errTraceRequestFailed LEFT the set 2026-12-09: the sentinel became
+#   errors.New, the shape the rule itself accepts (behavior-neutral,
+#   erraudit's count unchanged). F033 hand-registered catalog (standalone
+#   dev 4b01f3e+ only, WARNING) carries a per-site directive at
+#   domain/catalog.go BuildCatalog: systemcatalog.DeriveInto registers the
+#   whole declared journal event universe (verified in the library
+#   source, derive.go derivedMessages/eventUniverse) and the catalog's
+#   SEAM-ONLY RULING declines exactly that — the hub is a contract
+#   surface, never a journal mirror; systemcatalog is not even a
+#   dependency. JOINED the keep-visible set 2026-12-01 (owner
 #   policy ADR-0170 locked F003/F004/F005/F007: a locked rule may be
 #   disabled only under a policy.owner-waivers recording the OWNER's
 #   accepted fallback, and the old F005 reason cited the refused
@@ -218,7 +228,13 @@ exclude:
 #   actions.go); N distinct files ARE the work, nothing to hoist or
 #   batch. ACCEPT (inherent per-item I/O); re-litigate only if a loop
 #   ever re-reads the SAME path per iteration.
-#   EXPECTED SCOPED COUNTS (re-pinned 2026-12-04 after three unsuppressed
+#   EXPECTED SCOPED COUNTS (re-pinned 2026-12-09: D006 fixed, two DEAD
+#   C009 directives removed — authwiring.go mappedUsers and
+#   platform/assets.go, proven suppress-nothing under BOTH analyzers in a
+#   scratch worktree; the standalone binary moved past its 2026-12-06
+#   pin: F033 + the dedup.go F009 are new there, its C014x2 are back,
+#   and its F009 sits on dedup.go, not visibility.go; before that
+#   re-pinned 2026-12-04 after three unsuppressed
 #   C009 panics were given their per-site directives — the
 #   threadsregister package-var snapshot strategy and the routetable
 #   boot-fatal pattern, both the ruled boot-time fail-fast class; the
@@ -227,12 +243,14 @@ exclude:
 #   2026-12-02 and 2026-12-01; a scoped run reading
 #   MORE than these means a lost directive or a new finding — diff
 #   before assuming anything; the F031 loss hid because the total
-#   coincidentally stayed 12): cqrs-lint 14 under the EMBEDDED v4.21.0
-#   analyzer (C014x2, D006, E023x6, F005, F009, F021x3) and 11 under the
-#   standalone binary (same minus the embedded-only F005 and C014x2;
-#   MEASURED 2026-12-06 at `19173036` with standalone dev 4b01f3e: 11
-#   findings, 52 suppressed by inline directives — the earlier "10" was
-#   derived, never counted);
+#   coincidentally stayed 12): cqrs-lint 13 under the EMBEDDED v4.21.0
+#   analyzer (C014x2, E023x6, F005, F009, F021x3) and 12 under the
+#   standalone binary (same minus the embedded-only F005; its F009 is
+#   dedup.go:52 and its C014x2 are present; MEASURED 2026-12-09 at
+#   `a56247dd` with standalone dev: 12 findings, 53 suppressed by inline
+#   directives, 0 stale; the 2026-12-06 pin was 11 at `19173036` with
+#   standalone dev 4b01f3e — the earlier "10" was derived, never
+#   counted);
 #   standalone check: `cqrs-lint --fail-on-stale-suppressions` exits 0
 #   (no stale directive) — BuildFlow's toolspec path takes no extra flags,
 #   an upstream ask; samber-linter 0, io-surface 6, jscpd 16

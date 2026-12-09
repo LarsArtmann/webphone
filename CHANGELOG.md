@@ -9,6 +9,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **Two dead `cqrs-lint` suppressions removed and the flight-recorder
+  5xx sentinel rebuilt as `errors.New`** (2026-12-09): the `C009`
+  directives in the auth-mapping and asset-embed boot panics suppressed
+  nothing under either analyzer (proven in a scratch worktree), and the
+  sentinel swap is behavior-neutral while clearing `D006`; the
+  standalone analyzer's new `F033` (derive the catalog) is declined by
+  a per-site directive because the catalog is seam-only by ruling.
 - **`cqrs.Domain` carries `DomainConfig.QueryAudit`** (the go-cqrs-lite
   system v4.19 field the 2026-11-27 deps train brought in): the merge
   treats it as a single-owner field (two decls naming different audit
