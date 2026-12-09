@@ -2617,6 +2617,50 @@ test("the island toggle flips the root class, the stored preference and aria-exp
   assert.equal(toggle.getAttribute("aria-expanded"), "true");
 });
 
+// The rail's Phone entry (desktop sidebar): opens the island column and
+// focuses the dial field; the live call count rides it as a badge.
+test("the rail's Phone entry expands a collapsed island and focuses the dial field", () => {
+  const html = doc.documentElement;
+  const toggle = doc.getElementById("wp-island-toggle");
+  html.classList.add("wp-island-collapsed");
+  try {
+    shellApi.openPhoneFromRail();
+    assert.equal(html.classList.contains("wp-island-collapsed"), false, "the island returns");
+    assert.equal(localStorage.getItem("wp-island-collapsed"), "0", "the preference follows");
+    assert.equal(toggle.getAttribute("aria-expanded"), "true");
+    assert.equal(doc.getElementById("dest").focused, true, "the caret lands in the dial field");
+  } finally {
+    html.classList.remove("wp-island-collapsed");
+    localStorage.removeItem("wp-island-collapsed");
+  }
+});
+
+test("the rail's Phone entry carries the live call count", () => {
+  const { restore } = pillHeader();
+  try {
+    const calls = doc.getElementById("calls");
+    calls.replaceChildren();
+    doc.dispatch("wp:calls-changed", {});
+    const card = () => {
+      const node = doc.createElement("div");
+      node.className = "call-card";
+      node.selector = ".call-card";
+      return node;
+    };
+    calls.append(card(), card());
+    doc.dispatch("wp:calls-changed", {});
+    const badge = doc.getElementById("wp-nav-phone-calls");
+    assert.equal(badge.textContent, "2");
+    assert.equal(badge.hidden, false);
+    assert.equal(badge.getAttribute("aria-label"), "2 live calls");
+    calls.replaceChildren();
+    doc.dispatch("wp:calls-changed", {});
+    assert.equal(badge.hidden, true, "the badge clears with the last call");
+  } finally {
+    restore();
+  }
+});
+
 // Train 3 (mobile dialer): the Phone tab is a JS-created VIEW toggle in
 // the strip — it focuses the island (root class) and clears on a real
 // tab click. The spec passes the strip to the install seam because the
