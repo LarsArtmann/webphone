@@ -89,15 +89,36 @@ run_claim() {
 		return
 	fi
 
+	# A claim whose binary is not on PATH is unverifiable, not broken: SKIP
+	# it rather than letting "command not found" prose feed a verdict.
+	_first=$(printf '%s' "$_cmd" | awk '{print $1}')
+	if [ -n "$_first" ] && ! command -v "$_first" >/dev/null 2>&1; then
+		total_skip=$((total_skip + 1))
+		printf '%-24s SKIP %s (binary absent: %s)\n' "${_file#"$LIBS_DIR"/}" "$(printf '%s' "$_cmd" | cut -c1-60)" "$_first"
+		return
+	fi
+
 	# eval, not $_cmd: the commands carry quoted patterns and pipes that
 	# word-splitting must not re-chop. Content is committed repo prose.
 	_out=$(eval "$_cmd" 2>&1)
 	_status=$?
+	if [ "$_status" -eq 127 ]; then
+		total_skip=$((total_skip + 1))
+		printf '%-24s SKIP %s (binary absent)\n' "${_file#"$LIBS_DIR"/}" "$(printf '%s' "$_cmd" | cut -c1-60)"
+		return
+	fi
 	_lines=$(printf '%s\n' "$_out" | grep -c .)
 
-	verdict=RUN-OK
-	if [ "$_status" -ne 0 ] && [ -z "$_out" ]; then
-		verdict=FAIL
+	verdict=""
+	if [ "$_status" -ne 0 ]; then
+		# A failed command proves nothing: its text never feeds a claim.
+		# Two idioms still let the expect clause decide — the rg no-match
+		# exit (empty output, `# expect 0`) and a count printed by a
+		# counting filter that exits non-zero at zero (grep -c).
+		_single=$(single_number "$_out")
+		if [ -z "$_expect" ] || { [ -n "$_out" ] && [ -z "$_single" ]; }; then
+			verdict="FAIL: exit $_status"
+		fi
 	fi
 
 	if [ -n "$_expect" ]; then
