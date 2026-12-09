@@ -43,6 +43,16 @@ jobs:
         with:
           fetch-depth: 2
 
+      # The fleet-audit verify blocks speak rg (111 of ~130 claims).
+      # ubuntu-latest stopped shipping ripgrep, and every rg claim died
+      # with `bash: line 70: rg: command not found` — the harness's
+      # largest-number extraction then reported the error's LINE NUMBER
+      # as the got-value ("got 70"), reding all 23 reports at once
+      # (issues #268-#290, filed 2026-12-03). A failed install reds the
+      # workflow, which is the lane's own broken-watcher signal.
+      - name: install ripgrep (the verify blocks' primary tool)
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ripgrep
+
       - name: main-red-watch (red main -> tracked issue with a draft ledger row)
         run: scripts/main-red-watch.sh
 
