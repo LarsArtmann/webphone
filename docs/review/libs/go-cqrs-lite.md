@@ -73,7 +73,7 @@ rg -n "RegisterDecider" internal/cqrs/enroll.go
 rg -n "WithCapPerGroup" internal/cqrs/dialprojections.go internal/cqrs/transcripts.go | wc -l   # expect 3 (paths moved in the storage-ladder closeout)
 rg -n "EveryNEvents|ReadPressure" internal/cqrs/threadsregister.go
 rg -n "TrimStream" internal/cqrs/threadssweep.go internal/cqrs/faxesstore.go
-rg -n "EnforceCap" /home/lars/projects/go-cqrs-lite/metaengine/v4/cap.go   # the 2026-11-10 /v4 module move re-pointed this
+rg -n "EnforceCap" ../go-cqrs-lite/metaengine/v4/cap.go   # the 2026-11-10 /v4 module move re-pointed this
 rg -n "EnforceCaps" internal/cqrs/transcriptsstore.go | head -2            # store-driven cap enforcement
 rg -n "metaengine.Query\[" internal/ --glob '*.go' --glob '!*_test.go' | wc -l  # expect 14 (decl style; readmodels.go retired with the engine)
 rg -n "system.RawQuery\(" internal/cqrs/ --glob '!*_test.go' | wc -l          # expect 12

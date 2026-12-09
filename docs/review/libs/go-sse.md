@@ -60,5 +60,5 @@ All commands run from the **webphone checkout root** (repo-relative paths; `git 
 rg -n "sse.Event" internal/server/sse.go | head -3
 rg -in "last-event" internal/ | wc -l                    # expect 0
 rg -o "ssetest\.[A-Za-z]+" --type go internal/ | sed 's/.*ssetest\.//' | sort | uniq -c | sort -rn | head -6
-git -C /home/lars/projects/go-sse describe --tags --abbrev=0   # expect v0.7.0 (pin v0.7.0, bumped 2026-11-05)
+git -C ../go-sse describe --tags --abbrev=0   # expect v0.7.0 (pin v0.7.0, bumped 2026-11-05)
 ```

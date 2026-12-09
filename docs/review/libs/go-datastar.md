@@ -21,5 +21,5 @@ NO-GO as a direct dependency. The CSP story already prices Datastar honestly: `u
 rg -n "go-datastar" go.mod                           # BOTH modules indirect
 rg -n "datastar" --type go internal/ cmd/ | wc -l    # expect 5 (the dashboard route name, its test pins, one css-source comment)
 rg -n "WithEmbeddedDatastarSDK" internal/app/dashboard.go   # the one consumer path
-rg -n "go-datastar" /home/lars/projects/go-health-dashboard/go.mod   # expect v0.6.2 + static v0.6.1 — the riding lane
+rg -n "go-datastar" ../go-health-dashboard/go.mod   # expect v0.6.2 + static v0.6.1 — the riding lane
 ```

@@ -49,5 +49,5 @@ rg -n "ifNoneMatch" internal/server/platform/assets.go       # expect 0 (deleted
 rg -n "entitytag" internal/server/platform/assets.go         # expect the NewETag + MatchesIfNoneMatch use
 rg -n "conditionalGET" internal/server/server.go         # expect 4: 1 comment + 1 construction + 2 wraps (openapi.json, manifest)
 rg -n "go-etag" go.mod                                   # BOTH modules DIRECT (v0.6.2, lines 34-35)
-git -C /home/lars/projects/go-etag describe --tags --abbrev=0   # v0.7.1 — root tag only; the nested entitytag/server tags are v0.6.2 (by-design staircase)
+git -C ../go-etag describe --tags --abbrev=0   # v0.7.1 — root tag only; the nested entitytag/server tags are v0.6.2 (by-design staircase)
 ```

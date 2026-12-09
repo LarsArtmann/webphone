@@ -50,6 +50,6 @@ rg -n "cmdguard|cobra" go.mod cmd/ internal/ -i | wc -l    # expect 0
 rg -n "os.Args\[1\]" cmd/webphone/main.go                  # the 4 one-shot dispatch sites (export-legacy joined by 2026-11-20)
 rg -n "flag.NewFlagSet" cmd/webphone/*.go | wc -l          # expect 3 (catalog, contracts, export-legacy)
 rg -c "bootStepError|staticBootError" cmd/webphone/main.go # expect 12 — the designed exit-contract owner
-git -C /home/lars/projects/cmdguard tag --list 'v*' | sort -V | tail -1        # expect v5.1.0 (root family only — `describe --tags` now answers lint/v0.4.0, the newer submodule tag)
-git -C /home/lars/projects/cmdguard tag --list 'lint/*' | sort -V | tail -1    # expect v0.4.0 (the lint submodule, 2026-11-21 — unconsumed here)
+git -C ../cmdguard tag --list 'v*' | sort -V | tail -1        # expect v5.1.0 (root family only — `describe --tags` now answers lint/v0.4.0, the newer submodule tag)
+git -C ../cmdguard tag --list 'lint/*' | sort -V | tail -1    # expect v0.4.0 (the lint submodule, 2026-11-21 — unconsumed here)
 ```

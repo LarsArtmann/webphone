@@ -45,5 +45,5 @@ All commands run from the **webphone checkout root** (repo-relative paths; `git 
 ```console
 rg -rn "credentials-store" --type go go.mod internal/ | wc -l    # expect 0
 rg -n "os.ReadFile" internal/authmap/authmap.go | head -2        # per-use secret reads
-rg -n "LoadCredential" /home/lars/projects/nix-international-telephony/modules/telephony/*.nix 2>/dev/null | head -3
+rg -n "LoadCredential" ../nix-international-telephony/modules/telephony/*.nix 2>/dev/null | head -3
 ```

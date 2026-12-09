@@ -48,5 +48,5 @@ All commands run from the **webphone checkout root** (repo-relative paths; `git 
 rg -n "go-codec" go.mod                                   # DIRECT pin v0.3.3 (test import)
 rg -n "go-codec" --type go internal/ cmd/ | wc -l        # expect 1 (tombstone_wire_test.go only)
 rg -n "ForEncoding|EncodingCBOR" internal/cqrs/tombstone_wire_test.go | head -2   # the wire pin
-rg -n "go-codec" /home/lars/projects/go-cqrs-lite/metaengine/v4/encoded.go | head -1   # the transitive consumer (v4 path since the go-cqrs-lite carve)
+rg -n "go-codec" ../go-cqrs-lite/metaengine/v4/encoded.go | head -1   # the transitive consumer (v4 path since the go-cqrs-lite carve)
 ```
