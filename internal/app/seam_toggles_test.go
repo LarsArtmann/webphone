@@ -42,7 +42,7 @@ const seamTogglesGoldenPath = "testdata/seam_toggles.golden"
 // bool-returning method.
 func configTogglePaths() []string {
 	lines := map[string]bool{}
-	collectStructToggles(reflect.TypeOf(config.Config{}), "", map[reflect.Type]bool{}, lines)
+	collectStructToggles(reflect.TypeFor[config.Config](), "", map[reflect.Type]bool{}, lines)
 	inventory := make([]string, 0, len(lines))
 	for line := range lines {
 		inventory = append(inventory, line)
@@ -65,8 +65,8 @@ func collectStructToggles(t reflect.Type, prefix string, stack map[reflect.Type]
 	stack[t] = true
 	defer delete(stack, t)
 	collectMethodToggles(t, lines)
-	for i := range t.NumField() {
-		field := t.Field(i)
+	for field := range t.Fields() {
+		field := field
 		if !field.IsExported() {
 			continue
 		}
@@ -94,8 +94,8 @@ func recordFieldToggle(t reflect.Type, path string, lines map[string]bool) {
 // because a value-receiver method lives in both; the map de-duplicates.
 func collectMethodToggles(t reflect.Type, lines map[string]bool) {
 	for _, receiver := range []reflect.Type{t, reflect.PointerTo(t)} {
-		for i := range receiver.NumMethod() {
-			method := receiver.Method(i)
+		for method := range receiver.Methods() {
+			method := method
 			if method.PkgPath != "" || !isToggleSignature(method.Type) {
 				continue
 			}

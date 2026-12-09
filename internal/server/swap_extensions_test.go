@@ -3,6 +3,7 @@ package server
 import (
 	"net/http"
 	"regexp"
+	"slices"
 	"sort"
 	"strings"
 	"testing"
@@ -34,12 +35,7 @@ func TestEveryPrefixedSwapStyleHasItsExtensionEnabled(t *testing.T) {
 	)
 
 	has := func(list []string, want string) bool {
-		for _, got := range list {
-			if got == want {
-				return true
-			}
-		}
-		return false
+		return slices.Contains(list, want)
 	}
 	splitExtList := func(list string) []string {
 		var out []string
