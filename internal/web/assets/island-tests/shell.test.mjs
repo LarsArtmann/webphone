@@ -1490,11 +1490,7 @@ test("a new user-initiated play after a refused read posts again, still one toas
   doc.dispatch("click", { target: play });
   audio.listeners.playing[0]();
   await flushAsync();
-  assert.equal(
-    reads.calls.length,
-    2,
-    "the replay is a new intent and posts the read again",
-  );
+  assert.equal(reads.calls.length, 2, "the replay is a new intent and posts the read again");
   assert.equal(failedReadToasts(), 1, "the per-page toast budget holds");
   reads.restore();
 });
@@ -1509,8 +1505,7 @@ test("the nav refresh follows voicemail write successes and change nudges only",
       return Promise.resolve();
     },
   };
-  const navRefreshes = () =>
-    navLoads.filter((source) => source.startsWith("/partials/nav")).length;
+  const navRefreshes = () => navLoads.filter((source) => source.startsWith("/partials/nav")).length;
   try {
     const before = navRefreshes();
     doc.dispatch("htmx:afterRequest", {
@@ -1530,11 +1525,7 @@ test("the nav refresh follows voicemail write successes and change nudges only",
         pathInfo: { requestPath: "/partials/voicemail?unread=1" },
       },
     });
-    assert.equal(
-      navRefreshes() - before,
-      1,
-      "loading the panel partial is not a voicemail write",
-    );
+    assert.equal(navRefreshes() - before, 1, "loading the panel partial is not a voicemail write");
     doc.dispatch("htmx:afterRequest", {
       detail: {
         successful: false,
@@ -1543,11 +1534,7 @@ test("the nav refresh follows voicemail write successes and change nudges only",
     });
     assert.equal(navRefreshes() - before, 1, "a failed request refreshes nothing");
     doc.dispatch("wp:voicemail-changed", {});
-    assert.equal(
-      navRefreshes() - before,
-      2,
-      "the change nudge refreshes the nav too",
-    );
+    assert.equal(navRefreshes() - before, 2, "the change nudge refreshes the nav too");
   } finally {
     globalThis.window.htmx = realHtmx;
   }

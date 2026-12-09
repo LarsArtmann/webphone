@@ -86,8 +86,7 @@ setCredentials("1000", "pw");
 
 const panels = await import("../island/app/panels.js?test=vm-read");
 const flush = () => new Promise((resolve) => setTimeout(resolve, 20));
-const toasts = () =>
-  [...doc.getElementById("toasts").children].map((el) => el.textContent);
+const toasts = () => [...doc.getElementById("toasts").children].map((el) => el.textContent);
 const row = () => doc.getElementById("vm-list").children[0];
 // Asr off: the row is caller, len, when, play, del (buttons at 3 and 4).
 const playButton = () => row().children[3];
@@ -98,10 +97,7 @@ test("an unread row posts the read route once playback starts", async () => {
   readStatus = 204;
   await panels.refreshVoicemail();
   assert.equal(row().className, "unread", "the fixture row renders unread");
-  assert.ok(
-    playButton().listeners.click,
-    "the row carries a wired play button",
-  );
+  assert.ok(playButton().listeners.click, "the row carries a wired play button");
 
   fetchCalls = [];
   playButton().listeners.click[0]();
@@ -135,17 +131,12 @@ test("a 204 answer dispatches the nudge and re-reads the list", async () => {
   releasePlay();
   await flush();
 
-  assert.equal(
-    changed.length,
-    1,
-    "wp:voicemail-changed dispatches on document",
-  );
+  assert.equal(changed.length, 1, "wp:voicemail-changed dispatches on document");
   const afterRead = fetchCalls.slice(
     fetchCalls.findIndex((u) => u.includes("/voicemail/read?")) + 1,
   );
   assert.ok(
-    afterRead.some((u) => u.includes("/summary")) &&
-      afterRead.some((u) => u.includes("/messages")),
+    afterRead.some((u) => u.includes("/summary")) && afterRead.some((u) => u.includes("/messages")),
     "summary and messages are fetched again after the 204",
   );
 });
@@ -154,11 +145,7 @@ test("play on an already-read row posts nothing", async () => {
   message.read = true;
   readStatus = 204;
   await panels.refreshVoicemail();
-  assert.equal(
-    row().className,
-    "",
-    "the read row renders without the unread class",
-  );
+  assert.equal(row().className, "", "the read row renders without the unread class");
   changed.length = 0;
   fetchCalls = [];
 
@@ -196,9 +183,7 @@ test("a refused answer announces once and changes nothing", async () => {
   assert.equal(row(), rowBefore, "no row re-render behind a refused write");
   assert.equal(rowBefore.className, "unread", "the row stays unread");
   assert.equal(changed.length, 0, "no nudge for a refused answer");
-  const refusals = toasts().filter((t) =>
-    t.includes("could not mark message as read: 502"),
-  );
+  const refusals = toasts().filter((t) => t.includes("could not mark message as read: 502"));
   assert.equal(
     refusals.length,
     1,
@@ -212,10 +197,7 @@ test("a successful delete dispatches the same changed event", async () => {
   await panels.refreshVoicemail();
   changed.length = 0;
   fetchCalls = [];
-  assert.ok(
-    deleteButton().listeners.click,
-    "the row carries a wired delete button",
-  );
+  assert.ok(deleteButton().listeners.click, "the row carries a wired delete button");
 
   deleteButton().listeners.click[0]();
   await flush();
@@ -224,11 +206,7 @@ test("a successful delete dispatches the same changed event", async () => {
     fetchCalls.includes("/phone-api/voicemail/1000/messages/u-1"),
     "the delete rode the proxied message route",
   );
-  assert.equal(
-    changed.length,
-    1,
-    "wp:voicemail-changed dispatches after the delete",
-  );
+  assert.equal(changed.length, 1, "wp:voicemail-changed dispatches after the delete");
   const afterDelete = fetchCalls.slice(
     fetchCalls.indexOf("/phone-api/voicemail/1000/messages/u-1") + 1,
   );
@@ -248,9 +226,7 @@ test("the refusal toast speaks German when the ui is German", async () => {
     releasePlay();
     await flush();
     assert.ok(
-      toasts().some((t) =>
-        t.includes("Nachricht konnte nicht als gelesen markiert werden: 502"),
-      ),
+      toasts().some((t) => t.includes("Nachricht konnte nicht als gelesen markiert werden: 502")),
       `expected the German refusal toast, got ${JSON.stringify(toasts())}`,
     );
   } finally {
