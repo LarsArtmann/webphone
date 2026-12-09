@@ -2,15 +2,11 @@
 @layer properties;
 @layer theme, base, components, utilities;
 @layer theme {
-  :root,
-  :host {
-    --font-sans:
-      -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue",
-      "Noto Sans", Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji",
-      "Segoe UI Symbol", "Noto Color Emoji";
-    --font-mono:
-      ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono",
-      "Courier New", monospace;
+  :root, :host {
+    --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', 'Noto Sans', Arial,
+    sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New',
+    monospace;
     --color-red-50: var(--danger);
     @supports (color: color-mix(in lab, red, red)) {
       --color-red-50: color-mix(in oklab, var(--danger) 10%, transparent);
@@ -119,36 +115,17 @@
   }
 }
 @layer base {
-  *,
-  ::after,
-  ::before,
-  ::backdrop,
-  ::file-selector-button {
+  *, ::after, ::before, ::backdrop, ::file-selector-button {
     box-sizing: border-box;
     margin: 0;
     padding: 0;
     border: 0 solid;
   }
-  html,
-  :host {
+  html, :host {
     line-height: 1.5;
     -webkit-text-size-adjust: 100%;
     tab-size: 4;
-    font-family: var(
-      --default-font-family,
-      -apple-system,
-      BlinkMacSystemFont,
-      "Segoe UI",
-      Roboto,
-      "Helvetica Neue",
-      "Noto Sans",
-      Arial,
-      sans-serif,
-      "Apple Color Emoji",
-      "Segoe UI Emoji",
-      "Segoe UI Symbol",
-      "Noto Color Emoji"
-    );
+    font-family: var(--default-font-family, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', 'Noto Sans', Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji');
     font-feature-settings: var(--default-font-feature-settings, normal);
     font-variation-settings: var(--default-font-variation-settings, normal);
     -webkit-tap-highlight-color: transparent;
@@ -162,12 +139,7 @@
     -webkit-text-decoration: underline dotted;
     text-decoration: underline dotted;
   }
-  h1,
-  h2,
-  h3,
-  h4,
-  h5,
-  h6 {
+  h1, h2, h3, h4, h5, h6 {
     font-size: inherit;
     font-weight: inherit;
   }
@@ -176,37 +148,19 @@
     -webkit-text-decoration: inherit;
     text-decoration: inherit;
   }
-  b,
-  strong {
+  b, strong {
     font-weight: bolder;
   }
-  code,
-  kbd,
-  samp,
-  pre {
-    font-family: var(
-      --default-mono-font-family,
-      ui-monospace,
-      SFMono-Regular,
-      Menlo,
-      Monaco,
-      Consolas,
-      "Liberation Mono",
-      "Courier New",
-      monospace
-    );
+  code, kbd, samp, pre {
+    font-family: var(--default-mono-font-family, ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace);
     font-feature-settings: var(--default-mono-font-feature-settings, normal);
-    font-variation-settings: var(
-      --default-mono-font-variation-settings,
-      normal
-    );
+    font-variation-settings: var(--default-mono-font-variation-settings, normal);
     font-size: 1em;
   }
   small {
     font-size: 80%;
   }
-  sub,
-  sup {
+  sub, sup {
     font-size: 75%;
     line-height: 0;
     position: relative;
@@ -232,33 +186,18 @@
   summary {
     display: list-item;
   }
-  ol,
-  ul,
-  menu {
+  ol, ul, menu {
     list-style: none;
   }
-  img,
-  svg,
-  video,
-  canvas,
-  audio,
-  iframe,
-  embed,
-  object {
+  img, svg, video, canvas, audio, iframe, embed, object {
     display: block;
     vertical-align: middle;
   }
-  img,
-  video {
+  img, video {
     max-width: 100%;
     height: auto;
   }
-  button,
-  input,
-  select,
-  optgroup,
-  textarea,
-  ::file-selector-button {
+  button, input, select, optgroup, textarea, ::file-selector-button {
     font: inherit;
     font-feature-settings: inherit;
     font-variation-settings: inherit;
@@ -280,8 +219,7 @@
   ::placeholder {
     opacity: 1;
   }
-  @supports (not (-webkit-appearance: -apple-pay-button)) or
-    (contain-intrinsic-size: 1px) {
+  @supports (not (-webkit-appearance: -apple-pay-button))  or (contain-intrinsic-size: 1px) {
     ::placeholder {
       color: currentcolor;
       @supports (color: color-mix(in lab, red, red)) {
@@ -305,15 +243,7 @@
   ::-webkit-datetime-edit-fields-wrapper {
     padding: 0;
   }
-  ::-webkit-datetime-edit,
-  ::-webkit-datetime-edit-year-field,
-  ::-webkit-datetime-edit-month-field,
-  ::-webkit-datetime-edit-day-field,
-  ::-webkit-datetime-edit-hour-field,
-  ::-webkit-datetime-edit-minute-field,
-  ::-webkit-datetime-edit-second-field,
-  ::-webkit-datetime-edit-millisecond-field,
-  ::-webkit-datetime-edit-meridiem-field {
+  ::-webkit-datetime-edit, ::-webkit-datetime-edit-year-field, ::-webkit-datetime-edit-month-field, ::-webkit-datetime-edit-day-field, ::-webkit-datetime-edit-hour-field, ::-webkit-datetime-edit-minute-field, ::-webkit-datetime-edit-second-field, ::-webkit-datetime-edit-millisecond-field, ::-webkit-datetime-edit-meridiem-field {
     padding-block: 0;
   }
   ::-webkit-calendar-picker-indicator {
@@ -322,16 +252,13 @@
   :-moz-ui-invalid {
     box-shadow: none;
   }
-  button,
-  input:where([type="button"], [type="reset"], [type="submit"]),
-  ::file-selector-button {
+  button, input:where([type='button'], [type='reset'], [type='submit']), ::file-selector-button {
     appearance: button;
   }
-  ::-webkit-inner-spin-button,
-  ::-webkit-outer-spin-button {
+  ::-webkit-inner-spin-button, ::-webkit-outer-spin-button {
     height: auto;
   }
-  [hidden]:where(:not([hidden="until-found"])) {
+  [hidden]:where(:not([hidden='until-found'])) {
     display: none !important;
   }
 }
@@ -573,8 +500,7 @@
     flex-grow: 1;
   }
   .transform {
-    transform: var(--tw-rotate-x,) var(--tw-rotate-y,) var(--tw-rotate-z,)
-      var(--tw-skew-x,) var(--tw-skew-y,);
+    transform: var(--tw-rotate-x, ) var(--tw-rotate-y, ) var(--tw-rotate-z, ) var(--tw-skew-x, ) var(--tw-skew-y, );
   }
   .animate-pulse {
     animation: var(--animate-pulse);
@@ -620,30 +546,18 @@
   }
   :where(.space-y-2 > :not(:last-child)) {
     --tw-space-y-reverse: 0;
-    margin-block-start: calc(
-      calc(var(--spacing) * 2) * var(--tw-space-y-reverse)
-    );
-    margin-block-end: calc(
-      calc(var(--spacing) * 2) * calc(1 - var(--tw-space-y-reverse))
-    );
+    margin-block-start: calc(calc(var(--spacing) * 2) * var(--tw-space-y-reverse));
+    margin-block-end: calc(calc(var(--spacing) * 2) * calc(1 - var(--tw-space-y-reverse)));
   }
   :where(.space-y-3 > :not(:last-child)) {
     --tw-space-y-reverse: 0;
-    margin-block-start: calc(
-      calc(var(--spacing) * 3) * var(--tw-space-y-reverse)
-    );
-    margin-block-end: calc(
-      calc(var(--spacing) * 3) * calc(1 - var(--tw-space-y-reverse))
-    );
+    margin-block-start: calc(calc(var(--spacing) * 3) * var(--tw-space-y-reverse));
+    margin-block-end: calc(calc(var(--spacing) * 3) * calc(1 - var(--tw-space-y-reverse)));
   }
   :where(.space-y-4 > :not(:last-child)) {
     --tw-space-y-reverse: 0;
-    margin-block-start: calc(
-      calc(var(--spacing) * 4) * var(--tw-space-y-reverse)
-    );
-    margin-block-end: calc(
-      calc(var(--spacing) * 4) * calc(1 - var(--tw-space-y-reverse))
-    );
+    margin-block-start: calc(calc(var(--spacing) * 4) * var(--tw-space-y-reverse));
+    margin-block-end: calc(calc(var(--spacing) * 4) * calc(1 - var(--tw-space-y-reverse)));
   }
   .gap-x-6 {
     column-gap: calc(var(--spacing) * 6);
@@ -713,11 +627,7 @@
   .bg-black\/50 {
     background-color: color-mix(in srgb, #000 50%, transparent);
     @supports (color: color-mix(in lab, red, red)) {
-      background-color: color-mix(
-        in oklab,
-        var(--color-black) 50%,
-        transparent
-      );
+      background-color: color-mix(in oklab, var(--color-black) 50%, transparent);
     }
   }
   .bg-blue-50 {
@@ -946,48 +856,28 @@
     opacity: 50%;
   }
   .shadow {
-    --tw-shadow:
-      0 1px 3px 0 var(--tw-shadow-color, rgb(0 0 0 / 0.1)),
-      0 1px 2px -1px var(--tw-shadow-color, rgb(0 0 0 / 0.1));
-    box-shadow:
-      var(--tw-inset-shadow), var(--tw-inset-ring-shadow),
-      var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
+    --tw-shadow: 0 1px 3px 0 var(--tw-shadow-color, rgb(0 0 0 / 0.1)), 0 1px 2px -1px var(--tw-shadow-color, rgb(0 0 0 / 0.1));
+    box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
   }
   .shadow-sm {
-    --tw-shadow:
-      0 1px 3px 0 var(--tw-shadow-color, rgb(0 0 0 / 0.1)),
-      0 1px 2px -1px var(--tw-shadow-color, rgb(0 0 0 / 0.1));
-    box-shadow:
-      var(--tw-inset-shadow), var(--tw-inset-ring-shadow),
-      var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
+    --tw-shadow: 0 1px 3px 0 var(--tw-shadow-color, rgb(0 0 0 / 0.1)), 0 1px 2px -1px var(--tw-shadow-color, rgb(0 0 0 / 0.1));
+    box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
   }
   .shadow-xl {
-    --tw-shadow:
-      0 20px 25px -5px var(--tw-shadow-color, rgb(0 0 0 / 0.1)),
-      0 8px 10px -6px var(--tw-shadow-color, rgb(0 0 0 / 0.1));
-    box-shadow:
-      var(--tw-inset-shadow), var(--tw-inset-ring-shadow),
-      var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
+    --tw-shadow: 0 20px 25px -5px var(--tw-shadow-color, rgb(0 0 0 / 0.1)), 0 8px 10px -6px var(--tw-shadow-color, rgb(0 0 0 / 0.1));
+    box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
   }
   .shadow-xs {
     --tw-shadow: 0 1px 2px 0 var(--tw-shadow-color, rgb(0 0 0 / 0.05));
-    box-shadow:
-      var(--tw-inset-shadow), var(--tw-inset-ring-shadow),
-      var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
+    box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
   }
   .ring {
-    --tw-ring-shadow: var(--tw-ring-inset,) 0 0 0
-      calc(1px + var(--tw-ring-offset-width)) var(--tw-ring-color, currentcolor);
-    box-shadow:
-      var(--tw-inset-shadow), var(--tw-inset-ring-shadow),
-      var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
+    --tw-ring-shadow: var(--tw-ring-inset, ) 0 0 0 calc(1px + var(--tw-ring-offset-width)) var(--tw-ring-color, currentcolor);
+    box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
   }
   .ring-1 {
-    --tw-ring-shadow: var(--tw-ring-inset,) 0 0 0
-      calc(1px + var(--tw-ring-offset-width)) var(--tw-ring-color, currentcolor);
-    box-shadow:
-      var(--tw-inset-shadow), var(--tw-inset-ring-shadow),
-      var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
+    --tw-ring-shadow: var(--tw-ring-inset, ) 0 0 0 calc(1px + var(--tw-ring-offset-width)) var(--tw-ring-color, currentcolor);
+    box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
   }
   .ring-amber-300 {
     --tw-ring-color: var(--warn);
@@ -1006,63 +896,24 @@
   }
   .invert {
     --tw-invert: invert(100%);
-    filter: var(--tw-blur,) var(--tw-brightness,) var(--tw-contrast,)
-      var(--tw-grayscale,) var(--tw-hue-rotate,) var(--tw-invert,)
-      var(--tw-saturate,) var(--tw-sepia,) var(--tw-drop-shadow,);
+    filter: var(--tw-blur, ) var(--tw-brightness, ) var(--tw-contrast, ) var(--tw-grayscale, ) var(--tw-hue-rotate, ) var(--tw-invert, ) var(--tw-saturate, ) var(--tw-sepia, ) var(--tw-drop-shadow, );
   }
   .filter {
-    filter: var(--tw-blur,) var(--tw-brightness,) var(--tw-contrast,)
-      var(--tw-grayscale,) var(--tw-hue-rotate,) var(--tw-invert,)
-      var(--tw-saturate,) var(--tw-sepia,) var(--tw-drop-shadow,);
+    filter: var(--tw-blur, ) var(--tw-brightness, ) var(--tw-contrast, ) var(--tw-grayscale, ) var(--tw-hue-rotate, ) var(--tw-invert, ) var(--tw-saturate, ) var(--tw-sepia, ) var(--tw-drop-shadow, );
   }
   .transition {
-    transition-property:
-      color,
-      background-color,
-      border-color,
-      outline-color,
-      text-decoration-color,
-      fill,
-      stroke,
-      --tw-gradient-from,
-      --tw-gradient-via,
-      --tw-gradient-to,
-      opacity,
-      box-shadow,
-      transform,
-      translate,
-      scale,
-      rotate,
-      filter,
-      -webkit-backdrop-filter,
-      backdrop-filter,
-      display,
-      content-visibility,
-      overlay,
-      pointer-events;
-    transition-timing-function: var(
-      --tw-ease,
-      var(--default-transition-timing-function)
-    );
+    transition-property: color, background-color, border-color, outline-color, text-decoration-color, fill, stroke, --tw-gradient-from, --tw-gradient-via, --tw-gradient-to, opacity, box-shadow, transform, translate, scale, rotate, filter, -webkit-backdrop-filter, backdrop-filter, display, content-visibility, overlay, pointer-events;
+    transition-timing-function: var(--tw-ease, var(--default-transition-timing-function));
     transition-duration: var(--tw-duration, var(--default-transition-duration));
   }
   .transition-all {
     transition-property: all;
-    transition-timing-function: var(
-      --tw-ease,
-      var(--default-transition-timing-function)
-    );
+    transition-timing-function: var(--tw-ease, var(--default-transition-timing-function));
     transition-duration: var(--tw-duration, var(--default-transition-duration));
   }
   .transition-colors {
-    transition-property:
-      color, background-color, border-color, outline-color,
-      text-decoration-color, fill, stroke, --tw-gradient-from,
-      --tw-gradient-via, --tw-gradient-to;
-    transition-timing-function: var(
-      --tw-ease,
-      var(--default-transition-timing-function)
-    );
+    transition-property: color, background-color, border-color, outline-color, text-decoration-color, fill, stroke, --tw-gradient-from, --tw-gradient-via, --tw-gradient-to;
+    transition-timing-function: var(--tw-ease, var(--default-transition-timing-function));
     transition-duration: var(--tw-duration, var(--default-transition-duration));
   }
   .duration-300 {
@@ -1193,19 +1044,12 @@
     color: var(--on-accent);
   }
   .focus\:shadow-lg:focus {
-    --tw-shadow:
-      0 10px 15px -3px var(--tw-shadow-color, rgb(0 0 0 / 0.1)),
-      0 4px 6px -4px var(--tw-shadow-color, rgb(0 0 0 / 0.1));
-    box-shadow:
-      var(--tw-inset-shadow), var(--tw-inset-ring-shadow),
-      var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
+    --tw-shadow: 0 10px 15px -3px var(--tw-shadow-color, rgb(0 0 0 / 0.1)), 0 4px 6px -4px var(--tw-shadow-color, rgb(0 0 0 / 0.1));
+    box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
   }
   .focus\:ring-2:focus {
-    --tw-ring-shadow: var(--tw-ring-inset,) 0 0 0
-      calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color, currentcolor);
-    box-shadow:
-      var(--tw-inset-shadow), var(--tw-inset-ring-shadow),
-      var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
+    --tw-ring-shadow: var(--tw-ring-inset, ) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color, currentcolor);
+    box-shadow: var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow);
   }
   .focus\:ring-blue-500:focus {
     --tw-ring-color: var(--accent-strong);
@@ -1221,8 +1065,7 @@
   }
   .focus\:ring-offset-2:focus {
     --tw-ring-offset-width: 2px;
-    --tw-ring-offset-shadow: var(--tw-ring-inset,) 0 0 0
-      var(--tw-ring-offset-width) var(--tw-ring-offset-color);
+    --tw-ring-offset-shadow: var(--tw-ring-inset, ) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);
   }
   .focus\:outline-hidden:focus {
     --tw-outline-style: none;
@@ -1316,645 +1159,267 @@
       grid-template-columns: repeat(3, minmax(0, 1fr));
     }
   }
-  .dark\:border-gray-600:where(
-    :root[data-theme="dark"],
-    :root[data-theme="dark"] *,
-    .dark,
-    .dark *
-  ) {
+  .dark\:border-gray-600:where(:root[data-theme="dark"], :root[data-theme="dark"] *, .dark, .dark *) {
     border-color: var(--color-gray-600);
   }
-  .dark\:border-gray-700:where(
-    :root[data-theme="dark"],
-    :root[data-theme="dark"] *,
-    .dark,
-    .dark *
-  ) {
+  .dark\:border-gray-700:where(:root[data-theme="dark"], :root[data-theme="dark"] *, .dark, .dark *) {
     border-color: var(--color-gray-700);
   }
-  .dark\:border-red-800:where(
-    :root[data-theme="dark"],
-    :root[data-theme="dark"] *,
-    .dark,
-    .dark *
-  ) {
+  .dark\:border-red-800:where(:root[data-theme="dark"], :root[data-theme="dark"] *, .dark, .dark *) {
     border-color: var(--danger);
   }
-  .dark\:bg-accent-500:where(
-    :root[data-theme="dark"],
-    :root[data-theme="dark"] *,
-    .dark,
-    .dark *
-  ) {
+  .dark\:bg-accent-500:where(:root[data-theme="dark"], :root[data-theme="dark"] *, .dark, .dark *) {
     background-color: var(--accent-strong);
   }
-  .dark\:bg-accent-900\/30:where(
-    :root[data-theme="dark"],
-    :root[data-theme="dark"] *,
-    .dark,
-    .dark *
-  ) {
+  .dark\:bg-accent-900\/30:where(:root[data-theme="dark"], :root[data-theme="dark"] *, .dark, .dark *) {
     background-color: var(--accent);
     @supports (color: color-mix(in lab, red, red)) {
       background-color: color-mix(in oklab, var(--accent) 30%, transparent);
     }
   }
-  .dark\:bg-amber-900\/30:where(
-    :root[data-theme="dark"],
-    :root[data-theme="dark"] *,
-    .dark,
-    .dark *
-  ) {
+  .dark\:bg-amber-900\/30:where(:root[data-theme="dark"], :root[data-theme="dark"] *, .dark, .dark *) {
     background-color: var(--warn);
     @supports (color: color-mix(in lab, red, red)) {
       background-color: color-mix(in oklab, var(--warn) 30%, transparent);
     }
   }
-  .dark\:bg-blue-500:where(
-    :root[data-theme="dark"],
-    :root[data-theme="dark"] *,
-    .dark,
-    .dark *
-  ) {
+  .dark\:bg-blue-500:where(:root[data-theme="dark"], :root[data-theme="dark"] *, .dark, .dark *) {
     background-color: var(--accent-strong);
   }
-  .dark\:bg-blue-900\/30:where(
-    :root[data-theme="dark"],
-    :root[data-theme="dark"] *,
-    .dark,
-    .dark *
-  ) {
+  .dark\:bg-blue-900\/30:where(:root[data-theme="dark"], :root[data-theme="dark"] *, .dark, .dark *) {
     background-color: var(--accent);
     @supports (color: color-mix(in lab, red, red)) {
       background-color: color-mix(in oklab, var(--accent) 30%, transparent);
     }
   }
-  .dark\:bg-gray-700:where(
-    :root[data-theme="dark"],
-    :root[data-theme="dark"] *,
-    .dark,
-    .dark *
-  ) {
+  .dark\:bg-gray-700:where(:root[data-theme="dark"], :root[data-theme="dark"] *, .dark, .dark *) {
     background-color: var(--color-gray-700);
   }
-  .dark\:bg-gray-800:where(
-    :root[data-theme="dark"],
-    :root[data-theme="dark"] *,
-    .dark,
-    .dark *
-  ) {
+  .dark\:bg-gray-800:where(:root[data-theme="dark"], :root[data-theme="dark"] *, .dark, .dark *) {
     background-color: var(--color-gray-800);
   }
-  .dark\:bg-gray-900:where(
-    :root[data-theme="dark"],
-    :root[data-theme="dark"] *,
-    .dark,
-    .dark *
-  ) {
+  .dark\:bg-gray-900:where(:root[data-theme="dark"], :root[data-theme="dark"] *, .dark, .dark *) {
     background-color: var(--color-gray-900);
   }
-  .dark\:bg-gray-950:where(
-    :root[data-theme="dark"],
-    :root[data-theme="dark"] *,
-    .dark,
-    .dark *
-  ) {
+  .dark\:bg-gray-950:where(:root[data-theme="dark"], :root[data-theme="dark"] *, .dark, .dark *) {
     background-color: var(--color-gray-950);
   }
-  .dark\:bg-green-900\/30:where(
-    :root[data-theme="dark"],
-    :root[data-theme="dark"] *,
-    .dark,
-    .dark *
-  ) {
+  .dark\:bg-green-900\/30:where(:root[data-theme="dark"], :root[data-theme="dark"] *, .dark, .dark *) {
     background-color: var(--ok);
     @supports (color: color-mix(in lab, red, red)) {
       background-color: color-mix(in oklab, var(--ok) 30%, transparent);
     }
   }
-  .dark\:bg-red-500:where(
-    :root[data-theme="dark"],
-    :root[data-theme="dark"] *,
-    .dark,
-    .dark *
-  ) {
+  .dark\:bg-red-500:where(:root[data-theme="dark"], :root[data-theme="dark"] *, .dark, .dark *) {
     background-color: var(--danger);
   }
-  .dark\:bg-red-900\/20:where(
-    :root[data-theme="dark"],
-    :root[data-theme="dark"] *,
-    .dark,
-    .dark *
-  ) {
+  .dark\:bg-red-900\/20:where(:root[data-theme="dark"], :root[data-theme="dark"] *, .dark, .dark *) {
     background-color: var(--danger);
     @supports (color: color-mix(in lab, red, red)) {
       background-color: color-mix(in oklab, var(--danger) 20%, transparent);
     }
   }
-  .dark\:bg-red-900\/30:where(
-    :root[data-theme="dark"],
-    :root[data-theme="dark"] *,
-    .dark,
-    .dark *
-  ) {
+  .dark\:bg-red-900\/30:where(:root[data-theme="dark"], :root[data-theme="dark"] *, .dark, .dark *) {
     background-color: var(--danger);
     @supports (color: color-mix(in lab, red, red)) {
       background-color: color-mix(in oklab, var(--danger) 30%, transparent);
     }
   }
-  .dark\:text-accent-300:where(
-    :root[data-theme="dark"],
-    :root[data-theme="dark"] *,
-    .dark,
-    .dark *
-  ) {
+  .dark\:text-accent-300:where(:root[data-theme="dark"], :root[data-theme="dark"] *, .dark, .dark *) {
     color: var(--accent-strong);
   }
-  .dark\:text-accent-400:where(
-    :root[data-theme="dark"],
-    :root[data-theme="dark"] *,
-    .dark,
-    .dark *
-  ) {
+  .dark\:text-accent-400:where(:root[data-theme="dark"], :root[data-theme="dark"] *, .dark, .dark *) {
     color: var(--accent-strong);
   }
-  .dark\:text-amber-300:where(
-    :root[data-theme="dark"],
-    :root[data-theme="dark"] *,
-    .dark,
-    .dark *
-  ) {
+  .dark\:text-amber-300:where(:root[data-theme="dark"], :root[data-theme="dark"] *, .dark, .dark *) {
     color: var(--warn);
   }
-  .dark\:text-amber-400:where(
-    :root[data-theme="dark"],
-    :root[data-theme="dark"] *,
-    .dark,
-    .dark *
-  ) {
+  .dark\:text-amber-400:where(:root[data-theme="dark"], :root[data-theme="dark"] *, .dark, .dark *) {
     color: var(--warn);
   }
-  .dark\:text-blue-300:where(
-    :root[data-theme="dark"],
-    :root[data-theme="dark"] *,
-    .dark,
-    .dark *
-  ) {
+  .dark\:text-blue-300:where(:root[data-theme="dark"], :root[data-theme="dark"] *, .dark, .dark *) {
     color: var(--accent-strong);
   }
-  .dark\:text-blue-400:where(
-    :root[data-theme="dark"],
-    :root[data-theme="dark"] *,
-    .dark,
-    .dark *
-  ) {
+  .dark\:text-blue-400:where(:root[data-theme="dark"], :root[data-theme="dark"] *, .dark, .dark *) {
     color: var(--accent-strong);
   }
-  .dark\:text-gray-50:where(
-    :root[data-theme="dark"],
-    :root[data-theme="dark"] *,
-    .dark,
-    .dark *
-  ) {
+  .dark\:text-gray-50:where(:root[data-theme="dark"], :root[data-theme="dark"] *, .dark, .dark *) {
     color: var(--color-gray-50);
   }
-  .dark\:text-gray-100:where(
-    :root[data-theme="dark"],
-    :root[data-theme="dark"] *,
-    .dark,
-    .dark *
-  ) {
+  .dark\:text-gray-100:where(:root[data-theme="dark"], :root[data-theme="dark"] *, .dark, .dark *) {
     color: var(--color-gray-100);
   }
-  .dark\:text-gray-200:where(
-    :root[data-theme="dark"],
-    :root[data-theme="dark"] *,
-    .dark,
-    .dark *
-  ) {
+  .dark\:text-gray-200:where(:root[data-theme="dark"], :root[data-theme="dark"] *, .dark, .dark *) {
     color: var(--color-gray-200);
   }
-  .dark\:text-gray-300:where(
-    :root[data-theme="dark"],
-    :root[data-theme="dark"] *,
-    .dark,
-    .dark *
-  ) {
+  .dark\:text-gray-300:where(:root[data-theme="dark"], :root[data-theme="dark"] *, .dark, .dark *) {
     color: var(--color-gray-300);
   }
-  .dark\:text-gray-400:where(
-    :root[data-theme="dark"],
-    :root[data-theme="dark"] *,
-    .dark,
-    .dark *
-  ) {
+  .dark\:text-gray-400:where(:root[data-theme="dark"], :root[data-theme="dark"] *, .dark, .dark *) {
     color: var(--color-gray-400);
   }
-  .dark\:text-gray-500:where(
-    :root[data-theme="dark"],
-    :root[data-theme="dark"] *,
-    .dark,
-    .dark *
-  ) {
+  .dark\:text-gray-500:where(:root[data-theme="dark"], :root[data-theme="dark"] *, .dark, .dark *) {
     color: var(--color-gray-500);
   }
-  .dark\:text-green-300:where(
-    :root[data-theme="dark"],
-    :root[data-theme="dark"] *,
-    .dark,
-    .dark *
-  ) {
+  .dark\:text-green-300:where(:root[data-theme="dark"], :root[data-theme="dark"] *, .dark, .dark *) {
     color: var(--ok);
   }
-  .dark\:text-green-400:where(
-    :root[data-theme="dark"],
-    :root[data-theme="dark"] *,
-    .dark,
-    .dark *
-  ) {
+  .dark\:text-green-400:where(:root[data-theme="dark"], :root[data-theme="dark"] *, .dark, .dark *) {
     color: var(--ok);
   }
-  .dark\:text-red-300:where(
-    :root[data-theme="dark"],
-    :root[data-theme="dark"] *,
-    .dark,
-    .dark *
-  ) {
+  .dark\:text-red-300:where(:root[data-theme="dark"], :root[data-theme="dark"] *, .dark, .dark *) {
     color: var(--danger);
   }
-  .dark\:text-red-400:where(
-    :root[data-theme="dark"],
-    :root[data-theme="dark"] *,
-    .dark,
-    .dark *
-  ) {
+  .dark\:text-red-400:where(:root[data-theme="dark"], :root[data-theme="dark"] *, .dark, .dark *) {
     color: var(--danger);
   }
-  .dark\:text-white:where(
-    :root[data-theme="dark"],
-    :root[data-theme="dark"] *,
-    .dark,
-    .dark *
-  ) {
+  .dark\:text-white:where(:root[data-theme="dark"], :root[data-theme="dark"] *, .dark, .dark *) {
     color: var(--on-accent);
   }
-  .dark\:caret-blue-400:where(
-    :root[data-theme="dark"],
-    :root[data-theme="dark"] *,
-    .dark,
-    .dark *
-  ) {
+  .dark\:caret-blue-400:where(:root[data-theme="dark"], :root[data-theme="dark"] *, .dark, .dark *) {
     caret-color: var(--accent-strong);
   }
-  .dark\:shadow-black\/20:where(
-    :root[data-theme="dark"],
-    :root[data-theme="dark"] *,
-    .dark,
-    .dark *
-  ) {
+  .dark\:shadow-black\/20:where(:root[data-theme="dark"], :root[data-theme="dark"] *, .dark, .dark *) {
     --tw-shadow-color: color-mix(in srgb, #000 20%, transparent);
     @supports (color: color-mix(in lab, red, red)) {
-      --tw-shadow-color: color-mix(
-        in oklab,
-        color-mix(in oklab, var(--color-black) 20%, transparent)
-          var(--tw-shadow-alpha),
-        transparent
-      );
+      --tw-shadow-color: color-mix(in oklab, color-mix(in oklab, var(--color-black) 20%, transparent) var(--tw-shadow-alpha), transparent);
     }
   }
-  .dark\:ring-amber-800:where(
-    :root[data-theme="dark"],
-    :root[data-theme="dark"] *,
-    .dark,
-    .dark *
-  ) {
+  .dark\:ring-amber-800:where(:root[data-theme="dark"], :root[data-theme="dark"] *, .dark, .dark *) {
     --tw-ring-color: var(--warn);
   }
-  .dark\:ring-blue-800:where(
-    :root[data-theme="dark"],
-    :root[data-theme="dark"] *,
-    .dark,
-    .dark *
-  ) {
+  .dark\:ring-blue-800:where(:root[data-theme="dark"], :root[data-theme="dark"] *, .dark, .dark *) {
     --tw-ring-color: var(--accent);
   }
-  .dark\:ring-gray-600:where(
-    :root[data-theme="dark"],
-    :root[data-theme="dark"] *,
-    .dark,
-    .dark *
-  ) {
+  .dark\:ring-gray-600:where(:root[data-theme="dark"], :root[data-theme="dark"] *, .dark, .dark *) {
     --tw-ring-color: var(--color-gray-600);
   }
-  .dark\:ring-gray-700:where(
-    :root[data-theme="dark"],
-    :root[data-theme="dark"] *,
-    .dark,
-    .dark *
-  ) {
+  .dark\:ring-gray-700:where(:root[data-theme="dark"], :root[data-theme="dark"] *, .dark, .dark *) {
     --tw-ring-color: var(--color-gray-700);
   }
-  .dark\:ring-green-800:where(
-    :root[data-theme="dark"],
-    :root[data-theme="dark"] *,
-    .dark,
-    .dark *
-  ) {
+  .dark\:ring-green-800:where(:root[data-theme="dark"], :root[data-theme="dark"] *, .dark, .dark *) {
     --tw-ring-color: var(--ok);
   }
-  .dark\:ring-red-700:where(
-    :root[data-theme="dark"],
-    :root[data-theme="dark"] *,
-    .dark,
-    .dark *
-  ) {
+  .dark\:ring-red-700:where(:root[data-theme="dark"], :root[data-theme="dark"] *, .dark, .dark *) {
     --tw-ring-color: var(--danger);
   }
-  .dark\:ring-red-800:where(
-    :root[data-theme="dark"],
-    :root[data-theme="dark"] *,
-    .dark,
-    .dark *
-  ) {
+  .dark\:ring-red-800:where(:root[data-theme="dark"], :root[data-theme="dark"] *, .dark, .dark *) {
     --tw-ring-color: var(--danger);
   }
-  .dark\:selection\:bg-blue-900:where(
-      :root[data-theme="dark"],
-      :root[data-theme="dark"] *,
-      .dark,
-      .dark *
-    )
-    ::selection {
+  .dark\:selection\:bg-blue-900:where(:root[data-theme="dark"], :root[data-theme="dark"] *, .dark, .dark *) ::selection {
     background-color: var(--accent);
   }
-  .dark\:selection\:bg-blue-900:where(
-      :root[data-theme="dark"],
-      :root[data-theme="dark"] *,
-      .dark,
-      .dark *
-    )::selection {
+  .dark\:selection\:bg-blue-900:where(:root[data-theme="dark"], :root[data-theme="dark"] *, .dark, .dark *)::selection {
     background-color: var(--accent);
   }
-  .dark\:selection\:text-blue-100:where(
-      :root[data-theme="dark"],
-      :root[data-theme="dark"] *,
-      .dark,
-      .dark *
-    )
-    ::selection {
+  .dark\:selection\:text-blue-100:where(:root[data-theme="dark"], :root[data-theme="dark"] *, .dark, .dark *) ::selection {
     color: var(--accent);
     @supports (color: color-mix(in lab, red, red)) {
       color: color-mix(in oklab, var(--accent) 15%, transparent);
     }
   }
-  .dark\:selection\:text-blue-100:where(
-      :root[data-theme="dark"],
-      :root[data-theme="dark"] *,
-      .dark,
-      .dark *
-    )::selection {
+  .dark\:selection\:text-blue-100:where(:root[data-theme="dark"], :root[data-theme="dark"] *, .dark, .dark *)::selection {
     color: var(--accent);
     @supports (color: color-mix(in lab, red, red)) {
       color: color-mix(in oklab, var(--accent) 15%, transparent);
     }
   }
-  .dark\:placeholder\:text-gray-500:where(
-      :root[data-theme="dark"],
-      :root[data-theme="dark"] *,
-      .dark,
-      .dark *
-    )::placeholder {
+  .dark\:placeholder\:text-gray-500:where(:root[data-theme="dark"], :root[data-theme="dark"] *, .dark, .dark *)::placeholder {
     color: var(--color-gray-500);
   }
-  .dark\:checked\:bg-blue-600:where(
-      :root[data-theme="dark"],
-      :root[data-theme="dark"] *,
-      .dark,
-      .dark *
-    ):checked {
+  .dark\:checked\:bg-blue-600:where(:root[data-theme="dark"], :root[data-theme="dark"] *, .dark, .dark *):checked {
     background-color: var(--accent);
   }
   @media (hover: hover) {
-    .dark\:hover\:bg-accent-400:where(
-        :root[data-theme="dark"],
-        :root[data-theme="dark"] *,
-        .dark,
-        .dark *
-      ):hover {
+    .dark\:hover\:bg-accent-400:where(:root[data-theme="dark"], :root[data-theme="dark"] *, .dark, .dark *):hover {
       background-color: var(--accent-strong);
     }
-    .dark\:hover\:bg-amber-900\/20:where(
-        :root[data-theme="dark"],
-        :root[data-theme="dark"] *,
-        .dark,
-        .dark *
-      ):hover {
+    .dark\:hover\:bg-amber-900\/20:where(:root[data-theme="dark"], :root[data-theme="dark"] *, .dark, .dark *):hover {
       background-color: var(--warn);
     }
     @supports (color: color-mix(in lab, red, red)) {
-      .dark\:hover\:bg-amber-900\/20:where(
-          :root[data-theme="dark"],
-          :root[data-theme="dark"] *,
-          .dark,
-          .dark *
-        ):hover {
+      .dark\:hover\:bg-amber-900\/20:where(:root[data-theme="dark"], :root[data-theme="dark"] *, .dark, .dark *):hover {
         background-color: color-mix(in oklab, var(--warn) 20%, transparent);
       }
     }
-    .dark\:hover\:bg-blue-400:where(
-        :root[data-theme="dark"],
-        :root[data-theme="dark"] *,
-        .dark,
-        .dark *
-      ):hover {
+    .dark\:hover\:bg-blue-400:where(:root[data-theme="dark"], :root[data-theme="dark"] *, .dark, .dark *):hover {
       background-color: var(--accent-strong);
     }
-    .dark\:hover\:bg-blue-900\/20:where(
-        :root[data-theme="dark"],
-        :root[data-theme="dark"] *,
-        .dark,
-        .dark *
-      ):hover {
+    .dark\:hover\:bg-blue-900\/20:where(:root[data-theme="dark"], :root[data-theme="dark"] *, .dark, .dark *):hover {
       background-color: var(--accent);
     }
     @supports (color: color-mix(in lab, red, red)) {
-      .dark\:hover\:bg-blue-900\/20:where(
-          :root[data-theme="dark"],
-          :root[data-theme="dark"] *,
-          .dark,
-          .dark *
-        ):hover {
+      .dark\:hover\:bg-blue-900\/20:where(:root[data-theme="dark"], :root[data-theme="dark"] *, .dark, .dark *):hover {
         background-color: color-mix(in oklab, var(--accent) 20%, transparent);
       }
     }
-    .dark\:hover\:bg-gray-700:where(
-        :root[data-theme="dark"],
-        :root[data-theme="dark"] *,
-        .dark,
-        .dark *
-      ):hover {
+    .dark\:hover\:bg-gray-700:where(:root[data-theme="dark"], :root[data-theme="dark"] *, .dark, .dark *):hover {
       background-color: var(--color-gray-700);
     }
-    .dark\:hover\:bg-green-900\/20:where(
-        :root[data-theme="dark"],
-        :root[data-theme="dark"] *,
-        .dark,
-        .dark *
-      ):hover {
+    .dark\:hover\:bg-green-900\/20:where(:root[data-theme="dark"], :root[data-theme="dark"] *, .dark, .dark *):hover {
       background-color: var(--ok);
     }
     @supports (color: color-mix(in lab, red, red)) {
-      .dark\:hover\:bg-green-900\/20:where(
-          :root[data-theme="dark"],
-          :root[data-theme="dark"] *,
-          .dark,
-          .dark *
-        ):hover {
+      .dark\:hover\:bg-green-900\/20:where(:root[data-theme="dark"], :root[data-theme="dark"] *, .dark, .dark *):hover {
         background-color: color-mix(in oklab, var(--ok) 20%, transparent);
       }
     }
-    .dark\:hover\:bg-red-400:where(
-        :root[data-theme="dark"],
-        :root[data-theme="dark"] *,
-        .dark,
-        .dark *
-      ):hover {
+    .dark\:hover\:bg-red-400:where(:root[data-theme="dark"], :root[data-theme="dark"] *, .dark, .dark *):hover {
       background-color: var(--danger);
     }
-    .dark\:hover\:bg-red-900\/20:where(
-        :root[data-theme="dark"],
-        :root[data-theme="dark"] *,
-        .dark,
-        .dark *
-      ):hover {
+    .dark\:hover\:bg-red-900\/20:where(:root[data-theme="dark"], :root[data-theme="dark"] *, .dark, .dark *):hover {
       background-color: var(--danger);
     }
     @supports (color: color-mix(in lab, red, red)) {
-      .dark\:hover\:bg-red-900\/20:where(
-          :root[data-theme="dark"],
-          :root[data-theme="dark"] *,
-          .dark,
-          .dark *
-        ):hover {
+      .dark\:hover\:bg-red-900\/20:where(:root[data-theme="dark"], :root[data-theme="dark"] *, .dark, .dark *):hover {
         background-color: color-mix(in oklab, var(--danger) 20%, transparent);
       }
     }
-    .dark\:hover\:text-accent-300:where(
-        :root[data-theme="dark"],
-        :root[data-theme="dark"] *,
-        .dark,
-        .dark *
-      ):hover {
+    .dark\:hover\:text-accent-300:where(:root[data-theme="dark"], :root[data-theme="dark"] *, .dark, .dark *):hover {
       color: var(--accent-strong);
     }
-    .dark\:hover\:text-gray-50:where(
-        :root[data-theme="dark"],
-        :root[data-theme="dark"] *,
-        .dark,
-        .dark *
-      ):hover {
+    .dark\:hover\:text-gray-50:where(:root[data-theme="dark"], :root[data-theme="dark"] *, .dark, .dark *):hover {
       color: var(--color-gray-50);
     }
   }
-  .dark\:focus\:bg-blue-500:where(
-      :root[data-theme="dark"],
-      :root[data-theme="dark"] *,
-      .dark,
-      .dark *
-    ):focus {
+  .dark\:focus\:bg-blue-500:where(:root[data-theme="dark"], :root[data-theme="dark"] *, .dark, .dark *):focus {
     background-color: var(--accent-strong);
   }
-  .dark\:focus\:ring-blue-400:where(
-      :root[data-theme="dark"],
-      :root[data-theme="dark"] *,
-      .dark,
-      .dark *
-    ):focus {
+  .dark\:focus\:ring-blue-400:where(:root[data-theme="dark"], :root[data-theme="dark"] *, .dark, .dark *):focus {
     --tw-ring-color: var(--accent-strong);
   }
-  .dark\:focus\:ring-blue-500:where(
-      :root[data-theme="dark"],
-      :root[data-theme="dark"] *,
-      .dark,
-      .dark *
-    ):focus {
+  .dark\:focus\:ring-blue-500:where(:root[data-theme="dark"], :root[data-theme="dark"] *, .dark, .dark *):focus {
     --tw-ring-color: var(--accent-strong);
   }
-  .dark\:focus\:ring-red-500:where(
-      :root[data-theme="dark"],
-      :root[data-theme="dark"] *,
-      .dark,
-      .dark *
-    ):focus {
+  .dark\:focus\:ring-red-500:where(:root[data-theme="dark"], :root[data-theme="dark"] *, .dark, .dark *):focus {
     --tw-ring-color: var(--danger);
   }
-  .dark\:focus\:ring-offset-gray-900:where(
-      :root[data-theme="dark"],
-      :root[data-theme="dark"] *,
-      .dark,
-      .dark *
-    ):focus {
+  .dark\:focus\:ring-offset-gray-900:where(:root[data-theme="dark"], :root[data-theme="dark"] *, .dark, .dark *):focus {
     --tw-ring-offset-color: var(--color-gray-900);
   }
-  .dark\:focus-visible\:outline-accent-500:where(
-      :root[data-theme="dark"],
-      :root[data-theme="dark"] *,
-      .dark,
-      .dark *
-    ):focus-visible {
+  .dark\:focus-visible\:outline-accent-500:where(:root[data-theme="dark"], :root[data-theme="dark"] *, .dark, .dark *):focus-visible {
     outline-color: var(--accent-strong);
   }
-  .dark\:focus-visible\:outline-amber-400:where(
-      :root[data-theme="dark"],
-      :root[data-theme="dark"] *,
-      .dark,
-      .dark *
-    ):focus-visible {
+  .dark\:focus-visible\:outline-amber-400:where(:root[data-theme="dark"], :root[data-theme="dark"] *, .dark, .dark *):focus-visible {
     outline-color: var(--warn);
   }
-  .dark\:focus-visible\:outline-blue-400:where(
-      :root[data-theme="dark"],
-      :root[data-theme="dark"] *,
-      .dark,
-      .dark *
-    ):focus-visible {
+  .dark\:focus-visible\:outline-blue-400:where(:root[data-theme="dark"], :root[data-theme="dark"] *, .dark, .dark *):focus-visible {
     outline-color: var(--accent-strong);
   }
-  .dark\:focus-visible\:outline-blue-500:where(
-      :root[data-theme="dark"],
-      :root[data-theme="dark"] *,
-      .dark,
-      .dark *
-    ):focus-visible {
+  .dark\:focus-visible\:outline-blue-500:where(:root[data-theme="dark"], :root[data-theme="dark"] *, .dark, .dark *):focus-visible {
     outline-color: var(--accent-strong);
   }
-  .dark\:focus-visible\:outline-green-400:where(
-      :root[data-theme="dark"],
-      :root[data-theme="dark"] *,
-      .dark,
-      .dark *
-    ):focus-visible {
+  .dark\:focus-visible\:outline-green-400:where(:root[data-theme="dark"], :root[data-theme="dark"] *, .dark, .dark *):focus-visible {
     outline-color: var(--ok);
   }
-  .dark\:focus-visible\:outline-red-400:where(
-      :root[data-theme="dark"],
-      :root[data-theme="dark"] *,
-      .dark,
-      .dark *
-    ):focus-visible {
+  .dark\:focus-visible\:outline-red-400:where(:root[data-theme="dark"], :root[data-theme="dark"] *, .dark, .dark *):focus-visible {
     outline-color: var(--danger);
   }
-  .dark\:focus-visible\:outline-red-500:where(
-      :root[data-theme="dark"],
-      :root[data-theme="dark"] *,
-      .dark,
-      .dark *
-    ):focus-visible {
+  .dark\:focus-visible\:outline-red-500:where(:root[data-theme="dark"], :root[data-theme="dark"] *, .dark, .dark *):focus-visible {
     outline-color: var(--danger);
   }
 }
-:root,
-:root[data-theme="dark"] {
+:root, :root[data-theme="dark"] {
   color-scheme: dark light;
   --bg: #0b0d11;
   --surface: #14171d;
@@ -2063,12 +1528,9 @@
     --key: #ffffff;
     --key-down: #e7ecf1;
     --on-accent: #ffffff;
-    --shadow-1:
-      0 1px 2px rgb(16 24 32 / 6%), 0 8px 22px -10px rgb(16 24 32 / 12%);
-    --shadow-2:
-      0 2px 6px rgb(16 24 32 / 7%), 0 16px 36px -12px rgb(16 24 32 / 16%);
-    --shadow-3:
-      0 4px 10px rgb(16 24 32 / 8%), 0 24px 52px -14px rgb(16 24 32 / 22%);
+    --shadow-1: 0 1px 2px rgb(16 24 32 / 6%), 0 8px 22px -10px rgb(16 24 32 / 12%);
+    --shadow-2: 0 2px 6px rgb(16 24 32 / 7%), 0 16px 36px -12px rgb(16 24 32 / 16%);
+    --shadow-3: 0 4px 10px rgb(16 24 32 / 8%), 0 24px 52px -14px rgb(16 24 32 / 22%);
     --shadow: var(--shadow-1);
   }
 }
@@ -2101,12 +1563,9 @@
   --key: #ffffff;
   --key-down: #e7ecf1;
   --on-accent: #ffffff;
-  --shadow-1:
-    0 1px 2px rgb(16 24 32 / 6%), 0 8px 22px -10px rgb(16 24 32 / 12%);
-  --shadow-2:
-    0 2px 6px rgb(16 24 32 / 7%), 0 16px 36px -12px rgb(16 24 32 / 16%);
-  --shadow-3:
-    0 4px 10px rgb(16 24 32 / 8%), 0 24px 52px -14px rgb(16 24 32 / 22%);
+  --shadow-1: 0 1px 2px rgb(16 24 32 / 6%), 0 8px 22px -10px rgb(16 24 32 / 12%);
+  --shadow-2: 0 2px 6px rgb(16 24 32 / 7%), 0 16px 36px -12px rgb(16 24 32 / 16%);
+  --shadow-3: 0 4px 10px rgb(16 24 32 / 8%), 0 24px 52px -14px rgb(16 24 32 / 22%);
   --shadow: var(--shadow-1);
 }
 * {
@@ -2119,18 +1578,9 @@ html {
   text-rendering: optimizeLegibility;
   font-synthesis: none;
 }
-html,
-body {
+html, body {
   margin: 0;
-  font-family:
-    system-ui,
-    -apple-system,
-    "Segoe UI",
-    Roboto,
-    "Noto Sans",
-    "Helvetica Neue",
-    Arial,
-    sans-serif;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", "Helvetica Neue", Arial, sans-serif;
   background: var(--bg);
   color: var(--text);
   line-height: 1.5;
@@ -2164,9 +1614,7 @@ body {
   border: 1px solid var(--border-strong);
   color: var(--text);
 }
-h1,
-h2,
-h3 {
+h1, h2, h3 {
   letter-spacing: -0.015em;
   line-height: 1.25;
   text-wrap: balance;
@@ -2186,17 +1634,9 @@ h3 {
   height: 560px;
   z-index: -1;
   pointer-events: none;
-  background: radial-gradient(
-    1100px 460px at 28% -180px,
-    var(--accent),
-    transparent 72%
-  );
+  background: radial-gradient( 1100px 460px at 28% -180px, var(--accent), transparent 72% );
   @supports (color: color-mix(in lab, red, red)) {
-    background: radial-gradient(
-      1100px 460px at 28% -180px,
-      color-mix(in srgb, var(--accent) 16%, transparent),
-      transparent 72%
-    );
+    background: radial-gradient( 1100px 460px at 28% -180px, color-mix(in srgb, var(--accent) 16%, transparent), transparent 72% );
   }
 }
 .wp-header {
@@ -2273,9 +1713,7 @@ h3 {
   padding: 4px 12px;
   border-radius: 999px;
   cursor: pointer;
-  transition:
-    color var(--dur-fast) var(--ease),
-    border-color var(--dur-fast) var(--ease);
+  transition: color var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease);
 }
 .wp-theme-toggle:hover {
   color: var(--text);
@@ -2306,9 +1744,7 @@ h3 {
     color: var(--muted);
     border-radius: 999px;
     cursor: pointer;
-    transition:
-      color var(--dur-fast) var(--ease),
-      border-color var(--dur-fast) var(--ease);
+    transition: color var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease);
   }
   .wp-palette-open:hover {
     color: var(--text);
@@ -2420,13 +1856,10 @@ a.sr-only[href="#main-content"] {
   html.wp-rail-collapsed.wp-island-collapsed .wp-body {
     grid-template-columns: var(--grid-no-island-compact);
   }
-  html.wp-rail-collapsed.wp-island-collapsed
-    .wp-body:has(.wp-island .call-card) {
+  html.wp-rail-collapsed.wp-island-collapsed .wp-body:has(.wp-island .call-card) {
     grid-template-columns: var(--grid-full-compact);
   }
-  html.wp-rail-collapsed .wp-nav-group-label,
-  html.wp-rail-collapsed .wp-nav-label,
-  html.wp-rail-collapsed .wp-rail-toggle-label {
+  html.wp-rail-collapsed .wp-nav-group-label, html.wp-rail-collapsed .wp-nav-label, html.wp-rail-collapsed .wp-rail-toggle-label {
     display: none;
   }
   html.wp-rail-collapsed .wp-nav-link {
@@ -2459,9 +1892,7 @@ a.sr-only[href="#main-content"] {
   .wp-rail-toggle {
     display: none;
   }
-  .wp-nav-group-label,
-  .wp-nav-label,
-  .wp-rail-toggle-label {
+  .wp-nav-group-label, .wp-nav-label, .wp-rail-toggle-label {
     display: none;
   }
   .wp-nav-link {
@@ -2495,18 +1926,14 @@ a.sr-only[href="#main-content"] {
   font: inherit;
   font-size: var(--text-sm);
   cursor: pointer;
-  transition:
-    color var(--dur-fast) var(--ease),
-    border-color var(--dur-fast) var(--ease),
-    background var(--dur-fast) var(--ease);
+  transition: color var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease), background var(--dur-fast) var(--ease);
 }
 @media (min-width: 901px) {
   .wp-icon-toggle {
     display: inline-flex;
   }
 }
-.wp-icon-toggle:hover,
-.wp-icon-toggle:focus-visible {
+.wp-icon-toggle:hover, .wp-icon-toggle:focus-visible {
   color: var(--text);
   border-color: var(--border-strong);
   background: var(--surface-2);
@@ -2537,13 +1964,9 @@ a.sr-only[href="#main-content"] {
   font-size: var(--text-sm);
   text-align: start;
   cursor: pointer;
-  transition:
-    color var(--dur-fast) var(--ease),
-    border-color var(--dur-fast) var(--ease),
-    background var(--dur-fast) var(--ease);
+  transition: color var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease), background var(--dur-fast) var(--ease);
 }
-.wp-rail-toggle:hover,
-.wp-rail-toggle:focus-visible {
+.wp-rail-toggle:hover, .wp-rail-toggle:focus-visible {
   color: var(--text);
   background: var(--surface-2);
   border-color: var(--border);
@@ -2598,10 +2021,7 @@ html.wp-rail-collapsed .wp-rail-toggle {
   background-color: transparent;
   font-family: inherit;
   cursor: pointer;
-  transition:
-    color var(--dur-fast) var(--ease),
-    background var(--dur-fast) var(--ease),
-    border-color var(--dur-fast) var(--ease);
+  transition: color var(--dur-fast) var(--ease), background var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease);
 }
 .wp-nav-label {
   min-width: 0;
@@ -2629,8 +2049,7 @@ html.wp-rail-collapsed .wp-rail-toggle {
   }
   box-shadow: 0 8px 20px -12px var(--accent);
   @supports (color: color-mix(in lab, red, red)) {
-    box-shadow: 0 8px 20px -12px
-      color-mix(in srgb, var(--accent) 75%, transparent);
+    box-shadow: 0 8px 20px -12px color-mix(in srgb, var(--accent) 75%, transparent);
   }
 }
 .wp-nav-link.wp-active::before {
@@ -2668,8 +2087,7 @@ html.wp-rail-collapsed .wp-rail-toggle {
   .wp-nav-phone {
     display: inline-flex;
   }
-  html.wp-phone-focus #tab-content,
-  html.wp-phone-focus #wp-tab-error {
+  html.wp-phone-focus #tab-content, html.wp-phone-focus #wp-tab-error {
     display: none;
   }
 }
@@ -2695,8 +2113,7 @@ html.wp-rail-collapsed .wp-rail-toggle {
   animation: wp-call-pulse 1.6s ease-in-out infinite;
 }
 @keyframes wp-call-pulse {
-  0%,
-  100% {
+  0%, 100% {
     opacity: 1;
   }
   50% {
@@ -2785,19 +2202,9 @@ html.wp-rail-collapsed .wp-rail-toggle {
 .wp-skeleton span {
   height: 14px;
   border-radius: var(--radius-sm);
-  background: linear-gradient(
-    90deg,
-    var(--surface-2) 25%,
-    var(--text) 50%,
-    var(--surface-2) 75%
-  );
+  background: linear-gradient( 90deg, var(--surface-2) 25%, var(--text) 50%, var(--surface-2) 75% );
   @supports (color: color-mix(in lab, red, red)) {
-    background: linear-gradient(
-      90deg,
-      var(--surface-2) 25%,
-      color-mix(in srgb, var(--text) 8%, var(--surface-2)) 50%,
-      var(--surface-2) 75%
-    );
+    background: linear-gradient( 90deg, var(--surface-2) 25%, color-mix(in srgb, var(--text) 8%, var(--surface-2)) 50%, var(--surface-2) 75% );
   }
   background-size: 200% 100%;
   animation: wp-shimmer 1.1s linear infinite;
@@ -2896,13 +2303,7 @@ html.wp-rail-collapsed .wp-rail-toggle {
   border-radius: var(--radius);
   background: var(--surface-2);
   overflow-wrap: anywhere;
-  font-family:
-    ui-monospace,
-    SFMono-Regular,
-    Menlo,
-    Consolas,
-    Liberation Mono,
-    monospace;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, Liberation Mono, monospace;
   font-size: var(--text-sm);
 }
 .wp-notfound-back {
@@ -2926,8 +2327,7 @@ html.wp-rail-collapsed .wp-rail-toggle {
   color: var(--muted);
 }
 .wp-mono {
-  font-family:
-    ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
   font-size: var(--text-xs);
 }
 .wp-welcome {
@@ -2999,10 +2399,7 @@ html.wp-rail-collapsed .wp-rail-toggle {
   gap: 0;
   padding: 18px 20px;
 }
-:root.wp-welcome-dismissed .wp-welcome-body,
-:root.wp-welcome-dismissed .wp-welcome-points,
-:root.wp-welcome-dismissed .wp-welcome-hint,
-:root.wp-welcome-dismissed .wp-welcome-dismiss {
+:root.wp-welcome-dismissed .wp-welcome-body, :root.wp-welcome-dismissed .wp-welcome-points, :root.wp-welcome-dismissed .wp-welcome-hint, :root.wp-welcome-dismissed .wp-welcome-dismiss {
   display: none;
 }
 :root.wp-welcome-dismissed .wp-welcome-compact-line {
@@ -3014,8 +2411,7 @@ html.wp-rail-collapsed .wp-rail-toggle {
   flex-wrap: wrap;
   margin-bottom: 4px;
 }
-.wp-filter input,
-.wp-filter select {
+.wp-filter input, .wp-filter select {
   min-width: 0;
 }
 .wp-filter input {
@@ -3075,10 +2471,7 @@ html.wp-rail-collapsed .wp-rail-toggle {
   font: inherit;
   font-size: var(--text-sm);
   cursor: pointer;
-  transition:
-    background var(--dur-fast) var(--ease),
-    color var(--dur-fast) var(--ease),
-    border-color var(--dur-fast) var(--ease);
+  transition: background var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease);
 }
 .wp-chip-x {
   border: 0;
@@ -3112,8 +2505,7 @@ html.wp-rail-collapsed .wp-rail-toggle {
   flex: 1 1 auto;
   min-width: 0;
 }
-button.wp-primary,
-button.wp-danger {
+button.wp-primary, button.wp-danger {
   border: 1px solid var(--border);
   background: var(--surface-2);
   color: var(--text);
@@ -3122,10 +2514,7 @@ button.wp-danger {
   cursor: pointer;
   font: inherit;
   font-weight: 550;
-  transition:
-    background var(--dur-fast) var(--ease),
-    border-color var(--dur-fast) var(--ease),
-    color var(--dur-fast) var(--ease);
+  transition: background var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
 }
 button.wp-primary {
   background: var(--accent);
@@ -3158,10 +2547,7 @@ button.wp-danger:hover {
   font-weight: 550;
   text-decoration: none;
   white-space: nowrap;
-  transition:
-    background var(--dur-fast) var(--ease),
-    border-color var(--dur-fast) var(--ease),
-    color var(--dur-fast) var(--ease);
+  transition: background var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
 }
 .wp-mini:hover {
   color: var(--accent-strong);
@@ -3182,37 +2568,25 @@ button.wp-danger:hover {
   align-items: center;
   justify-content: center;
 }
-.wp-row-actions .wp-mini,
-.wp-thread-rowwrap .wp-mini {
+.wp-row-actions .wp-mini, .wp-thread-rowwrap .wp-mini {
   border-color: transparent;
 }
-.wp-row-actions .wp-mini:hover,
-.wp-thread-rowwrap .wp-mini:hover {
+.wp-row-actions .wp-mini:hover, .wp-thread-rowwrap .wp-mini:hover {
   border-color: transparent;
   background: var(--accent);
   @supports (color: color-mix(in lab, red, red)) {
-    background: color-mix(
-      in oklab,
-      var(--accent) var(--state-hover),
-      transparent
-    );
+    background: color-mix( in oklab, var(--accent) var(--state-hover), transparent );
   }
 }
-.wp-row-actions .wp-mini:active,
-.wp-thread-rowwrap .wp-mini:active {
+.wp-row-actions .wp-mini:active, .wp-thread-rowwrap .wp-mini:active {
   border-color: transparent;
   scale: 0.96;
   background: var(--accent);
   @supports (color: color-mix(in lab, red, red)) {
-    background: color-mix(
-      in oklab,
-      var(--accent) var(--state-pressed),
-      transparent
-    );
+    background: color-mix( in oklab, var(--accent) var(--state-pressed), transparent );
   }
 }
-.wp-row-actions .wp-mini:focus-visible,
-.wp-thread-rowwrap .wp-mini:focus-visible {
+.wp-row-actions .wp-mini:focus-visible, .wp-thread-rowwrap .wp-mini:focus-visible {
   border-color: transparent;
 }
 .wp-icon {
@@ -3247,17 +2621,13 @@ input[type="file"]::file-selector-button {
   padding: 6px 12px;
   margin-inline-end: 12px;
   cursor: pointer;
-  transition:
-    background var(--dur-fast) var(--ease),
-    color var(--dur-fast) var(--ease);
+  transition: background var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
 }
 input[type="file"]::file-selector-button:hover {
   color: var(--text);
   background: var(--surface-3);
 }
-input,
-textarea,
-select {
+input, textarea, select {
   background: var(--surface-2);
   border: 1px solid var(--border);
   color: var(--text);
@@ -3266,8 +2636,7 @@ select {
   font: inherit;
   transition: border-color var(--dur-fast) var(--ease);
 }
-input::placeholder,
-textarea::placeholder {
+input::placeholder, textarea::placeholder {
   color: var(--muted);
   @supports (color: color-mix(in lab, red, red)) {
     color: color-mix(in srgb, var(--muted) 75%, transparent);
@@ -3276,12 +2645,7 @@ textarea::placeholder {
 .tc-auto-grow {
   field-sizing: content;
 }
-input:focus-visible,
-textarea:focus-visible,
-select:focus-visible,
-summary:focus-visible,
-button:focus-visible,
-a:focus-visible {
+input:focus-visible, textarea:focus-visible, select:focus-visible, summary:focus-visible, button:focus-visible, a:focus-visible {
   outline: var(--focus-ring);
   outline-offset: var(--focus-ring-offset);
 }
@@ -3293,8 +2657,7 @@ a:focus-visible {
   border-radius: 999px;
   padding-inline: 16px;
 }
-.wp-thread-list,
-.wp-fax-list {
+.wp-thread-list, .wp-fax-list {
   display: flex;
   flex-direction: column;
   gap: 4px;
@@ -3318,9 +2681,7 @@ a:focus-visible {
   border-radius: var(--radius);
   text-decoration: none;
   color: var(--text);
-  transition:
-    border-color var(--dur-fast) var(--ease),
-    background var(--dur-fast) var(--ease);
+  transition: border-color var(--dur-fast) var(--ease), background var(--dur-fast) var(--ease);
 }
 .wp-thread-row:hover {
   background: var(--surface-2);
@@ -3506,9 +2867,7 @@ a:focus-visible {
   border: 1px solid transparent;
   border-inline-start: 3px solid transparent;
   border-radius: var(--radius);
-  transition:
-    border-color var(--dur-fast) var(--ease),
-    background var(--dur-fast) var(--ease);
+  transition: border-color var(--dur-fast) var(--ease), background var(--dur-fast) var(--ease);
 }
 .wp-row:hover {
   background: var(--surface-2);
@@ -3523,9 +2882,7 @@ a:focus-visible {
   flex-wrap: wrap;
   justify-content: flex-end;
 }
-.wp-disposition-chip,
-.wp-noted-chip,
-.wp-admin-chip {
+.wp-disposition-chip, .wp-noted-chip, .wp-admin-chip {
   flex: none;
   align-self: center;
   padding: 0.1em 0.55em;
@@ -3653,17 +3010,14 @@ a:focus-visible {
   .wp-table thead {
     display: none;
   }
-  .wp-table,
-  .wp-table tbody,
-  .wp-table tr {
+  .wp-table, .wp-table tbody, .wp-table tr {
     display: block;
   }
   .wp-table tr {
     padding: 10px 0;
     border-bottom: var(--hairline);
   }
-  .wp-table td,
-  .wp-table-day-head th {
+  .wp-table td, .wp-table-day-head th {
     display: block;
     padding: 0;
     border-bottom: none;
@@ -3722,7 +3076,21 @@ a:focus-visible {
   width: min(240px, 100%);
 }
 .wp-vm-row {
+  grid-template-columns: minmax(0, 1fr) fit-content(16rem);
   row-gap: 8px;
+}
+.wp-vm-row > .wp-thread-remote {
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+@container tabcol (max-width: 34rem) {
+  .wp-vm-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .wp-vm-row > .wp-row-actions {
+    grid-column: 1 / -1;
+    justify-content: flex-start;
+  }
 }
 .wp-vm-player {
   grid-column: 1 / -1;
@@ -3744,13 +3112,7 @@ a:focus-visible {
   outline-offset: var(--focus-ring-offset);
 }
 .wp-vm-time {
-  font-family:
-    ui-monospace,
-    SFMono-Regular,
-    Menlo,
-    Consolas,
-    Liberation Mono,
-    monospace;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, Liberation Mono, monospace;
   font-size: var(--text-xs);
   color: var(--muted);
   white-space: nowrap;
@@ -3771,8 +3133,7 @@ a:focus-visible {
   border-radius: 2px;
   background: var(--border-strong);
 }
-.wp-fax-steps.wp-steps-1 .wp-step:nth-child(1),
-.wp-fax-steps.wp-steps-2 .wp-step:nth-child(-n + 2) {
+.wp-fax-steps.wp-steps-1 .wp-step:nth-child(1), .wp-fax-steps.wp-steps-2 .wp-step:nth-child(-n + 2) {
   background: var(--accent);
 }
 .wp-fax-steps.wp-steps-2 .wp-step:nth-child(2) {
@@ -3839,9 +3200,7 @@ a:focus-visible {
   border: 1px solid transparent;
   color: inherit;
   text-decoration: none;
-  transition:
-    background var(--dur-fast) var(--ease),
-    border-color var(--dur-fast) var(--ease);
+  transition: background var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease);
 }
 .wp-rail-row:hover {
   background: var(--surface-2);
@@ -3970,8 +3329,7 @@ a:focus-visible {
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
-.wp-unread-divider::before,
-.wp-unread-divider::after {
+.wp-unread-divider::before, .wp-unread-divider::after {
   content: "";
   flex: 1;
   border-top: 1px solid var(--accent);
@@ -3990,8 +3348,7 @@ a:focus-visible {
 .wp-bubble + .wp-bubble {
   margin-top: -4px;
 }
-.wp-bubble + .wp-bubble.wp-out,
-.wp-bubble.wp-out + .wp-bubble:not(.wp-out) {
+.wp-bubble + .wp-bubble.wp-out, .wp-bubble.wp-out + .wp-bubble:not(.wp-out) {
   margin-top: 4px;
 }
 .wp-bubble.wp-out {
@@ -4023,35 +3380,28 @@ a:focus-visible {
 .wp-bubble.wp-out .wp-status-queued {
   opacity: 0.72;
 }
-.wp-bubble.wp-out:has(.wp-status-failed),
-.wp-bubble.wp-opt-failed {
+.wp-bubble.wp-out:has(.wp-status-failed), .wp-bubble.wp-opt-failed {
   background: var(--danger);
   border-color: transparent;
   color: var(--on-accent);
 }
-.wp-bubble.wp-out:has(.wp-status-failed) .wp-status,
-.wp-bubble.wp-out:has(.wp-status-failed) .wp-failed-detail,
-.wp-bubble.wp-opt-failed .wp-status,
-.wp-bubble.wp-opt-failed .wp-failed-detail {
+.wp-bubble.wp-out:has(.wp-status-failed) .wp-status, .wp-bubble.wp-out:has(.wp-status-failed) .wp-failed-detail, .wp-bubble.wp-opt-failed .wp-status, .wp-bubble.wp-opt-failed .wp-failed-detail {
   color: inherit;
 }
-.wp-bubble.wp-out:has(.wp-status-failed) .wp-bubble-meta,
-.wp-bubble.wp-opt-failed .wp-bubble-meta {
+.wp-bubble.wp-out:has(.wp-status-failed) .wp-bubble-meta, .wp-bubble.wp-opt-failed .wp-bubble-meta {
   color: var(--on-accent);
   @supports (color: color-mix(in lab, red, red)) {
     color: color-mix(in srgb, var(--on-accent) 80%, transparent);
   }
 }
-.wp-bubble.wp-out:has(.wp-status-failed) .wp-mini,
-.wp-bubble.wp-opt-failed .wp-mini {
+.wp-bubble.wp-out:has(.wp-status-failed) .wp-mini, .wp-bubble.wp-opt-failed .wp-mini {
   color: var(--on-accent);
   border-color: var(--on-accent);
   @supports (color: color-mix(in lab, red, red)) {
     border-color: color-mix(in srgb, var(--on-accent) 55%, transparent);
   }
 }
-.wp-bubble.wp-out:has(.wp-status-failed) .wp-mini:hover,
-.wp-bubble.wp-opt-failed .wp-mini:hover {
+.wp-bubble.wp-out:has(.wp-status-failed) .wp-mini:hover, .wp-bubble.wp-opt-failed .wp-mini:hover {
   background: var(--on-accent);
   color: var(--danger);
   border-color: var(--on-accent);
@@ -4183,8 +3533,7 @@ a:focus-visible {
     flex: 1 1 auto;
     max-height: none;
   }
-  #messages-panel > .wp-compose,
-  #messages-panel > .wp-msg-detail > .wp-compose {
+  #messages-panel > .wp-compose, #messages-panel > .wp-msg-detail > .wp-compose {
     margin-top: auto;
   }
 }
@@ -4313,16 +3662,13 @@ a:focus-visible {
   .island .wp-incoming {
     animation: none;
   }
-  .island button,
-  .island input {
+  .island button, .island input {
     transition: none;
   }
   .island button:active {
     transform: none;
   }
-  ::view-transition-group(*),
-  ::view-transition-old(*),
-  ::view-transition-new(*) {
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) {
     animation: none !important;
   }
 }
@@ -4380,8 +3726,7 @@ a:focus-visible {
   min-width: 1.6em;
   padding: 1px 6px;
   text-align: center;
-  font-family:
-    ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
   font-size: var(--text-xs);
   color: var(--text);
   background: var(--surface-2);
@@ -4409,8 +3754,7 @@ a:focus-visible {
   border-radius: var(--radius-sm);
   background: var(--surface-3);
   color: var(--muted);
-  font-family:
-    ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
   font-size: var(--text-xs);
   white-space: nowrap;
 }
@@ -4429,8 +3773,7 @@ details.wp-admin-call-row {
   opacity: 0;
   visibility: hidden;
 }
-.htmx-request .htmx-indicator,
-.htmx-request.htmx-indicator {
+.htmx-request .htmx-indicator, .htmx-request.htmx-indicator {
   opacity: 1;
   visibility: visible;
   transition: opacity var(--dur) var(--ease);
@@ -4440,9 +3783,7 @@ details.wp-admin-call-row {
   padding: 5px 7px;
   opacity: 0.45;
 }
-.wp-thread-rowwrap:hover .wp-thread-flag,
-.wp-thread-flag:hover,
-.wp-thread-flag:focus-visible {
+.wp-thread-rowwrap:hover .wp-thread-flag, .wp-thread-flag:hover, .wp-thread-flag:focus-visible {
   opacity: 1;
 }
 .wp-thread-head .wp-thread-flag {
@@ -4490,8 +3831,7 @@ a.wp-thread-row.wp-pinned {
 .wp-snippet-picker summary::-webkit-details-marker {
   display: none;
 }
-.wp-snippet-picker summary:hover,
-.wp-snippet-picker[open] summary {
+.wp-snippet-picker summary:hover, .wp-snippet-picker[open] summary {
   color: var(--accent-strong);
   border-color: var(--accent);
 }
@@ -4600,8 +3940,7 @@ dialog.wp-lightbox img {
   inset-inline-end: 10px;
   background: var(--surface-2);
 }
-.wp-service-on::before,
-.wp-service-off::before {
+.wp-service-on::before, .wp-service-off::before {
   content: "";
   display: inline-block;
   width: 8px;
@@ -4614,14 +3953,12 @@ dialog.wp-lightbox img {
 .wp-service-on::before {
   background: var(--ok);
 }
-.wp-vm-transcript,
-.wp-attachment-transcript {
+.wp-vm-transcript, .wp-attachment-transcript {
   margin: 0.4rem 0;
   font-size: var(--text-sm);
   white-space: pre-wrap;
 }
-.wp-vm-transcript[hidden],
-.wp-attachment-transcript[hidden] {
+.wp-vm-transcript[hidden], .wp-attachment-transcript[hidden] {
   display: none;
 }
 .wp-transcripts {
@@ -4693,8 +4030,7 @@ dialog.wp-lightbox img {
   grid-template-columns: minmax(0, 1fr);
   gap: 14px;
 }
-.wp-reports-grid > .wp-reports-week,
-.wp-reports-grid > .wp-reports-totals {
+.wp-reports-grid > .wp-reports-week, .wp-reports-grid > .wp-reports-totals {
   margin-bottom: 0;
 }
 @container tabcol (min-width: 1000px) {
@@ -4702,10 +4038,7 @@ dialog.wp-lightbox img {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     align-items: start;
   }
-  .wp-reports-grid > .wp-reports-week,
-  .wp-reports-grid > .wp-reports-totals,
-  .wp-reports-grid > .wp-reports-undated,
-  .wp-reports-grid > .wp-reports-top {
+  .wp-reports-grid > .wp-reports-week, .wp-reports-grid > .wp-reports-totals, .wp-reports-grid > .wp-reports-undated, .wp-reports-grid > .wp-reports-top {
     grid-column: 1 / -1;
   }
   .wp-reports-grid > .wp-reports-days {
@@ -4752,8 +4085,7 @@ dialog.wp-lightbox img {
   font-size: 0.86em;
   font-variant-numeric: tabular-nums;
 }
-.wp-budget-meter,
-.wp-bar {
+.wp-budget-meter, .wp-bar {
   inline-size: 100%;
   block-size: 8px;
   border: 0;
@@ -4761,26 +4093,19 @@ dialog.wp-lightbox img {
   background: var(--surface-3);
   overflow: hidden;
 }
-.wp-budget-meter::-webkit-meter-bar,
-.wp-bar::-webkit-meter-bar {
+.wp-budget-meter::-webkit-meter-bar, .wp-bar::-webkit-meter-bar {
   background: var(--surface-3);
   border: 0;
   border-radius: 999px;
 }
-.wp-budget-meter::-webkit-meter-optimum-value,
-.wp-budget-meter::-webkit-meter-suboptimum-value,
-.wp-budget-meter::-webkit-meter-even-less-good-value,
-.wp-bar::-webkit-meter-optimum-value,
-.wp-bar::-webkit-meter-suboptimum-value,
-.wp-bar::-webkit-meter-even-less-good-value {
+.wp-budget-meter::-webkit-meter-optimum-value, .wp-budget-meter::-webkit-meter-suboptimum-value, .wp-budget-meter::-webkit-meter-even-less-good-value, .wp-bar::-webkit-meter-optimum-value, .wp-bar::-webkit-meter-suboptimum-value, .wp-bar::-webkit-meter-even-less-good-value {
   background: var(--accent);
   border-radius: 999px;
 }
 .wp-budget-over::-webkit-meter-even-less-good-value {
   background: var(--danger);
 }
-.wp-budget-meter::-moz-meter-bar,
-.wp-bar::-moz-meter-bar {
+.wp-budget-meter::-moz-meter-bar, .wp-bar::-moz-meter-bar {
   background: var(--accent);
   border-radius: 999px;
 }
@@ -4875,13 +4200,7 @@ dialog.wp-lightbox img {
   border-top: 0;
   padding-top: 0;
 }
-html.wp-incoming-focus .wp-header,
-html.wp-incoming-focus .wp-rail,
-html.wp-incoming-focus #tab-content,
-html.wp-incoming-focus .wp-nav,
-html.wp-incoming-focus .island .topbar,
-html.wp-incoming-focus .island .card > :not(.wp-incoming),
-html.wp-incoming-focus #wp-sse-live {
+html.wp-incoming-focus .wp-header, html.wp-incoming-focus .wp-rail, html.wp-incoming-focus #tab-content, html.wp-incoming-focus .wp-nav, html.wp-incoming-focus .island .topbar, html.wp-incoming-focus .island .card > :not(.wp-incoming), html.wp-incoming-focus #wp-sse-live {
   opacity: 0.35;
   transition: opacity var(--dur) var(--ease);
 }
@@ -4889,42 +4208,16 @@ html.wp-incoming-focus #toasts {
   top: 290px;
 }
 @media (prefers-reduced-motion: reduce) {
-  html.wp-incoming-focus .wp-header,
-  html.wp-incoming-focus .wp-rail,
-  html.wp-incoming-focus #tab-content,
-  html.wp-incoming-focus .wp-nav,
-  html.wp-incoming-focus .island .topbar,
-  html.wp-incoming-focus .island .card > :not(.wp-incoming),
-  html.wp-incoming-focus #wp-sse-live {
+  html.wp-incoming-focus .wp-header, html.wp-incoming-focus .wp-rail, html.wp-incoming-focus #tab-content, html.wp-incoming-focus .wp-nav, html.wp-incoming-focus .island .topbar, html.wp-incoming-focus .island .card > :not(.wp-incoming), html.wp-incoming-focus #wp-sse-live {
     transition: none;
   }
-  .island
-    .call-card[data-state="ringing"]
-    .wp-call-state
-    .call-state-text::before,
-  .island
-    .call-card[data-state="holding"]
-    .wp-call-state
-    .call-state-text::before,
-  .island
-    .call-card[data-state="resuming"]
-    .wp-call-state
-    .call-state-text::before,
-  .island .offline-banner::before {
+  .island .call-card[data-state="ringing"] .wp-call-state .call-state-text::before, .island .call-card[data-state="holding"] .wp-call-state .call-state-text::before, .island .call-card[data-state="resuming"] .wp-call-state .call-state-text::before, .island .offline-banner::before {
     animation: none;
   }
 }
 .island {
   margin: 0;
-  font-family:
-    system-ui,
-    -apple-system,
-    "Segoe UI",
-    Roboto,
-    "Noto Sans",
-    "Helvetica Neue",
-    Arial,
-    sans-serif;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", "Helvetica Neue", Arial, sans-serif;
   background: transparent;
   color: var(--text);
   min-height: 0;
@@ -5084,18 +4377,12 @@ html.wp-incoming-focus #toasts {
   border: 1px solid var(--border);
   border-radius: 999px;
   cursor: pointer;
-  transition:
-    background var(--dur-fast) var(--ease),
-    border-color var(--dur-fast) var(--ease),
-    transform var(--dur-press) var(--ease);
+  transition: background var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease), transform var(--dur-press) var(--ease);
 }
 .island button:active {
   transform: scale(0.98);
 }
-.island button:focus-visible,
-.island input:focus-visible,
-.island summary:focus-visible,
-.island select:focus-visible {
+.island button:focus-visible, .island input:focus-visible, .island summary:focus-visible, .island select:focus-visible {
   outline: var(--focus-ring);
   outline-offset: var(--focus-ring-offset);
 }
@@ -5130,10 +4417,7 @@ html.wp-incoming-focus #toasts {
   border: 1px solid var(--accent);
   border-radius: 999px;
   cursor: pointer;
-  transition:
-    background var(--dur-fast) var(--ease),
-    border-color var(--dur-fast) var(--ease),
-    transform var(--dur-press) var(--ease);
+  transition: background var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease), transform var(--dur-press) var(--ease);
 }
 .island a.primary:hover {
   background: var(--accent-strong);
@@ -5353,14 +4637,9 @@ html.wp-incoming-focus #toasts {
   border-radius: 50%;
   border: 1px solid var(--border);
   background: var(--key);
-  box-shadow:
-    inset 0 1px 0 var(--key-hi),
-    0 1px 2px var(--key-shadow);
+  box-shadow: inset 0 1px 0 var(--key-hi), 0 1px 2px var(--key-shadow);
   color: var(--text);
-  transition:
-    background var(--dur-fast) var(--ease),
-    border-color var(--dur-fast) var(--ease),
-    color var(--dur-fast) var(--ease);
+  transition: background var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
 }
 .island .wp-call-key-face .wp-icon {
   width: 20px;
@@ -5370,11 +4649,7 @@ html.wp-incoming-focus #toasts {
   border-color: var(--accent);
   background: var(--accent);
   @supports (color: color-mix(in lab, red, red)) {
-    background: color-mix(
-      in srgb,
-      var(--accent) var(--state-hover),
-      var(--key)
-    );
+    background: color-mix(in srgb, var(--accent) var(--state-hover), var(--key));
   }
 }
 .island .wp-call-key-label {
@@ -5423,14 +4698,10 @@ html.wp-incoming-focus #toasts {
 .island .wp-call-ic-hangup {
   rotate: 135deg;
 }
-.island .call-card[data-state="calling"] .wp-call-key:not(.wp-call-end),
-.island .call-card[data-state="ringing"] .wp-call-key:not(.wp-call-end),
-.island .call-card[data-state="ending"] .wp-call-key:not(.wp-call-end) {
+.island .call-card[data-state="calling"] .wp-call-key:not(.wp-call-end), .island .call-card[data-state="ringing"] .wp-call-key:not(.wp-call-end), .island .call-card[data-state="ending"] .wp-call-key:not(.wp-call-end) {
   display: none;
 }
-.island .call-card[data-state="calling"] .wp-call-end,
-.island .call-card[data-state="ringing"] .wp-call-end,
-.island .call-card[data-state="ending"] .wp-call-end {
+.island .call-card[data-state="calling"] .wp-call-end, .island .call-card[data-state="ringing"] .wp-call-end, .island .call-card[data-state="ending"] .wp-call-end {
   flex: 0 0 auto;
   margin-inline-start: calc(50% - 24px);
 }
@@ -5531,10 +4802,7 @@ html.wp-incoming-focus #toasts {
     inset: auto;
     margin: 6px 0 0;
     position-area: block-end span-inline-end;
-    position-try-fallbacks:
-      flip-block,
-      flip-inline,
-      flip-block flip-inline;
+    position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
   }
 }
 .island .wp-call-popover .audio-out {
@@ -5600,8 +4868,7 @@ html.wp-incoming-focus #toasts {
   width: 100%;
   resize: vertical;
 }
-.island .call-note-saved,
-.island .call-note-status {
+.island .call-note-saved, .island .call-note-status {
   color: var(--muted);
   font-size: 0.92em;
 }
@@ -5628,10 +4895,7 @@ html.wp-incoming-focus #toasts {
   margin-inline-end: 7px;
   background: var(--muted);
 }
-.island
-  .call-card[data-state="ringing"]
-  .wp-call-state
-  .call-state-text::before {
+.island .call-card[data-state="ringing"] .wp-call-state .call-state-text::before {
   background: var(--accent-strong);
   animation: wp-state-pulse 1.2s ease-in-out infinite;
 }
@@ -5641,14 +4905,7 @@ html.wp-incoming-focus #toasts {
 .island .call-card[data-state="held"] .call-state-text::before {
   background: var(--warn);
 }
-.island
-  .call-card[data-state="holding"]
-  .wp-call-state
-  .call-state-text::before,
-.island
-  .call-card[data-state="resuming"]
-  .wp-call-state
-  .call-state-text::before {
+.island .call-card[data-state="holding"] .wp-call-state .call-state-text::before, .island .call-card[data-state="resuming"] .wp-call-state .call-state-text::before {
   background: var(--accent-strong);
   animation: wp-state-pulse 1.2s ease-in-out infinite;
 }
@@ -5676,9 +4933,7 @@ html.wp-incoming-focus #toasts {
   gap: 1px;
   border-radius: var(--radius-sm);
   background: linear-gradient(180deg, var(--key-face) 0%, var(--key) 100%);
-  box-shadow:
-    inset 0 1px 0 var(--key-hi),
-    0 1px 2px var(--key-shadow);
+  box-shadow: inset 0 1px 0 var(--key-hi), 0 1px 2px var(--key-shadow);
 }
 #keypad button:active {
   background: var(--key-down);
@@ -5852,16 +5107,11 @@ html.wp-incoming-focus #toasts {
   background: var(--accent-strong);
 }
 @keyframes incoming-pulse {
-  0%,
-  100% {
-    box-shadow:
-      var(--shadow-3),
-      0 0 0 0 color-mix(in srgb, var(--accent) 45%, transparent);
+  0%, 100% {
+    box-shadow: var(--shadow-3), 0 0 0 0 color-mix(in srgb, var(--accent) 45%, transparent);
   }
   50% {
-    box-shadow:
-      var(--shadow-3),
-      0 0 0 6px transparent;
+    box-shadow: var(--shadow-3), 0 0 0 6px transparent;
   }
 }
 .island .wp-incoming-slot {
@@ -5927,9 +5177,7 @@ html.wp-incoming-focus #toasts {
   margin: 0;
   max-height: 200px;
   overflow-y: auto;
-  font-family:
-    ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono",
-    monospace;
+  font-family: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
   font-size: var(--text-2xs);
 }
 #log li[data-level="warn"] {
@@ -5969,13 +5217,11 @@ html.wp-incoming-focus #toasts {
   margin-inline-start: auto;
   font-variant-numeric: tabular-nums;
 }
-.island .history .redial,
-.island .history .save {
+.island .history .redial, .island .history .save {
   padding: 0 6px;
   font-size: var(--text-2xs);
 }
-.island .contacts,
-.island .vm {
+.island .contacts, .island .vm {
   list-style: none;
   padding: 8px 0 0;
   margin: 0;
@@ -5990,8 +5236,7 @@ html.wp-incoming-focus #toasts {
 .island .contacts .name {
   font-weight: 600;
 }
-.island .contacts .number,
-.island .contacts .origin {
+.island .contacts .number, .island .contacts .origin {
   color: var(--muted);
   font-size: var(--text-2xs);
 }
@@ -6022,8 +5267,7 @@ html.wp-incoming-focus #toasts {
 .island .vm .caller {
   font-weight: 550;
 }
-.island .vm .len,
-.island .vm .when {
+.island .vm .len, .island .vm .when {
   color: var(--muted);
   font-size: var(--text-2xs);
 }
@@ -6033,9 +5277,7 @@ html.wp-incoming-focus #toasts {
 }
 .island .ice {
   padding: 8px 0 0;
-  font-family:
-    ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono",
-    monospace;
+  font-family: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
   font-size: 0.74rem;
   white-space: pre-wrap;
 }
@@ -6090,9 +5332,7 @@ html.wp-incoming-focus #toasts {
   border-radius: 9999px;
   background: var(--muted);
   opacity: 0.45;
-  transition:
-    opacity 0.3s ease,
-    background-color 0.3s ease;
+  transition: opacity 0.3s ease, background-color 0.3s ease;
   pointer-events: none;
   z-index: 60;
 }
@@ -6338,12 +5578,8 @@ html.wp-incoming-focus #toasts {
   }
 }
 @layer properties {
-  @supports ((-webkit-hyphens: none) and (not (margin-trim: block))) or
-    ((-moz-orient: inline) and (not (color: rgb(from red r g b)))) {
-    *,
-    ::before,
-    ::after,
-    ::backdrop {
+  @supports ((-webkit-hyphens: none) and (not (margin-trim: block))) or ((-moz-orient: inline) and (not (color:rgb(from red r g b)))) {
+    *, ::before, ::after, ::backdrop {
       --tw-rotate-x: initial;
       --tw-rotate-y: initial;
       --tw-rotate-z: initial;
