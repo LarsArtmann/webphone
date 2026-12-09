@@ -223,12 +223,14 @@ func exemptionNote(exempt bool) string {
 // templBudgetPins are the .templ-tree ceilings, in non-blank
 // non-comment templ lines. The views tree is the repo's largest
 // hand-written presentation artifact (3136 lines measured 2026-11-19,
-// 3150 at the 2026-11-21 note-join train) while its Go side measures
-// ~1200 — the Go-only budget above saw none of it. One pin for the one
-// tree; a second templ home (a new surface package) gets its own row
-// with a reason. Ratchet rules identical to the package budget.
+// 3150 at the 2026-11-21 note-join train, 3303 at the 2026-12-09
+// nav-label one-home + voicemail/sidebar panel growth) while its Go
+// side measures ~1200 — the Go-only budget above saw none of it. One
+// pin for the one tree; a second templ home (a new surface package)
+// gets its own row with a reason. Ratchet rules identical to the
+// package budget.
 var templBudgetPins = map[string]int{
-	"web/views": 3300,
+	"web/views": 3313,
 }
 
 // TestTemplDepthBudget walks every internal/ .templ tree and asserts
