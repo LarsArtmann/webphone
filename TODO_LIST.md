@@ -2204,3 +2204,9 @@ T01–T16 are done (strikes live in the plan file + the 2026-11-12 status report
 ### 2026-12-09 audit-verify wave heal + the appkit re-rule trigger
 
 1. **Appkit re-rule (owner-grade)** — the sharpened trigger FIRED 2026-12-07: root v0.14.0 carries 7adc8f3 (asks #59/#60/#61 are TAGGED); adjudicate per-surface health grading vs WithStrictReadiness, AggregatesOnly vs the /metrics doctrine, and httpx.WithStatus vs the 202 lane (docs/review/libs/go-appkit.md, 2026-12-09 re-verify section).
+
+### 2026-12-09 sidebar-phone-area report harvest (docs-gates freshness/audit)
+
+1. **Run "`nix flake check` once, full `go test ./...` once"** (sidebar-phone-area report §f 3): the session's whole-suite verification debt; run at the next quiescent tree.
+2. **Run `scripts/whitespace-drift.sh --ref 90123132` on the landed commits** (sidebar-phone-area report §f 19): adjudicate the swept mid-train bytes.
+3. **Full `buildflow` (not run this session — sidebar-phone-area report §f 33)**: the train's full-gate verdict; the §D10 file-size row above governs the expected findings.
