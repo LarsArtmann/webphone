@@ -16,5 +16,5 @@ NO-GO as a direct dependency. The consumers that pull it own their own database 
 ```console
 rg -n "go-sqlitestore" go.mod                        # indirect pin v0.1.1
 rg -n "go-sqlitestore" --type go internal/ cmd/ | wc -l   # expect 0 imports
-nix develop -c go mod graph | grep -c "go-sqlitestore@"   # expect >= 3 (the transitive consumers)
+go mod graph | grep -c "go-sqlitestore@"                 # expect >= 3 (the transitive consumers)
 ```
