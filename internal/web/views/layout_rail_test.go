@@ -91,3 +91,42 @@ func TestSignedOutShellHasNoRailColumn(t *testing.T) {
 		t.Error("signed-out shell renders the rail toggle")
 	}
 }
+
+// TestRailLeadsWithThePhoneEntry pins the sidebar's dedicated Phone area:
+// a session gets the Phone group FIRST in the rail (ahead of the route
+// groups), it is a BUTTON (a view control, not a route: no data-tab, no
+// hx-get), it names the island it controls, and it carries the i18n label
+// in both languages.
+func TestRailLeadsWithThePhoneEntry(t *testing.T) {
+	html := renderComponent(t, NavLinks(ShellProps{
+		Lang:      LangEN,
+		SignedIn:  "1000",
+		ActiveTab: TabMessages,
+	}))
+	for _, want := range []string{
+		`class="wp-nav-group wp-nav-phone-group"`,
+		`aria-label="Phone"`,
+		`id="wp-nav-phone-open"`,
+		`class="wp-nav-link wp-nav-phone-open"`,
+		`type="button"`,
+		`aria-controls="wp-island"`,
+		`>Dial pad<`,
+	} {
+		if !strings.Contains(html, want) {
+			t.Errorf("rail Phone entry is missing %s", want)
+		}
+	}
+	for _, banned := range []string{"data-tab=", "hx-get=", "aria-current"} {
+		if strings.Contains(html[:strings.Index(html, `class="wp-nav-group" role="group" aria-label="Workspace"`)], banned) {
+			t.Errorf("the Phone entry must stay a view control, found %s", banned)
+		}
+	}
+	if strings.Index(html, "wp-nav-phone-group") > strings.Index(html, `aria-label="Workspace"`) {
+		t.Error("the Phone group must lead the rail")
+	}
+
+	de := renderComponent(t, NavLinks(ShellProps{Lang: LangDE, SignedIn: "1000"}))
+	if !strings.Contains(de, `aria-label="Telefon"`) || !strings.Contains(de, `>Nummernwahl<`) {
+		t.Error("the German rail Phone entry lost its labels")
+	}
+}
