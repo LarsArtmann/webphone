@@ -405,6 +405,12 @@ only behind capability checks.
   never splits it.
 - `wp-contacts-grid` (Contacts) — auto-fill fitted grid (two-up desktop,
   one column narrow).
+- `wp-nav-phone-group` / `wp-nav-phone-open` — the
+  server-rendered Phone entry that LEADS the desktop rail (session only):
+  a `button.wp-nav-link` view control (`aria-controls="wp-island"`, no
+  `data-tab`, no `hx-get`) that expands a collapsed island and focuses
+  `#dest`; its live-call badge `#wp-nav-phone-calls` is JS-created. Hidden
+  at phone widths, where the bottom bar's Phone tab takes over.
 - `wp-nav-phone` — the JS-created Phone VIEW-toggle button in the tab strip
   (mobile only; `display: none` at desktop widths). NOT a route: it carries
   `aria-pressed` (not `aria-current`), clears `wp-active` from `[data-tab]`
