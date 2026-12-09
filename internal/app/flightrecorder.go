@@ -3,7 +3,7 @@ package app
 import (
 	"compress/gzip"
 	"context"
-	"fmt"
+	"errors"
 	"net/http"
 	"os"
 	"path/filepath"
@@ -42,7 +42,7 @@ const (
 // errTraceRequestFailed is the trigger vocabulary's error signal, used for
 // an HTTP 5xx: the recorder library reasons about operations that returned
 // errors, and a request that answered 5xx is this deployment's equivalent.
-var errTraceRequestFailed = fmt.Errorf("request answered 5xx")
+var errTraceRequestFailed = errors.New("request answered 5xx")
 
 // debugFlightRecorderEnabled reads the opt-in once at construction, the
 // same convention WEBPHONE_DEBUG_TIMING follows: a debug surface an
