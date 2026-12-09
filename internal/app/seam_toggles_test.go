@@ -66,7 +66,6 @@ func collectStructToggles(t reflect.Type, prefix string, stack map[reflect.Type]
 	defer delete(stack, t)
 	collectMethodToggles(t, lines)
 	for field := range t.Fields() {
-		field := field
 		if !field.IsExported() {
 			continue
 		}
@@ -95,7 +94,6 @@ func recordFieldToggle(t reflect.Type, path string, lines map[string]bool) {
 func collectMethodToggles(t reflect.Type, lines map[string]bool) {
 	for _, receiver := range []reflect.Type{t, reflect.PointerTo(t)} {
 		for method := range receiver.Methods() {
-			method := method
 			if method.PkgPath != "" || !isToggleSignature(method.Type) {
 				continue
 			}
