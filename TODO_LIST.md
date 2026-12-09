@@ -17,6 +17,7 @@ front matter does not carry their history (one home per fact, per the rule above
 
 ### 2026-12-09 Python-to-Go scripts conversion (plan: docs/planning/2026-12-09_00-24_SUPERB-python-to-go-scripts.md)
 
+- [ ] **Pre-push docs gate runs the HOST toolchain when host go is on PATH** (2026-12-09 sighting): `pre-push-gates.sh` only re-enters `nix develop` when go is OFF PATH, so on this host the hook judged the battery with the host `docs-gates` binary + host go — which reded freshness/audit-all on corpus state (the 2026-12-08 voicemail report's unharvested §f 11) that CI's devshell binary passes; three hook reds vs three direct devshell greens on the identical tree. Fix: run the docs gate in the devshell unconditionally (or scrub PATH in the hook). Also harvest the voicemail report's §f 11 (owner eye check, the voicemail session's own row).
 - [ ] **Train 0**: chromedp pin + vendorHash re-pin; `cmd/webphone-smoke` harness seam (plan T0.1-T0.2).
 - [ ] **Train 1, the 1%**: port `webphone-smoke.py` (13 scenarios) to `cmd/webphone-smoke`, parity-gated cutover of the CI + release lanes; ci-shell python3 out (plan T1.1-T1.7).
 - [ ] **Train 2, the 4%**: port `workflow-e2e.py` (16 journeys) to chromedp; selenium + chromedriver out of the flake; blocking CI job cutover (plan T2.0-T2.4).
