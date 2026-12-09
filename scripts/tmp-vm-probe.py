@@ -96,11 +96,13 @@ def main() -> int:
             if data.get("btn"):
                 print(f"  btn:  {data['btn']}")
             for row in data.get("rows", []):
-                lines = sorted({b["top"] for b in row["btns"]})
-                print(
-                    f"  row {row['id']}: rowW={row['rowW']} "
-                    f"gtc={row['gtc']} lines={len(lines)}"
-                )
+                byline = {}
+                for b in row["btns"]:
+                    byline.setdefault(b["top"], []).append(b)
+                print(f"  row {row['id']}: rowW={row['rowW']} gtc={row['gtc']} lines={len(byline)}")
+                for top in sorted(byline):
+                    names = [f"{b['t'] or 'star'}({b['w']})" for b in byline[top]]
+                    print(f"    @{top}: {' + '.join(names)}")
                 for btn in row["btns"]:
                     print(f"    {btn['w']:>4}  {btn['t']}")
         driver.set_window_size(1280, 900)
