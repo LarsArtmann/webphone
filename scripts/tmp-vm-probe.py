@@ -3,13 +3,18 @@
 voicemail row grid + button rects at the J-vm journey's own widths, via the
 journey's own boot path (FakePhoneAPI + front-door login + /voicemail)."""
 
+import importlib.util
 import json
 import os
 import sys
 import time
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import workflow_e2e as we
+_here = os.path.dirname(os.path.abspath(__file__))
+_spec = importlib.util.spec_from_file_location(
+    "workflow_e2e", os.path.join(_here, "workflow-e2e.py")
+)
+we = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(we)
 
 BIN = "/tmp/webphone-bin"
 WORKDIR = "/tmp/vm-probe"
