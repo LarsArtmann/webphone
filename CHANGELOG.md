@@ -25,7 +25,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   when absent. Ten genuinely rotted claims were re-adjudicated in place
   (go-appkit ×7 — including the sharpened re-rule trigger FIRING on
   v0.14.0; go-datastar; go-health; go-retry) and the full replay is
-  127/127 green.
+  127/127 green. The same lane now also installs Go (`actions/setup-go`,
+  `go-version-file: go.mod`) because four further claims speak go
+  (`go mod graph` plus three `go test` pin tests) and were false-passing
+  on command-not-found the same way; the go-sqlitestore graph claim
+  dropped its host-only `nix develop -c` prefix so the runner executes it
+  for real.
+- **The nav group label has one home** (2026-12-09): the phone group's
+  hidden label line duplicated the nav loop's in `layout.templ` (the
+  clone that redded the dup gate on `7fac412a`); a `navGroupLabel`
+  templ component now owns the markup, rendered bytes unchanged.
 
 ### Added
 
