@@ -876,6 +876,21 @@
         callBadge.remove();
         callBadge = null;
       }
+      // The rail's Phone entry carries the same count as its badge (created
+      // on demand: the nav morph re-fetch replaces the button).
+      var railBadge = document.getElementById("wp-nav-phone-calls");
+      var railEntry = document.getElementById("wp-nav-phone-open");
+      if (railEntry && count > 0 && !railBadge) {
+        railBadge = document.createElement("span");
+        railBadge.id = "wp-nav-phone-calls";
+        railBadge.className = "wp-nav-badge";
+        railEntry.append(railBadge);
+      }
+      if (railBadge) {
+        railBadge.hidden = count === 0;
+        railBadge.textContent = String(count);
+        railBadge.setAttribute("aria-label", count + " live calls");
+      }
     };
     document.addEventListener("wp:calls-changed", updateCallBadge);
     updateCallBadge();
@@ -2707,6 +2722,34 @@
       });
     }
 
+    // 4b2. The rail's Phone entry (#wp-nav-phone-open, server-rendered):
+    //      a VIEW control, not a route. It brings a collapsed island
+    //      column back (the explicit gesture, so the preference is
+    //      rewritten like the toggle's) and puts the caret in the dial
+    //      field. Delegated at the document level because the nav morph
+    //      re-fetch replaces the button.
+    var openPhoneFromRail = function () {
+      var root = document.documentElement;
+      if (root.classList.contains("wp-island-collapsed")) {
+        try {
+          localStorage.setItem(ISLAND_KEY, "0");
+        } catch {
+          /* best-effort persistence only */
+        }
+        applyIslandCollapsed(false);
+      }
+      var dest = /** @type {HTMLElement | null} */ (
+        document.getElementById("dest")
+      );
+      if (dest && hasMethod(dest, "focus")) dest.focus();
+    };
+    document.addEventListener("click", function (event) {
+      if (!closestHTMLElement(eventElement(event), "#wp-nav-phone-open")) {
+        return;
+      }
+      openPhoneFromRail();
+    });
+
     // 4c. The sidebar rail collapse — §4b's sibling one layout level out,
     //     with the same contract: theme-preload.js applies the stored
     //     compact state to <html> before first paint, this keeps the class,
@@ -3356,6 +3399,7 @@
       module.exports.agentModeOpened = agentModeOpened;
       module.exports.installPhoneTab = installPhoneTab;
       module.exports.setPhonePressed = setPhonePressed;
+      module.exports.openPhoneFromRail = openPhoneFromRail;
       module.exports.errorMessage = errorMessage;
       module.exports.clock = clock;
       module.exports.noteAutosave = noteAutosave;
