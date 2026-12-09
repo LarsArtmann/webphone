@@ -3,7 +3,7 @@
 _Produced by D (subagents 10-13) of the 2026-11-22 full-fleet re-audit's fan-out (runbook step 7); every other line is the audit's own._
 
 **Verdict:** exactly the composition the 09-24 audit praised — injector-discovered probe, one readiness truth, zero duplication. The response-sanitization gap **LANDED 2026-11-04** (bumped + the library applies `CoerceValidUTF8` at its own write seam). **Adoption 100/100 (top band, post-bump)** — 6 of 6 applicable rows.
-**Pin:** v0.10.0 (go.mod) · **Latest:** v0.10.0 · **Currency:** current · **Status:** direct dep (bumped v0.9.0 on 2026-11-04 with go-health-dashboard v0.13.0 — the coordinated wave's consumer side, whose stalled release the closeout train completed by tagging the untagged release commit; then v0.9.0 → v0.10.0 on 2026-11-05 riding the templ-wave train — the dashboard's v0.13.2 requires go-health v0.10.0. The v0.9.0→v0.10.0 delta is the Routes release — method-qualified `DefaultRoutes()`, `Routes.Version` + the registration-time panic without a `WithVersion` stamp, breaking for route-registration consumers but consumed by none here (webphone hand-wires its handlers) — plus CI-decl fixes: webphone's build and full suite passed untouched)
+**Pin:** v0.11.0 (go.mod) · **Latest:** v0.11.0 · **Currency:** current · **Status:** direct dep (bumped v0.9.0 on 2026-11-04 with go-health-dashboard v0.13.0 — the coordinated wave's consumer side, whose stalled release the closeout train completed by tagging the untagged release commit; then v0.9.0 → v0.10.0 on 2026-11-05 riding the templ-wave train — the dashboard's v0.13.2 requires go-health v0.10.0. The v0.9.0→v0.10.0 delta is the Routes release — method-qualified `DefaultRoutes()`, `Routes.Version` + the registration-time panic without a `WithVersion` stamp, breaking for route-registration consumers but consumed by none here (webphone hand-wires its handlers) — plus CI-decl fixes: webphone's build and full suite passed untouched. Then v0.10.0 → v0.11.0 on 2026-12-08: the federation release (upstream 2026-12-04) — `ReadView` one-fetch merged documents, injector-registered federations join the container's health cascade, a latched `StartupHandler`, `New` rejects `WithClient(nil)`; purely additive, webphone consumes none of it yet)
 **Audited:** 2026-11-04 · 2026-11-22 re-verify · **Prior reports:** [2026-09-24 fleet stack audit](../../research/2026-09-24_larsartmann-stack-deep-dive.html) (80/100 at v0.3.0). **Movement: → 100 at this audit (+20 — the v0.9.0 wave landed same-day and the readiness wiring verified at the ceiling)**.
 
 ## Status
@@ -23,7 +23,7 @@ _Produced by D (subagents 10-13) of the 2026-11-22 full-fleet re-audit's fan-out
 
 - **Injector discovery**: `health.New(injector, health.WithCriticalServices("sqlite","blob-dir"), health.WithRefreshInterval(probeRefreshIf(cfg.Dashboard.Enable)))` (internal/app/app.go:403-406) — the container's services implement `do.HealthcheckerWithContext` and are discovered; refresh 1s only while the dashboard is on.
 - **Critical pair** `sqlite` + `blob-dir` roll up to readiness; userauth/asr/crm legs are non-critical (visible, non-gating) — the split pinned from the readiness side by `TestCRMLegGatesReadinessDeliberately` (internal/app/health_crm_test.go:39): `/healthz` grades the CRM leg strictly while the go-health probe WARNs — same fact, two readings, both intended.
-- **Lifecycle**: `Probe.Start(ctx)` / `Probe.Shutdown()` ride App.Start/App.Shutdown (app.go:700,755); the probe is deliberately NOT registered in its own injector (self-recursion guard, app.go:105-112) and is threaded to server.Deps + dashboard, never registered in the injector it reads.
+- **Lifecycle**: `Probe.Start(ctx)` / `Probe.Shutdown()` ride App.Start/App.Shutdown (app.go:598,654); the probe is deliberately NOT registered in its own injector (self-recursion guard, app.go:105-112) and is threaded to server.Deps + dashboard, never registered in the injector it reads.
 - **`/livez` + `/startupz`** from the same probe instance (server.go:841-842, `LivenessHandler`/`StartupHandler`; `health.NewChecks` fallback for test compositions at server.go:838-840, carrying the same `WithCriticalServices` pair).
 - **`/healthz` is deliberately NOT go-health**: it is `cqrshtmx.ReadinessHandler(cqrshtmx.NamedCheck{...})` with per-check timeouts (server.go:741-792) — one readiness truth, split documented in AGENTS.md.
 
@@ -60,7 +60,7 @@ All commands run from the **webphone checkout root** (repo-relative paths; `git 
 rg -n "health.New\(" internal/app/app.go
 rg -n "LivenessHandler|StartupHandler" internal/server/server.go | head -4
 rg -n "cqrshtmx.ReadinessHandler" internal/server/server.go | head -2    # the one readiness truth
-rg -n "go-health v" go.mod                                               # expect v0.10.0 (bumped 2026-11-05; v0.9.0 on 2026-11-04)
+rg -n "go-health v" go.mod                                               # expect v0.11.0 (bumped 2026-12-08 — the federation release, additive; v0.10.0 on 2026-11-05)
 rg -n "WithCriticalServices" internal/app/app.go internal/server/server.go   # expect >= 2
 rg -n "TestCRMLegGatesReadinessDeliberately" internal/app/health_crm_test.go # the per-surface criticality pin
 ```

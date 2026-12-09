@@ -21,6 +21,7 @@ _Produced by E (subagents 14-17) of the 2026-11-22 full-fleet re-audit's fan-out
 
 - WAS: `internal/chatloop/chatloop.go`: `Sleep(ctx, d)`, `NextBackoff(d, max)` (double, cap, **no jitter**), `Backoff(...)` (log + wait + double), callers carrying a Duration. **LANDED 2026-11-04:** attempt-numbered ladder (`nextDelay(attempt, max)` → `retry.ComputeDelay(1s, max, 2, attempt)`), `Backoff` stops on `errorfamily.Classify(err) == Rejection` with an Error line (a revoked matrix token or a refusing signal daemon ends the loop naming the permanence; every other family retries) — `NextBackoff` deleted (attempt-derivation from a jittered delay is unsound: 1.4s floors to log2 0 and resets the ladder, which is why the callers thread an attempt int and reset it on success). Consumers: signal ping loop (internal/signal/receiver.go), matrix /sync loop (internal/matrix/receiver.go).
 - Everything else is deliberately not retried: push transports are fire-and-forget (a lost ring is healed by the next ring), `pbx.Client` rides request timeouts without a loop, `asr` returns Transient for the island to retry at the UX level.
+- **2026-12-03:** the attempt threading moved INTO `chatloop.Ladder` (internal/chatloop/chatloop.go — `NewLadder` arms it, `Backoff` steps it and holds the Rejection-stop gate); both receivers now hold a `chatloop.NewLadder` instead of threading a bare attempt int. Same contract, one home.
 - Note `failsafe-go` v0.9.8 also sits in the graph (indirect via cqrs-htmx/usermgmt) — two retry libraries transitively present, one directly used.
 
 ## Fit analysis
@@ -40,7 +41,7 @@ _Produced by E (subagents 14-17) of the 2026-11-22 full-fleet re-audit's fan-out
 
 ## 2026-11-22 re-verify
 
-Currency: pin v0.9.0 = remote latest (local checkout tag v0.9.0). `[Unreleased]` is CI-only — the lint action pin raised v2.13.2 → v2.15.0 plus a wrapcheck exemption for errorfamily constructor signatures (the fleet convention; v2.15's signature-based wrapcheck otherwise flags them as unwrapped externals) — zero Go-module changes, so nothing threatens the `ComputeDelay` contract (exponential + ≤50% additive jitter, hard-capped, saturation-hardened) that `chatloop.nextDelay` rides. Verify block replayed green: `NextBackoff` still deleted (0 hits); `internal/chatloop/chatloop.go:56` `retry.ComputeDelay(firstWait, ceiling, 2, attempt)` with `firstWait = time.Second` (:35) and the `Classify(err) == Rejection` stop-gate at :79; 9 `attempt` hits across `internal/matrix/receiver.go` + `internal/signal/receiver.go`; DIRECT pin v0.9.0 at go.mod:41. Both pin tests present: `TestNextDelayJittersWithinTheLadder` (internal/chatloop/chatloop_test.go:18) and `TestBackoffStopsOnRejection` (:43) — not run here (no `go test` per audit rules; static presence only).
+Currency: pin v0.9.0 = remote latest (local checkout tag v0.9.0). `[Unreleased]` is CI-only — the lint action pin raised v2.13.2 → v2.15.0 plus a wrapcheck exemption for errorfamily constructor signatures (the fleet convention; v2.15's signature-based wrapcheck otherwise flags them as unwrapped externals) — zero Go-module changes, so nothing threatens the `ComputeDelay` contract (exponential + ≤50% additive jitter, hard-capped, saturation-hardened) that `chatloop.nextDelay` rides. Verify block replayed green: `NextBackoff` still deleted (0 hits); `internal/chatloop/chatloop.go:56` `retry.ComputeDelay(firstWait, ceiling, 2, attempt)` with `firstWait = time.Second` (:35) and the `Classify(err) == Rejection` stop-gate at :79; since 2026-12-03 the attempt threading lives in `chatloop.Ladder` — both receivers hold `chatloop.NewLadder` (internal/matrix/receiver.go:79, internal/signal/receiver.go:62); DIRECT pin v0.9.0 at go.mod:41. Both pin tests present: `TestNextDelayJittersWithinTheLadder` (internal/chatloop/chatloop_test.go:18) and `TestBackoffStopsOnRejection` (:43) — not run here (no `go test` per audit rules; static presence only).
 
 ## How to verify
 
@@ -49,6 +50,6 @@ All commands run from the **webphone checkout root** (repo-relative paths; `git 
 ```console
 rg -n "func NextBackoff" internal/chatloop/chatloop.go        # expect 0 (deleted 2026-11-04)
 rg -n "ComputeDelay|Classify" internal/chatloop/chatloop.go   # expect the nextDelay use + the Rejection-stop gate
-rg -n "attempt" internal/matrix/receiver.go internal/signal/receiver.go  # attempt-int threading, reset to 1 on success
+rg -n "chatloop.NewLadder" internal/matrix/receiver.go internal/signal/receiver.go  # expect 2 — the 2026-12-03 supervisor train moved the attempt threading into chatloop.Ladder (Backoff steps it)
 rg -n "go-retry" go.mod                                        # DIRECT pin v0.9.0 (no // indirect)
 ```
