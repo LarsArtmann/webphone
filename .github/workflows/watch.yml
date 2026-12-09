@@ -53,6 +53,15 @@ jobs:
       - name: install ripgrep (the verify blocks' primary tool)
         run: sudo apt-get update -qq && sudo apt-get install -y -qq ripgrep
 
+      # Four verify claims speak go (go-sqlitestore's `go mod graph` pin
+      # plus three `go test` pin tests). Without go they die with
+      # command-not-found, which the same largest-number extraction
+      # reports as a passing got-value. go-version-file reads go.mod, so
+      # the floor moves with the repo, not with this lane.
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+
       - name: main-red-watch (red main -> tracked issue with a draft ledger row)
         run: scripts/main-red-watch.sh
 
