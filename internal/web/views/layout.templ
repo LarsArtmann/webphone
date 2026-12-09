@@ -36,6 +36,7 @@ var AllTabs = []Tab{TabMessages, TabVoicemail, TabFax, TabHistory, TabReports, T
 // contact-centre IA (workspace, calls, people, system) instead of one flat
 // eight-item strip. Groups are presentation only — every link keeps its real
 // route, so deep links, back/forward and the HTMX partials are untouched.
+// NavLinks renders a Phone view-control entry ahead of the groups.
 type navGroup struct {
 	Key  string
 	Tabs []Tab
@@ -285,22 +286,9 @@ templ NavLinks(props ShellProps) {
 	// (the post-login re-fetch targets #wp-nav); anonymously it renders
 	// zero links instead of seven dead doors.
 	if props.SignedIn != "" {
-		// The rail's Phone entry is a VIEW control, not a route: it brings
-		// the island column back and focuses the dial field (shell.js). It
-		// lives in the rail only — the phone-width bottom bar has its own
-		// JS-created Phone tab (installPhoneTab).
 		<div class="wp-nav-group wp-nav-phone-group" role="group" aria-label={ T(props.Lang, "nav.group.phone") }>
 			<p class="wp-nav-group-label" aria-hidden="true">{ T(props.Lang, "nav.group.phone") }</p>
-			<button
-				type="button"
-				id="wp-nav-phone-open"
-				class="wp-nav-link wp-nav-phone-open"
-				aria-controls="wp-island"
-				title={ T(props.Lang, "nav.phone.open") }
-			>
-				<span class="wp-nav-ic">@icons.Icon(icons.Phone, "wp-icon")</span>
-				<span class="wp-nav-label">{ T(props.Lang, "nav.phone.open") }</span>
-			</button>
+			<button type="button" id="wp-nav-phone-open" class="wp-nav-link wp-nav-phone-open" aria-controls="wp-island" title={ T(props.Lang, "nav.phone.open") }><span class="wp-nav-ic">@icons.Icon(icons.Phone, "wp-icon")</span><span class="wp-nav-label">{ T(props.Lang, "nav.phone.open") }</span></button>
 		</div>
 		for _, group := range navGroups {
 			<div class="wp-nav-group" role="group" aria-label={ T(props.Lang, group.Key) }>
