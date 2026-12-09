@@ -21,8 +21,21 @@ WORKDIR = "/tmp/vm-probe"
 
 PROBE = """
     var out = {vw: document.documentElement.clientWidth,
+               rootFs: getComputedStyle(document.documentElement).fontSize,
                colW: Math.round(document.querySelector('.wp-main-col').getBoundingClientRect().width),
                rows: []};
+    var acts = document.querySelector('.wp-vm-row .wp-row-actions');
+    if (acts) {
+        var acs = getComputedStyle(acts);
+        out.acts = {pl: acs.paddingLeft, pr: acs.paddingRight, gap: acs.gap,
+                    wrap: acs.flexWrap, w: Math.round(acts.getBoundingClientRect().width)};
+    }
+    var btn = document.querySelector('.wp-vm-row .wp-row-actions button');
+    if (btn) {
+        var bcs = getComputedStyle(btn);
+        out.btn = {ml: bcs.marginLeft, mr: bcs.marginRight, fs: bcs.fontSize,
+                   padding: bcs.padding, whiteSpace: bcs.whiteSpace};
+    }
     Array.prototype.slice.call(document.querySelectorAll('.wp-vm-row')).forEach(function (row) {
         var r = {id: row.id, gtc: getComputedStyle(row).gridTemplateColumns,
                  rowW: Math.round(row.getBoundingClientRect().width)};
@@ -30,8 +43,6 @@ PROBE = """
             var rect = b.getBoundingClientRect();
             return {t: b.textContent.trim().slice(0, 14), w: Math.round(rect.width), top: Math.round(rect.top)};
         });
-        var acts = row.querySelector('.wp-row-actions');
-        r.actsW = acts ? Math.round(acts.getBoundingClientRect().width) : 0;
         out.rows.push(r);
     });
     return out;
