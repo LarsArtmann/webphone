@@ -279,17 +279,23 @@ templ collapseToggle(lang Lang, id, cls, controlsID, langKey, prefix string) {
 	</button>
 }
 
+// navGroupLabel is the one home for the hidden group label line; the
+// group's accessible name rides the wrapping div's aria-label.
+templ navGroupLabel(lang Lang, key string) {
+	<p class="wp-nav-group-label" aria-hidden="true">{ T(lang, key) }</p>
+}
+
 templ NavLinks(props ShellProps) {
 	// F19: a signed-out page is a door, not a floor plan — the tab row
 	// exists only for a session that can use it. The nav REGION stays
 	// (the post-login re-fetch targets #wp-nav); anonymously it renders
 	// zero links instead of seven dead doors.
 	if props.SignedIn != "" {
-		<div class="wp-nav-group wp-nav-phone-group" role="group" aria-label={ T(props.Lang, "nav.group.phone") }><p class="wp-nav-group-label" aria-hidden="true">{ T(props.Lang, "nav.group.phone") }</p>
+		<div class="wp-nav-group wp-nav-phone-group" role="group" aria-label={ T(props.Lang, "nav.group.phone") }>@navGroupLabel(props.Lang, "nav.group.phone")
 			<button type="button" id="wp-nav-phone-open" class="wp-nav-link wp-nav-phone-open" aria-controls="wp-island" title={ T(props.Lang, "nav.phone.open") }><span class="wp-nav-ic">@icons.Icon(icons.Phone, "wp-icon")</span><span class="wp-nav-label">{ T(props.Lang, "nav.phone.open") }</span></button></div>
 		for _, group := range navGroups {
 			<div class="wp-nav-group" role="group" aria-label={ T(props.Lang, group.Key) }>
-				<p class="wp-nav-group-label" aria-hidden="true">{ T(props.Lang, group.Key) }</p>
+				@navGroupLabel(props.Lang, group.Key)
 				for _, tab := range group.Tabs {
 					// templ has no loop `continue`: the admin tab's visibility is an
 					// if-guard around the whole link (a non-admin session renders no
