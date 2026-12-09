@@ -81,14 +81,14 @@ census() {
 		fix-tooling)
 			all_fix=$((all_fix + 1))
 			tooling=$((tooling + 1))
-			wk_all[$week]=$(( ${wk_all[$week]:-0} + 1 ))
-			wk_tool[$week]=$(( ${wk_tool[$week]:-0} + 1 ))
+			wk_all[$week]=$((${wk_all[$week]:-0} + 1))
+			wk_tool[$week]=$((${wk_tool[$week]:-0} + 1))
 			;;
 		fix-other)
 			all_fix=$((all_fix + 1))
 			other=$((other + 1))
-			wk_all[$week]=$(( ${wk_all[$week]:-0} + 1 ))
-			wk_oth[$week]=$(( ${wk_oth[$week]:-0} + 1 ))
+			wk_all[$week]=$((${wk_all[$week]:-0} + 1))
+			wk_oth[$week]=$((${wk_oth[$week]:-0} + 1))
 			;;
 		esac
 	done <"$TMP"

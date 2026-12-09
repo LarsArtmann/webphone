@@ -644,9 +644,8 @@ def actions_verdict(measured: dict) -> tuple[bool, str]:
     (2026-12-08)."""
     rows = measured.get("rows") or []
     clipped = [row["id"] for row in rows if row["clipped"]]
-    detail = (
-        f"vw={measured.get('vw')} docW={measured.get('docW')} rows="
-        + " ".join(f"{row['id']}:lines={row['lines']}" for row in rows)
+    detail = f"vw={measured.get('vw')} docW={measured.get('docW')} rows=" + " ".join(
+        f"{row['id']}:lines={row['lines']}" for row in rows
     )
     ok = (
         bool(rows)
@@ -1270,7 +1269,11 @@ def journey_voicemail(
             });
         return out;
     """
-    for width, height, name in ((0, 0, "desktop"), (390, 844, "mobile"), (360, 740, "narrow")):
+    for width, height, name in (
+        (0, 0, "desktop"),
+        (390, 844, "mobile"),
+        (360, 740, "narrow"),
+    ):
         label = f"J-vm actions stay inside the panel at {name} width"
         previous = driver.get_window_size()
         try:
