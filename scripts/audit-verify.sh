@@ -8,6 +8,16 @@
 # `# expect vX.Y.Z` (substring). Prose expects run without a numeric
 # oracle: a zero-exit command with output passes, a non-zero exit fails.
 #
+# Honesty rules (2026-12-09, four go-speaking claims false-passed off
+# "command not found" prose):
+#   - a claim whose binary is not on PATH SKIPs (unverifiable is not red);
+#   - a failed command's output never feeds a claim — its error text may
+#     carry line numbers and version banners, which the old largest-number
+#     extraction read as the claimed count;
+#   - the count is a clean single-number output (the `| wc -l` / `grep -c`
+#     idiom) or the non-empty line count (bare rg -n/-l) — never the
+#     largest number in the text.
+#
 # Usage:
 #   scripts/audit-verify.sh                  # replay all reports
 #   scripts/audit-verify.sh go-etag.md ...   # replay named reports
@@ -20,7 +30,7 @@ set -u
 
 cd "$(git rev-parse --show-toplevel)" || exit 1
 
-LIBS_DIR="docs/review/libs"
+LIBS_DIR="${AUDIT_VERIFY_LIBS_DIR:-docs/review/libs}"
 
 if [ "$#" -gt 0 ]; then
 	REPORTS=""
@@ -36,6 +46,20 @@ total_pass=0
 total_fail=0
 total_skip=0
 failed=()
+
+# single_number <output>: the output's count value when it is exactly one
+# non-empty line of digits (the `| wc -l` / `grep -c` idiom), else empty.
+# Whitespace around the number is tolerated; a multi-line output returns
+# empty so two stacked numbers can never concatenate into one.
+single_number() {
+	_body=$(printf '%s' "$1" | grep .)
+	[ "$(printf '%s\n' "$_body" | grep -c .)" -eq 1 ] || return 0
+	_stripped=$(printf '%s' "$_body" | tr -d '[:space:]')
+	case "$_stripped" in
+	'' | *[!0-9]*) return 0 ;;
+	*) printf '%s' "$_stripped" ;;
+	esac
+}
 
 # A verify command may name a SIBLING checkout (`git -C ../go-appkit ...`,
 # `rg ... ../go-appkit/httpx/errors.go`). Such a claim is verifiable only
