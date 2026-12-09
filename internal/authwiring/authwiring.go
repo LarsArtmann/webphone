@@ -45,7 +45,7 @@ func mappedUsers(users map[string]config.PasskeyUser, identities map[domain.Exte
 		for _, raw := range user.Extensions {
 			ext, err := domain.ParseExtension(raw)
 			if err != nil {
-				panic(fmt.Sprintf("auth mapping for %q holds unparseable extension %q after config validation: %v", email, raw, err)) //cqrs-lint:ignore(C009) post-validation impossible state: fail loudly at boot (DO-1)
+				panic(fmt.Sprintf("auth mapping for %q holds unparseable extension %q after config validation: %v", email, raw, err))
 			}
 			// The DID lookup rides the SAME parsed value — with typed
 			// identities keys there is no raw-vs-parsed spelling left to

@@ -23,7 +23,6 @@ func (p *Hub) Assets() http.Handler {
 		// Boot-time programmer-error contract (branching-flow triage
 		// 2026-10-11): the embed directive guarantees the subtree, so
 		// this guards a compile-time impossibility, not a runtime path.
-		//cqrs-lint:ignore(C009) compile-time go:embed impossibility
 		panic("assets: island subtree missing: " + err.Error()) //nolint:branching-flow // programmer-error invariant: go:embed guarantees the subtree (compile-time impossibility)
 	}
 	fileServer := http.FileServerFS(sub)

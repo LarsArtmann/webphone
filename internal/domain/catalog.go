@@ -72,6 +72,7 @@ type (
 // renders the EventCatalog project tree for the architecture-catalog
 // hub. No database, no network — a pure render.
 func BuildCatalog() *catalog.Catalog {
+	//cqrs-lint:ignore(F033) seam-only catalog by ruling: systemcatalog.DeriveInto would register the whole declared journal event universe, and the hub is a contract surface, never a journal mirror
 	builder := catalog.NewBuilder(CatalogTitle, CatalogVersion)
 
 	builder.AddService(
