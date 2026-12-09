@@ -49,13 +49,6 @@ def main() -> int:
             handle.write("pw")
     config = {
         "auth": {
-            "users": {
-                "ops@example.org": {
-                    "display_name": "Ops User",
-                    "extensions": ["1001", "1002"],
-                    "admin": True,
-                }
-            },
             "extension_password_files": {
                 "1001": f"{WORKDIR}/sip-password-1001",
                 "1002": f"{WORKDIR}/sip-password-1002",
