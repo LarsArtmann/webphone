@@ -90,11 +90,15 @@ def main() -> int:
                 driver.set_window_size(width, height)
                 time.sleep(0.6)
             data = driver.execute_script(PROBE) or {}
-            print(f"=== {name} (vw={data.get('vw')} colW={data.get('colW')}) ===")
+            print(f"=== {name} (vw={data.get('vw')} colW={data.get('colW')} rootFs={data.get('rootFs')}) ===")
+            if data.get("acts"):
+                print(f"  acts: {data['acts']}")
+            if data.get("btn"):
+                print(f"  btn:  {data['btn']}")
             for row in data.get("rows", []):
                 lines = sorted({b["top"] for b in row["btns"]})
                 print(
-                    f"  row {row['id']}: rowW={row['rowW']} actsW={row['actsW']} "
+                    f"  row {row['id']}: rowW={row['rowW']} "
                     f"gtc={row['gtc']} lines={len(lines)}"
                 )
                 for btn in row["btns"]:
