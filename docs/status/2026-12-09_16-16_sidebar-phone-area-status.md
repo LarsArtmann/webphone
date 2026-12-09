@@ -7,18 +7,18 @@ side bar!" Scope of this report: this session only.
 
 ## a) FULLY DONE
 
-| Item | Where | Verified by |
-| ---- | ----- | ----------- |
-| Phone group leads the desktop rail (`Phone` label, `Dial pad` entry, phone icon) | `internal/web/views/layout.templ` `NavLinks` | `TestRailLeadsWithThePhoneEntry`, `TestShellRendersTheSidebarRail` |
-| Entry is a view control, not a route: `button.wp-nav-link`, `aria-controls="wp-island"`, no `data-tab`/`hx-get` | `layout.templ` | same test (banned-attribute check) |
-| en/de labels (`nav.group.phone`, `nav.phone.open`) | `internal/web/views/i18n.go` | i18n parity/unused tests, views package green |
-| Click expands a collapsed island (preference saved, `aria-expanded` synced) and focuses `#dest` | `internal/web/assets/shell.js` `openPhoneFromRail` (delegated listener) | shell.test.mjs "the rail's Phone entry expands…" |
-| Live-call count badge on the entry (`#wp-nav-phone-calls`, JS-created) | `shell.js` `updateCallBadge` | shell.test.mjs "…carries the live call count" |
-| Desktop-only styling (group leads, hairline separator); hidden at ≤900px | `internal/web/assets/app.css` | not test-pinned |
-| `login.css`/`tw.css` rebuilt | `scripts/build-tw-css.sh` | script output "rebuilt" |
-| templ regenerated with the go.mod-pinned compiler v0.3.1118 | `*_templ.go` | views + server packages green |
-| CHANGELOG `[Unreleased]` Added line, `docs/dom-contract.md` note | CHANGELOG.md, dom-contract.md | docs-gates `format` PASS |
-| Full runs: views + server green, arch green after budget fix, shell specs 84/84, `tsc` rc 0 | — | job outputs 017/023/final |
+| Item                                                                                                            | Where                                                                   | Verified by                                                        |
+| --------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| Phone group leads the desktop rail (`Phone` label, `Dial pad` entry, phone icon)                                | `internal/web/views/layout.templ` `NavLinks`                            | `TestRailLeadsWithThePhoneEntry`, `TestShellRendersTheSidebarRail` |
+| Entry is a view control, not a route: `button.wp-nav-link`, `aria-controls="wp-island"`, no `data-tab`/`hx-get` | `layout.templ`                                                          | same test (banned-attribute check)                                 |
+| en/de labels (`nav.group.phone`, `nav.phone.open`)                                                              | `internal/web/views/i18n.go`                                            | i18n parity/unused tests, views package green                      |
+| Click expands a collapsed island (preference saved, `aria-expanded` synced) and focuses `#dest`                 | `internal/web/assets/shell.js` `openPhoneFromRail` (delegated listener) | shell.test.mjs "the rail's Phone entry expands…"                   |
+| Live-call count badge on the entry (`#wp-nav-phone-calls`, JS-created)                                          | `shell.js` `updateCallBadge`                                            | shell.test.mjs "…carries the live call count"                      |
+| Desktop-only styling (group leads, hairline separator); hidden at ≤900px                                        | `internal/web/assets/app.css`                                           | not test-pinned                                                    |
+| `login.css`/`tw.css` rebuilt                                                                                    | `scripts/build-tw-css.sh`                                               | script output "rebuilt"                                            |
+| templ regenerated with the go.mod-pinned compiler v0.3.1118                                                     | `*_templ.go`                                                            | views + server packages green                                      |
+| CHANGELOG `[Unreleased]` Added line, `docs/dom-contract.md` note                                                | CHANGELOG.md, dom-contract.md                                           | docs-gates `format` PASS                                           |
+| Full runs: views + server green, arch green after budget fix, shell specs 84/84, `tsc` rc 0                     | —                                                                       | job outputs 017/023/final                                          |
 
 All of it is on `main` via the auto-commit daemon (landed 15:29–15:58).
 
@@ -131,16 +131,16 @@ All of it is on `main` via the auto-commit daemon (landed 15:29–15:58).
 
 <!-- check-rows:ledger -->
 
-| Row | Status | Note |
-| --- | ------ | ---- |
-| stack E2E re-run for the rail Phone entry | OPEN | served-markup change, obligation unmet |
-| templ budget at 3300/3300, layout.templ split | OPEN | zero headroom |
-| entry active/toggle state | OPEN | design call |
-| palette/shortcut for Phone | OPEN | |
-| CSS pin for mobile hide | OPEN | |
-| badge survives nav morph mid-call | OPEN | unverified |
-| FEATURES.md row | OPEN | |
-| docs-gates 71 > pin 69 | OPEN | pre-existing |
+| Row                                           | Status | Note                                   |
+| --------------------------------------------- | ------ | -------------------------------------- |
+| stack E2E re-run for the rail Phone entry     | OPEN   | served-markup change, obligation unmet |
+| templ budget at 3300/3300, layout.templ split | OPEN   | zero headroom                          |
+| entry active/toggle state                     | OPEN   | design call                            |
+| palette/shortcut for Phone                    | OPEN   |                                        |
+| CSS pin for mobile hide                       | OPEN   |                                        |
+| badge survives nav morph mid-call             | OPEN   | unverified                             |
+| FEATURES.md row                               | OPEN   |                                        |
+| docs-gates 71 > pin 69                        | OPEN   | pre-existing                           |
 
 ## g) Questions for the owner
 

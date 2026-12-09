@@ -8,7 +8,7 @@
 ## The run in one paragraph
 
 The session opened on 30 open issues. Three threads got worked: (1) the **templ vendorHash
-break** — a daemon sweep pasted the templ *source* hash into the *vendorHash* field, killing
+break** — a daemon sweep pasted the templ _source_ hash into the _vendorHash_ field, killing
 every nix build (devshell, CI nix jobs) since 13:39; fixed and verified (devshell green).
 (2) The **audit-verify red wave** (#268–#290, 23 fleet reports, red since 2026-12-03 16:44) —
 diagnosed to its root: ubuntu-latest dropped ripgrep, so all 111 rg claims died as
@@ -134,6 +134,7 @@ Runner-side proof of the lane fix is still owed (nothing pushed).
 ## f) UP TO 50 THINGS TO GET DONE NEXT (prioritized, session-scoped first)
 
 **Push/verify chain (blocks everything):**
+
 1. Run `nix develop -c bash scripts/docs-gates.sh --check` on the md edits (OWED before push).
 2. Push the 22-commit window (vendorHash fix + lane heal + the voicemail session's swept
    commits) — manual-push bar clause 1 applies (main red, verified fix in hand); the daemon's
@@ -157,27 +158,27 @@ Runner-side proof of the lane fix is still owed (nothing pushed).
 13. Add a one-line runner-portability contract to each report's verify header.
 14. Consider setup-go in watch.yml so the 3 `go test` claims verify for real (cost: ~90 s/run).
 15. Row + fix the pre-push hook docs-gate toolchain split (host binary reds on corpus debt the
-    devshell binary passes).
+devshell binary passes).
 
 **Adjudications owed:**
 16. The appkit re-rule (TODO row; owner-grade; v0.14.0 carries all three asks).
 17. go-health v0.11.0: decide whether any federation capability (ReadView, injector-registered
-    federations, latched StartupHandler) is wanted — the report records it as unconsumed.
+federations, latched StartupHandler) is wanted — the report records it as unconsumed.
 18. go-flightrecorder v0.2.2: confirm the snapshot-write hardening rides the flight-recorder
-    seam's next touch (traces ride the backup tar — the durability fix is relevant there).
+seam's next touch (traces ride the backup tar — the durability fix is relevant there).
 
 **Pre-existing debts surfaced but untouched (rows/known items):**
 19. Python→Go scripts conversion Train 0 (plan awaits GO; chromedp pin via goModules recipe).
 20. Harvest the voicemail report §f 11 (owner eye check) — already rowed as the tail of TODO_LIST's "**Pre-push docs gate runs the HOST toolchain when host go is on PATH**" row; no second row needed.
 21. Daemon-audit verdicts for future flags stay human — keep the evidence-first ritual.
 22. The `work/lint/webphone/eventcatalog/package.json` churn keeps riding daemon sweeps (three
-    commits this week) — either gitignore the work tree or make the catalog writer stable.
+commits this week) — either gitignore the work tree or make the catalog writer stable.
 23. `seam_toggles_test.go` loop-var cleanup (`919c1f9c`) — verify the removed `field := field` /
-    `method := method` copies are genuinely dead on the go1.27 floor (linter said so; confirm
-    one test run).
+`method := method` copies are genuinely dead on the go1.27 floor (linter said so; confirm
+one test run).
 24. CHANGELOG `[Unreleased]` grows long — cut it at the next release train.
 25. The docs-gates cadence pin's way-back-down is the archive drain — schedule a drain train
-    (the corpus is at its cap with three 45-day-old candidates by the oldest_days rule).
+(the corpus is at its cap with three 45-day-old candidates by the oldest_days rule).
 
 **Anything after 25 waits for the push chain to land; nothing below is this session's debt:**
 26–30. The standing watch calendar's due rows (erraudit monthly re-measure was due 2026-12-08 —
