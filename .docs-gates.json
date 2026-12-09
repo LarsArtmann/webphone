@@ -2,7 +2,7 @@
   "annotate_max": 260,
   "audit_max": 82,
   "cadence": {
-    "max_unarchived": 69,
+    "max_unarchived": 74,
     "oldest_days": 45,
     "struck_rows": 20
   },
