@@ -1,0 +1,103 @@
+#!/usr/bin/env python3
+"""Scratch probe (session-created; trash after use): measure the REAL
+voicemail row grid + button rects at the J-vm journey's own widths, via the
+journey's own boot path (FakePhoneAPI + front-door login + /voicemail)."""
+
+import json
+import os
+import sys
+import time
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import workflow_e2e as we
+
+BIN = "/tmp/webphone-bin"
+WORKDIR = "/tmp/vm-probe"
+
+PROBE = """
+    var out = {vw: document.documentElement.clientWidth,
+               colW: Math.round(document.querySelector('.wp-main-col').getBoundingClientRect().width),
+               rows: []};
+    Array.prototype.slice.call(document.querySelectorAll('.wp-vm-row')).forEach(function (row) {
+        var r = {id: row.id, gtc: getComputedStyle(row).gridTemplateColumns,
+                 rowW: Math.round(row.getBoundingClientRect().width)};
+        r.btns = Array.prototype.slice.call(row.querySelectorAll('.wp-row-actions button')).map(function (b) {
+            var rect = b.getBoundingClientRect();
+            return {t: b.textContent.trim().slice(0, 14), w: Math.round(rect.width), top: Math.round(rect.top)};
+        });
+        var acts = row.querySelector('.wp-row-actions');
+        r.actsW = acts ? Math.round(acts.getBoundingClientRect().width) : 0;
+        out.rows.push(r);
+    });
+    return out;
+"""
+
+
+def main() -> int:
+    os.makedirs(WORKDIR, exist_ok=True)
+    if not os.path.exists(BIN):
+        print(f"missing binary {BIN}", file=sys.stderr)
+        return 2
+    fake = we.FakePhoneAPI().start()
+    for ext in ("1001", "1002"):
+        with open(f"{WORKDIR}/sip-password-{ext}", "w", encoding="utf-8") as handle:
+            handle.write("pw")
+    config = {
+        "auth": {
+            "users": {
+                "ops@example.org": {
+                    "display_name": "Ops User",
+                    "extensions": ["1001", "1002"],
+                    "admin": True,
+                }
+            },
+            "extension_password_files": {
+                "1001": f"{WORKDIR}/sip-password-1001",
+                "1002": f"{WORKDIR}/sip-password-1002",
+            },
+        },
+        "identities": {"1001": "+49 30 1110001", "1002": "+49 30 1110002"},
+    }
+    config_path = f"{WORKDIR}/config.json"
+    with open(config_path, "w", encoding="utf-8") as handle:
+        json.dump(config, handle)
+    _, base, _datadir, stop = we.boot(
+        BIN,
+        WORKDIR,
+        env_extra={
+            "WEBPHONE_CONFIG": config_path,
+            "WEBPHONE_PHONE_API_URL": fake.base,
+        },
+    )
+    c = we.Check()
+    driver = we.make_driver()
+    try:
+        we.journey_login_front_door(driver, base, c)
+        driver.get(base + "/voicemail")
+        we.wait(driver, lambda d: d.find_elements("css selector", ".wp-vm-row"))
+        time.sleep(1.2)
+        for width, height, name in ((0, 0, "desktop"), (390, 844, "mobile"), (360, 740, "narrow")):
+            if width:
+                driver.set_window_size(width, height)
+                time.sleep(0.6)
+            data = driver.execute_script(PROBE) or {}
+            print(f"=== {name} (vw={data.get('vw')} colW={data.get('colW')}) ===")
+            for row in data.get("rows", []):
+                lines = sorted({b["top"] for b in row["btns"]})
+                print(
+                    f"  row {row['id']}: rowW={row['rowW']} actsW={row['actsW']} "
+                    f"gtc={row['gtc']} lines={len(lines)}"
+                )
+                for btn in row["btns"]:
+                    print(f"    {btn['w']:>4}  {btn['t']}")
+        driver.set_window_size(1280, 900)
+    finally:
+        driver.quit()
+        stop()
+        fake.stop()
+    print("probe done")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
