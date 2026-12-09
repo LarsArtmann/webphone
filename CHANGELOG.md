@@ -31,6 +31,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   on command-not-found the same way; the go-sqlitestore graph claim
   dropped its host-only `nix develop -c` prefix so the runner executes it
   for real.
+- **The docs battery judges with the pinned toolchain** (2026-12-09): a
+  bare-shell run of `scripts/docs-gates.sh` (as the pre-push battery
+  does) resolved the HOST `docs-gates` binary — a different instrument
+  that reds where the devshell's pinned binary passes; the wrapper now
+  re-enters `nix develop` outside the devshell so push-time and CI-time
+  verdicts agree.
 - **The nav group label has one home** (2026-12-09): the phone group's
   hidden label line duplicated the nav loop's in `layout.templ` (the
   clone that redded the dup gate on `7fac412a`); a `navGroupLabel`
