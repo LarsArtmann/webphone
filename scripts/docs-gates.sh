@@ -59,6 +59,16 @@ case "${1:-}" in
 *) fatal "unknown argument '$1' (the only mode flag is --check)" ;;
 esac
 
+# Toolchain pin (the 2026-12-09 pre-push split): a bare-shell run resolves
+# the HOST docs-gates binary, a different instrument that reds on corpus
+# debt the devshell binary passes (its battery carries gates and pin
+# semantics the pinned one does not). The battery must judge with the
+# toolchain CI judges with, so outside the devshell this re-enters it.
+if [ -z "${IN_NIX_SHELL:-}" ] && [ "${DOCS_GATES_NO_DEVSHELL:-}" != "1" ] &&
+	command -v nix >/dev/null 2>&1; then
+	exec nix develop -c bash "$0" "$@"
+fi
+
 command -v dprint >/dev/null 2>&1 ||
 	fatal "dprint not on PATH — run: nix develop -c bash scripts/docs-gates.sh"
 # Fail CLOSED on a missing battery: a CI leg that cannot find the tool must
