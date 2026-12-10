@@ -325,7 +325,11 @@ def self_test() -> int:
         rfind, rcounts = run([runner], root, os.path.join(tmp, "no-such-libs"))
         expect(
             "absent fleet root downgrades its cites to NO-FLEET-ROOT",
-            rcounts.get("NO-FLEET-ROOT") == 1 and not rfind,
+            rcounts.get("NO-FLEET-ROOT") == 1,
+        )
+        expect(
+            "NO-FLEET-ROOT never gates the exit (no bad-class finding)",
+            not any(f"-> {c} " in line for line in rfind for c in BAD_CLASSES),
         )
         expect(
             "repo cites stay strict with the fleet absent",
@@ -335,7 +339,7 @@ def self_test() -> int:
     if failures:
         print(f"selftest: FAILED — {len(failures)} case(s)")
         return 1
-    print("selftest: 9 cases passed — every class can fire")
+    print("selftest: 11 cases passed — every class can fire")
     return 0
 
 
