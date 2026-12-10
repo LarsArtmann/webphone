@@ -1263,7 +1263,14 @@ def journey_voicemail(
                         var r = btn.getBoundingClientRect();
                         if (r.right > right + 0.5 || r.left < left - 0.5
                             || r.right > vw + 0.5 || r.left < -0.5) clipped += 1;
-                        if (tops.indexOf(Math.round(r.top)) === -1) tops.push(Math.round(r.top));
+                        // Flex centering can park a shorter button a few px
+                        // below its line neighbours (the 2026-12-09
+                        // 44px-danger-pill class): a new line starts only
+                        // past the row gap, never at any top change.
+                        var t = Math.round(r.top);
+                        if (!tops.some(function (seen) { return Math.abs(seen - t) <= 8; })) {
+                            tops.push(t);
+                        }
                     });
                 out.rows.push({id: row.id, clipped: clipped, lines: tops.length});
             });
