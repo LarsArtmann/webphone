@@ -41,8 +41,11 @@ PROBE = """
                  rowW: Math.round(row.getBoundingClientRect().width)};
         r.btns = Array.prototype.slice.call(row.querySelectorAll('.wp-row-actions button')).map(function (b) {
             var rect = b.getBoundingClientRect();
-            return {t: b.textContent.trim().slice(0, 14), w: Math.round(rect.width), top: Math.round(rect.top)};
+            return {t: b.textContent.trim().slice(0, 14), w: Math.round(rect.width),
+                    h: Math.round(rect.height), top: Math.round(rect.top)};
         });
+        var acts = row.querySelector('.wp-row-actions');
+        r.actsH = acts ? Math.round(acts.getBoundingClientRect().height) : 0;
         out.rows.push(r);
     });
     return out;
@@ -99,9 +102,9 @@ def main() -> int:
                 byline = {}
                 for b in row["btns"]:
                     byline.setdefault(b["top"], []).append(b)
-                print(f"  row {row['id']}: rowW={row['rowW']} gtc={row['gtc']} lines={len(byline)}")
+                print(f"  row {row['id']}: rowW={row['rowW']} gtc={row['gtc']} lines={len(byline)} actsH={row.get('actsH')}")
                 for top in sorted(byline):
-                    names = [f"{b['t'] or 'star'}({b['w']})" for b in byline[top]]
+                    names = [f"{b['t'] or 'star'}({b['w']}x{b['h']})" for b in byline[top]]
                     print(f"    @{top}: {' + '.join(names)}")
                 for btn in row["btns"]:
                     print(f"    {btn['w']:>4}  {btn['t']}")
