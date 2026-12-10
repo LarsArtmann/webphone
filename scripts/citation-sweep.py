@@ -62,7 +62,13 @@ BARE_RE = re.compile(
     rf"(?<![\w/.-])([A-Za-z0-9_][A-Za-z0-9_.-]*\.(?:{EXTS})):([0-9]+)(?:[-–]([0-9]+))?"
 )
 
-CLASSES = ("OK", "OUT-OF-RANGE", "MISSING", "AMBIGUOUS", "UNKNOWN")
+CLASSES = ("OK", "OUT-OF-RANGE", "MISSING", "AMBIGUOUS", "UNKNOWN", "NO-FLEET-ROOT")
+# Classes that fail the sweep. NO-FLEET-ROOT marks a cite that can only be
+# resolved through the fleet checkout root (/home/lars/projects) when that
+# root is ABSENT — the CI runner shape (2026-12-09: the advisory lane exited
+# 1 on every run there although every checkout-resolvable cite was fine).
+# Unverifiable there is not bad there.
+BAD_CLASSES = ("OUT-OF-RANGE", "MISSING", "AMBIGUOUS", "UNKNOWN")
 
 
 class Sweeper:
@@ -71,6 +77,7 @@ class Sweeper:
     def __init__(self, root: str, libs_root: str) -> None:
         self.root = os.path.abspath(root)
         self.libs_root = os.path.abspath(libs_root)
+        self.fleet_present = os.path.isdir(self.libs_root)
         self._basenames: dict[str, list[str]] | None = None
         self._lib_dirs: list[str] | None = None
         self._line_counts: dict[str, int] = {}
@@ -136,6 +143,14 @@ class Sweeper:
         if slash:
             cands, origin = self.resolve_slash_path(path)
             if not cands:
+                if not self.fleet_present and origin in (
+                    "lib-qualified",
+                    "fleet-suffix",
+                ):
+                    return (
+                        "NO-FLEET-ROOT",
+                        f"fleet root {self.libs_root} absent here, unverifiable ({origin}: {path})",
+                    )
                 return ("MISSING", f"no such file ({origin}: {path})")
             if len(cands) > 1:
                 shown = ", ".join(sorted(cands)[:3])
@@ -299,6 +314,24 @@ def self_test() -> int:
         cfind, ccounts = run([clean], root, libs)
         expect("clean file has zero findings", not cfind and ccounts["OK"] == 2)
 
+        # The runner shape: no fleet checkout root at all. A fleet-dependent
+        # cite is NO-FLEET-ROOT (informational, never exit-gating) while
+        # checkout-resolvable cites keep full strictness.
+        runner = os.path.join(root, "docs/review/libs/runner.md")
+        with open(runner, "w", encoding="utf-8") as f:
+            f.write(
+                "fleet cite `go-fixture/store.go:42` and repo cite `internal/server/a.go:50`\n"
+            )
+        rfind, rcounts = run([runner], root, os.path.join(tmp, "no-such-libs"))
+        expect(
+            "absent fleet root downgrades its cites to NO-FLEET-ROOT",
+            rcounts.get("NO-FLEET-ROOT") == 1 and not rfind,
+        )
+        expect(
+            "repo cites stay strict with the fleet absent",
+            rcounts.get("OK") == 1,
+        )
+
     if failures:
         print(f"selftest: FAILED — {len(failures)} case(s)")
         return 1
@@ -358,7 +391,8 @@ def main(argv: list[str]) -> int:
     total = sum(counts.values())
     parts = ", ".join(f"{c} {counts.get(c, 0)}" for c in CLASSES)
     print(f"citation-sweep: {len(files)} report(s), {total} cite(s): {parts}")
-    return 1 if findings else 0
+    bad = any(counts.get(c) for c in BAD_CLASSES)
+    return 1 if bad else 0
 
 
 if __name__ == "__main__":
