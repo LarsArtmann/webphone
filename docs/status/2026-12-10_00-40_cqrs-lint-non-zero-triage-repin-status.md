@@ -21,16 +21,16 @@ ADR-0170 and can be waived or adopted only by owner decision.
 The set was nonetheless STALE in three ways, all found only by running
 the standalone `cqrs-lint` oracle beside the embedded analyzer:
 
-| Finding | Count | Disposition | Evidence |
-| -------- | ----- | ----------- | -------- |
-| C014 `time.Local` | 2 | KEEP-VISIBLE: boot applies the validated `cfg.Timezone`; Reports windows ride that zone | `internal/app/app.go` `time.Local = loc`; `internal/server/reports.go` `Location: time.Local` |
-| E023 `database/sql` mixing | 6 | KEEP-VISIBLE: sessions stay SQL (D2 ruling); the rule text itself dismisses non-CQRS tables | `cmd/webphone/exportlegacy.go` x2, `internal/app/{chat,cqrs}.go` x3, `internal/server/server.go` |
-| F005 upcasters | 1 | KEEP-VISIBLE: embedded-only false positive (v4.21.0); HEAD does not fire it | fires at `internal/domain/agentaudit.go:1` (a package clause, not a site) |
-| F009 timers | 1 | KEEP-VISIBLE: in-process poll, not a durable timer | embedded: `internal/cqrs/visibility.go`; standalone: `internal/app/dedup.go` sweep ticker |
-| F021 fold count | 3 | KEEP-VISIBLE: deliberate view decomposition | `internal/cqrs/threadsviews.go` x2, `internal/readmodels/faxesgate.go` |
-| D006 `fmt.Errorf` sentinel | 1 | **FIXED** | `errTraceRequestFailed` is now `errors.New` |
-| F033 hand-registered catalog | 1 | **DIRECTIVE** (standalone-only, WARNING) | `internal/domain/catalog.go` `BuildCatalog` |
-| C009 dead directives | 2 | **REMOVED** | `internal/authwiring/authwiring.go`, `internal/server/platform/assets.go` |
+| Finding                      | Count | Disposition                                                                                 | Evidence                                                                                         |
+| ---------------------------- | ----- | ------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| C014 `time.Local`            | 2     | KEEP-VISIBLE: boot applies the validated `cfg.Timezone`; Reports windows ride that zone     | `internal/app/app.go` `time.Local = loc`; `internal/server/reports.go` `Location: time.Local`    |
+| E023 `database/sql` mixing   | 6     | KEEP-VISIBLE: sessions stay SQL (D2 ruling); the rule text itself dismisses non-CQRS tables | `cmd/webphone/exportlegacy.go` x2, `internal/app/{chat,cqrs}.go` x3, `internal/server/server.go` |
+| F005 upcasters               | 1     | KEEP-VISIBLE: embedded-only false positive (v4.21.0); HEAD does not fire it                 | fires at `internal/domain/agentaudit.go:1` (a package clause, not a site)                        |
+| F009 timers                  | 1     | KEEP-VISIBLE: in-process poll, not a durable timer                                          | embedded: `internal/cqrs/visibility.go`; standalone: `internal/app/dedup.go` sweep ticker        |
+| F021 fold count              | 3     | KEEP-VISIBLE: deliberate view decomposition                                                 | `internal/cqrs/threadsviews.go` x2, `internal/readmodels/faxesgate.go`                           |
+| D006 `fmt.Errorf` sentinel   | 1     | **FIXED**                                                                                   | `errTraceRequestFailed` is now `errors.New`                                                      |
+| F033 hand-registered catalog | 1     | **DIRECTIVE** (standalone-only, WARNING)                                                    | `internal/domain/catalog.go` `BuildCatalog`                                                      |
+| C009 dead directives         | 2     | **REMOVED**                                                                                 | `internal/authwiring/authwiring.go`, `internal/server/platform/assets.go`                        |
 
 Result: **13 under the embedded analyzer, 12 under the standalone**
 (53 suppressed inline, 0 stale, `--fail-on-stale-suppressions` exits 0).

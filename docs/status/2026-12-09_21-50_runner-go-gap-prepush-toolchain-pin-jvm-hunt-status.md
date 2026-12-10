@@ -228,6 +228,7 @@ origin/main = `2b896f87`.
 ## f) UP TO 50 THINGS WE SHOULD GET DONE NEXT (ranked)
 
 **This session's direct tail (1-6 block the issue closures):**
+
 1. Fix J-vm: probe the REAL page's actions track once (the journey's own
    boot), choose the fix (ceiling 20rem vs the §6 two-essentials trade —
    §g 1), verify `workflow-e2e` 50/50 locally.
@@ -243,14 +244,14 @@ origin/main = `2b896f87`.
 **Small, in-repo, unblocked (7-15):**
 7. Self-test pin for the docs-gates wrapper's devshell re-entry.
 8. Sweep the corpus for remaining host-only claim forms (`nix develop -c`
-   prefixes in verify blocks) — go-sqlitestore was one; are there others?
+prefixes in verify blocks) — go-sqlitestore was one; are there others?
 9. Re-measure `audit_max` at the next sweep (33 measured vs pin 82 — a
-   DOWN candidate).
+DOWN candidate).
 10. Re-derive `generic_df` from the living-corpus line count (27 today).
 11. Run `buildflow --build-mode=full` once, no `--fix`, read the verdict
-    (the harvested row 2162 ask).
+(the harvested row 2162 ask).
 12. Run the sidebar session's two unmatchable checks at a quiescent tree
-    (`nix flake check` + full `go test ./...`) and strike their rows.
+(`nix flake check` + full `go test ./...`) and strike their rows.
 13. Run `scripts/whitespace-drift.sh --ref 90123132` (sidebar row).
 14. Add the `--journey` filter to workflow-e2e (§e 7).
 15. Adjudicate the Dependabot minor-and-patch PR (bump-preflight first).
@@ -264,21 +265,21 @@ origin/main = `2b896f87`.
 **Standing debts (20-30):**
 20. The archive drain train (73 BLOCKED reports; pins back DOWN).
 21. Stale-prod #258: cut v2.15.0's prod ride (release runbook; needs the
-    buildflow file-size posture ratified — pack §G6).
+buildflow file-size posture ratified — pack §G6).
 22. The §D10 owner ratify (pack §G6) — still open.
 23. Old daemon-audit issues #237-#261: per-issue verdicts.
 24. #263/#264: verify healed at the current tip, close with evidence.
 25. #238 (HTTP listener binds after the app container — webhook race):
-    triage to design or wont-fix.
+triage to design or wont-fix.
 26. #9 Kith CRM enablement (cross-repo, blocked — owner call).
 27. Python→Go scripts conversion Train 0 (plan awaits GO).
 28. Depth budget: the views pin rode +13 this session; consider the
-    carve (a views subpackage) if the growth continues — the ratchet
-    direction stays DOWN.
+carve (a views subpackage) if the growth continues — the ratchet
+direction stays DOWN.
 29. Two-essentials doctrine alignment: if §g 1 picks the trade, record it
-    in the UI/UX destination doc's vocabulary.
+in the UI/UX destination doc's vocabulary.
 30. TODO_LIST: the two content-unmatchable sidebar rows stay until their
-    session resolves them — a sweep must not silently absorb them.
+session resolves them — a sweep must not silently absorb them.
 
 ## g) THREE QUESTIONS I CANNOT FIGURE OUT MYSELF
 

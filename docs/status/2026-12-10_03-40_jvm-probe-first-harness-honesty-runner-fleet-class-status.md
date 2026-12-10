@@ -160,6 +160,7 @@ miss list:
 ## f) UP TO 50 THINGS TO DO NEXT (prioritized; not all mine to decide)
 
 **Immediate (this train):**
+
 1. Run the FULL `workflow-e2e` → expect 50/50 (the J-vm gate).
 2. Re-run the audit-verify corpus replay → expect 127/0/0.
 3. Commit the citation-sweep fix + report + index in ONE call (done at
@@ -180,76 +181,76 @@ miss list:
 **Owner-gated / next trains:**
 11. Answer §g 2 (third ask): close-on-evidence vs close-on-green (§ g1).
 12. Confirm the landed J-vm ruling (no widening, no button removal) or
-    order the alternative (§ g2).
+order the alternative (§ g2).
 13. Push authority for the held window (§ g3).
 14. appkit re-rule when a tag carries #59/#60/#61 (commit `7adc8f3` —
-    still untagged per the 2026-11-22 sweep).
+still untagged per the 2026-11-22 sweep).
 15. go-health v0.11.0 call (the v0.10.0 Routes release is pinned; the
-    breaking DefaultRoutes change was inert here).
+breaking DefaultRoutes change was inert here).
 16. The §D10 file-size disposition (buildflow `go-file-too-large` ~47
-    findings) — still BLOCKING release.sh's buildflow step.
+findings) — still BLOCKING release.sh's buildflow step.
 17. The archive-drain train (73 BLOCKED reports; annotate toolchain
-    rebuild per AGENTS).
+rebuild per AGENTS).
 18. go-cqrs-lite core/v5 pre-tag finalization (the next structural
-    migration).
+migration).
 19. cqrs-htmx 4-tag-family next ride (v4.19.0 root landed; watch the
-    next CHANGELOG wave).
+next CHANGELOG wave).
 20. dashboard native WithOIDC login when tagged (the first in-process
-    fence alternative).
+fence alternative).
 21. The runner-vs-host `docs-gates` instrument split (§f 15 of 21-50):
-    verify the devshell re-entry holds in CI's docs job.
+verify the devshell re-entry holds in CI's docs job.
 22. The two content-unmatchable sidebar TODO rows (harvest matcher needs
-    rare tokens; reword or strike with evidence).
+rare tokens; reword or strike with evidence).
 23. D4 delegation item (admin write-shaped actions) — parked by design.
 24. Session protocol v2 (NO-GO, reopen triggers in TODO_LIST) — watch
-    the triggers.
+the triggers.
 25. Attended transfer M19 NO-GO — needs an FS lab; keep parked.
 26. Push seam e2e (webphone-android ring-while-closed) — needs both
-    halves live.
+halves live.
 27. Stale-prod #258 (prod runs v2.14.0; release v2.15.0) — release
-    decision, owner call.
+decision, owner call.
 28. The bug-rate census cadence (`scripts/bug-census.sh` — the plan is
-    graded on it).
+graded on it).
 29. Kith CRM #9 (long-standing feature ask).
 30. Boot-race #238 (daemon-audit family) — triage when touched.
 31. Daemon-audit backlog #237–#264 (guarded-path touches; verdicts stay
-    human).
+human).
 32. The 21-50 report's §f 11 treadmill item (cadence pin raises need a
-    drain exit, not silent growth).
+drain exit, not silent growth).
 33. Ratchet the `annotate_max` 260 down via the F58 drain train.
 34. Depth-budget re-measure after the app.css/view edits (views pin
-    3313; the report's own prose does not count, but check).
+3313; the report's own prose does not count, but check).
 35. The `red-window` lane's bucket comments (4h cadence) — confirm they
-    stop once CI is green.
+stop once CI is green.
 36. Island latency beacons: check the `/metrics` families on a live boot
-    (the seam shipped 2026-11-08; no verdict recorded since).
+(the seam shipped 2026-11-08; no verdict recorded since).
 37. `webphone contracts` regen check (wire contracts unchanged this
-    session — verify the golden stays clean).
+session — verify the golden stays clean).
 38. go-branded-id v0.8.0 ride (zero-API go-floor bump; next train).
 39. templ-components v1.27.1/v1.27.2 decline stands — ride the next
-    templ train.
+templ train.
 40. go-datastar main/static ride-along pins (indirect; watch consumers).
 41. The `go-sqlitestore` claim's runner shape (now `go mod graph` bare —
-    confirm setup-go satisfies it on the next watch run).
+confirm setup-go satisfies it on the next watch run).
 42. audit-verify: sweep the corpus for claims whose verdict CHANGED
-    under the honest count (126 passed — diff against the 21-50 run's
-    127 to name the one reclassified claim explicitly).
+under the honest count (126 passed — diff against the 21-50 run's
+127 to name the one reclassified claim explicitly).
 43. citation-sweep: consider gating it once it is green-by-construction
-    on the runner too (the docstring's own adopt-condition).
+on the runner too (the docstring's own adopt-condition).
 44. workflow-e2e: consider a `--filter` journey flag (2-min full runs
-    per diagnosis are the cost; the handoff noted its absence).
+per diagnosis are the cost; the handoff noted its absence).
 45. The 404/405 drift-test canonical-verb lesson — spot-check the J-vm
-    journey's POST paths for the same masking class.
+journey's POST paths for the same masking class.
 46. UI capture: the voicemail-mobile-unread shot now shows the aligned
-    pills — run `ui-capture.py` locally to bank the visual evidence.
+pills — run `ui-capture.py` locally to bank the visual evidence.
 47. AGENTS "Commands" section: add the probe-first recipe (the journey
-    boot + ACTIONS_PROBE pattern) as the UI-bug diagnostic.
+boot + ACTIONS_PROBE pattern) as the UI-bug diagnostic.
 48. TODO_LIST: strike the J-vm row (the handoff's §Exact-Next-Steps 2)
-    with this report's evidence.
+with this report's evidence.
 49. CHANGELOG: the `[Unreleased]` bullet list is growing — consider a
-    release cut after the closes (stale-prod #258 pressure).
+release cut after the closes (stale-prod #258 pressure).
 50. The three §g questions' parking pattern — retire it in favor of
-    "park WITH evidence" (the § e4 lesson) in the next handoff.
+"park WITH evidence" (the § e4 lesson) in the next handoff.
 
 ## g) THREE QUESTIONS I CANNOT ANSWER MYSELF
 
