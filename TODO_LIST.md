@@ -22,6 +22,9 @@ front matter does not carry their history (one home per fact, per the rule above
 - [ ] **Adjudicate the open daemon-audit flags** (11 open: #237–#261 minus the closed set): each names a daemon commit that touched guarded paths; the lane's contract keeps verdicts human — batch-decide accept-as-sweep or revert-and-guard.
 - [ ] **File the docs-gates --pre-flight false positive upstream** (17-45 §f): the additions-only model refuses genuinely-new lines as "ALREADY on disk" via fuzzy collisions (two sightings 2026-12-10: the E023 harvest row and the audit-drain row; `--duplicates` works around both).
 - [ ] **The e.2 cadence-structure owner call** (threshold/age rule for the docs-gates archive pin: unarchived-report count and oldest-age ratchets in `.docs-gates.json`; whether the pin structure itself changes).
+- [ ] **Inline the facesDrive test helper** (superb-closeout §f 16, 11-09_03-40): pointless indirection in `internal/cqrs/faxes_test.go` — inline it and delete the helper.
+- [ ] **Owner: /health dashboard deploy verify on the host** (whole-list 10-29 items 36/27, ✋): confirm the deployed vhost serves `/health` + the SSE aliases loopback-fenced; needs host access (the ui-track lane's creds).
+- [ ] (repo: nix-international-telephony) **Stack push-seam deploy docs**: `docs/deploy.md` carries no push section while the options exist (modules/telephony/options/webphone.nix push block); document `services.telephony.webphone.push.*` + the secret column (the 10-23 native-app train's item 4).
 
 ### 2026-12-09 Python-to-Go scripts conversion (plan: docs/planning/2026-12-09_00-24_SUPERB-python-to-go-scripts.md)
 
