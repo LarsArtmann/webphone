@@ -300,7 +300,7 @@ D2 gates: a train does not proceed past a failed P row.
 | 123 | `pixel_diff`: per-pixel delta + changed-% at the 0.5% badge threshold                                                                                                  | T4.3 | 12  |
 | 124 | Heatmap render + `--diff-clip` common-region diff                                                                                                                      | T4.3 | 12  |
 | 125 | `build_gallery` + `build_compare` HTML emitters (shape parity)                                                                                                         | T4.3 | 12  |
-| 126 | summary.json ledger + stable `shot_key` values                                                                                                                               | T4.3 | 8   |
+| 126 | summary.json ledger + stable `shot_key` values                                                                                                                         | T4.3 | 8   |
 | 127 | `track()`: history ledger, prune/newest-N retention                                                                                                                    | T4.3 | 12  |
 | 128 | `--self-test`: every pure helper parity (browser-free)                                                                                                                 | T4.4 | 12  |
 | 129 | `--dry-run`: login + resolve, exits before a browser starts                                                                                                            | T4.4 | 8   |
