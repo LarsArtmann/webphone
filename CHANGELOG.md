@@ -9,6 +9,29 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **Voicemail row actions render in two honest lines at every width**
+  (J-vm, 2026-12-10): the row's delete pill inherited the composer's
+  `button.wp-danger` padding and font reset, rendering 44px beside 33px
+  siblings; flex centering then parked the shorter buttons a few px
+  lower, and the workflow-e2e actions probe counted that offset as an
+  extra wrapped line — a fully-fitting 2-line layout read as 3. The
+  row's danger mini now re-asserts `.wp-mini` sizing (scoped to row
+  actions and thread rows), and the probe groups tops past the row gap
+  so a height mismatch can never re-false-positive.
+- **`scripts/audit-verify.sh` can no longer pass a claim off error
+  text** (2026-12-10): a claim whose binary is absent SKIPs (env
+  assignments before the command word are skipped when finding the
+  binary), a failed command's output never feeds a claim, and the
+  count is a clean single-number output or the non-empty line count —
+  never the largest number in the text (line numbers and version
+  banners lie; four go-speaking claims false-passed off "command not
+  found" prose). `--self-test` pins all of it on fixture reports.
+- **`scripts/citation-sweep.py` no longer fails the advisory lane on
+  the CI runner** (2026-12-10): cites resolvable only through the
+  fleet checkout root are NO-FLEET-ROOT (counted, printed, never
+  exit-gating) when that root is absent, while checkout-resolvable
+  cites keep full strictness; self-tested.
+
 - **Two dead `cqrs-lint` suppressions removed and the flight-recorder
   5xx sentinel rebuilt as `errors.New`** (2026-12-09): the `C009`
   directives in the auth-mapping and asset-embed boot panics suppressed
