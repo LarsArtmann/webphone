@@ -139,12 +139,17 @@ run_claim() {
 		esac
 
 		if [ -n "$_n" ]; then
-			_got=$(printf '%s\n' "$_out" | grep -oE '[0-9]+' | sort -rn | head -1)
+			# The honest count: a clean single-number output IS the count
+			# (wc -l, grep -c); a multi-line output counts its non-empty
+			# lines (bare rg -n/-l). Never the largest number in the text —
+			# line numbers and version banners lie (the 2026-12-09 holes).
+			_got=$(single_number "$_out")
+			[ -z "$_got" ] && _got=$_lines
 			_got=${_got:-0}
 			_ok=""
 			[ "$cond" = ge ] && [ "$_got" -ge "$_n" ] && _ok=yes
 			[ "$cond" = gt ] && [ "$_got" -gt "$_n" ] && _ok=yes
-			[ "$cond" = eq ] && { [ "$_lines" -eq "$_n" ] || [ "$(printf '%s' "$_out" | tr -d ' ')" = "$_n" ]; } && _ok=yes
+			[ "$cond" = eq ] && [ "$_got" -eq "$_n" ] && _ok=yes
 			if [ -n "$_ok" ]; then
 				verdict=PASS
 			else
