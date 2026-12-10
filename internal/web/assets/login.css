@@ -3190,6 +3190,11 @@ button.wp-danger:hover {
 .wp-thread-rowwrap .wp-mini {
   border-color: transparent;
 }
+.wp-row-actions .wp-mini.wp-danger,
+.wp-thread-rowwrap .wp-mini.wp-danger {
+  padding: 5px 12px;
+  font-size: var(--text-sm);
+}
 .wp-row-actions .wp-mini:hover,
 .wp-thread-rowwrap .wp-mini:hover {
   border-color: transparent;
