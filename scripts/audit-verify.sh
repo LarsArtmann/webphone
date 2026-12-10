@@ -181,8 +181,9 @@ run_claim() {
 	fi
 
 	# A claim whose binary is not on PATH is unverifiable, not broken: SKIP
-	# it rather than letting "command not found" prose feed a verdict.
-	_first=$(printf '%s' "$_cmd" | awk '{print $1}')
+	# it rather than letting "command not found" prose feed a verdict. The
+	# first word skips leading env assignments (VAR=1 go test …).
+	_first=$(printf '%s' "$_cmd" | awk '{for (i = 1; i <= NF; i++) if ($i !~ /^[A-Za-z_][A-Za-z0-9_]*=/) {print $i; exit}}')
 	if [ -n "$_first" ] && ! command -v "$_first" >/dev/null 2>&1; then
 		total_skip=$((total_skip + 1))
 		printf '%-24s SKIP %s (binary absent: %s)\n' "${_file#"$LIBS_DIR"/}" "$(printf '%s' "$_cmd" | cut -c1-60)" "$_first"
