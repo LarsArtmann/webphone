@@ -21,6 +21,7 @@
 # Usage:
 #   scripts/audit-verify.sh                  # replay all reports
 #   scripts/audit-verify.sh go-etag.md ...   # replay named reports
+#   scripts/audit-verify.sh --self-test      # pin the verdict rules (fixtures)
 #
 # Exit 0 only when every command ran and every checkable claim held.
 # Stale claims are the harness's product: fix the REPORT (the tree moved)
@@ -31,6 +32,92 @@ set -u
 cd "$(git rev-parse --show-toplevel)" || exit 1
 
 LIBS_DIR="${AUDIT_VERIFY_LIBS_DIR:-docs/review/libs}"
+
+# --self-test: replay fixture reports under a temp libs dir and assert the
+# verdict rules — the honest count, the failed-command fence, the
+# absent-binary SKIP — hold on shaped inputs, not only on the live corpus.
+self_test() {
+	tmp=$(mktemp -d)
+	trap 'rm -rf "$tmp"' EXIT
+	cat > "$tmp/cases-numeric.md" <<'FENCE'
+## How to verify
+
+```console
+printf '32\n'       # expect >= 3
+printf '1\n'        # expect >= 3
+printf '12\n34\n'   # expect >= 3
+printf 'a\nb\nc\n'  # expect 3
+printf 'a\nb\nc\n'  # expect 2
+false               # expect 0
+printf '0\n'; false # expect 0
+false               # expect >= 1
+```
+FENCE
+	cat > "$tmp/cases-prose.md" <<'FENCE'
+## How to verify
+
+```console
+printf 'hello\n'
+printf 'boom\n'; exit 7
+printf 'x\n'          # expect the nextDelay use
+false                 # expect the Rejection-stop gate
+printf 'v0.9.0 ok\n'  # expect v0.9.0
+printf 'v0.8.0 ok\n'  # expect v0.9.0
+```
+FENCE
+	cat > "$tmp/cases-skip.md" <<'FENCE'
+## How to verify
+
+```console
+audit-verify-selftest-absent-binary --tag # expect >= 1
+printf '5\n'  # expect >= 1
+```
+FENCE
+	out=$(AUDIT_VERIFY_LIBS_DIR="$tmp" AUDIT_VERIFY_NO_CITATIONS=1 bash "$0" cases-numeric.md cases-prose.md cases-skip.md 2>&1)
+	rc=$?
+	fail=0
+	check() {
+		if printf '%s' "$out" | grep -qF "$2"; then
+			echo "  ok   $1"
+		else
+			echo "  MISS $1: wanted '$2'"
+			fail=$((fail + 1))
+		fi
+	}
+	absent() {
+		if printf '%s' "$out" | grep -qF "$2"; then
+			echo "  LEAK $1: found '$2'"
+			fail=$((fail + 1))
+		else
+			echo "  ok   $1"
+		fi
+	}
+	check "tally counts every rule" "audit-verify: 8 passed, 7 failed, 1 skipped of 16 commands"
+	check "replay exits 1 with failures" "rc=$rc"
+	[ "$rc" -eq 1 ] || { echo "  MISS rc=1, got $rc"; fail=$((fail + 1)); }
+	check "error text never feeds a numeric claim" "want >= 3, got 1"
+	check "multi-line output counts lines, not the biggest number" "want >= 3, got 2"
+	absent "no largest-number extraction (34 from 12/34)" "got 34"
+	check "no-match empty output lets expect 0 pass" "PASS false"
+	check "counting filter's zero survives its non-zero exit" "PASS printf '0\n'; false"
+	check "no-match empty output fails >= 1" "want >= 1, got 0"
+	check "line-count eq fails honestly" "want 2, got 3"
+	check "prose-free non-zero exit fails" "FAIL: exit 7"
+	check "prose expect fails on non-zero exit" "FAIL: exit 1"
+	check "version miss fails" "want v0.9.0 in output"
+	check "absent binary skips with its name" "binary absent: audit-verify-selftest-absent-binary"
+	if [ "$fail" -eq 0 ]; then
+		echo "audit-verify self-test: all checks hold"
+		return 0
+	fi
+	echo "audit-verify self-test: $fail broken"
+	return 1
+}
+
+if [ "${1:-}" = "--self-test" ]; then
+	self_test
+	exit $?
+fi
 
 if [ "$#" -gt 0 ]; then
 	REPORTS=""
