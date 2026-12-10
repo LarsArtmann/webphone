@@ -1,5 +1,10 @@
 # Audit-verify lane heal, templ vendorHash chaos, and the red-main triage — session status
 
+> ARCHIVED 2026-12-10 (docs-health v12 cadence drain): pre-drain verified
+> (check-rows --strict + bare-rows green before the move); drained for cadence
+> (77 unarchived vs the 75 pin).
+
+
 > Claims verified as of **2026-12-09 18:31 CET**. Tip `3192a6ed`; **22 commits unpushed** (daemon
 > push leg stalled again since 14:08). Push/CI statements rot fastest — timestamped, not timeless.
 > Scope: this session only (audit-red wave #268–#290, the templ hash break, daemon-audit

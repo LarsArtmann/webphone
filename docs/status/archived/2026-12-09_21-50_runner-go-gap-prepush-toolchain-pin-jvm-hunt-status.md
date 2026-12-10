@@ -1,5 +1,10 @@
 # 2026-12-09 21:50 — the runner go-gap, the pre-push toolchain split, and the J-vm hunt
 
+> ARCHIVED 2026-12-10 (docs-health v12 cadence drain): pre-drain verified
+> (check-rows --strict + bare-rows green before the move); drained for cadence
+> (77 unarchived vs the 75 pin).
+
+
 > STATUS: SNAPSHOT. Claims verified as of **21:50 CET 2026-12-09**; push/CI
 > statements rot fastest — every run id and sha below was read live at that
 > time. Continues the 18-31 session report; its §g questions 1-2 (appkit

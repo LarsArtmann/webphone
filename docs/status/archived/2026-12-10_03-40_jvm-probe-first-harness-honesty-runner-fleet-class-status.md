@@ -1,5 +1,10 @@
 # Status: J-vm root-caused by probe-first (the ceiling was never wrong), harness honesty shipped, runner fleet class
 
+> ARCHIVED 2026-12-10 (docs-health v12 cadence drain): pre-drain verified
+> (check-rows --strict + bare-rows green before the move); drained for cadence
+> (77 unarchived vs the 75 pin).
+
+
 > **Claims verified as of 2026-12-10 03:38 CET.** Push/CI statements rot
 > fastest; the numbers below are snapshots. Session = the resume from the
 > 2026-12-09 21:50 handoff (three §g questions parked), executed under the
