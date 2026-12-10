@@ -243,15 +243,25 @@ run_claim() {
 				verdict="FAIL: want $_expect, got $_got"
 			fi
 		else
-			# version substring: "v0.9.0 ..." — the claim is contained text
+			# version substring: "v0.9.0 ..." — the claim is contained text;
+			# a prose expect (no version shape) is unverifiable by design:
+			# a zero exit passes, a non-zero exit fails.
 			_v=$(printf '%s' "$_expect" | grep -oE '^v[0-9]+\.[0-9]+\.[0-9]+')
-			if printf '%s' "$_out" | grep -q "$_v"; then
+			if [ -n "$_v" ]; then
+				if [ "$_status" -eq 0 ] && printf '%s' "$_out" | grep -q "$_v"; then
+					verdict=PASS
+				else
+					verdict="FAIL: want $_v in output, got '$(printf '%s' "$_out" | head -1)'"
+				fi
+			elif [ "$_status" -eq 0 ]; then
 				verdict=PASS
 			else
-				verdict="FAIL: want $_v in output, got '$(printf '%s' "$_out" | head -1)'"
+				verdict="FAIL: exit $_status"
 			fi
 		fi
 	fi
+
+	[ -z "$verdict" ] && verdict=RUN-OK
 
 	case "$verdict" in
 	PASS* | RUN-OK) total_pass=$((total_pass + 1)) ;;
@@ -309,13 +319,18 @@ fi
 # the corpus only reached zero bad cites today, and a rotted cite must
 # never mask a failed verify claim (or keep this script from reporting
 # one). Never gates the exit code; adopt as a gate only when it is green
-# on the whole corpus by construction.
+# on the whole corpus by construction. AUDIT_VERIFY_NO_CITATIONS=1 skips
+# it (the self-test's fixture replays).
 echo
 echo "advisory: citation sweep — scripts/citation-sweep.py (never gates this script)"
-python3 scripts/citation-sweep.py
-_adv=$?
-if [ "$_adv" -ne 0 ]; then
-	echo "advisory: citation sweep exit $_adv — fix the REPORT (cite moved) or the TREE (claim broke), never the harness"
+if [ "${AUDIT_VERIFY_NO_CITATIONS:-0}" = "1" ]; then
+	echo "advisory: citation sweep skipped (AUDIT_VERIFY_NO_CITATIONS)"
+else
+	python3 scripts/citation-sweep.py
+	_adv=$?
+	if [ "$_adv" -ne 0 ]; then
+		echo "advisory: citation sweep exit $_adv — fix the REPORT (cite moved) or the TREE (claim broke), never the harness"
+	fi
 fi
 
 if [ "$total_fail" -gt 0 ]; then
