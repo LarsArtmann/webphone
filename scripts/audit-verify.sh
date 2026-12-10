@@ -39,7 +39,7 @@ LIBS_DIR="${AUDIT_VERIFY_LIBS_DIR:-docs/review/libs}"
 self_test() {
 	tmp=$(mktemp -d)
 	trap 'rm -rf "$tmp"' EXIT
-	cat > "$tmp/cases-numeric.md" <<'FENCE'
+	cat >"$tmp/cases-numeric.md" <<'FENCE'
 ## How to verify
 
 ```console
@@ -53,7 +53,7 @@ printf '0\n'; false # expect 0
 false               # expect >= 1
 ```
 FENCE
-	cat > "$tmp/cases-prose.md" <<'FENCE'
+	cat >"$tmp/cases-prose.md" <<'FENCE'
 ## How to verify
 
 ```console
@@ -65,7 +65,7 @@ printf 'v0.9.0 ok\n'  # expect v0.9.0
 printf 'v0.8.0 ok\n'  # expect v0.9.0
 ```
 FENCE
-	cat > "$tmp/cases-skip.md" <<'FENCE'
+	cat >"$tmp/cases-skip.md" <<'FENCE'
 ## How to verify
 
 ```console
