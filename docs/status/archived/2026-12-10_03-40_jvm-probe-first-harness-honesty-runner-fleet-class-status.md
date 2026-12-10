@@ -4,7 +4,6 @@
 > (check-rows --strict + bare-rows green before the move); drained for cadence
 > (77 unarchived vs the 75 pin).
 
-
 > **Claims verified as of 2026-12-10 03:38 CET.** Push/CI statements rot
 > fastest; the numbers below are snapshots. Session = the resume from the
 > 2026-12-09 21:50 handoff (three §g questions parked), executed under the
