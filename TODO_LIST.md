@@ -21,6 +21,7 @@ front matter does not carry their history (one home per fact, per the rule above
 - [ ] **fast-flake flake-input fetch resilience** (17-45 §f): the docs-gates/treefmt-nix inputs ride api.github.com tarballs — one transient 503/504 reds the whole fast flake job (run 48584783766, 2026-12-10; healed only by a manual rerun); add a retry or a vendored/pinned input lane.
 - [ ] **Adjudicate the open daemon-audit flags** (11 open: #237–#261 minus the closed set): each names a daemon commit that touched guarded paths; the lane's contract keeps verdicts human — batch-decide accept-as-sweep or revert-and-guard.
 - [ ] **File the docs-gates --pre-flight false positive upstream** (17-45 §f): the additions-only model refuses genuinely-new lines as "ALREADY on disk" via fuzzy collisions (two sightings 2026-12-10: the E023 harvest row and the audit-drain row; `--duplicates` works around both).
+- [ ] **The e.2 cadence-structure owner call** (threshold/age rule for the docs-gates archive pin: unarchived-report count and oldest-age ratchets in `.docs-gates.json`; whether the pin structure itself changes).
 
 ### 2026-12-09 Python-to-Go scripts conversion (plan: docs/planning/2026-12-09_00-24_SUPERB-python-to-go-scripts.md)
 
