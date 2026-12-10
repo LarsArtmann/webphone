@@ -10,7 +10,7 @@ import (
 // AGENTS.md is read by every session before it touches the repo, so its
 // size is a correctness property: at 155 KB with one line of 9.6 KB
 // sessions skimmed it and repeated the very classes it forbids (the
-// bug-rate plan's fact F8). Both ceilings are a ratchet: the carve passes
+// 2026-12-07 halving plan's fact F8). Both ceilings are a ratchet: the carve passes
 // lower them, and raising one needs its evidence in the same commit.
 
 const (
