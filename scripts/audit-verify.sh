@@ -93,8 +93,12 @@ FENCE
 		fi
 	}
 	check "tally counts every rule" "audit-verify: 8 passed, 7 failed, 1 skipped of 16 commands"
-	check "replay exits 1 with failures" "rc=$rc"
-	[ "$rc" -eq 1 ] || { echo "  MISS rc=1, got $rc"; fail=$((fail + 1)); }
+	if [ "$rc" -eq 1 ]; then
+		echo "  ok   replay exits 1 with failures"
+	else
+		echo "  MISS replay exits 1 with failures: rc=$rc"
+		fail=$((fail + 1))
+	fi
 	check "error text never feeds a numeric claim" "want >= 3, got 1"
 	check "multi-line output counts lines, not the biggest number" "want >= 3, got 2"
 	absent "no largest-number extraction (34 from 12/34)" "got 34"
