@@ -1681,6 +1681,15 @@ button.wp-danger:hover {
   border-color: transparent;
 }
 
+/* The composer's danger padding (9px 16px) belongs to standalone buttons;
+ * a row's delete rides .wp-mini's sizing like its siblings — the taller
+ * pill also made the actions probe read the centered top offset as an
+ * extra wrapped line (J-vm, 2026-12-09). */
+.wp-row-actions .wp-mini.wp-danger,
+.wp-thread-rowwrap .wp-mini.wp-danger {
+  padding: 5px 12px;
+}
+
 .wp-row-actions .wp-mini:hover,
 .wp-thread-rowwrap .wp-mini:hover {
   border-color: transparent;
