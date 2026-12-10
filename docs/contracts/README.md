@@ -116,3 +116,14 @@ version: fetch the new `v<N>` artifact into this directory, update the
 CI `--contract` path, and keep the old copy until no exporter targets
 it. Provenance of the current copy: fetched 2026-11-19, sha256
 `d626ab6a14d0e607605c34743d03769380ebee9a0e1623a0dad203c6dc9baf14`.
+
+## The hub lint tree is the RESOURCE ROOT (one level too high breaks refs)
+
+The hub's `lint-sources.sh` scans the lint tree a source declares, and
+that tree must be the RESOURCE ROOT exactly as the exporter writes it
+(webphone: `work/lint/webphone/eventcatalog`). A lint.tree pointing one
+level too high (the export dir instead of the resource root) breaks the
+linter's owner-ref resolution for trees that declare user resources:
+every message page fails `refs/owner-exists` though the page sits right
+there (hub-side find 2026-10-19; user-less trees pass vacuously, which
+is why a month of green nightlies never saw the class).
