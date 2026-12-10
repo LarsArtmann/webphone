@@ -15,6 +15,13 @@ front matter does not carry their history (one home per fact, per the rule above
 
 ## Open tasks
 
+### 2026-12-10 harness-honesty + docs-gate residue (from the 17-45 status report §f)
+
+- [ ] **Standing audit-all drains** (11-11_15-18 §f 18; 11-18_19-23 §f 12; 12-02_10-45 §f 25; 12-03_06-50 §f 20): the runbook archive-recipe row home in a report head; the pbx-artmann bridge endpoint (bearer-gated, loopback ACL, beside telnyx-webhooks.py); write `scripts/repin-vendorhash.sh` with a self-test; add `numbers` to the NixOS module option docs in the stack repo.
+- [ ] **fast-flake flake-input fetch resilience** (17-45 §f): the docs-gates/treefmt-nix inputs ride api.github.com tarballs — one transient 503/504 reds the whole fast flake job (run 48584783766, 2026-12-10; healed only by a manual rerun); add a retry or a vendored/pinned input lane.
+- [ ] **Adjudicate the open daemon-audit flags** (11 open: #237–#261 minus the closed set): each names a daemon commit that touched guarded paths; the lane's contract keeps verdicts human — batch-decide accept-as-sweep or revert-and-guard.
+- [ ] **File the docs-gates --pre-flight false positive upstream** (17-45 §f): the additions-only model refuses genuinely-new lines as "ALREADY on disk" via fuzzy collisions (two sightings 2026-12-10: the E023 harvest row and the audit-drain row; `--duplicates` works around both).
+
 ### 2026-12-09 Python-to-Go scripts conversion (plan: docs/planning/2026-12-09_00-24_SUPERB-python-to-go-scripts.md)
 
 - [ ] **Pre-push docs gate runs the HOST toolchain when host go is on PATH** (2026-12-09 sighting): `pre-push-gates.sh` only re-enters `nix develop` when go is OFF PATH, so on this host the hook judged the battery with the host `docs-gates` binary + host go — which reded freshness/audit-all on corpus state (the 2026-12-08 voicemail report's unharvested §f 11) that CI's devshell binary passes; three hook reds vs three direct devshell greens on the identical tree. Fix: run the docs gate in the devshell unconditionally (or scrub PATH in the hook). Also harvest the voicemail report's §f 11 (owner eye check, the voicemail session's own row).
