@@ -2,6 +2,10 @@
 
 # Held tail executed: 34 issues closed, main green twice over, cadence drained — status
 
+> ARCHIVED 2026-12-11 (docs-health v12 cadence drain): pre-drain verified
+> (check-rows --strict + bare-rows green before the move); drained for cadence
+> (76 unarchived vs the 75 pin after the 07-05 voicemail playback report landed).
+
 > **Claims verified as of 17:45 CET 2026-12-10.** Push/CI statements rot fastest; every
 > run id and sha below was read live. Scope: THIS session only — the resume from the
 > 2026-12-10 03-40 report's pause ("THEN WAIT FOR INSTRUCTIONS"), executed under the
