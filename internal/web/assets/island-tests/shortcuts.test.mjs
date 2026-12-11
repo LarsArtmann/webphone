@@ -45,7 +45,7 @@ globalThis.AudioContext = class {
   }
 };
 
-await import("../island/app/state.js");
+const { sessions, state } = await import("../island/app/state.js");
 await import("../island/app/calls.js");
 const { initShortcuts } = await import("../island/app/shortcuts.js");
 initShortcuts();
@@ -93,5 +93,48 @@ test("modifier chords never act", () => {
   for (const mod of ["ctrlKey", "metaKey", "altKey"]) {
     const event = keydown("h", { [mod]: true });
     assert.ok(!event.preventDefaultCalled, `${mod}+h belongs to the browser`);
+  }
+});
+
+// The physical keyboard is the second DTMF door. An IVR that says "press
+// 1" is answered by hands already on the keyboard (2026-12-10, prod: the
+// voicemail robot asked for a 1 and no key handler existed, so FreeSWITCH
+// never received one).
+function liveCall() {
+  const sent = [];
+  sessions.set("kbd-call", {
+    session: {
+      state: globalThis.SIP.SessionState.Established,
+      info({ requestOptions }) {
+        sent.push(requestOptions.body.content);
+        return Promise.resolve();
+      },
+    },
+    dom: null,
+    id: "kbd-call",
+  });
+  state.focusedId = "kbd-call";
+  return sent;
+}
+
+test("digit keys send DTMF while the focused call is live", () => {
+  const sent = liveCall();
+  for (const key of ["1", "4", "0", "*", "#"]) {
+    const event = keydown(key);
+    assert.ok(event.preventDefaultCalled, `key ${key} must act in a live call`);
+  }
+  assert.deepEqual(
+    sent.map((body) => body.split("\r\n")[0]),
+    ["Signal=1", "Signal=4", "Signal=0", "Signal=*", "Signal=#"],
+    "each digit reaches the SIP INFO door in the dtmf-relay form",
+  );
+  sessions.delete("kbd-call");
+  state.focusedId = null;
+});
+
+test("digit keys stay the browser's when no call is live", () => {
+  for (const key of ["1", "*", "#"]) {
+    const event = keydown(key);
+    assert.ok(!event.preventDefaultCalled, `key ${key} without a call must pass through`);
   }
 });

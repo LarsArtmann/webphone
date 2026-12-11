@@ -1477,13 +1477,25 @@ function noteToneSent(tone) {
   }, 3000);
 }
 
+// The one question both DTMF doors ask (the keypad's buttons and the
+// physical keyboard's digit keys): is the focused call carrying media?
+/** @returns {boolean} */
+export function focusedCallIsUp() {
+  const entry = state.focusedId && sessions.get(state.focusedId);
+  return Boolean(
+    entry && entry.session.state === SIP.SessionState.Established,
+  );
+}
+
 /** @param {string} tone */
 export function sendDtmf(tone) {
-  const entry = state.focusedId && sessions.get(state.focusedId);
-  if (!entry || entry.session.state !== SIP.SessionState.Established) {
+  if (!focusedCallIsUp()) {
     announce(t("noActiveCall"), "info");
     return;
   }
+  const entry = /** @type {{ session: SIP.Session }} */ (
+    sessions.get(/** @type {string} */ (state.focusedId))
+  );
   flashKey(tone);
   // application/dtmf-relay with "Signal=<d>" (equals): that is the
   // only form mod_sofia parses, and only with the profile flag

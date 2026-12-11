@@ -1,11 +1,14 @@
 // Keyboard shortcuts and media keys. Deliberately inert while typing in
 // any field, and never with modifier keys (those belong to the browser).
+// During a live call the digit keys (0-9, *, #) send DTMF.
 
 import {
   answerIncoming,
   cycleFocus,
+  focusedCallIsUp,
   hangupFocused,
   rejectIncoming,
+  sendDtmf,
   toggleHoldFocused,
   toggleMuteFocused,
 } from "./calls.js";
@@ -23,6 +26,8 @@ function typingTarget(event) {
     target.closest("input, textarea, select, [contenteditable='true']"),
   );
 }
+
+const DTMF_KEYS = new Set(["0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "*", "#"]);
 
 export function initShortcuts() {
   document.addEventListener("keydown", (event) => {
@@ -66,11 +71,18 @@ export function initShortcuts() {
         hangupFocused();
         break;
       default:
+        // The physical keyboard is a keypad too: with a live call, the
+        // digit keys send DTMF (an IVR says "press 1" and the hands are on
+        // the keyboard). With no call they stay the browser's own keys.
+        if (DTMF_KEYS.has(event.key) && focusedCallIsUp()) {
+          sendDtmf(event.key);
+          break;
+        }
         return;
     }
     event.preventDefault();
   });
   log(
-    "keyboard shortcuts: A answer oldest ring · H hangup · M mute · P hold · [ ] switch calls · Esc reject newest ring/hangup",
+    "keyboard shortcuts: A answer oldest ring · H hangup · M mute · P hold · [ ] switch calls · Esc reject newest ring/hangup · 0-9 * # send tones in a live call",
   );
 }
