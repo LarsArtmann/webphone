@@ -11,10 +11,10 @@ webphone tree, NOT released.
 
 ## What was actually wrong (two independent defects)
 
-| # | Symptom | Cause | Where fixed |
-| - | ------- | ----- | ----------- |
+| # | Symptom                                                         | Cause                                                                                                                                                                                                                                             | Where fixed                   |
+| - | --------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------- |
 | 1 | A voicemail in the Voicemail tab starts and goes silent at once | The phone API signs a fresh recording URL on every message-list read; the panel morph wrote the new URL onto the audio element's `src`, which re-runs the media load. The player's own read receipt fires that morph about 20 ms after `playing`. | `voicemail.templ`, `shell.js` |
-| 2 | "Press 1" during a call did nothing | The island sent tones from ONE door, the on-screen keypad. No handler existed for the physical keyboard's digit keys, although two comments claimed keyboard-triggered tones. | `shortcuts.js`, `calls.js` |
+| 2 | "Press 1" during a call did nothing                             | The island sent tones from ONE door, the on-screen keypad. No handler existed for the physical keyboard's digit keys, although two comments claimed keyboard-triggered tones.                                                                     | `shortcuts.js`, `calls.js`    |
 
 Evidence, defect 1 (prod, read-only): on 2026-12-10 21:41:46–21:42:01 the
 webphone journal shows eight `GET …/audio` requests (206) and, within
@@ -48,7 +48,7 @@ URL to a data attribute, let the script own `src`".
    arrives.
 3. **Defect 1 pins, three layers.** Served markup
    (`TestVoicemailRowsCarryStableMorphIds` now feeds a tokenized URL,
-   requires `data-vm-src` and rejects ` src=` on any `<audio>`); two
+   requires `data-vm-src` and rejects `src=` on any `<audio>`); two
    shell unit tests (a morph's fresh token never re-loads a sourced
    element; a failed load re-sources only from an untried URL); the
    browser E2E.
