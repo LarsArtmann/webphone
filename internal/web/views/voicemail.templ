@@ -96,6 +96,14 @@ templ VoicemailRow(msg VoicemailMessage, contacts CRMContacts, lang Lang, asr bo
 	// When waveform decoding is unavailable (no WebAudio/fetch/canvas) the
 	// shell falls back to the native controls — the audio element itself is
 	// the fallback surface, which is why it stays in the DOM either way.
+	//
+	// The recording URL rides data-vm-src, NEVER a src attribute: every
+	// message-list read mints a fresh signed streaming token, so each
+	// re-render carries a DIFFERENT URL, and idiomorph syncing that onto a
+	// src attribute re-runs the media load algorithm and silences the clip
+	// mid-playback (the player's own read receipt triggers that swap). The
+	// shell assigns src from data-vm-src when playback starts; a morph may
+	// only REMOVE the attribute, which leaves a loaded element alone.
 	<article class={ "wp-row wp-vm-row", templ.KV("wp-unread", !msg.Read) } id={ "vm-" + msg.UUID }>
 		<span class="wp-thread-text">
 			<strong class="wp-thread-remote">
@@ -170,7 +178,7 @@ templ VoicemailRow(msg VoicemailMessage, contacts CRMContacts, lang Lang, asr bo
 					title={ T(lang, "vm.speed") }
 				>1×</button>
 				<span class="wp-vm-time" id={ "vm-time-" + msg.UUID }>0:00 / { vmClock(msg.Seconds) }</span>
-				<audio class="wp-audio" preload="none" src={ msg.AudioURL } id={ "vm-audio-" + msg.UUID }></audio>
+				<audio class="wp-audio" preload="none" data-vm-src={ msg.AudioURL } id={ "vm-audio-" + msg.UUID }></audio>
 				if asr {
 					<button
 						class="wp-mini wp-vm-transcribe"
