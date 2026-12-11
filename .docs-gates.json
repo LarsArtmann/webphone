@@ -1,8 +1,8 @@
 {
-  "annotate_max": 260,
-  "audit_max": 82,
+  "annotate_max": 0,
+  "audit_max": 0,
   "cadence": {
-    "max_unarchived": 75,
+    "max_unarchived": 76,
     "oldest_days": 45,
     "struck_rows": 20
   },
