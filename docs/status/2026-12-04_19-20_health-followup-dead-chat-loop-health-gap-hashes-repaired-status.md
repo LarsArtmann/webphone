@@ -119,7 +119,7 @@ rows are struck with evidence in `docs/status/archived/`.
 | 2  | Re-run full buildflow (`BUILDFLOW_NO_RESULT_CACHE=1`) on a settled tree containing `1804ccee`; read the step summary                                               | 1     |      |
 | 3  | Docs battery: format the committed `FEATURES.md` table (dprint), re-run `docs-gates.sh --check`; attribute the 70 > 69 cadence and the unharvested rows            |       |      |
 | 4  | Owner: public probes — `limit_req` + 503 scrub at nginx, or loopback fence (was f5)                                                                                | call  |      |
-| 5  | Owner: file the two cqrs-lite asks or keep the drafts (was f6) **→ routed to TODO_LIST (the P2 cross-repo + upstream row)** | call  |      |
+| 5  | Owner: file the two cqrs-lite asks or keep the drafts (was f6) **→ routed to TODO_LIST (the P2 cross-repo + upstream row)**                                        | call  |      |
 | 6  | Owner: the 10 s CRM memo window, accept or shorten (was f7)                                                                                                        | call  |      |
 | 7  | Owner: patch release now (lag false-alarm fix + R6 + the dead-lane `/healthz` check) or ride main (was f8)                                                         | call  |      |
 | 8  | Owner: "own commits only" push default — ratify or override (was f9)                                                                                               | call  |      |

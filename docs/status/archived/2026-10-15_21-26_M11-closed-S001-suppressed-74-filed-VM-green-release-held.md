@@ -133,25 +133,25 @@ Minor: tripped the edit-guard once on `app.go` (mtime drift, content identical �
 
 <!-- check-rows:ledger -->
 
-| #  | Task                                                                                                      | Impact              |
-| -- | --------------------------------------------------------------------------------------------------------- | ------------------- |
-| 34 | Legacy cleanup train: delete `legacy_*.go` + flags when the import window closes (#44/#45 prior)          | Census −6 sites     |
-| 35 | `TestEngineCollectionsMatchPlan` arch-test so new read models can't skip Plan registration (#46)          | Hygiene             |
-| 36 | Boot-log line when legacy `wp_enroll_tokens` rows exist but are ignored (#34 prior)                       | Operator visibility |
-| 37 | threadsdual harness: re-run after every metaengine minor bump (#23 prior)                                 | Parity evidence     |
-| 38 | Consider CI-ifying the threadsdual harness as a scheduled job (#24 prior)                                 | Evidence automation |
-| ~~39~~ | ~~`pgengine` behind `readmodels.OpenWithEngine` ONLY on real need (#35 prior)~~ **Superseded — the 2026-11-12 storage-ladder closeout (the engine layer deleted).** | ~~Recorded path~~ |
-| 40 | Backup script comment: why `sqlite3 .backup` needs no `-wal` handling (#36 prior)                         | Doc debt            |
-| 41 | Prod smoke after deploy: `--base https://pbx.artmann.tech --expect-version 2.9.0` (#50 prior)             | Owner terminal      |
-| 42 | Prod backup drill against deployed 2.9.0                                                                  | Owner terminal      |
-| 43 | pbx-artmann re-pin after the stack relock (#38 prior)                                                     | Owner terminal      |
-| 44 | Re-verify `.buildflow.yml` after daemon activity near it (standing rule #27 prior)                        | Standing rule       |
-| 45 | Audit today's daemon commits for unintended sweeps (3–4 spot checks; `b3df82c` verified mine) (#25 prior) | Trust               |
-| 46 | lychee: whitelist the drafts' issue-link pattern if it trips (#33 prior)                                  | Release tail        |
-| 47 | 429-combined-load test (#5) + ASR follow-ups — parked from older sweeps (#40 prior)                       | Backlog             |
-| 48 | Watch the next Crush upgrade for the QMD `get` render fix (#39 prior)                                     | Standing watch      |
-| 49 | docs-health ANNOTATE this report when superseded by the addendum                                          | Doc hygiene         |
-| 50 | After the train closes: re-read the plan's G-gates and formally mark G3 done (#37 prior)                  | Train close         |
+| #      | Task                                                                                                                                                                | Impact              |
+| ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------- |
+| 34     | Legacy cleanup train: delete `legacy_*.go` + flags when the import window closes (#44/#45 prior)                                                                    | Census −6 sites     |
+| 35     | `TestEngineCollectionsMatchPlan` arch-test so new read models can't skip Plan registration (#46)                                                                    | Hygiene             |
+| 36     | Boot-log line when legacy `wp_enroll_tokens` rows exist but are ignored (#34 prior)                                                                                 | Operator visibility |
+| 37     | threadsdual harness: re-run after every metaengine minor bump (#23 prior)                                                                                           | Parity evidence     |
+| 38     | Consider CI-ifying the threadsdual harness as a scheduled job (#24 prior)                                                                                           | Evidence automation |
+| ~~39~~ | ~~`pgengine` behind `readmodels.OpenWithEngine` ONLY on real need (#35 prior)~~ **Superseded — the 2026-11-12 storage-ladder closeout (the engine layer deleted).** | ~~Recorded path~~   |
+| 40     | Backup script comment: why `sqlite3 .backup` needs no `-wal` handling (#36 prior)                                                                                   | Doc debt            |
+| 41     | Prod smoke after deploy: `--base https://pbx.artmann.tech --expect-version 2.9.0` (#50 prior)                                                                       | Owner terminal      |
+| 42     | Prod backup drill against deployed 2.9.0                                                                                                                            | Owner terminal      |
+| 43     | pbx-artmann re-pin after the stack relock (#38 prior)                                                                                                               | Owner terminal      |
+| 44     | Re-verify `.buildflow.yml` after daemon activity near it (standing rule #27 prior)                                                                                  | Standing rule       |
+| 45     | Audit today's daemon commits for unintended sweeps (3–4 spot checks; `b3df82c` verified mine) (#25 prior)                                                           | Trust               |
+| 46     | lychee: whitelist the drafts' issue-link pattern if it trips (#33 prior)                                                                                            | Release tail        |
+| 47     | 429-combined-load test (#5) + ASR follow-ups — parked from older sweeps (#40 prior)                                                                                 | Backlog             |
+| 48     | Watch the next Crush upgrade for the QMD `get` render fix (#39 prior)                                                                                               | Standing watch      |
+| 49     | docs-health ANNOTATE this report when superseded by the addendum                                                                                                    | Doc hygiene         |
+| 50     | After the train closes: re-read the plan's G-gates and formally mark G3 done (#37 prior)                                                                            | Train close         |
 
 ## g) Questions for the owner (max 3)
 

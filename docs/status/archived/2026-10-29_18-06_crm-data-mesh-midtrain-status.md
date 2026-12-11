@@ -167,18 +167,18 @@ bricks stacked beside it.
 
 <!-- check-rows:ledger -->
 
-| #  | Task                                                                                                                | Min |
-| -- | ------------------------------------------------------------------------------------------------------------------- | --- |
-| 11 | Kith: `GET /api/contacts/{id}/context` handler (contact + company + open deals + open/overdue task + last activity) | 60  |
-| 12 | Kith: wire the route in `mountInto`, keep it bearer-gated                                                           | 10  |
-| 13 | Kith: tests (real contact with a deal + task; ghost id ⇒ 404; bad id ⇒ 400)                                         | 60  |
-| 14 | Kith: document the endpoint in its wire reference / README                                                          | 20  |
+| #      | Task                                                                                                                              | Min    |
+| ------ | --------------------------------------------------------------------------------------------------------------------------------- | ------ |
+| 11     | Kith: `GET /api/contacts/{id}/context` handler (contact + company + open deals + open/overdue task + last activity)               | 60     |
+| 12     | Kith: wire the route in `mountInto`, keep it bearer-gated                                                                         | 10     |
+| 13     | Kith: tests (real contact with a deal + task; ghost id ⇒ 404; bad id ⇒ 400)                                                       | 60     |
+| 14     | Kith: document the endpoint in its wire reference / README                                                                        | 20     |
 | ~~15~~ | ~~webphone `crm.Context` wire type + `Client.ContactContext` (404 ⇒ `ErrNoContext`, 401 ⇒ existing sentinel)~~ done at `f77ae8fa` | ~~45~~ |
-| 16 | `Resolver.ContextOf(person)` with TTL cache + negative cache (404 cached short) + fail-open                         | 45  |
-| 17 | Webphone client/resolver tests: shape decode, 404 negative cache, transport failure not cached                      | 40  |
-| 18 | `handlers`: fetch context for the open thread, map `crm.Context` → `views.CRMContext`                               | 30  |
-| 19 | Server test: thread panel sets `CRMContext` when the stub publishes it; nil when it 404s                            | 30  |
-| 20 | `profile` surface: also render the CRM link + strip on the call card? (decide, don't drift)                         | 20  |
+| 16     | `Resolver.ContextOf(person)` with TTL cache + negative cache (404 cached short) + fail-open                                       | 45     |
+| 17     | Webphone client/resolver tests: shape decode, 404 negative cache, transport failure not cached                                    | 40     |
+| 18     | `handlers`: fetch context for the open thread, map `crm.Context` → `views.CRMContext`                                             | 30     |
+| 19     | Server test: thread panel sets `CRMContext` when the stub publishes it; nil when it 404s                                          | 30     |
+| 20     | `profile` surface: also render the CRM link + strip on the call card? (decide, don't drift)                                       | 20     |
 
 **Tier 3 — make it look like something (~2 h)**
 
