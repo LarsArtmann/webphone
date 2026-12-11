@@ -9,18 +9,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
-- **An empty drafts-mode change is refused on this side** (2026-12-11):
-  a POST to `/messages/drafts/mode` whose body carries no readable mode
-  used to travel to the agent as `mode: ""` and come back as its opaque
-  `unknown mode ''` 400 (the production journal of 2026-12-10 21:42Z:
-  every agent-pill click ended in `agent mode … outcome=failed`). The
-  seam client now refuses an empty mode before any wire call
-  (`textagent.mode_empty`), the handler answers 422 with its own
-  translated sentence through the panel-error contract, and the test
-  stub refuses unknown modes exactly like the real agent, so a handler
-  forwarding an invented mode can no longer read green. The browser-side
-  half of the bug (the pill sends its body as plain text, which is what
-  left the mode empty) is still open.
+- **The AI-drafts mode pill works again, and a refused change says why**
+  (2026-12-11): the header pill, its reset chip and the `D` shortcut post
+  `body` as the `URLSearchParams` OBJECT. The old code sent the object's
+  `.toString()` — a string, which the browser labels `text/plain` — and a
+  handler reading `FormValue` sees no form in a text body, so every click
+  forwarded an EMPTY mode to the agent and died on its opaque
+  `unknown mode ''` 400 (production journal, 2026-12-10 21:42Z: the only
+  `/mode` POST in the retained journal, `agent mode … outcome=failed`).
+  A sighted user saw nothing: the failure only touched the screen-reader
+  live region. Now a refused change toasts the server's own sentence (the
+  panel-error contract's `HX-Trigger`), a network failure toasts a
+  generic line. Belt and braces behind it: the seam client refuses an
+  empty mode before any wire call (`textagent.mode_empty`), the handler
+  answers 422 with a translated sentence, and the test stub refuses
+  unknown modes exactly like the real agent. The JS specs had pinned the
+  body as a string — the bug itself; they now pin the object.
 - **Voicemail recordings play in the browser again** (2026-12-10): the
   phone API mints a fresh signed streaming token on every message-list
   read, so each panel re-render carried a different recording URL; the
