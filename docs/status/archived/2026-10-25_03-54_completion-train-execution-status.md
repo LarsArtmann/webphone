@@ -227,7 +227,7 @@ snapshot for consumers without a running server — same freshness
 gate covers it).
 46. AGENTS.md line count check after this train (166→~170; cap 377 —
 fine, but the habit).
-47. The 19:15 report's question 2 (catalog pin deliberateness) is now
+47. ~~The 19:15 report's question 2 (catalog pin deliberateness) is now~~ done — the deliberateness answer is the catalog tag-shape ruling (AGENTS.md: a release tagged only in a shape Go cannot resolve is inert; fleet-tags.sh checks the one resolvable form)
 ANSWERED by N12's notes — close the loop in the TODO row.
 48. Keep the completion plan's errata current when items land
 (annotate, don't rewrite).

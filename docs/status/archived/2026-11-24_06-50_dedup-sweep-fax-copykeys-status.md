@@ -160,7 +160,7 @@ baseline — and that design is what (e-4) puts on the owner's desk.
 1. `scripts/ci-verdict.sh` on this session's commits once the daemon pushes; if the
    push stalls past the 60-min bar, invoke it (anchor: first unpushed commit
    06:40).
-2. Detector-pin decision (g1), then execute exactly one of:
+2. ~~Detector-pin decision (g1), then execute exactly one of:~~ Won't implement — the v0.7.2 pin stands (ci.yml:264; the phantom-clone baseline lesson); neither fork path was built.
 3. (upgrade path) bump `ci.yml`'s pin to the fork's `v0.9.0` tag, dry-run the full
    new universe, classify every group against standing rulings BEFORE the pin
    bump, re-record the baseline (registry-protocol act), annotate the ritual

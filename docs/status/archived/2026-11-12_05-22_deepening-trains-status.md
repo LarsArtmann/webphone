@@ -183,7 +183,7 @@ arch-understanding; reviews/modularization INDEX rows pending).
 29. File the cqrs-lint `/*` lexer draft upstream (owner tick pending).
 
 **Smaller verified leftovers (P3):**
-30. Signal receipt-noise WARN → benign-skip parity.
+30. ~~Signal receipt-noise WARN → benign-skip parity.~~ done at `54fff518`
 31. matrix oversized-sync decode (streaming) + garbage-cursor self-heal probes.
 32. FCM token invalidation on 401/403.
 33. CRM response body caps (io.LimitReader, 1 MiB).

@@ -227,7 +227,7 @@ deployed stack is the last evidence needed to flip it; schedule with 18.
 fmt → tests → buildflow → flake check serially with explicit exit capture.
 22. Add exit-code discipline helper: since PIPESTATUS is unavailable, standard
 pattern `out=$(cmd); rc=$?` in every gate wrapper.
-23. lsp_restart at session start when the panel is known-stale (crush config).
+23. ~~lsp_restart at session start when the panel is known-stale (crush config).~~ Won't implement — crush has no LSP-restart hook (crush-config crush.nix documents the limitation).
 24. Consider a pre-push hook that runs whitespace-drift + closure test (the
 two cheap gates that caught real things this session).
 25. The daemon race: propose to owner a `DAEMON_PAUSE=1` env or a lock file

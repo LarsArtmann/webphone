@@ -104,7 +104,7 @@ Phase-5/6/7 as-built errata.
 ## f) Next
 
 1. The 2.12.0 train's stack leg (relock + E2E + push) — in flight.
-2. CI watch to green on the tag push; `gh run list` verification.
+2. ~~CI watch to green on the tag push; `gh run list` verification.~~ done — the release ritual owns tag-push CI watch; v2.16.x shipped CI-green
 3. Optional next session: the owner rats the D2 ruling + the D4
    amendment (both executed under the burst mandate, both recorded in
    their one-home docs for re-opening).

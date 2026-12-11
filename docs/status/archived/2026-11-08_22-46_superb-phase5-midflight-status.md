@@ -275,7 +275,7 @@ instruction was "STATUS THEN WAIT" — this report, then the session waits.
     ListAll).
 16. A37: export parity (the zip's threads/messages legs).
 17. A38: full no-cache buildflow + `nix flake check` + full smoke.
-18. A38: stack browser E2E (445 s budget, re-run-once flake rule).
+18. ~~A38: stack browser E2E (445 s budget, re-run-once flake rule).~~ done — TODO_LIST carries the closed A38 row (ran green against the stack)
 19. A38: perf re-check vs the P2 baseline (dispatch p95, list/transcript
     reads) — record in the Errata.
 20. A38: P5 CHANGELOG entry + plan Errata Phase-5 as-built + release

@@ -344,7 +344,7 @@ nothing (today: nothing at all; is that right for a _known_ contact?).
 border may read as noise at 12px).
 
 **Producer (Kith)**
-21. Push the two local commits once Q3 is answered.
+21. ~~Push the two local commits once Q3 is answered.~~ done — pushed (origin/main == HEAD; the repo has been continuously pushed since)
 22. Batch `by-phone?numbers=` product for lists.
 23. Decide whether `/context` should include `last_activity` for contacts with
 no journal rows (currently omitted vs zero, undocumented).

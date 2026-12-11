@@ -128,7 +128,7 @@ Nothing shipped broken. Honest near-misses, in order of severity:
 1. Add a NixOS VM test: module + fake secret file + stub IdP → unit starts, `/run/credentials/webphone.service/webphone-oidc-client-secret` exists, mode 0400, owner `webphone`, app boots, `/healthz` 200.
 2. Same VM test asserts `ProtectSystem=strict` does not block reading the credential.
 3. Codify the render→boot→`/healthz` smoke as a flake check (ephemeral port, temp data dir).
-4. Assert in that check that the rendered `client_secret_file` is the credentials path (not the host path).
+4. ~~Assert in that check that the rendered `client_secret_file` is the credentials path (not the host path).~~ done at `75559929`
 5. Run full `nix flake check` (builds + KVM-gated) and record the verdict in this report's successor.
 6. Run `buildflow` (or `scripts/buildflow.sh`) and record exit/skip inventory.
 7. Run `scripts/whitespace-drift.sh` right after staging on every future train.

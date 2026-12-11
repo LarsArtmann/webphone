@@ -225,11 +225,11 @@ that became the session's spine.
 22. Signal groups (inherits the A1 Sender design).
 23. Dialer #7/#8 row harvest — concurrent train closed at 14:13; harvest their
     closeout doc into TODO/CHANGELOG homes.
-24. go-cqrs-lite #71/#72 watch (TypedReader truncation + keep-newest-N).
+24. ~~go-cqrs-lite #71/#72 watch (TypedReader truncation + keep-newest-N).~~ done — both issues CLOSED upstream (gh, checked 2026-12-10)
 25. Stack chat-networks deployment (signal-cli unit + matrix homeserver). ✋
 26. Host-leg ssh verdicts + post-deploy deep-verify of the error-surface
     train. ✋
-27. /health dashboard deploy verify on the host. ✋
+27. ~~/health dashboard deploy verify on the host. ✋~~ → routed to TODO_LIST (the Owner: /health dashboard deploy verify on the host row)
 28. Release announcements posting. ✋
 29. Owner-calls batch (38+ briefing rows). ✋
 30. Mic pre-warm live-call ritual. ✋

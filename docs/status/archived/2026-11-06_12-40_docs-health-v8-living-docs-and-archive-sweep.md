@@ -197,7 +197,7 @@ _(brainstorm for HARVEST; every item below is already represented in
 TODO_LIST/ROADMAP/CHANGELOG — the freshness gate verifies that at each battery run.)_
 
 1. Push the 14 local commits and watch CI (the manual-push bar was met at 10:45).
-2. Merge PR #234 once CI is green.
+2. ~~Merge PR #234 once CI is green.~~ Superseded — the bump landed via the deps treadmill (go.mod ginkgo v2.34.0); the PR closed unmerged.
 3. Stack `crm.caFile` pass-through in the typed CRM front.
 4. Issue #9 acceptance criteria 1–2 on the PBX host.
 5. Audit `.gitignore` for unanchored directory rules.
