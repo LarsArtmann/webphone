@@ -27,8 +27,8 @@ from __future__ import annotations
 
 import argparse
 import http.cookiejar
-import json
 import itertools
+import json
 import os
 import re
 import shutil
