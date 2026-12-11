@@ -25,6 +25,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   answers 422 with a translated sentence, and the test stub refuses
   unknown modes exactly like the real agent. The JS specs had pinned the
   body as a string — the bug itself; they now pin the object.
+- **The island lint gate stays green under the newer oxlint** (2026-12-11):
+  the tool now flags a variable that is only ever assigned, and live
+  transcription kept one — a lag-streak counter nothing read (the
+  once-per-streak toast rides its own flag). Removed; behaviour unchanged.
 - **Voicemail recordings play in the browser again** (2026-12-10): the
   phone API mints a fresh signed streaming token on every message-list
   read, so each panel re-render carried a different recording URL; the
