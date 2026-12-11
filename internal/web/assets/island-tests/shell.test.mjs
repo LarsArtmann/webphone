@@ -2986,11 +2986,15 @@ test("D cycles the AI drafts mode; typing in a field is inert", async () => {
 
     doc.dispatch("keydown", { key: "d", preventDefault() {} });
     await settle();
-    assert.deepEqual(posts, ["mode=after-hours"], "lowercase d cycles");
+    assert.deepEqual(posts.map(String), ["mode=after-hours"], "lowercase d cycles");
+    assert.ok(
+      posts.every((body) => body instanceof URLSearchParams),
+      "the shortcut posts the same form body as the click (never a text/plain string)",
+    );
 
     doc.dispatch("keydown", { key: "D", preventDefault() {} });
     await settle();
-    assert.deepEqual(posts, ["mode=after-hours", "mode=off"], "shifted D cycles too");
+    assert.deepEqual(posts.map(String), ["mode=after-hours", "mode=off"], "shifted D cycles too");
 
     // Typing guard: a keydown from inside a composer does nothing.
     const typingEl = { closest: () => ({}) };
