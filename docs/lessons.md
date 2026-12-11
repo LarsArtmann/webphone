@@ -1736,3 +1736,63 @@ they are behaviour rules, not chronology:
   environment of `cmd`. The pre-push battery silently ran in place
   instead of in worktree mode because the pushed sha reached it that
   way. Prefix the command, or `export` in a statement of its own.
+
+## A stable id is not a stable element: the tokenized recording URL (2026-12-10)
+
+- **What happened.** On prod no voicemail could be heard in the
+  browser. The owner pressed play eight times in fifteen seconds; the
+  webphone journal shows every audio fetch followed within
+  milliseconds by the voicemail panel re-fetch.
+- **Why.** The stack's phone API signs each recording URL per
+  message-list read (`audio_url` carries `?t=<hmac>&e=<expiry>`), so
+  every panel re-render carries a DIFFERENT URL. The row's audio
+  element survived the morph by id (the 2026-12-07 repair), and
+  idiomorph then synced the new URL onto its `src` attribute. Setting
+  a media element's `src` re-runs the load algorithm: `abort`,
+  `emptied`, silence. The player's own read receipt fires the panel
+  re-fetch, so the clip died about 20 ms after `playing`. The same
+  morph may REMOVE `src` without stopping playback (measured in
+  Chromium 158: `removeAttribute("src")` left the clip at t=0.39 s
+  and running; `setAttribute("src", other)` restarted it).
+- **Why no gate saw it.** The workflow E2E's "live recording plays"
+  check passed since 2026-12-07 because its fake phone API returned a
+  constant `audio_url`. The committed upstream wire fixture carried
+  the token shape (`?t=tok&e=...`) all along; the browser fake did not
+  echo the wire. The 2026-12-07 lesson ("a registered extension is
+  not an enabled one") proved the audio element survives a swap that
+  changes nothing about it.
+- **The repair.** The served element carries `data-vm-src`, never
+  `src`; the shell assigns `src` on first play and remembers what it
+  loaded (a `WeakMap`, because the attribute is gone after the next
+  morph); a failed load re-sources only from a URL it has not tried
+  and nudges the panel so a fresher token arrives. Pinned three ways:
+  the served-markup test rejects a src attribute on any audio element,
+  two shell unit tests pin the load bookkeeping, and the E2E fake now
+  mints the token per response (red on the old code, green on the new).
+- **The rule.** A stateful node that a morph keeps by id must not
+  carry, in server markup, an attribute whose value changes per
+  render AND acts on the node when set. Render the varying value to a
+  data attribute and let the script own the live one. And a fake owes
+  the wire's VARIANCE, not only its shape: capture what varies per
+  response (tokens, timestamps, ordering) and vary it.
+
+## A robot that says "press 1" needs a key that sends it (2026-12-10)
+
+- **What happened.** During the same session FreeSWITCH's voicemail
+  asked for a `1` ("to listen to the recording press 1") and its
+  journal shows no `1` arriving, while a later on-screen `*` did. The
+  island sent DTMF from one door only, the on-screen keypad: the code
+  comments promised that "keyboard-triggered tones flash too", but no
+  key handler existed, so a digit typed on the physical keyboard did
+  nothing. Whether the owner used the keyboard is inferred, not
+  logged.
+- **The repair.** `shortcuts.js` maps `0`-`9`, `*` and `#` to
+  `sendDtmf` while the focused call is established, through the same
+  typing and modifier gates as the letter keys; with no live call the
+  keys stay the browser's. Both doors ask one predicate
+  (`focusedCallIsUp`). Pinned by `shortcuts.test.mjs` (the INFO
+  bodies, and the no-call pass-through) and the shortcut help row.
+- **The rule.** When a server log proves a signal never left the
+  browser, audit every input door a user would reasonably reach for
+  before suspecting the wire. A comment that describes behaviour no
+  code implements is a finding, not documentation.
