@@ -183,7 +183,7 @@ miss list:
     push (the tw-freshness advisory lane watches it).
 
 **Owner-gated / next trains:**
-11. Answer §g 2 (third ask): close-on-evidence vs close-on-green (§ g1).
+11. ~~Answer §g 2 (third ask): close-on-evidence vs close-on-green (§ g1).~~ done — the owner answered "execute until done" 2026-12-10 (close-on-green: issues closed only after the green CI run existed; recorded in the 17-45 report)
 12. Confirm the landed J-vm ruling (no widening, no button removal) or
 order the alternative (§ g2).
 13. Push authority for the held window (§ g3).

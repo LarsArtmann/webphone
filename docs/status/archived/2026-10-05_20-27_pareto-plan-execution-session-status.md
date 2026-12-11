@@ -197,7 +197,7 @@ This session's gate run caught both, repaired both, and flipped CI green.
 3. **OWNER: prod SMS 422 triage** (pack ready, §4 decision tree).
 4. Watch/subscribe **crush #3846**; re-test `mcp_qmd_get` on the next
    Crush upgrade (Standing-watches row).
-5. **Post-push CI check habit** — one `gh run list` after every push
+5. ~~**Post-push CI check habit** — one `gh run list` after every push~~ done at `4dc4a463` (scripts/ci-verdict.sh + the AGENTS.md check-CI-after-every-push rule)
    (should be reflex, per e4).
 6. **erraudit tier-2 monthly re-measure — next due 2026-11-05** (standing;
    AGENTS updated this session).

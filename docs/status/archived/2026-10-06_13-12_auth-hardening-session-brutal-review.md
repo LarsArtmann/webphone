@@ -112,7 +112,7 @@ SUPERB" — full server-side auth audit + three hardening fixes, gated and shipp
 and this session's >60m manual push of `14154c5`+auth batch.
 13. §g-Q3 daemon-format coupling home (04-12).
 14. C3 stack CI 1h-ceiling diagnosis.
-15. C4 stack lock bump + gates + browser E2E.
+15. ~~C4 stack lock bump + gates + browser E2E.~~ Superseded — the stack rides webphone main with a per-train lock bump (AGENTS.md tri-repo rules).
 16. ~~C5 pbx-artmann relock/re-pin.~~ done — executed repeatedly since (relock #4 for v2.6.0 and every later train per docs/release-runbook.md)
 17. C6 deploy train + passkey fail-closed drill.
 18. C7 post-sitting paper closes.

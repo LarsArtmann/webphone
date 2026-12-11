@@ -162,7 +162,7 @@ daemon activity (the 10-08 truncation class did not recur).
 
 **Pipeline reliability (from report #1 — now explicitly queued):**
 
-16. pma dep-bump disable (needs g.2).
+16. ~~pma dep-bump disable (needs g.2).~~ Superseded — owner decision 2026-10-11 rules dep bumps off the daemon; the commit-msg guard (2026-10-12) enforces client-side (AGENTS.md).
 17. Fail-fast vendorHash guard (go.sum newer than pin = block).
 18. ~~Red-main CI alerting.~~ done — landed — scripts/main-red-watch.sh + the watch.yml */15 observer file tracker issues
 19. Branch protection: require green CI (g.3).

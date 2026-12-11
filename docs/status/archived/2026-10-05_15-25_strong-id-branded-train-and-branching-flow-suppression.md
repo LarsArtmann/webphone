@@ -91,7 +91,7 @@ _Brainstorm, not commitment — HARVEST should route these (most are ROADMAP fue
 13. Docs page for strong-id suppression semantics (CLI help already claims it; the docs should teach it).
 14. Consider backfilling the same suppression audit for the OTHER analyzers — which rules accept `//nolint:branching-flow` without implementing it? (roleak/panicanalyzer/phantom verified; dupe/splitbrain/contextguard/nakedreturn/flagparam/ifacecomplete/doanalyzerv2/boolblind UNAUDITED.)
 15. Release-notes cross-link from the `--include-suppressed` flag help to the implemented rules.
-16. Unit test for `newStandardRunnerWithSuppression` + `--include-suppressed` widening (runner-level, not just dropSuppressed).
+16. ~~Unit test for `newStandardRunnerWithSuppression` + `--include-suppressed` widening (runner-level, not just dropSuppressed).~~ Won't implement — the symbol no longer exists; the branching-flow baseline was retired 2026-10-28.
 
 **webphone type-safety continuation**
 17. Migrate the 5 remaining `usermgmt` v4 re-export deprecations to direct `identity-model/v4` imports (kills 10+ diagnostics).

@@ -88,7 +88,7 @@ All of it is on `main` via the auto-commit daemon (landed 15:29–15:58).
 1. Re-run the stack browser E2E against the new rail (blocking obligation).
 2. `ui-capture.py` desktop shot; eyeball the rail: separator, icon rail
    (901–1199px), collapsed rail.
-3. `nix flake check` once, full `go test ./...` once.
+3. ~~`nix flake check` once, full `go test ./...` once.~~ done at `40047c8c` (CI run 48488264313 green all 10 jobs on this tip)
 4. Split `layout.templ` to reclaim budget headroom; unwrap the dense lines.
 5. CSS pin test for the mobile hide.
 6. Active/open state on the entry (toggle semantic).
@@ -122,7 +122,7 @@ All of it is on `main` via the auto-commit daemon (landed 15:29–15:58).
 30. Mobile: does the bottom-bar Phone tab need the live-call badge too?
 31. Add a node spec for a click on the inner icon span bubbling to the button.
 32. `docs/type-gate.md` / `types/island.d.ts`: nothing needed, confirm.
-33. Full `buildflow` (not run this session).
+33. ~~Full `buildflow` (not run this session).~~ done — the full no-cache buildflow ran 2026-12-10 (3 provider findings, all adjudicated: the audit-all drain + the todo-check comment false positive); the post-fix re-run is green
 34. art-dupl clone detector before push (hygiene rule d).
 35. Re-verify depth budget after any further templ edit (zero headroom!).
 36. Storytelling commit / squash is impossible under the daemon — note it.

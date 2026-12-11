@@ -122,7 +122,7 @@ was still PENDING for the pushed tip at verification time.
 16. B7 ended-card confirmation shot vs plan.
 17. `ui-capture.py --crm` run with the geometry pins.
 18. Geometry pins' rationale in the AGENTS harness comment.
-19. `numbers` in the stack repo's NixOS module option docs.
+19. ~~`numbers` in the stack repo's NixOS module option docs.~~ → routed to TODO_LIST (the Standing audit-all drains row)
 20. Plan §5 answers (keypad default, state colours) once ruled.
 21. Admin table: live registration state? password path vs "provisioned"?
 22. Deprecation WARN naming the rejecting version.

@@ -150,7 +150,7 @@ no gate failures. Two near-misses, honestly noted:
    trim in `Append` (second statement, same MIN-id shape).
 3. Store test: bulk-seed 1502 rows via one tx + single `Append` →
    count 1500, oldest two gone, other calls untouched.
-4. M12 CHANGELOG entry.
+4. ~~M12 CHANGELOG entry.~~ done at `1845ef0e` (the CHANGELOG carries the ASR M12 entry)
 5. `nix fmt` (Go realignment + island/shell formatting).
 6. Verify `toast-ok`/`toast-warn` classes exist in app.css; add if
    missing.

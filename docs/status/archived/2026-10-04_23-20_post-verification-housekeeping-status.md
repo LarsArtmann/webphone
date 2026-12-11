@@ -254,7 +254,7 @@ border-strong policy, WCAG-script fate) is untouched and still blocking.
 28. `settingsRow` dedup owner call — FOURTH surfacing pending.
 29. Dedup baseline `-t 3` ratification — FIFTH surfacing due.
 30. Push-lag threshold owner call (when is ~4-commit lag BROKEN?).
-31. Plan Q3-alt (copy in scope?) — unresolved owner call.
+31. ~~Plan Q3-alt (copy in scope?) — unresolved owner call.~~ Superseded — copy scope is owned by the AGENTS.md D3 + language rulings (shell copy English, island en/de).
 32. Archive `ui-shots-before/` comparison against round-2 (plan 3.3's
     side-by-side was replaced by per-criterion verification; either do
     it or strike it).

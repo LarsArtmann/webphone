@@ -146,7 +146,7 @@ read-only test run).
 14. Local `nix flake check` on a quiesced host (KVM backup leg; r15).
 15. Empirical kill-builtin verify at the next natural kill (r14).
 16. DOM-contract v1.20.1 coverage-reasoning note (r17).
-17. go-cqrs-lite release-tooling audit (upstream; r13).
+17. ~~go-cqrs-lite release-tooling audit (upstream; r13).~~ Superseded — the fleet-tags.sh sweep owns family release-tooling hygiene (CHANGELOG-vs-tag per submodule, every sweep).
 18. Run codespell over this session's markdown delta (e4 debt).
 19. markdownlint baseline over the two new v7 docs (or accept corpus
     detect-only posture explicitly).

@@ -183,7 +183,7 @@ said resume the whole plan). Scope executed: M12 completion through M14
 ## f) NEXT (ordered, ~30 items)
 
 1. `nix fmt` (Go alignment drift is nearly certain — d-2b).
-2. Full gates: `go test -count=1 ./...` + island all-files suite.
+2. ~~Full gates: `go test -count=1 ./...` + island all-files suite.~~ done — CI green runs since (run 48488264313, 2026-12-10, all 10 jobs)
 3. **Push decision**: 16 unpushed commits, oldest 13:15 — the
    60-minute bar from the FIRST UNPUSHED COMMIT triggers at ~14:15.
    With main red and the verified fix in hand (both red causes fixed

@@ -241,7 +241,7 @@ full-suite failures were attributed before acting: NONE were mine.
     the documented gate deserves a clean solo green).
 30. Re-run erraudit tier-1/tier-2 early only if the passkey train added
     error paths (next scheduled 2026-10-22 otherwise).
-31. Copy pass: the plan's Q3-alt (copy in scope?) — unresolved owner call.
+31. ~~Copy pass: the plan's Q3-alt (copy in scope?) — unresolved owner call.~~ Superseded — copy scope is owned by the AGENTS.md D3 + language rulings (shell copy English, island en/de).
 32. Consider recording the chip-resolution story in the tw.css/verdict doc
     (the "light surface in dark" observation was real pre-fix; one line
     closes the loop for the next reader).

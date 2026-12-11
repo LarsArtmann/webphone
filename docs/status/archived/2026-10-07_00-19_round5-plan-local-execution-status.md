@@ -144,7 +144,7 @@ Ordered roughly by the plan's Pareto spine; owner/cross-repo legs marked.
 31. T14/M57: prune stale /tmp probe artifacts incl. THIS session's four (`/tmp/webphone-r16`, `/tmp/wp-r16-data`, `/tmp/r16_probe.py`, `/tmp/mdlrc.json`) — trash, never rm
 32. T14/M58: close stale gopls editor workspaces (four orphaned gopls tidies were implicated in the 10-06 wedge)
 33. T18: docs-health v8 — 2026-10 status cohort read + annotate/archive + gates + manifest + report (M68–M71)
-34. T18/M72: split the gate-recovery TODO row into named sub-bullets
+34. ~~T18/M72: split the gate-recovery TODO row into named sub-bullets~~ Superseded — the gate-recovery row left TODO_LIST (daemon sweeps); the daemon-audit adjudication rows own the concern.
 35. T19/M73: extend the link-existence loop to ALL living docs/*.md
 36. T19/M74: pre-mv citation grep as a named gate step
 37. T20/M75: templ-components errorpage tagging-discipline upstream issue (use verify-before-filing + github-voice)
