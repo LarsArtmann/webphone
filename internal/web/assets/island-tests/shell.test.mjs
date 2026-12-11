@@ -2279,10 +2279,20 @@ test("the agent pill shows the mode, cycles on click, and resets a pin", async (
       "no reset chip without a runtime pin",
     );
 
-    // Click cycles to the NEXT mode in the agent's list.
+    // Click cycles to the NEXT mode in the agent's list. The body is
+    // the URLSearchParams OBJECT, never its string: fetch then sets
+    // application/x-www-form-urlencoded — the only shape the handler's
+    // FormValue reads. The old spec pinned the STRING and thereby the
+    // 2026-12-10 production defect (a text/plain body arrives as an
+    // empty mode and the agent refuses it).
     pill.click();
     await settle();
-    assert.deepEqual(posts, ["mode=after-hours"]);
+    assert.equal(posts.length, 1);
+    assert.ok(
+      posts[0] instanceof URLSearchParams,
+      "the pill must post the URLSearchParams object so the browser sends a form body",
+    );
+    assert.equal(String(posts[0]), "mode=after-hours");
     assert.match(pill.textContent, /AI drafts: after-hours · pinned/);
     assert.ok(pill.classList.contains("pinned"), "a non-default mode pins");
     assert.ok(
@@ -2294,7 +2304,8 @@ test("the agent pill shows the mode, cycles on click, and resets a pin", async (
     // The reset chip returns to the default and disappears.
     actions.children.find((el) => el.id === "agent-mode-reset").click();
     await settle();
-    assert.deepEqual(posts, ["mode=after-hours", "mode=reset"]);
+    assert.ok(posts[1] instanceof URLSearchParams, "reset posts a form body too");
+    assert.equal(String(posts[1]), "mode=reset");
     assert.match(pill.textContent, /AI drafts: drafts$/);
     assert.equal(pill.classList.contains("pinned"), false);
     assert.equal(
@@ -2309,11 +2320,10 @@ test("the agent pill shows the mode, cycles on click, and resets a pin", async (
   }
 });
 
-test("a failed mode change keeps the pill honest (state unchanged, announced)", async () => {
+test("a failed mode change keeps the pill honest (state unchanged, toasted)", async () => {
   const { actions, restore } = pillHeader();
   const realFetch = globalThis.fetch;
   globalThis.fetch = async () => ({ ok: false, status: 503 });
-  const live = doc.getElementById("wp-live");
   try {
     // The pill is page-lifetime state: clear the previous test's pill
     // (seam off) before this header claims a fresh one.
@@ -2330,7 +2340,51 @@ test("a failed mode change keeps the pill honest (state unchanged, announced)", 
     pill.click();
     await settle();
     assert.match(pill.textContent, /AI drafts: drafts$/, "the mode did not move");
-    assert.match(live.textContent, /Could not change the AI drafts mode/);
+    // A refusal without a server sentence still shows a VISIBLE toast
+    // (the live region alone is screen-reader only — a sighted operator
+    // saw nothing for the whole 2026-12-10 production episode).
+    assert.match(
+      toasts().children.at(-1).textContent,
+      /Could not change the AI drafts mode/,
+    );
+  } finally {
+    globalThis.fetch = realFetch;
+    restore();
+  }
+});
+
+test("a refused mode change shows the server's own reason", async () => {
+  const { actions, restore } = pillHeader();
+  const realFetch = globalThis.fetch;
+  const reason =
+    "Auto-reply mode: unknown mode 'yolo' — one of off, drafts, after-hours, full";
+  globalThis.fetch = async () => ({
+    ok: false,
+    status: 400,
+    headers: {
+      get: (name) =>
+        name === "HX-Trigger"
+          ? JSON.stringify({ showMessage: { Message: reason, Kind: "error" } })
+          : null,
+    },
+  });
+  try {
+    doc.dispatch("wp:session-opened", { detail: {} });
+    doc.dispatch("wp:session-opened", {
+      detail: {
+        agentMode: "drafts",
+        agentModeSource: "config",
+        agentDefaultMode: "drafts",
+        agentModes: ["off", "drafts"],
+      },
+    });
+    actions.children.find((el) => el.id === "agent-mode-pill").click();
+    await settle();
+    assert.equal(
+      toasts().children.at(-1).textContent,
+      reason,
+      "the panel-error contract's sentence is the toast, not a generic line",
+    );
   } finally {
     globalThis.fetch = realFetch;
     restore();
