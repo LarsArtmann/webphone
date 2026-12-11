@@ -793,10 +793,11 @@ class FakePhoneAPI:
                     return
                 if "/messages" in path:
                     for message in outer.messages:
+                        path_key = message.get("audio_path")
+                        if not path_key:
+                            continue
                         expiry = 1795000000 + next(outer._token_clock)
-                        message["audio_url"] = (
-                            f"{message.get('audio_path', '')}?t=tok&e={expiry}"
-                        )
+                        message["audio_url"] = f"{path_key}?t=tok&e={expiry}"
                     self._json(200, {"messages": outer.messages})
                     return
                 if path.startswith("/vm/"):
