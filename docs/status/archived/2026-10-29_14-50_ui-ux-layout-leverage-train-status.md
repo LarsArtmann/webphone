@@ -313,7 +313,7 @@ Ordered by (impact ÷ risk), not by area.
    line, do not hardcode the count).
 9. In-browser proof of the collapsed layout (a `--timeout`-guarded script, or
    two new matrix shots).
-10. Stack browser E2E re-run at the next stack session (owed by contract).
+10. ~~Stack browser E2E re-run at the next stack session (owed by contract).~~ done — the stack re-ran the browser E2E in its 2026-12-02 keypad-e2e-healed session (full check green there)
 
 **P2 hardening**
 

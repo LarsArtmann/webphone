@@ -144,13 +144,13 @@ Phases 1–3 of the 20-task plan (ring queue, call dock, live captions — the 1
 39. Mark the 20 tasks done/NOT-DO in TODO_LIST.md (the train entry from the planning session).
 
 **Hygiene/verification (continuous)**
-40. Verify CI green on ALL of today's daemon commits (gh retry loop); if red, fix before continuing phase 5.
+40. ~~Verify CI green on ALL of today's daemon commits (gh retry loop); if red, fix before continuing phase 5.~~ done — the standing ci-verdict ritual owns post-push verification (scripts/ci-verdict.sh; 2026-12-10 runs green)
 41. Push-stall watch: if daemon commits remain unpushed past 60 min from the FIRST unpushed commit's timestamp, push manually (state the anchor).
 42. Run `buildflow` (the train-start gate was skipped — it must run at least once mid-train, ideally now) and triage any new findings.
 43. Run `nix flake check` before the final push (treefmt + island-lint + sandbox build).
 44. `scripts/whitespace-drift.sh` between add and commit on every manual commit.
 45. Oxlint `no-undef` sweep for any new browser global (F016 formally — new globals: none added; verify the gate passes anyway).
-46. Re-run the full island suite after EVERY remaining phase (240 baseline).
+46. ~~Re-run the full island suite after EVERY remaining phase (240 baseline).~~ done — the island suite green across phases (CI 48488264313 all 10 jobs; the 2026-12-10 workflow-e2e 50/50)
 47. Consider a small `helpers.mjs` upgrade note: a `makeEl` option to derive textContent from children — would have saved ~5 tool calls; file it, don't do it mid-train.
 48. `go test ./internal/server/ -run TestServer` after the M13 identity change (the `auth:` convention).
 49. Sweep `grep -rn "incomingSession\b"` at the end to prove zero stale references (single-slot gone).

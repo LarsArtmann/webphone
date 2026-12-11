@@ -58,7 +58,7 @@ Scope of this report: THIS session's run only (the whole-list execution evening:
 ## f) NEXT (roughly pareto-ordered)
 
 1. `nix log` the island-lint drv fully / run oxlint locally over `island/app/**` → find the no-undef source line.
-2. Fix it; re-run `nix build .#checks.x86_64-linux.island-lint`.
+2. ~~Fix it; re-run `nix build .#checks.x86_64-linux.island-lint`.~~ done — island-lint green (the flake island-lint check + buildflow oxlint)
 3. Re-run train-end `buildflow` to a clean verdict.
 4. Push the fix (manual-push bar clause 1: red main + verified fix in hand) and watch CI to green on the new head.
 5. Re-smoke the final head (D5 + #7 landed after the last smoke run).

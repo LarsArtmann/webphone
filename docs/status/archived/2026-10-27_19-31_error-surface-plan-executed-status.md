@@ -245,7 +245,7 @@ reason mapping (unknown ⇒ failure class — already aligned in error-contract)
 19:31 — not mine, but main's bar is mine to keep).
 39. The `feat(crm)` CI run that fixed their stale test — verify it stayed green (it did:
 superseded by later green runs).
-40. When they ship the type gate, re-run `nix flake check` (new check lands in it).
+40. ~~When they ship the type gate, re-run `nix flake check` (new check lands in it).~~ done — the type gate shipped (the island-typecheck check) and flake check runs green with it in the gate
 
 **Polish backlog (from T20 tails + judgment):**
 41. Real backoff-synced pill countdown (blocked on upstream timer exposure — ROADMAP).

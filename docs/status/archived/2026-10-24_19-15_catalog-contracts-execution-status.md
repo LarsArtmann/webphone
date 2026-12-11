@@ -209,7 +209,7 @@ default server; no response headers; 204 schema rule).
 26. dedup-registry: sweep-log line (apidocs/wirecontracts structural
 similarity — intentional sibling, ruling recorded).
 27. Verify a content-type pin still exists for /openapi.json post-swap.
-28. Re-run the full island+flake gates (`nix flake check`).
+28. ~~Re-run the full island+flake gates (`nix flake check`).~~ done — nix flake check green since (buildflow's nix-flake-check step green on 2026-12-10)
 29. buildflow full (train gate — twice overdue).
 30. `nix run .#vulnix` before any release claim.
 31. Decide: catalog v4.9.0 (pinned) vs v4.10.0 (audit's latest tag).

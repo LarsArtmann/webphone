@@ -79,7 +79,7 @@ _Brainstorm, not commitment — HARVEST should route these (most are ROADMAP fue
 3. Confirm webphone push landed (`git ls-remote`) — 7 commits were unpushed at session end.
 4. HARVEST this report's section (f) into webphone `TODO_LIST.md` / `ROADMAP.md` (docs-health).
 5. Add the webphone CHANGELOG entry for the malformed-`user_id` 400 behavior change.
-6. Re-run the stack browser E2E once against a build with the strict `ParseUserID` door.
+6. ~~Re-run the stack browser E2E once against a build with the strict `ParseUserID` door.~~ done — the identity train re-ran the stack browser E2E with the strict ParseUserID door (2026-10-25 green; later re-runs per the runbook)
 7. Record the "flake checks build the committed tree" lesson in docs/lessons.md.
 8. Smoke a fresh binary (`scripts/webphone-smoke.py`) with passkey mode on, covering enroll→login once.
 
