@@ -2088,6 +2088,27 @@
       }
     };
     var vmWired = new WeakSet(); // audio elements with listeners attached
+    // The recording URL rides data-vm-src and its signed token is minted
+    // per message-list read, so every panel re-render carries a DIFFERENT
+    // URL: syncing that onto a src attribute (which a morph does for any
+    // attribute the new tree carries) re-runs the media load algorithm and
+    // silences the clip mid-playback. The shell is the only writer of src.
+    // A morph REMOVES the attribute instead (the new tree has none), which
+    // leaves a loaded element playing — measured in Chromium 158 — so what
+    // an element already holds is tracked here, not read back from src.
+    var vmSourced = new WeakSet(); // audio elements that ever received src
+    /** @param {HTMLAudioElement} audio */
+    var vmEnsureSource = function (audio) {
+      var src = audio.getAttribute("data-vm-src") || "";
+      if (!src) return;
+      // A failed load re-sources only from a URL it has not tried, so the
+      // same dead recording never loops and a refreshed token is picked up.
+      var failed = Boolean(audio.error) && audio.getAttribute("src") !== src;
+      if (!vmSourced.has(audio) || failed) {
+        audio.src = src;
+        vmSourced.add(audio);
+      }
+    };
     /** @type {HTMLAudioElement | null} */
     var vmActiveAudio = null; // single-active-player invariant
     /** @type {AudioContext | null} */
@@ -2320,6 +2341,11 @@
       });
       audio.addEventListener("error", function () {
         vmPlaybackFailed(audio);
+        // The streaming token in data-vm-src expires; a panel re-fetch is
+        // what mints a fresh one, so the next play intent can succeed.
+        if (window.htmx && document.getElementById("voicemail-panel")) {
+          window.htmx.trigger("#voicemail-panel", "sse:voicemail");
+        }
       });
       audio.addEventListener("pause", function () {
         vmSetPlaying(uuid, audio, false);
@@ -2384,7 +2410,7 @@
       var fail = function () {
         vmFallback(uuid, audio, recordingMissing);
       };
-      var src = audio.getAttribute("src");
+      var src = audio.getAttribute("data-vm-src");
       var Ctor = window.AudioContext || window.webkitAudioContext;
       if (typeof fetch !== "function" || !src || !Ctor) {
         return Promise.reject(new Error("webaudio unavailable")).catch(fail);
@@ -2435,6 +2461,7 @@
       var audio = audioElement("vm-audio-" + uuid);
       if (!audio || !hasMethod(audio, "play")) return;
       vmWire(audio, uuid);
+      vmEnsureSource(audio);
       if (!audio.paused) {
         audio.pause();
         return;
