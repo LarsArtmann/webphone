@@ -262,11 +262,22 @@ func (c *Client) DraftFromTranscript(ctx context.Context, to, transcript string)
 	return c.DraftFor(ctx, to, summarizeHintPrefix+trimmed)
 }
 
+// ErrEmptyMode is the client's OWN refusal of an empty mode: it answers
+// before any wire call, because the agent's vocabulary check would only
+// echo the same verdict for a request no caller ever meant. Reaching it
+// means the caller's form value did not arrive — the 2026-12-10 production
+// class, where a plain-text fetch body left the handler's FormValue empty
+// and every agent-pill click died on the agent's opaque 400.
+var ErrEmptyMode error = errorfamily.NewRejection("textagent.mode_empty", "textagent: the mode is empty")
+
 // SetMode pins a runtime autopilot mode ("off", "drafts", "after-hours",
 // "full"); the agent persists it until ResetMode. The safety gates
 // (suppression, VIP, kill switch, confidence) are unchanged by a flip —
 // the mode only decides whether a confident draft may send itself.
 func (c *Client) SetMode(ctx context.Context, mode string) (*ModeState, error) {
+	if mode == "" {
+		return nil, ErrEmptyMode
+	}
 	var state ModeState
 	if err := c.do(ctx, http.MethodPost, "/mode", map[string]string{"mode": mode}, &state); err != nil {
 		return nil, err

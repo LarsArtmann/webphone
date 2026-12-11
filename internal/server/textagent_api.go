@@ -3,6 +3,7 @@ package server
 import (
 	"context"
 	"errors"
+	"log/slog"
 	"net/http"
 	"time"
 
@@ -122,9 +123,14 @@ func (h *handlers) draftPanel(w http.ResponseWriter, r *http.Request, sess sessi
 }
 
 // textAgentActionError maps a failed review action onto the panel
-// error contract: the agent's status when it answered, 502 when the
-// transport failed, and the honest detail either way.
-func textAgentActionError(err error) (int, string) {
+// error contract: this side's own refusal of an empty mode is a
+// validation mistake (422, translated — the agent was never asked), the
+// agent's status when it answered, 502 when the transport failed, and the
+// honest detail either way.
+func (h *handlers) textAgentActionError(r *http.Request, err error) (int, string) {
+	if errors.Is(err, textagent.ErrEmptyMode) {
+		return http.StatusUnprocessableEntity, h.T(r, "drafts.mode.missing")
+	}
 	status := http.StatusBadGateway
 	if agentErr, ok := errors.AsType[*textagent.Error](err); ok {
 		status = agentErr.Status
@@ -154,7 +160,11 @@ func (h *handlers) textAgentPanelAction(
 	ctx, cancel := context.WithTimeout(r.Context(), textAgentPanelTimeout)
 	defer cancel()
 	if err := action(ctx); err != nil {
-		status, detail := textAgentActionError(err)
+		// The audit line names the action and its outcome only; the CAUSE
+		// lives here — a 502 renders generic copy, so without this line the
+		// journal could not say why an agent action failed.
+		slog.WarnContext(r.Context(), "agent action failed", "action", auditEvent, "extension", sess.Extension.String(), "error", err)
+		status, detail := h.textAgentActionError(r, err)
 		audit("failed")
 		h.renderPanelError(w, r, sess, views.TabMessages, status, h.T(r, key)+": "+detail)
 		return
@@ -202,7 +212,7 @@ func (h *handlers) aiDraft(w http.ResponseWriter, r *http.Request) {
 	defer cancel()
 	draft, err := h.deps.TextAgent.DraftFor(ctx, to.String(), r.FormValue("body"))
 	if err != nil {
-		status, detail := textAgentActionError(err)
+		status, detail := h.textAgentActionError(r, err)
 		h.renderPanelError(w, r, sess, views.TabMessages, status, h.T(r, "compose.ai")+": "+detail)
 		return
 	}
