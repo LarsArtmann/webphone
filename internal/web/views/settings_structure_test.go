@@ -85,8 +85,13 @@ func TestSettingsPanelReadsInThreeAudiences(t *testing.T) {
 	if end := strings.Index(shortcuts, "</dl>"); end >= 0 {
 		shortcuts = shortcuts[:end]
 	}
-	if got := strings.Count(shortcuts, "<dt>"); got != 11 {
-		t.Errorf("shortcut rows = %d, want 11 (A H M P D Esc [ ] Enter Shift+Enter Ctrl/Cmd+K ?)", got)
+	if got := strings.Count(shortcuts, "<dt>"); got != 12 {
+		t.Errorf("shortcut rows = %d, want 12 (A H M P D Esc [ ] 0-9 * # Enter Shift+Enter Ctrl/Cmd+K ?)", got)
+	}
+	// The keyboard DTMF door is discoverable or it does not exist: an IVR
+	// says "press 1" and the row is what tells the owner the keys work.
+	if !strings.Contains(shortcuts, "shortcuts.dtmf") && !strings.Contains(shortcuts, "tones during a call") && !strings.Contains(shortcuts, "Wahltasten") {
+		t.Error("the shortcut list must name the digit keys (keyboard DTMF)")
 	}
 }
 
