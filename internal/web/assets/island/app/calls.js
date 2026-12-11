@@ -1482,9 +1482,7 @@ function noteToneSent(tone) {
 /** @returns {boolean} */
 export function focusedCallIsUp() {
   const entry = state.focusedId && sessions.get(state.focusedId);
-  return Boolean(
-    entry && entry.session.state === SIP.SessionState.Established,
-  );
+  return Boolean(entry && entry.session.state === SIP.SessionState.Established);
 }
 
 /** @param {string} tone */
