@@ -9,6 +9,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **Voicemail recordings play in the browser again** (2026-12-10): the
+  phone API mints a fresh signed streaming token on every message-list
+  read, so each panel re-render carried a different recording URL; the
+  panel morph synced it onto the audio element's `src`, which re-runs
+  the media load and silences the clip. The player's own read receipt
+  triggers exactly that swap, so every clip died at its first
+  millisecond (prod journal: eight play attempts in fifteen seconds,
+  each followed by the panel re-fetch). The URL now rides
+  `data-vm-src` and the player is the only writer of `src`; a load
+  failure re-sources only from a URL it has not tried. The workflow E2E
+  fake now mints the token per response like the real API.
 - **Voicemail row actions render in two honest lines at every width**
   (J-vm, 2026-12-10): the row's delete pill inherited the composer's
   `button.wp-danger` padding and font reset, rendering 44px beside 33px
@@ -74,6 +85,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Digit keys send tones in a live call** (2026-12-10): `0`–`9`, `*`
+  and `#` on the physical keyboard send DTMF while the focused call is
+  up (the same INFO door as the on-screen keypad), and stay the
+  browser's keys otherwise. An IVR that says "press 1" was unanswerable
+  from the keyboard. Listed in the shortcut help.
 - **The desktop sidebar leads with a dedicated Phone area** (2026-12-09):
   the rail's first group is `Phone` with a `Dial pad` entry (`#wp-nav-phone-open`,
   en/de) that brings a collapsed phone panel back and puts the caret in the
