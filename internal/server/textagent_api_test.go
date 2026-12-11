@@ -195,6 +195,51 @@ func TestModeSwitchRoundTrip(t *testing.T) {
 	}
 }
 
+// TestModeSwitchNeedsAFormBody: the 2026-12-10 production class. The agent
+// pill's fetch sent `mode=<next>` as a text/plain string body — a shape
+// FormValue does not parse — so an EMPTY mode travelled to the agent and
+// came back as its opaque 400 (the journal read "agent mode ...
+// outcome=failed" on every click). An empty mode is this side's validation
+// mistake now: 422 with its own sentence through the panel-error contract,
+// and the agent is never asked.
+func TestModeSwitchNeedsAFormBody(t *testing.T) {
+	stub := newStubReviewAPI(t)
+	c := clientWithAgent(t, stub)
+	c.login("1001", "pw")
+
+	// Exactly what a text/plain fetch leaves the handler: the bytes are
+	// there, the form is not.
+	resp, panel := c.do(http.MethodPost, "/messages/drafts/mode", []byte("mode=drafts"), "text/plain;charset=UTF-8")
+	if resp.StatusCode != http.StatusUnprocessableEntity {
+		t.Fatalf("a body the form decoder cannot read must answer 422, got %d %s", resp.StatusCode, panel)
+	}
+	if !strings.Contains(string(panel), "No mode arrived") || !strings.Contains(string(panel), `class="wp-error"`) {
+		t.Errorf("the refusal must land its own sentence in the error banner, got %s", panel)
+	}
+	if seen := stub.modeCalls.Load(); seen != 0 {
+		t.Errorf("an empty mode must never reach the agent, saw %d /mode calls", seen)
+	}
+}
+
+// TestModeSwitchRefusalNamesTheAgentVocabulary: a mode the agent does not
+// know rides the agent's own verdict through (status + its words) — the
+// stub now refuses like the real agent, so the passthrough is pinned
+// against the true contract instead of an always-200 stand-in.
+func TestModeSwitchRefusalNamesTheAgentVocabulary(t *testing.T) {
+	stub := newStubReviewAPI(t)
+	c := clientWithAgent(t, stub)
+	c.login("1001", "pw")
+
+	form := url.Values{"mode": {"yolo"}}.Encode()
+	resp, panel := c.do(http.MethodPost, "/messages/drafts/mode", []byte(form), "application/x-www-form-urlencoded")
+	if resp.StatusCode != http.StatusBadRequest {
+		t.Fatalf("an unknown mode carries the agent's 400, got %d %s", resp.StatusCode, panel)
+	}
+	if !strings.Contains(string(panel), "unknown mode") || !strings.Contains(string(panel), "yolo") {
+		t.Errorf("the banner must carry the agent's own refusal text, got %s", panel)
+	}
+}
+
 // TestResetButtonRendersOnlyUnderARuntimeOverride: the configured mode is
 // the default; only a runtime override grows the reset action.
 func TestResetButtonRendersOnlyUnderARuntimeOverride(t *testing.T) {
