@@ -180,7 +180,7 @@ filings' posting (owner tick).
 | 46 | Confirm crm's own gates on the vendorHash repair (hub proves the build; crm's treefmt/buildflow verdicts unread)                                                                                      | Low    | S      | crm      |
 | 47 | Hub stale-sources.yml green on its next scheduled run (its failures today were the mount class, now repaired)                                                                                         | Low    | S      | hub      |
 | 48 | TODO_LIST consolidated read so no row is homed twice (00-49 + this report's harvests)                                                                                                                 | Low    | S      | docs     |
-| 49 | The webphone export docs gain the one-level-too-high lint-trap note (the hub script carries it; the source side does not)                                                                             | Low    | S      | docs     |
+| ~~49~~ | ~~The webphone export docs gain the one-level-too-high lint-trap note (the hub script carries it; the source side does not)~~ done at `ed3cc45a` | ~~Low~~ | ~~S~~ | ~~docs~~ |
 | 50 | The build-state root inode-cap history (hub runs 11/63) has no tracked owner beside the uid-class row                                                                                                 | Low    | S      | hub      |
 
 ## g) QUESTIONS (cannot be figured out from the tree)

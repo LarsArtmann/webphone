@@ -173,7 +173,7 @@ bricks stacked beside it.
 | 12 | Kith: wire the route in `mountInto`, keep it bearer-gated                                                           | 10  |
 | 13 | Kith: tests (real contact with a deal + task; ghost id ⇒ 404; bad id ⇒ 400)                                         | 60  |
 | 14 | Kith: document the endpoint in its wire reference / README                                                          | 20  |
-| 15 | webphone `crm.Context` wire type + `Client.ContactContext` (404 ⇒ `ErrNoContext`, 401 ⇒ existing sentinel)          | 45  |
+| ~~15~~ | ~~webphone `crm.Context` wire type + `Client.ContactContext` (404 ⇒ `ErrNoContext`, 401 ⇒ existing sentinel)~~ done at `f77ae8fa` | ~~45~~ |
 | 16 | `Resolver.ContextOf(person)` with TTL cache + negative cache (404 cached short) + fail-open                         | 45  |
 | 17 | Webphone client/resolver tests: shape decode, 404 negative cache, transport failure not cached                      | 40  |
 | 18 | `handlers`: fetch context for the open thread, map `crm.Context` → `views.CRMContext`                               | 30  |

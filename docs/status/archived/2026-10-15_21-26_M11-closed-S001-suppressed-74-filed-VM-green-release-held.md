@@ -140,7 +140,7 @@ Minor: tripped the edit-guard once on `app.go` (mtime drift, content identical â
 | 36 | Boot-log line when legacy `wp_enroll_tokens` rows exist but are ignored (#34 prior)                       | Operator visibility |
 | 37 | threadsdual harness: re-run after every metaengine minor bump (#23 prior)                                 | Parity evidence     |
 | 38 | Consider CI-ifying the threadsdual harness as a scheduled job (#24 prior)                                 | Evidence automation |
-| 39 | `pgengine` behind `readmodels.OpenWithEngine` ONLY on real need (#35 prior)                               | Recorded path       |
+| ~~39~~ | ~~`pgengine` behind `readmodels.OpenWithEngine` ONLY on real need (#35 prior)~~ **Superseded â€” the 2026-11-12 storage-ladder closeout (the engine layer deleted).** | ~~Recorded path~~ |
 | 40 | Backup script comment: why `sqlite3 .backup` needs no `-wal` handling (#36 prior)                         | Doc debt            |
 | 41 | Prod smoke after deploy: `--base https://pbx.artmann.tech --expect-version 2.9.0` (#50 prior)             | Owner terminal      |
 | 42 | Prod backup drill against deployed 2.9.0                                                                  | Owner terminal      |
