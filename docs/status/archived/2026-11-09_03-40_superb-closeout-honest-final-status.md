@@ -159,7 +159,7 @@
     this session).
 15. The committed benchmarks should ride a docs note or a CI bench
     lane (currently manual-only).
-16. ~~`facesDrive` test helper is pointless indirection — inline it.~~ → routed to TODO_LIST (the Inline the facesDrive test helper row)
+16. ~~`facesDrive` test helper is pointless indirection — inline it.~~ **→ routed to TODO_LIST (the Inline the facesDrive test helper row)**
 17. Consider a fax-marker-gated metrics sum for symmetry with threads
     (currently gate-only; a failed import undercounts until next boot
     — the importers are deleted in 2.12.0, so this window only existed

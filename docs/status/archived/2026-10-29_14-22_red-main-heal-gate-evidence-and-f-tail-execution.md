@@ -229,7 +229,7 @@ that became the session's spine.
 25. Stack chat-networks deployment (signal-cli unit + matrix homeserver). ✋
 26. Host-leg ssh verdicts + post-deploy deep-verify of the error-surface
     train. ✋
-27. ~~/health dashboard deploy verify on the host. ✋~~ → routed to TODO_LIST (the Owner: /health dashboard deploy verify on the host row)
+27. ~~/health dashboard deploy verify on the host. ✋~~ **→ routed to TODO_LIST (the Owner: /health dashboard deploy verify on the host row)**
 28. Release announcements posting. ✋
 29. Owner-calls batch (38+ briefing rows). ✋
 30. Mic pre-warm live-call ritual. ✋

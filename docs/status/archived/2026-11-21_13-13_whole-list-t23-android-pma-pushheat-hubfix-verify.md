@@ -168,8 +168,7 @@
 
 1. Write the hub runner row strike (evidence in §b1) into the hub's
    TODO_LIST + commit.
-2. ~~Re-run android `scripts/verify-gate.sh`, persist the verdict; run~~ done — the android gate re-stamped (webphone-android `54377d9` archives the arm64-variant report with the restamp)
-   `scripts/mirror-lag.sh` and push the github mirror if behind.
+2. ~~Re-run android `scripts/verify-gate.sh`, persist the verdict; run `scripts/mirror-lag.sh` and push the github mirror if behind.~~ done — the android gate re-stamped (webphone-android `54377d9` archives the arm64-variant report with the restamp)
 3. ALERT_WEBHOOK_URL → owner pack §G ruling G9 (ntfy vs email vs
    Forgejo webhook; needed before hub failures alert anywhere).
 4. Release v2.15.0 the moment the gate opens (or per §g1's answer);

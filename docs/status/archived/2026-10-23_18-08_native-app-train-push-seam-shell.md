@@ -70,7 +70,7 @@ The webphone-side push seam is fully done and green; the Android shell **builds*
 1. Shell: call `SessionApi.registerPushDevice` after a successful session resume (ntfy topic first).
 2. Shell: give the ntfy server URL a real source (see g-2) and fix the subscription target.
 3. Stack: FS dialplan `POST /hooks/ring` on ring + ring-end (Bearer secret).
-4. ~~Stack: expose/document `services.telephony.webphone.push.*` + deploy-docs secret column.~~ → routed to TODO_LIST (the Stack push-seam deploy docs row; the options half landed)
+4. ~~Stack: expose/document `services.telephony.webphone.push.*` + deploy-docs secret column.~~ **→ routed to TODO_LIST (the Stack push-seam deploy docs row; the options half landed)**
 5. Shell: deregister on logout (DELETE /api/push-devices?id=…).
 6. Shell: read `/api/session` handler source and pin the exact sessionIdentity field names (kill the dual-case hedge).
 
