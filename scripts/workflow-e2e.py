@@ -28,6 +28,7 @@ from __future__ import annotations
 import argparse
 import http.cookiejar
 import json
+import itertools
 import os
 import re
 import shutil
@@ -791,10 +792,16 @@ class FakePhoneAPI:
                     self._json(200, outer.summary())
                     return
                 if "/messages" in path:
+                    for message in outer.messages:
+                        expiry = 1795000000 + next(outer._token_clock)
+                        message["audio_url"] = (
+                            f"{message.get('audio_path', '')}?t=tok&e={expiry}"
+                        )
                     self._json(200, {"messages": outer.messages})
                     return
                 if path.startswith("/vm/"):
-                    body = recordings.get(path)
+                    # the signed query is the door; the recording key is the path
+                    body = recordings.get(path.split("?", 1)[0])
                     if body is not None:
                         self.send_response(200)
                         self.send_header("Content-Type", "audio/wav")
@@ -845,7 +852,15 @@ class FakePhoneAPI:
         # (CSP-clean media; the proxy forwards Range and copies 206 back).
         for message in self.messages:
             suffix = ".wav" if message["uuid"] == "e2e-live-uuid" else "/missing.wav"
-            message["audio_url"] = f"/phone-api/vm/{message['uuid']}{suffix}"
+            message["audio_path"] = f"/phone-api/vm/{message['uuid']}{suffix}"
+            message["audio_url"] = message["audio_path"]
+        # Every message-list read mints a fresh streaming token, exactly as
+        # the real phone API does (`audio_url` carries `?t=<signed>&e=<expiry>`
+        # stamped per response): a panel re-render hands every row a
+        # DIFFERENT audio URL, and the player must survive that (the
+        # 2026-12-10 prod defect: the morph re-loaded the element on its own
+        # read receipt and cut every clip at its first millisecond).
+        self._token_clock = itertools.count()
         self._thread = threading.Thread(target=self._server.serve_forever, daemon=True)
 
     def summary(self) -> dict:
