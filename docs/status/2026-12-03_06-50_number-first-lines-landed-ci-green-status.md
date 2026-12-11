@@ -118,7 +118,7 @@ both with written reasons.
     comments (behavior already says "sign-in").
 18. German copy review of the new admin table strings by the owner.
 19. Geometric pins for the login card (field label width) — optional.
-20. ~~Add `numbers` to the NixOS module option docs in the stack repo.~~ **→ routed to TODO_LIST (the Standing audit-all drains row)**
+20. ~~Add `numbers` to the NixOS module option docs in the stack repo.~~ **resolved — routed to TODO_LIST (the Standing audit-all drains row)**
 21. Switcher `aria-label` copy: still "lineSwitchLabel" — fine, verify
     it does not say "extension" in either language.
 22. Docs: mark plan §5 answers (keypad default, state colours).

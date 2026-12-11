@@ -203,7 +203,7 @@ in this repo was executed, adjudicated, or closed-as-already-done with source ev
 33. ~~go-cqrs-lite #71/#72 watch (TypedReader truncation + keep-newest-N).~~ done — both issues CLOSED upstream (gh, checked 2026-12-10)
 34. loginpage next-tag passive watch (bump when tagged).
 35. Stack chat-networks deployment (signal-cli unit + matrix homeserver). ✋ stack repo
-36. ~~`/health` dashboard deploy verify on the host. ✋~~ **→ routed to TODO_LIST (the Owner: /health dashboard deploy verify on the host row)**
+36. ~~`/health` dashboard deploy verify on the host. ✋~~ **resolved — routed to TODO_LIST (the Owner: /health dashboard deploy verify on the host row)**
 37. d2 cheat-sheet upstream fix (blocked on owner Q3). ✋
 38. Markdownlint posture execution (owner row-18 verdict). ✋
 39. Watch pma#348 + cqrs-htmx #32 to closure.
