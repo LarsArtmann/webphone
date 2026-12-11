@@ -79,7 +79,6 @@ let failureToasted = false;
 // warns (once), and a punctual segment resets the streak so a recovered
 // provider re-arms the warn.
 const LAG_WARN_MS = 12_000;
-let lagStreak = 0;
 let lagToasted = false;
 
 // transcribeBlob posts one encoded audio blob and returns the trimmed
@@ -340,7 +339,6 @@ export function startLiveTranscription(id, entry, onText, { language } = {}) {
       // carries the number for the operator reading #log.
       const lag = Date.now() - capturedAt;
       if (lag > LAG_WARN_MS) {
-        lagStreak += 1;
         if (!lagToasted) {
           lagToasted = true;
           log(
@@ -350,7 +348,6 @@ export function startLiveTranscription(id, entry, onText, { language } = {}) {
           announce(t("transcribeLag"), "warn");
         }
       } else {
-        lagStreak = 0;
         lagToasted = false;
       }
       if (text) {
