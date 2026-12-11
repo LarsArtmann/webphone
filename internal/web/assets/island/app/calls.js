@@ -1489,13 +1489,11 @@ export function focusedCallIsUp() {
 
 /** @param {string} tone */
 export function sendDtmf(tone) {
-  if (!focusedCallIsUp()) {
+  const entry = state.focusedId && sessions.get(state.focusedId);
+  if (!entry || entry.session.state !== SIP.SessionState.Established) {
     announce(t("noActiveCall"), "info");
     return;
   }
-  const entry = /** @type {{ session: SIP.Session }} */ (
-    sessions.get(/** @type {string} */ (state.focusedId))
-  );
   flashKey(tone);
   // application/dtmf-relay with "Signal=<d>" (equals): that is the
   // only form mod_sofia parses, and only with the profile flag
