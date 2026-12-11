@@ -647,6 +647,7 @@ a deliberate code change, regenerate:
 | textagent.badid                              | Rejection                  | internal/textagent/client.go        |
 | textagent.decode                             | Infrastructure             | internal/textagent/client.go        |
 | textagent.encode                             | Infrastructure             | internal/textagent/client.go        |
+| textagent.mode_empty                         | Rejection                  | internal/textagent/client.go        |
 | textagent.reach                              | Transient                  | internal/textagent/client.go        |
 | textagent.read                               | Transient                  | internal/textagent/client.go        |
 | textagent.request                            | Infrastructure             | internal/textagent/client.go        |
