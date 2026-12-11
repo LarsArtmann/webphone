@@ -164,6 +164,28 @@ func TestSetModeAndResetMode(t *testing.T) {
 	}
 }
 
+// TestSetModeRefusesAnEmptyModeBeforeTheWire: an empty mode is the
+// client's own validation mistake (the 2026-12-10 production class: the
+// pill's plain-text fetch body left FormValue empty) — it must never
+// travel to the agent, whose vocabulary check would only echo an opaque
+// 400 for a request no user meant.
+func TestSetModeRefusesAnEmptyModeBeforeTheWire(t *testing.T) {
+	stub := newStubAgent(t, func(stubRequest) (int, string) { return http.StatusOK, `{}` })
+	client := mustClient(t, stub.server.URL)
+	_, err := client.SetMode(context.Background(), "")
+	if !errors.Is(err, ErrEmptyMode) {
+		t.Fatalf("an empty mode must answer ErrEmptyMode, got %v", err)
+	}
+	if errorfamily.Classify(err) != errorfamily.Rejection {
+		t.Errorf("the refusal is a Rejection, got %s", errorfamily.Classify(err))
+	}
+	select {
+	case req := <-stub.got:
+		t.Fatalf("the agent must not be asked, saw %s %s", req.method, req.path)
+	default:
+	}
+}
+
 func TestDraftForCarriesToAndOptionalHint(t *testing.T) {
 	stub := newStubAgent(t, func(stubRequest) (int, string) {
 		return http.StatusOK, `{"id":"d-2","text":"Entwurf"}`
