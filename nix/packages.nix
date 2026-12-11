@@ -38,7 +38,7 @@
             rev = "v0.3.1118";
             hash = "sha256-4ARBfwLD37FSCC3pgYWomsXRThl8NkHLte8awD0/Ddo=";
           };
-          vendorHash = "sha256-SI3Y7eqw+sLvBmRi7r4Oc30ovIKvFRGxdXF8fyKog9g=";
+          vendorHash = "sha256-Wc3BV76rkfKpDgWirFLfdLr3VWlIGEaE9jf/H5B0A/Q=";
           subPackages = [ "cmd/templ" ];
           meta = {
             description = "Templ compiler pinned to go.mod's library version (the committed codegen must match the library)";
