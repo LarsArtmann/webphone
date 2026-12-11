@@ -1190,7 +1190,7 @@ const makePlayerRow = (uuid, { unread = true } = {}) => {
   row.id = "vm-" + uuid;
   row.className = "wp-row wp-vm-row" + (unread ? " wp-unread" : "");
   const audio = doc.getElementById("vm-audio-" + uuid);
-  audio.setAttribute("src", "/phone-api/x");
+  audio.setAttribute("data-vm-src", "/phone-api/x");
   audio.paused = true;
   audio.controls = false;
   const played = [];
@@ -1281,6 +1281,84 @@ test("a failed recording surfaces one honest toast, deduped", async () => {
     "the element error and the play() rejection dedup into one toast",
   );
   assert.match(toasts().children.at(-1).textContent, /could not be loaded/);
+});
+
+// The 2026-12-10 prod defect: the phone API mints a fresh signed token on
+// every message-list read, so every panel re-render carried a different
+// recording URL. With that URL on a src attribute the morph synced it onto
+// the kept element, which re-ran the media load and silenced the clip at
+// its first millisecond (the player's own read receipt triggers the swap).
+// The shell sources the element from data-vm-src ONCE; a morph may hand it
+// a fresher token and strip the JS-written src, and a resume must keep the
+// resource that is already loaded.
+test("a morph's fresh token never re-loads a sourced element", async () => {
+  const { audio, play } = makePlayerRow("u-token");
+  const assigned = [];
+  Object.defineProperty(audio, "src", {
+    configurable: true,
+    set(value) {
+      assigned.push(value);
+    },
+    get() {
+      return assigned.at(-1) || "";
+    },
+  });
+  doc.dispatch("click", { target: play });
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  assert.deepEqual(
+    assigned,
+    ["/phone-api/x"],
+    "the first play sources the element from data-vm-src",
+  );
+  // What a panel morph does to the kept element.
+  audio.setAttribute("data-vm-src", "/phone-api/x?t=fresh&e=2");
+  audio.removeAttribute("src");
+  doc.dispatch("click", { target: play });
+  assert.equal(audio.paused, true, "the second click pauses the running clip");
+  doc.dispatch("click", { target: play });
+  assert.equal(audio.paused, false, "the third click resumes it");
+  assert.deepEqual(
+    assigned,
+    ["/phone-api/x"],
+    "a resume keeps the loaded resource; the fresh token is not forced onto src",
+  );
+});
+
+// A load that FAILED is the one case where a newer URL is wanted: the
+// same dead recording must not loop, a refreshed token must be picked up.
+test("a failed load re-sources only from a URL it has not tried", async () => {
+  const { audio, play } = makePlayerRow("u-retry");
+  const assigned = [];
+  Object.defineProperty(audio, "src", {
+    configurable: true,
+    set(value) {
+      assigned.push(value);
+    },
+    get() {
+      return assigned.at(-1) || "";
+    },
+  });
+  Object.defineProperty(audio, "error", {
+    configurable: true,
+    get() {
+      return assigned.length ? { code: 4 } : null;
+    },
+  });
+  const click = async () => {
+    doc.dispatch("click", { target: play });
+    await new Promise((resolve) => setTimeout(resolve, 0));
+  };
+  await click();
+  audio.removeAttribute("src");
+  await click();
+  assert.deepEqual(assigned, ["/phone-api/x"], "the same URL is not retried");
+  audio.setAttribute("data-vm-src", "/phone-api/x?t=fresh&e=2");
+  await click();
+  assert.deepEqual(
+    assigned,
+    ["/phone-api/x", "/phone-api/x?t=fresh&e=2"],
+    "a fresher token is picked up after a failure",
+  );
 });
 
 test("an interrupted play attempt stays silent (AbortError is benign)", async () => {
