@@ -2094,19 +2094,21 @@
     // attribute the new tree carries) re-runs the media load algorithm and
     // silences the clip mid-playback. The shell is the only writer of src.
     // A morph REMOVES the attribute instead (the new tree has none), which
-    // leaves a loaded element playing — measured in Chromium 158 — so what
-    // an element already holds is tracked here, not read back from src.
-    var vmSourced = new WeakSet(); // audio elements that ever received src
+    // leaves a loaded element playing — measured in Chromium 158 — so the
+    // URL an element was sourced with is tracked here, never read back from
+    // the src attribute.
+    /** @type {WeakMap<HTMLAudioElement, string>} */
+    var vmLoadedFrom = new WeakMap(); // audio element -> the URL it was sourced with
     /** @param {HTMLAudioElement} audio */
     var vmEnsureSource = function (audio) {
       var src = audio.getAttribute("data-vm-src") || "";
       if (!src) return;
+      var loaded = vmLoadedFrom.get(audio) || "";
       // A failed load re-sources only from a URL it has not tried, so the
       // same dead recording never loops and a refreshed token is picked up.
-      var failed = Boolean(audio.error) && audio.getAttribute("src") !== src;
-      if (!vmSourced.has(audio) || failed) {
+      if (!loaded || (Boolean(audio.error) && src !== loaded)) {
         audio.src = src;
-        vmSourced.add(audio);
+        vmLoadedFrom.set(audio, src);
       }
     };
     /** @type {HTMLAudioElement | null} */
