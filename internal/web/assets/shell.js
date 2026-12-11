@@ -1121,6 +1121,29 @@
         agentReset = null;
       }
     };
+    /**
+     * A refused mode change shows the server's own reason: the panel error
+     * contract rides HX-Trigger's showMessage (the header the htmx paths
+     * toast from). A missing or unparsable header keeps the generic
+     * sentence — the floor is a visible toast, never silence.
+     * @param {Response} res
+     */
+    var agentModeRefused = function (res) {
+      var reason = "";
+      try {
+        var trigger = JSON.parse(res.headers.get("HX-Trigger") || "null");
+        if (
+          trigger &&
+          trigger.showMessage &&
+          typeof trigger.showMessage.Message === "string"
+        ) {
+          reason = trigger.showMessage.Message;
+        }
+      } catch {
+        // best-effort: the header is decoration, the toast below is the floor
+      }
+      shellToast(reason || "Could not change the AI drafts mode.", "error");
+    };
     /** @param {string} value */
     var postAgentMode = function (value) {
       var state = /** @type {AgentModeState} */ (agentModeState);
@@ -1129,10 +1152,19 @@
         method: "POST",
         headers: { "X-CSRF-Token": csrfToken() },
         credentials: "same-origin",
-        body: new URLSearchParams({ mode: value }).toString(),
+        // The URLSearchParams OBJECT is the wire contract: fetch then sets
+        // application/x-www-form-urlencoded, the only body the handler's
+        // FormValue reads. A string body (.toString()) goes out as
+        // text/plain and arrives as an EMPTY mode — the 2026-12-10
+        // production defect: every pill click died on the agent's
+        // "unknown mode ''" and the sighted user saw nothing.
+        body: new URLSearchParams({ mode: value }),
       })
         .then(function (res) {
-          if (!res.ok) throw new Error("HTTP " + res.status);
+          if (!res.ok) {
+            agentModeRefused(res);
+            return;
+          }
           if (value === "reset") {
             state.mode = state.defaultMode;
             state.source = "config";
@@ -1145,7 +1177,10 @@
           renderAgentPill();
         })
         .catch(function () {
-          announceLive("Could not change the AI drafts mode.");
+          // A network-level failure carries no server sentence; the toast
+          // is the visible floor (the live region alone is screen-reader
+          // only).
+          shellToast("Could not change the AI drafts mode.", "error");
         });
     };
     var cycleAgentMode = function () {
