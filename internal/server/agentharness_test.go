@@ -10,10 +10,12 @@ package server
 import (
 	"context"
 	"encoding/json/v2"
+	"io"
 	"net/http"
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"sync"
 	"sync/atomic"
@@ -92,8 +94,12 @@ type stubReviewAPI struct {
 	// /reviews (the drafts panel and the session identity's agent-mode
 	// probe) without drafting anything.
 	draftCalls atomic.Int32
-	status     atomic.Int32
-	payload    string
+	// modeCalls counts ONLY POST /mode — the mode-switch wire. Like
+	// draftCalls it exists for "the agent was never asked" assertions:
+	// `calls` also counts the /reviews reads every page render makes.
+	modeCalls atomic.Int32
+	status    atomic.Int32
+	payload   string
 }
 
 func newStubReviewAPI(t *testing.T) *stubReviewAPI {
@@ -112,6 +118,14 @@ func newStubReviewAPI(t *testing.T) *stubReviewAPI {
 			stub.draftCalls.Add(1)
 		}
 		w.Header().Set("Content-Type", "application/json")
+		if strings.HasSuffix(r.URL.Path, "/mode") {
+			stub.modeCalls.Add(1)
+			if refusal, refused := stubModeRefusal(r); refused {
+				w.WriteHeader(http.StatusBadRequest)
+				_, _ = w.Write([]byte(refusal))
+				return
+			}
+		}
 		w.WriteHeader(int(stub.status.Load()))
 		if stub.status.Load() >= 400 {
 			// The real agent phrases its refusals as {"error": "..."} —
@@ -137,6 +151,33 @@ func newStubReviewAPI(t *testing.T) *stubReviewAPI {
 	stub.server = httptest.NewServer(mux)
 	t.Cleanup(stub.server.Close)
 	return stub
+}
+
+// stubAgentModes is the real agent's closed mode vocabulary (the sibling
+// stack's text_agent_config.py MODES), in cycle order.
+var stubAgentModes = []string{"off", "drafts", "after-hours", "full"}
+
+// stubModeRefusal mirrors the real agent's /mode contract (text-agent.py
+// set_mode): a mode outside the vocabulary raises BEFORE any state moves
+// and the route answers 400 {"error": "unknown mode ..."}. The stub refuses
+// the same way, so a handler that forwards an empty or invented mode can
+// never read green against it.
+func stubModeRefusal(r *http.Request) (refusal string, refused bool) {
+	raw, err := io.ReadAll(r.Body)
+	if err != nil {
+		return `{"error":"request body unreadable"}`, true
+	}
+	var payload struct {
+		Mode  string `json:"mode"`
+		Reset bool   `json:"reset"`
+	}
+	if err := json.Unmarshal(raw, &payload); err != nil {
+		return `{"error":"request body must be a JSON object"}`, true
+	}
+	if payload.Reset || slices.Contains(stubAgentModes, payload.Mode) {
+		return "", false
+	}
+	return `{"error":"unknown mode '` + payload.Mode + `' — one of off, drafts, after-hours, full"}`, true
 }
 
 // agentClientFor wires a real seam client onto the given review-API URL.
