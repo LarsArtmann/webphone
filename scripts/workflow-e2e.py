@@ -1069,10 +1069,24 @@ def journey_line_switcher(driver, base: str, c: Check) -> None:
                 return False
 
         wait(driver, switched, timeout=25)
+
+        def landed(d):
+            try:
+                els = d.find_elements("css selector", "#whoami-ext")
+                return bool(els) and "+49 30 1110002" in els[0].text
+            except Exception:  # noqa: BLE001 - mid-reload staleness, the next poll re-finds
+                return False
+
+        # The select keeps the user's optimistic choice until the reload
+        # re-renders it, so `switched` can pass pre-reload (the CI red of
+        # 2026-12-11 read the OLD whoami off the un-reloaded page): the
+        # whoami text is the landed-state check, so poll it, never read
+        # it once.
+        wait(driver, landed, timeout=25)
         who = driver.find_element("css selector", "#whoami-ext").text
         c.ok(
             "J-switch reload lands with whoami on the second line",
-            "+49 30 1110002" in who,
+            True,
             f"whoami={who[:80]}",
         )
     except Exception as err:  # noqa: BLE001 - journey assertion failure, not control flow
