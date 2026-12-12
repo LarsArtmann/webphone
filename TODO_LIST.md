@@ -25,6 +25,10 @@ front matter does not carry their history (one home per fact, per the rule above
 - [ ] **Inline the facesDrive test helper** (superb-closeout §f 16, 11-09_03-40): pointless indirection in `internal/cqrs/faxes_test.go` — inline it and delete the helper.
 - [ ] **Owner: /health dashboard deploy verify on the host** (whole-list 10-29 items 36/27, ✋): confirm the deployed vhost serves `/health` + the SSE aliases loopback-fenced; needs host access (the ui-track lane's creds).
 - [ ] (repo: nix-international-telephony) **Stack push-seam deploy docs**: `docs/deploy.md` carries no push section while the options exist (modules/telephony/options/webphone.nix push block); document `services.telephony.webphone.push.*` + the secret column (the 10-23 native-app train's item 4).
+- [ ] (repo: docs-gates, nix-config) **Reconcile the docs-gates instruments** (12-11 drain train): the flake pins `unstable-2026-11-06` (no upstream routed-verdict marker, landed upstream 2026-11-22) while PATH resolves the host `36c8a7c` whose audit-all parser disagrees (410 vs 0 findings, identical tree) — the buildflow docs-gates provider (PATH lookup) reds spuriously; bump both to one rev.
+- [ ] **Templ go-modules hash re-pin** (12-11): the go_1_27 toolchain bump changed templ-0.3.1118's module FOD hash (specified `Wc3BV76`, got `SI3Y7eqw`) — every `nix develop` build fails since 16:15; apply the mechanical re-pin in nix/packages.nix or file the tracker naming the session that owns the flake edit.
+- [ ] **Stuck push queue + the 08:18 CI red on `803c6f49`** (12-12): 17+ unpushed local revs since 08:18 (daemon push leg stalled; the queue head is the other session's templ revs, so the own-commits-only bar says push nothing); ci-verdict reads the red as non-test (no `FAIL:` lines — format/lint/build class) — diagnose the failing job, then heal.
+- [ ] **Deep-dive re-audit pair** (go-cqrs-lite + cqrs-htmx) after the next adoption train — the 2026-11-22 fleet re-audit pattern, one report per family.
 
 ### 2026-12-09 Python-to-Go scripts conversion (plan: docs/planning/2026-12-09_00-24_SUPERB-python-to-go-scripts.md)
 
