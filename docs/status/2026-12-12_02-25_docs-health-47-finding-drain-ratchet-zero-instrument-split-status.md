@@ -29,7 +29,8 @@
    voicemail session's report and this one landed (nothing archivable: the eight oldest
    live reports all fail check-rows --strict/bare-rows — gate-scanned, evidence in §d 5).
 4. **The annotate gate CLEAN at its new pin**: the rule-F glued plural
-   (`shot_key`s → `shot_key` values) fixed in the python-to-go plan; the 6 routed prose
+   (a `shot_key` token carrying a glued plural, now bare `shot_key`
+   values) fixed in the python-to-go plan; the 6 routed prose
    verdicts carry the marker the pinned binary knows (`resolved — routed to TODO_LIST
    (…)`); the android item's continuation line rejoined inside its strike (the C/path
    finding).
