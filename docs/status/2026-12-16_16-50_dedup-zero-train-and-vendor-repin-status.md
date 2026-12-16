@@ -6,9 +6,9 @@
 > vendor-hash run was on the parent `921237f4`). VERIFIED this session,
 > with the artifact: the owner's exact detector command re-run
 > (`art-dupl --sort total-tokens -t 5 --suggest-generics --type-aware`
-→ "Detected 77 clone groups, **0 shown**", was 2 shown / 5 clones); the
+> → "Detected 77 clone groups, **0 shown**", was 2 shown / 5 clones); the
 > CI-pinned detector pre-check and post-write re-record (`check . -t 1`
-→ **0 new vs 113**, baseline set-diff read hash by hash); go suites for
+> → **0 new vs 113**, baseline set-diff read hash by hash); go suites for
 > cqrs / fax / app / messaging / retention / server(+api, hooks,
 > platform) / arch — all green, `-count=1`, `env -u GOEXPERIMENT`;
 > error-code registry freshness (the arch suite IS the freshness test);
@@ -216,8 +216,8 @@
     rename to something role-true (`batteryBackoff`) or document why
     test-first naming is honest here (the boots it arms ARE the test
     boots).
-16. CI: cache the dup-gate detector install (it `go install`s v0.7.2
-    every run).
+16. CI: cache the dup-gate detector install (it runs `go install` for
+    v0.7.2 every run).
 17. Sweep `scripts/error-context.py` self-test after any future registry
     move (this session was clean; the habit is the item).
 18. The concurrent UI train's landing owes its own adjudication if its

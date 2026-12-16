@@ -14,7 +14,8 @@ stack offers external legs narrowband G.711 first.
 
 ## Method
 
-- **Browser probe.** Two `RTCPeerConnection`s in one headless Chromium
+- **Browser probe.** Two peer connections (`RTCPeerConnection`) in one
+  headless Chromium,
   (fake file-backed microphone), offer/answer applied in sip.js's
   order (create → modifiers → setLocal; far side → modifiers →
   setRemote), then `getStats()` over fixed 8 s windows. The shipped
@@ -35,13 +36,13 @@ stack offers external legs narrowband G.711 first.
 The budget is set by what the REMOTE description declares, never by the
 local one:
 
-| What the sender applied as its remote description               | `targetBitrate` | on the wire   |
-| ---------------------------------------------------------------- | --------------: | ------------: |
-| Chrome's default fmtp (`minptime=10;useinbandfec=1`)             |          32 000 | 43–44 kbps    |
-| FreeSWITCH's offer fmtp (`maxaveragebitrate=30000`)              |          30 000 | 42 kbps       |
-| the same offer after the shipped `hdvoice.js` modifier           |          64 000 | 76 kbps       |
-| Chrome's default, then `setParameters` with `maxBitrate: 64000`  |          64 000 | 76 kbps       |
-| Chrome's default, then `setParameters` with `maxBitrate: 128000` |         128 000 | 140 kbps      |
+| What the sender applied as its remote description                | `targetBitrate` | on the wire |
+| ---------------------------------------------------------------- | --------------: | ----------: |
+| Chrome's default fmtp (`minptime=10;useinbandfec=1`)             |          32 000 |  43–44 kbps |
+| FreeSWITCH's offer fmtp (`maxaveragebitrate=30000`)              |          30 000 |     42 kbps |
+| the same offer after the shipped `hdvoice.js` modifier           |          64 000 |     76 kbps |
+| Chrome's default, then `setParameters` with `maxBitrate: 64000`  |          64 000 |     76 kbps |
+| Chrome's default, then `setParameters` with `maxBitrate: 128000` |         128 000 |    140 kbps |
 
 Wire figures include IP/UDP/RTP headers (about 12 kbps at 50 packets
 per second). Adding `maxaveragebitrate` to the sender's OWN offer
@@ -52,11 +53,11 @@ object (measured: the first probe run used it and read "no effect").
 
 ### What the PBX sends (measured encoder, source-read config)
 
-| Encoder setting            | white noise | speech-like |
-| ------------------------- | ----------: | ----------: |
-| `OPUS_AUTO` (FreeSWITCH's vanilla default) | 45.4 kbps | 40.2 kbps |
-| capped at 64 kbps          | 57.1 kbps    | 50.4 kbps    |
-| capped at 32 kbps          | 28.7 kbps    | 25.5 kbps    |
+| Encoder setting                            | white noise | speech-like |
+| ------------------------------------------ | ----------: | ----------: |
+| `OPUS_AUTO` (FreeSWITCH's vanilla default) |   45.4 kbps |   40.2 kbps |
+| capped at 64 kbps                          |   57.1 kbps |   50.4 kbps |
+| capped at 32 kbps                          |   28.7 kbps |   25.5 kbps |
 
 ### The microphone (measured)
 
