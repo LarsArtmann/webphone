@@ -268,8 +268,10 @@ test("loss hints follow the RATE, not the call-long count", async () => {
   assert.match(text, /loss 5\.0% in · 5\.0% out/);
   assert.ok(hints.includes(`· ${i18n.t("iceLossIn")("5.0")}`), hints.join("\n"));
   assert.ok(hints.includes(`· ${i18n.t("iceLossOut")("5.0")}`), hints.join("\n"));
-  // The cumulative count is 500 + 40 lost — and says nothing on its own.
-  assert.doesNotMatch(text, /540/);
+  // The cumulative count (525 lost over the whole call) says nothing on
+  // its own and is not what the panel prints.
+  assert.equal(counters.lostIn, 525);
+  assert.doesNotMatch(text, /525/);
 });
 
 test("a loss inside a window too short to judge stays silent", async () => {
