@@ -16,7 +16,6 @@ import (
 	"github.com/larsartmann/go-cqrs-lite/command/v4"
 	"github.com/larsartmann/go-cqrs-lite/id/v4"
 	"github.com/larsartmann/go-cqrs-lite/metaengine/v4"
-	"github.com/larsartmann/go-cqrs-lite/projectionhost/v4"
 	"github.com/larsartmann/go-cqrs-lite/system/v4"
 	errorfamily "github.com/larsartmann/go-error-family"
 
@@ -77,11 +76,7 @@ func dispatchFax[C command.Command](ctx context.Context, sys *system.System, nam
 	if err != nil {
 		return errorfamily.WrapRejectionf(err, "cqrs.fax_stream", "parse fax stream key %s", faxID)
 	}
-	base, err := newTracedCommand(ctx, name, streamID)
-	if err != nil {
-		return err
-	}
-	return sys.CommandDispatcher().Dispatch(ctx, build(base))
+	return dispatchTraced(ctx, sys, name, streamID, build)
 }
 
 func (s *Faxes) awaitOwnWrite(ctx context.Context, id domain.FaxID) {
@@ -289,16 +284,9 @@ func FaxesDomainDecl() system.DomainConfig {
 // the battery's boot helper (production composes through internal/app's
 // named provider).
 func NewFaxesSystem(ctx context.Context, dsn string) (*system.System, error) {
-	decl := FaxesDomainDecl()
-	decl.ProjectionHostOptions = append(decl.ProjectionHostOptions,
-		projectionhost.WithBackoff(time.Millisecond, 5*time.Millisecond))
-	sys, err := system.New(ctx, decl, SQLiteDeployment(dsn))
+	sys, err := bootSystem(ctx, FaxesDomainDecl(), dsn, testBackoff())
 	if err != nil {
 		return nil, errorfamily.WrapInfrastructuref(err, "cqrs.fax_boot", "boot fax system at %s", dsn)
-	}
-	if err := sys.Start(ctx); err != nil {
-		_ = sys.Close() //cqrs-lint:ignore(C023) deliberate cleanup idiom: best-effort close; the primary error/drain owns reporting
-		return nil, errorfamily.WrapInfrastructuref(err, "cqrs.fax_boot", "start fax system at %s", dsn)
 	}
 	return sys, nil
 }
