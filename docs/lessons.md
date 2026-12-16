@@ -1824,3 +1824,35 @@ they are behaviour rules, not chronology:
   codec the far end offered; the negotiated one hangs off the stream's
   `codecId`. A diagnostic that reads a plausible neighbouring field is
   worse than one that prints "—": it is believed.
+
+## Living-doc prose outside TODO_LIST tips the DF bar too (2026-12-16, audio-quality train)
+
+- **What happened.** The train's docs passed the TODO pre-flight
+  (SAFE) and the battery still went red on `audit-all`: an ARCHIVED
+  2026-09-19 status item ("tick the Part 8 verification checkboxes")
+  read UNHARVESTED. `--explain-item` showed why: the item had never
+  been matched by a real harvest, only by one ordinary word it shares
+  with the living docs, and that word stood at 26 of the 27 living
+  lines that make a token "generic". Five new CHANGELOG / FEATURES /
+  AGENTS lines used it, and the item flipped. Its plan's checkboxes
+  had been closed for three months — the finding was true and meant
+  nothing.
+- **The repair.** Reword the NEW lines (the word became "interval"),
+  never the archived verdict; the gate answered FRESH with the plan
+  untouched. The pre-flight cannot see this class: it judges TODO rows
+  only.
+- **The rule.** After a train's docs land, run
+  `docs-gates freshness . --audit-all`. An OLD item reported with
+  "only generic tokens matched" is this class: `--explain-item` names
+  the token that turned generic, and the fix is a different word in the
+  new lines.
+- **The same hour, a second ceiling.** The durable-rule bullet took
+  `AGENTS.md` from 159 942 to 162 782 bytes against a 160 000 ceiling
+  with 58 bytes of headroom. The test's prescription is the carve: the
+  evidence moves VERBATIM to `docs/evidence/`, the rule stays, and
+  `scripts/agents-md-carve-check.sh <old-revision> --evidence
+  docs/evidence` proves that no token of the old file was lost — run
+  it against the last revision BEFORE the train, so a rewrite of the
+  train's own text cannot hide behind it. The first attempt at the
+  carve was caught by its own assertion: popping one line shifted the
+  indices of every later target.
