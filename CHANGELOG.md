@@ -9,6 +9,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **The ring tones no longer click, and a suspended page queues one
+  ring burst instead of one per tick** (2026-12-16): Web Audio de-clicks
+  nothing on `OscillatorNode.start`/`stop`, so every ringback and ring
+  burst switched on and off at full amplitude. Each burst now rides a
+  15 ms gain envelope and the oscillators stop after it reaches
+  silence (a gain node without automation keeps the plain level). The
+  suspended-context case was worse than a click: the clock stands
+  still, so every interval tick scheduled its burst onto the SAME
+  instant and the first interaction fired them all at once — stacked
+  oscillators made a blast out of a ring. While the context is
+  suspended only the first burst is queued; the ticks that follow are
+  dropped until the clock runs.
+- **The quality panel names the negotiated codec and warns about the
+  present, not the past** (2026-12-16): it printed the first audio
+  codec in the stats report — every codec the far end OFFERED — instead
+  of the one the stream runs, and its loss hint fired at a cumulative
+  50 lost packets: a false alarm in every long call, silence in a short
+  bad one. The codec is now read through the stream's `codecId`, and
+  the hints are rate-based (the panel entry under Added).
+
 - **The AI-drafts mode pill works again, and a refused change says why**
   (2026-12-11): the header pill, its reset chip and the `D` shortcut post
   `body` as the `URLSearchParams` OBJECT. The old code sent the object's
@@ -104,6 +124,31 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   templ component now owns the markup, rendered bytes unchanged.
 
 ### Added
+
+- **HD voice: the Opus uplink runs on a 64 kbps budget instead of
+  30–32** (2026-12-16): Chrome caps an audio-only call's Opus send at
+  32 kbps, and FreeSWITCH's own offers ask for 30 (a compiled
+  `mod_opus` default), so the browser leg was the narrowest link of an
+  otherwise wideband call. The new `hdvoice.js` is a sip.js description
+  modifier that pins `maxaveragebitrate=64000` on the Opus line of
+  every offer and answer of a dialog — the browser's own and the PBX's
+  — through one media-ask home (`sessionMediaOptions`) shared by the
+  dial and the answer. Measured in Chromium 159 in both roles:
+  `targetBitrate` 32000 → 64000, 43 → 76 kbps on the wire. Safe toward
+  the PBX by source: FreeSWITCH keeps no receive-side bitrate cap and
+  every Opus decoder accepts any Opus stream. The spec-clean completion
+  is the PBX advertising 64 kbps itself (a stack TODO). Research, the
+  rejected levers and the stack-side ones:
+  `docs/research/2026-12-16_audio-quality-research.md`.
+- **The connection-quality panel reads the last ten seconds, not the
+  whole call** (2026-12-16): a new quality line shows loss in, loss out
+  (the PBX's own receiver reports), the share of synthesized audio,
+  jitter and buffer depth over a sliding 10 s window, beside the
+  negotiated codec and the in/out bitrate on the audio line. Hints
+  (English and German) fire on the RATE — at least 2 % loss or
+  synthesis inside a window of at least 5 s, 300 ms round trip, a
+  non-Opus codec — and the first poll prints "—" for every rate
+  instead of a zero that would read as measured and fine.
 
 - **Digit keys send tones in a live call** (2026-12-10): `0`–`9`, `*`
   and `#` on the physical keyboard send DTMF while the focused call is
@@ -269,6 +314,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   side moved second.
 
 ### Changed
+
+- **The device check proves the microphone a call will open, and says
+  what the browser applied to it** (2026-12-16): it used to ask for
+  `audio: true` — the browser's default device — while a call opens the
+  owner's PICKED one, so the check could pass and the call still fail.
+  It now acquires with the call's own constraints (`micConstraints()`),
+  logs the applied track settings (sample rate, channels, echo / noise /
+  gain / voice-isolation flags), and a stale pick fails with a sentence
+  naming where to pick again.
 
 - **The module-graph vendor hash is re-pinned (2026-12-16)**: the
   2026-12-15 go.sum checksum recording changed the module graph's
