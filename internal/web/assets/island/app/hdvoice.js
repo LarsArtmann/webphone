@@ -3,17 +3,19 @@
 // Chrome caps an audio-only call's Opus uplink at 32 kbps, and the PBX
 // asks for even less: FreeSWITCH's mod_opus advertises
 // `maxaveragebitrate=30000` from compiled defaults in the offers it
-// sends. The REMOTE description's `maxaveragebitrate` is the only lever
-// that moves the browser's encoder:
-//   - `RTCRtpSender.setParameters({ encodings: [{ maxBitrateBps }] })` is
-//     a silent no-op for audio (the value never comes back from
-//     getParameters(); measured on Chrome 159), and
-//   - the LOCAL description's fmtp says what THIS side accepts, not what
-//     it sends.
-// So one sip.js description modifier pins the parameter on every
-// description it sees (sip.js runs a session's modifiers on the local
-// offer/answer AND on the remote one, for the first INVITE and every
-// re-INVITE alike):
+// sends. Two levers move the browser's encoder, and the LOCAL
+// description's fmtp is neither (it says what THIS side accepts, not
+// what it sends): the REMOTE description's `maxaveragebitrate`, and
+// `RTCRtpSender.setParameters({ encodings: [{ maxBitrate }] })` (both
+// measured on Chrome 159; `maxBitrateBps` is the NATIVE API's name and
+// a silent no-op on the web encodings object). The description wins:
+// it rides the negotiation itself, so sip.js re-applies it to every
+// re-INVITE and nothing has to find a sender afterwards, and it needs
+// only the RFC 7587 negotiation every Opus engine implements (Firefox
+// grew `maxBitrate` for audio in 144). So one sip.js description
+// modifier pins the parameter on every description it sees (sip.js runs
+// a session's modifiers on the local offer/answer AND on the remote
+// one, for the first INVITE and every re-INVITE alike):
 //   - remote — "our encoder may send up to 64 kbps": raised above the
 //     PBX's 30 kbps, lowered under a PBX that allows 510 kbps. Every Opus
 //     decoder decodes every valid Opus stream, and FreeSWITCH keeps no
@@ -21,8 +23,14 @@
 //     so the higher uplink is safe toward the PBX.
 //   - local  — "we accept up to 64 kbps": a PBX that honors the field
 //     (vanilla FreeSWITCH ignores it) never sends more than that.
-// Opus spends what the voice needs under a cap (about 50 kbps for speech
-// at 64 kbps), so the budget is a ceiling, not a constant cost.
+// RFC 7587 §7.1 tells a sender not to exceed what the receiver declared.
+// The remote override is deliberate and holds while the PBX anchors the
+// media and keeps no receive-side cap (vanilla FreeSWITCH on both
+// counts): the spec-clean form is the PBX advertising 64 kbps itself
+// (opus.conf.xml `maxaveragebitrate=64000`), after which this line
+// changes nothing on the wire. Opus spends what the voice needs under a
+// cap (about 50 kbps for speech at 64 kbps), so the budget is a ceiling,
+// not a constant cost.
 
 /** The Opus budget both directions are pinned to, in bits per second. */
 export const OPUS_MAX_BITRATE = 64_000;
