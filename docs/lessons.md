@@ -1796,3 +1796,31 @@ they are behaviour rules, not chronology:
   browser, audit every input door a user would reasonably reach for
   before suspecting the wire. A comment that describes behaviour no
   code implements is a finding, not documentation.
+
+## A wrong field name read as "the API is a no-op" (2026-12-16, audio-quality train)
+
+- **What happened.** The first Chromium probe set
+  `encodings[0].maxBitrateBps` through `RTCRtpSender.setParameters`,
+  read `targetBitrate` unchanged, and the session wrote down
+  "setParameters is a silent no-op for audio" — in the module header,
+  the research draft and the handoff notes. `maxBitrateBps` is the
+  native (Android/iOS) API's name; the web `RTCRtpEncodingParameters`
+  field is `maxBitrate`. An unknown property on the encodings object is
+  dropped without an error, so the probe measured its own typo. The
+  research pass flagged the naming, the probe ran again with
+  `maxBitrate`, and the budget moved to 64 000 on the spot.
+- **What saved it.** The claim was written next to its measurement:
+  re-running the probe with one word changed was a two-minute job, and
+  a grep found every place that repeated the claim.
+- **The rule.** A "the platform ignores this" verdict is only as good
+  as proof that the platform SAW the request. After `setParameters`,
+  read the value back from `getParameters()` — it came back MISSING,
+  and that tell sat unread in the first run's own output. And when a
+  measurement contradicts a published report that says the API works
+  (`w3c/webrtc-extensions#117` spells the field `maxBitrate`), check
+  the spelling before believing the no-op.
+- **The train's second finding.** The quality panel printed "the first
+  audio codec in the stats report" as THE codec. The report lists every
+  codec the far end offered; the negotiated one hangs off the stream's
+  `codecId`. A diagnostic that reads a plausible neighbouring field is
+  worse than one that prints "—": it is believed.
