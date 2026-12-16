@@ -162,7 +162,7 @@ const hintLines = () =>
     .map((line) => line.textContent);
 
 test("the panel renders live stats plus the setup story once media flows", async () => {
-  const pc = makePC(statsFrame());
+  const pc = makePC(statsFrame({ bytesIn: 4096, received: 128 }));
   instrumentSessionDescriptionHandler({ peerConnection: pc });
   pc.iceGatheringState = "gathering";
   pc.fire("icegatheringstatechange");
@@ -222,6 +222,7 @@ test("rates are measured over the window and read clean on a healthy call", asyn
     await tick();
   }
   const text = panelText();
+  const hints = hintLines();
   stopIcePanel();
   sessions.delete("c3");
 
@@ -231,7 +232,7 @@ test("rates are measured over the window and read clean on a healthy call", asyn
     /quality \(10 s\):  loss 0\.0% in · 0\.0% out · synthesized 0\.0% · jitter 2 ms · buffer 50 ms/,
   );
   assert.deepEqual(
-    hintLines(),
+    hints,
     [`· ${i18n.t("iceSrflx")}`],
     "a clean window adds no quality hint",
   );
