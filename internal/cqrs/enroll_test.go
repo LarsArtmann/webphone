@@ -6,9 +6,6 @@ import (
 	"path/filepath"
 	"testing"
 	"time"
-
-	"github.com/larsartmann/go-cqrs-lite/projectionhost/v4"
-	"github.com/larsartmann/go-cqrs-lite/system/v4"
 )
 
 // bootEnrollSystem boots a REAL system with the enroll domain over a
@@ -16,16 +13,9 @@ import (
 func bootEnrollSystem(t *testing.T, dir string) *EnrollTokens {
 	t.Helper()
 	ctx := context.Background()
-	dsn := filepath.Join(dir, "system.db")
-	domainCfg := EnrollDomainDecl()
-	domainCfg.ProjectionHostOptions = append(domainCfg.ProjectionHostOptions,
-		projectionhost.WithBackoff(time.Millisecond, 5*time.Millisecond))
-	sys, err := system.New(ctx, domainCfg, SQLiteDeployment(dsn))
+	sys, err := bootSystem(ctx, EnrollDomainDecl(), filepath.Join(dir, "system.db"), testBackoff())
 	if err != nil {
-		t.Fatalf("system.New: %v", err)
-	}
-	if err := sys.Start(ctx); err != nil {
-		t.Fatalf("sys.Start: %v", err)
+		t.Fatalf("boot enroll system: %v", err)
 	}
 	t.Cleanup(func() { _ = sys.GracefulClose(ctx) })
 	return NewEnrollTokens(sys)
