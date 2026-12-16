@@ -270,6 +270,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **The module-graph vendor hash is re-pinned (2026-12-16)**: the
+  2026-12-15 go.sum checksum recording changed the module graph's
+  content and landed without a CI run, so the first build of the
+  recorded tree red on the stale pin. The pin now names the fresh
+  download set (CI's `got:` value, reproduced by the local
+  `.#webphone.goModules` build). No module version changes; `go mod
+  verify` keeps resolving the same tree.
 - **The journal boot and dispatch idioms have one home each (2026-12-16)**:
   the five companion boots (`NewThreadsSystem`, `NewCoreSystem`,
   `NewFaxesSystem`, `NewEnrollSystem`, `NewContactsSystem`) shared a
