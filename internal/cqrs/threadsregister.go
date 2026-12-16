@@ -124,27 +124,43 @@ func dispatchThreadCommand[C command.Command](ctx context.Context, sys *system.S
 	if err != nil {
 		return errorfamily.WrapRejectionf(err, "cqrs.thread_stream", "parse thread stream key")
 	}
-	base, err := newTracedCommand(ctx, name, streamID)
+	return dispatchTraced(ctx, sys, name, streamID, build)
+}
+
+// testBackoff is the test boots' projection-host option: the fast
+// retry ladder that settles every projection well inside a test
+// budget. Production rides the host's default ladder plus the DLQ and
+// logger options internal/app arms instead. One home so the ladder
+// cannot drift between suites.
+func testBackoff() projectionhost.HostOption {
+	return projectionhost.WithBackoff(time.Millisecond, 5*time.Millisecond)
+}
+
+// bootSystem is every companion boot's shared body: arm the decl's
+// extra host options, construct over the one SQLite deployment,
+// Start, and close on a failed start. Callers keep their own seam's
+// WrapInfrastructuref — the error registry scans each code at its
+// constructor site, so the codes never move behind this signature.
+func bootSystem(ctx context.Context, decl system.DomainConfig, dsn string, extra ...projectionhost.HostOption) (*system.System, error) {
+	decl.ProjectionHostOptions = append(decl.ProjectionHostOptions, extra...)
+	sys, err := system.New(ctx, decl, SQLiteDeployment(dsn))
 	if err != nil {
-		return err
+		return nil, err
 	}
-	return sys.CommandDispatcher().Dispatch(ctx, build(base))
+	if err := sys.Start(ctx); err != nil {
+		_ = sys.Close() //cqrs-lint:ignore(C023) deliberate cleanup idiom: best-effort close; the primary error/drain owns reporting
+		return nil, err
+	}
+	return sys, nil
 }
 
 // NewThreadsSystem boots a minimal system over the thread aggregate at
 // dsn — the batteries' boot and the seam tests' composition helper
 // (production composes through internal/app's named provider).
 func NewThreadsSystem(ctx context.Context, dsn string) (*system.System, error) {
-	decl := Domain(ThreadsDomainDecl())
-	decl.ProjectionHostOptions = append(decl.ProjectionHostOptions,
-		projectionhost.WithBackoff(time.Millisecond, 5*time.Millisecond))
-	sys, err := system.New(ctx, decl, SQLiteDeployment(dsn))
+	sys, err := bootSystem(ctx, Domain(ThreadsDomainDecl()), dsn, testBackoff())
 	if err != nil {
 		return nil, errorfamily.WrapInfrastructuref(err, "cqrs.threads_boot", "boot thread system at %s", dsn)
-	}
-	if err := sys.Start(ctx); err != nil {
-		_ = sys.Close() //cqrs-lint:ignore(C023) deliberate cleanup idiom: best-effort close; the primary error/drain owns reporting
-		return nil, errorfamily.WrapInfrastructuref(err, "cqrs.threads_boot", "start thread system at %s", dsn)
 	}
 	return sys, nil
 }
@@ -156,15 +172,9 @@ func NewThreadsSystem(ctx context.Context, dsn string) (*system.System, error) {
 // from writes).
 func NewCoreSystem(ctx context.Context, dsn string) (*system.System, error) {
 	decl := Domain(ThreadsDomainDecl(), FaxesDomainDecl(), TranscriptsDomainDecl(), NotesDomainDecl(), ReviewsDomainDecl(), ContactsDomainDecl(), SnippetsDomainDecl(), DialDomainDecl(), PushDevicesDomainDecl(), AgentAuditDomainDecl())
-	decl.ProjectionHostOptions = append(decl.ProjectionHostOptions,
-		projectionhost.WithBackoff(time.Millisecond, 5*time.Millisecond))
-	sys, err := system.New(ctx, decl, SQLiteDeployment(dsn))
+	sys, err := bootSystem(ctx, decl, dsn, testBackoff())
 	if err != nil {
 		return nil, errorfamily.WrapInfrastructuref(err, "cqrs.core_boot", "boot core system at %s", dsn)
-	}
-	if err := sys.Start(ctx); err != nil {
-		_ = sys.Close() //cqrs-lint:ignore(C023) deliberate cleanup idiom: best-effort close; the primary error/drain owns reporting
-		return nil, errorfamily.WrapInfrastructuref(err, "cqrs.core_boot", "start core system at %s", dsn)
 	}
 	return sys, nil
 }
