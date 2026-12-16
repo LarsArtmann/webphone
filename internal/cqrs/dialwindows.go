@@ -125,7 +125,7 @@ func (s *DialWindows) Active(ctx context.Context, owner domain.Extension, cooldo
 
 // dispatchOwnerCommand builds and dispatches a command on an owner's
 // stream — the shared prologue of every aggregate backend (the branded
-// stream id parse, the command build, the dispatch).
+// stream id parse, the traced dispatch tail).
 func dispatchOwnerCommand[C command.Command](ctx context.Context, sys *system.System, name, owner string,
 	build func(*command.BasicCommand) C,
 ) error {
@@ -133,9 +133,5 @@ func dispatchOwnerCommand[C command.Command](ctx context.Context, sys *system.Sy
 	if err != nil {
 		return errorfamily.WrapRejectionf(err, "cqrs.owner_stream", "parse owner stream id")
 	}
-	base, err := newTracedCommand(ctx, name, streamID)
-	if err != nil {
-		return err
-	}
-	return sys.CommandDispatcher().Dispatch(ctx, build(base))
+	return dispatchTraced(ctx, sys, name, streamID, build)
 }

@@ -263,13 +263,9 @@ func ContactsDomainDecl() system.DomainConfig {
 // its own projection host folds during the boot; it dispatches no
 // commands and never writes contact events.
 func NewContactsSystem(ctx context.Context, dsn string) (*system.System, error) {
-	sys, err := system.New(ctx, Domain(ContactsDomainDecl()), SQLiteDeployment(dsn))
+	sys, err := bootSystem(ctx, Domain(ContactsDomainDecl()), dsn)
 	if err != nil {
 		return nil, errorfamily.WrapInfrastructuref(err, "cqrs.contacts_check_boot", "boot contacts check system at %s", dsn)
-	}
-	if err := sys.Start(ctx); err != nil {
-		_ = sys.Close() //cqrs-lint:ignore(C023) deliberate cleanup idiom: best-effort close; the primary error/drain owns reporting
-		return nil, errorfamily.WrapInfrastructuref(err, "cqrs.contacts_check_boot", "start contacts check system at %s", dsn)
 	}
 	return sys, nil
 }
