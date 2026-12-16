@@ -95,7 +95,7 @@ session's work (the §f follow-up closeout) is already reported at
 1. ~~Write the plan file (b.1) — content is re-derivable from §a.8 + the~~ superseded — docs/planning/2026-11-19_19-46_SUPERB-pareto-backlog-execution-plan.md (the same-day 19:46 re-run wrote the plan file, both tables and the graph)
    26 open rows; ~30 min.
 2. ~~Deliver both table views to the owner (b.2).~~ superseded — both table views the paste demanded are durable in docs/planning/2026-11-19_19-46_SUPERB-pareto-backlog-execution-plan.md §2 (medium) and §3 (micro)
-3. Render the mermaid graph (b.3).
+3. ~~Render the mermaid graph (b.3).~~ done — 2026-11-19 — the graph rendered into the successor plan docs/planning/2026-11-19_19-46 (mermaid block; 'honored 3x repeated paste'), which names this interrupted session as recovered
 4. Narrative commit + push + CI watch (b.4, paste step 8).
 5. Re-check CI on `0ee214d6`'s docs-battery red and heal it (likely one
    more cadence drain — see e.2).
