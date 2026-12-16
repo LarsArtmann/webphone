@@ -10,17 +10,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - **The ring tones no longer click, and a suspended page queues one
-  ring burst instead of one per tick** (2026-12-16): Web Audio de-clicks
+  ring burst instead of one per interval** (2026-12-16): Web Audio de-clicks
   nothing on `OscillatorNode.start`/`stop`, so every ringback and ring
   burst switched on and off at full amplitude. Each burst now rides a
   15 ms gain envelope and the oscillators stop after it reaches
   silence (a gain node without automation keeps the plain level). The
   suspended-context case was worse than a click: the clock stands
-  still, so every interval tick scheduled its burst onto the SAME
+  still, so every timer firing scheduled its burst onto the SAME
   instant and the first interaction fired them all at once — stacked
   oscillators made a blast out of a ring. While the context is
-  suspended only the first burst is queued; the ticks that follow are
-  dropped until the clock runs.
+  suspended only the first burst is queued; the intervals that follow
+  are dropped until the clock runs.
 - **The quality panel names the negotiated codec and warns about the
   present, not the past** (2026-12-16): it printed the first audio
   codec in the stats report — every codec the far end OFFERED — instead
