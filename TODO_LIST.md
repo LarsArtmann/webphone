@@ -15,6 +15,13 @@ front matter does not carry their history (one home per fact, per the rule above
 
 ## Open tasks
 
+### 2026-12-16 audio-quality train residue (research: docs/research/2026-12-16_audio-quality-research.md)
+
+- [ ] (repo: nix-international-telephony) **Trunk codec order**: `outbound_codec_prefs` offers G.711 first, so external legs are narrowband however good the browser leg is; verify what the carrier negotiates (G.722, Opus), then put wideband first.
+- [ ] (repo: nix-international-telephony) **PBX-side Opus budget**: `opus.conf.xml` `maxaveragebitrate=64000` makes FreeSWITCH advertise 64 kbps itself — the spec-clean form of the island's HD-voice modifier.
+- [ ] (repo: nix-international-telephony) **Receive jitter buffer**: `auto-jitterbuffer-msec` (60–100) on the internal profile; FreeSWITCH conceals a late packet instead of waiting. Owes a listening test.
+- [ ] **Hear it live**: one internal and one external call on the deployment, quality panel open (`audio: opus 48 kHz  out 64 kbps`); the loopback probe proves the budget, not the sound.
+
 ### 2026-12-10 harness-honesty + docs-gate residue (from the 17-45 status report §f)
 
 - [ ] **Standing audit-all drains** (11-11_15-18 §f 18; 11-18_19-23 §f 12; 12-02_10-45 §f 25; 12-03_06-50 §f 20): the runbook archive-recipe row home in a report head; the pbx-artmann bridge endpoint (bearer-gated, loopback ACL, beside telnyx-webhooks.py); write `scripts/repin-vendorhash.sh` with a self-test; add `numbers` to the NixOS module option docs in the stack repo.
