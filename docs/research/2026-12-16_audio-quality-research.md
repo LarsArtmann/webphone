@@ -116,10 +116,12 @@ With the vanilla `opus.conf.xml` the stack ships:
    on the wire.
 2. **Connection-quality panel (`ice.js`).** Rates over a sliding 10 s
    window instead of call-long counters: loss in, loss out (the PBX's
-   receiver reports), synthesized-audio share, jitter, buffer depth,
-   in/out bitrate, and the NEGOTIATED codec read through the stream's
-   `codecId` (the old code printed the first audio codec in the report,
-   which is every codec the far end offered). Hints, English and
+   receiver reports — measured from the first sample that carries
+   them, because they arrive seconds into the call), synthesized-audio
+   share, jitter, buffer depth, in/out bitrate, and the NEGOTIATED codec
+   read through the stream's `codecId` (the old code printed the first
+   audio codec in the report, which is every codec the far end
+   offered). Hints, English and
    German, fire on the rate: at least 2 % loss or synthesis inside a
    window of at least 5 s, 300 ms round trip, a non-Opus codec. The old
    hint fired at a cumulative 50 lost packets — a false alarm in every
@@ -172,6 +174,24 @@ The stack (`modules/freeswitch.nix`) sets
   default, not a measurement, and owes a listening test.
 - **`adjust-bitrate=1`.** Lets the encoder follow the browser's loss
   reports instead of a fixed 20 % FEC expectation. Optional.
+
+## The panel, rendered by the shipped module
+
+The same loopback pair also ran the real `ice.js` (imported from the
+checkout; stubs replaced only the island's DOM and session-table
+singletons). Thirteen seconds into a clean call it rendered:
+
+```text
+ice: connected  path: host → host
+audio: opus 48 kHz  out 76 kbps  in 76 kbps  rtt 1 ms
+quality (10 s):  loss 0.0% in · 0.0% out · synthesized 0.0% · jitter 1 ms · buffer 32 ms
+· direct local-network path
+```
+
+against a raw `targetBitrate` of 64 000 and a `codecId` resolving to
+`audio/opus/48000`. That run found one defect the unit fixtures could
+not: the PBX-side receiver report arrives seconds into the call, and
+the window's first sample without it had voided the out-loss rate.
 
 ## Re-measuring
 

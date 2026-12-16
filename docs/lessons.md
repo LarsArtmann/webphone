@@ -1856,3 +1856,14 @@ they are behaviour rules, not chronology:
   train's own text cannot hide behind it. The first attempt at the
   carve was caught by its own assertion: popping one line shifted the
   indices of every later target.
+- **A third finding, made by running the shipped module for real.** The
+  panel's unit fixtures hand the PBX's receiver report
+  (`remote-inbound-rtp`) to the very first poll. A real pair delivers
+  it seconds later, and the window's first sample then lacked the
+  counter: the out-loss rate read "—" for the whole window while every
+  other rate was live. The probe that imports the real `ice.js` over a
+  real `RTCPeerConnection` pair (stubs only for the island's DOM and
+  session-table singletons) rendered the gap in one run. A fixture is
+  regular; reality is late — give a fixture its irregularities on
+  purpose (missing, late, restarted), and run the module over the real
+  platform once before calling it verified.
