@@ -361,6 +361,48 @@ test("a leg without PBX receiver reports keeps the other rates", async () => {
   assert.match(text, /loss 0\.0% in · — out/, "the PBX's view is unknown, not zero");
 });
 
+test("receiver reports that arrive after the window opened do not void it", async () => {
+  // Seen in a real Chromium: the PBX side's remote-inbound-rtp appears a
+  // few seconds into the call, after the panel's first samples.
+  let counters = { ...zeroCounters };
+  let haveReports = false;
+  const pc = makePC(() => {
+    const entries = statsFrame(counters);
+    return haveReports ? entries : entries.filter(([id]) => id !== "rin");
+  });
+  focus("c9", pc);
+
+  startIcePanel();
+  await flush();
+  for (let i = 0; i < 2; i += 1) {
+    counters = healthyStep(counters);
+    await tick();
+  }
+  assert.match(panelText(), /loss 0\.0% in · — out/, "unknown until a report exists");
+
+  haveReports = true;
+  for (let i = 0; i < 2; i += 1) {
+    counters = healthyStep(counters);
+    await tick();
+  }
+  assert.match(
+    panelText(),
+    /loss 0\.0% in · 0\.0% out/,
+    "the first sample lacking the report no longer voids the out-rate",
+  );
+
+  // 10 of the 200 packets sent since the reports arrived are missed — 10
+  // of the 300 the window covers: the share is weighed against the span
+  // the reports cover (5.0%), never against the whole window (3.3%).
+  counters = healthyStep(counters, { out: 10 });
+  await tick();
+  const text = panelText();
+  stopIcePanel();
+  sessions.delete("c9");
+
+  assert.match(text, /loss 0\.0% in · 5\.0% out/);
+});
+
 test("the quality hints exist in German too", () => {
   const de = i18n.I18N.de;
   assert.match(de.iceLossIn("4.0"), /4\.0 %/);

@@ -154,9 +154,17 @@ function audioRates(pc, now) {
     audioWindows.set(pc, [now]);
     return unknown;
   }
-  // The PBX's view of our uplink arrives with its first receiver report
-  // and stays unknown on a leg that sends none; it never voids the rest.
-  const lostOut = delta(now.lostOut, first.lostOut);
+  // The PBX's view of our uplink arrives with its first receiver report —
+  // sometimes after the window opened — and stays unknown on a leg that
+  // sends none. It is measured from the oldest retained sample that
+  // carries it (never voiding the rest), and the sent-packet total it is
+  // weighed against spans the same samples.
+  const firstOut = kept.find((sample) => sample.lostOut != null);
+  const lostOut =
+    now.lostOut == null || !firstOut
+      ? null
+      : delta(now.lostOut, firstOut.lostOut);
+  const sentOut = firstOut ? delta(now.sent, firstOut.sent) : null;
   audioWindows.set(pc, [...kept, now]);
   const spanSec = (now.at - first.at) / 1000;
   /** @param {number} bytes */
@@ -166,7 +174,10 @@ function audioRates(pc, now) {
   return {
     warm: now.at - first.at >= QUALITY_HINT_AFTER_MS,
     lossInPct: percent(lostIn, lostIn + received),
-    lossOutPct: lostOut == null ? null : percent(lostOut, lostOut + sent),
+    lossOutPct:
+      lostOut == null || sentOut == null
+        ? null
+        : percent(lostOut, lostOut + sentOut),
     concealedPct: percent(concealed, concealed + samples),
     inKbps: kbps(bytesIn),
     outKbps: kbps(bytesOut),
