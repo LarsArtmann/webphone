@@ -148,7 +148,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   (English and German) fire on the RATE — at least 2 % loss or
   synthesis inside a window of at least 5 s, 300 ms round trip, a
   non-Opus codec — and the first poll prints "—" for every rate
-  instead of a zero that would read as measured and fine.
+  instead of a zero that would read as measured and fine. The PBX's
+  receiver reports can arrive seconds into the call, so the out-rate is
+  measured from the first sample that carries them (running the shipped
+  module over a live Chromium pair caught an earlier sample without
+  them voiding that rate for the whole window).
 
 - **Digit keys send tones in a live call** (2026-12-10): `0`–`9`, `*`
   and `#` on the physical keyboard send DTMF while the focused call is
