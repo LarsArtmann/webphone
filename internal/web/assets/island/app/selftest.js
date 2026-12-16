@@ -11,6 +11,20 @@
 import { $, log } from "./ui.js";
 import { micConstraints } from "./mic.js";
 
+/**
+ * The processing flags a microphone track reports in its settings. The
+ * first three are the WebRTC defaults (on in every current browser);
+ * `voiceIsolation` is the mediacapture-extensions name Chrome 123+
+ * lists and only a platform with a system denoiser turns on.
+ * @type {Array<keyof MediaTrackSettings>}
+ */
+const PROCESSING_FLAGS = [
+  "echoCancellation",
+  "noiseSuppression",
+  "autoGainControl",
+  "voiceIsolation",
+];
+
 // appliedSettings names what the browser delivered for a track: the
 // constraints ask, the settings say. A flag the build does not expose
 // stays off the line instead of printing "undefined".
@@ -29,14 +43,11 @@ function appliedSettings(track) {
   const parts = [];
   if (settings.sampleRate) parts.push(`${settings.sampleRate / 1000} kHz`);
   if (settings.channelCount) {
-    parts.push(settings.channelCount === 1 ? "mono" : `${settings.channelCount} ch`);
+    parts.push(
+      settings.channelCount === 1 ? "mono" : `${settings.channelCount} ch`,
+    );
   }
-  for (const flag of [
-    "echoCancellation",
-    "noiseSuppression",
-    "autoGainControl",
-    "voiceIsolation",
-  ]) {
+  for (const flag of PROCESSING_FLAGS) {
     if (typeof settings[flag] === "boolean") {
       parts.push(`${flag}=${settings[flag] ? "on" : "off"}`);
     }
@@ -75,7 +86,10 @@ export async function runDeviceCheck() {
     // assume an Error.
     const failure = /** @type {{ name?: string }} */ (err);
     const reason = failure && failure.name ? failure.name : "error";
-    log(`device check: microphone FAILED — ${reason}${acquisitionHint(reason)}`, "error");
+    log(
+      `device check: microphone FAILED — ${reason}${acquisitionHint(reason)}`,
+      "error",
+    );
     return;
   }
   if (typeof media.enumerateDevices !== "function") return;

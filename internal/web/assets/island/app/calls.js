@@ -1831,13 +1831,11 @@ export function answerIncoming(target) {
   });
   settleIncomingAfterRemoval();
   bindSession(entry.invitation, entry.from);
-  entry.invitation
-    .accept(sessionMediaOptions())
-    .catch((err) => {
-      log(`accept failed: ${errorMessage(err)}`, "error");
-      announce(t("acceptFailed")(errorMessage(err)), "error");
-      teardownSession(entry.invitation.id);
-    });
+  entry.invitation.accept(sessionMediaOptions()).catch((err) => {
+    log(`accept failed: ${errorMessage(err)}`, "error");
+    announce(t("acceptFailed")(errorMessage(err)), "error");
+    teardownSession(entry.invitation.id);
+  });
   return true;
 }
 

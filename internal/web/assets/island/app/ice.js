@@ -193,7 +193,10 @@ function negotiatedCodec(stats, stream) {
   // channel count stays off the label: Opus is declared "opus/48000/2"
   // even for the mono stream a call runs.
   const kHz = codec.clockRate ? codec.clockRate / 1000 : null;
-  const label = [name, kHz != null ? `${/^g722$/i.test(name) ? kHz * 2 : kHz} kHz` : ""]
+  const label = [
+    name,
+    kHz != null ? `${/^g722$/i.test(name) ? kHz * 2 : kHz} kHz` : "",
+  ]
     .filter(Boolean)
     .join(" ");
   return { label, isOpus: /^opus$/i.test(name) };
