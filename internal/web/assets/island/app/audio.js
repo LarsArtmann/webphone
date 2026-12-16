@@ -170,6 +170,9 @@ function canAutomate(param) {
  */
 function playTone(audio, freqs, seconds, level) {
   const now = audio.currentTime;
+  // The envelope's hold must lie after its rise: a burst shorter than
+  // three ramps is lengthened to the shortest well-ordered one.
+  const duration = Math.max(seconds, TONE_RAMP_SECONDS * 3);
   for (const freq of freqs) {
     const osc = audio.createOscillator();
     const gain = audio.createGain();
@@ -179,11 +182,11 @@ function playTone(audio, freqs, seconds, level) {
     if (canAutomate(gain.gain)) {
       gain.gain.setValueAtTime(0, now);
       gain.gain.linearRampToValueAtTime(level, now + TONE_RAMP_SECONDS);
-      gain.gain.setValueAtTime(level, now + seconds - TONE_RAMP_SECONDS);
-      gain.gain.linearRampToValueAtTime(0, now + seconds);
+      gain.gain.setValueAtTime(level, now + duration - TONE_RAMP_SECONDS);
+      gain.gain.linearRampToValueAtTime(0, now + duration);
     }
     osc.start(now);
-    osc.stop(now + seconds + 0.02);
+    osc.stop(now + duration + 0.02);
   }
 }
 

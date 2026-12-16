@@ -37,9 +37,9 @@ export const OPUS_MAX_BITRATE = 64_000;
 
 const MAX_AVERAGE_BITRATE = "maxaveragebitrate";
 
-// withParam replaces one `key=value` pair of an fmtp parameter list, or
-// appends it when the list lacks the key. Other pairs survive in order.
 /**
+ * Replaces one `key=value` pair of an fmtp parameter list, or appends it
+ * when the list lacks the key. Other pairs survive in order.
  * @param {string} params the text after `a=fmtp:<payload type> `
  * @param {string} name
  * @param {string} value
@@ -62,12 +62,11 @@ function withParam(params, name, value) {
   return kept.join("; ");
 }
 
-// tuneOpusFmtp pins `maxaveragebitrate` on every Opus fmtp line of an
-// SDP, whatever payload type the far end gave Opus. Line endings are
-// preserved byte for byte (CRLF and LF both occur), every other line is
-// returned untouched, and an SDP carrying no Opus comes back as the same
-// string.
 /**
+ * Pins `maxaveragebitrate` on every Opus fmtp line of an SDP, whatever
+ * payload type the far end gave Opus. Line endings are preserved byte for
+ * byte (CRLF and LF both occur), every other line is returned untouched,
+ * and an SDP carrying no Opus comes back as the same string.
  * @param {string} sdp
  * @param {number} bitrate
  * @returns {string}
@@ -108,10 +107,10 @@ export function tuneOpusFmtp(sdp, bitrate) {
   return tuned.join("\n");
 }
 
-// hdVoiceModifier is the sip.js description modifier: it pins the Opus
-// budget on one offer or answer and hands a description without SDP
-// straight back (sip.js rejects that case itself, with its own error).
 /**
+ * The sip.js description modifier: pins the Opus budget on one offer or
+ * answer and hands a description without SDP straight back (sip.js
+ * rejects that case itself, with its own error).
  * @param {RTCSessionDescriptionInit} description
  * @returns {Promise<RTCSessionDescriptionInit>}
  */
