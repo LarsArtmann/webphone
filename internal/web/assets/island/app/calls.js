@@ -38,6 +38,7 @@ import {
   overrideDialGate,
   refreshDialSlots,
 } from "./dialgate.js";
+import { hdVoiceModifier } from "./hdvoice.js";
 import { getLang, t } from "./i18n.js";
 import { sendLatencyBeacon } from "./latency.js";
 import { releaseWarmMic, warmMic } from "./mic.js";
@@ -92,6 +93,20 @@ function outgoingCount() {
       n++;
   });
   return n;
+}
+
+// The media ask every dialog carries — one home for the dial and the
+// answer: a voice-only stream plus the HD-voice description modifier
+// (hdvoice.js), which sip.js applies to every offer and answer of the
+// dialog, its own and the PBX's.
+/** @returns {SipSessionMediaOptions} */
+function sessionMediaOptions() {
+  return {
+    sessionDescriptionHandlerOptions: {
+      constraints: { audio: true, video: false },
+    },
+    sessionDescriptionHandlerModifiers: [hdVoiceModifier],
+  };
 }
 
 /** @param {string} id */
@@ -1656,11 +1671,7 @@ export async function placeCall(raw, { force = false, latencyT0 } = {}) {
   }
   hideDialCooldown();
 
-  const inviter = new SIP.Inviter(userAgent, uri, {
-    sessionDescriptionHandlerOptions: {
-      constraints: { audio: true, video: false },
-    },
-  });
+  const inviter = new SIP.Inviter(userAgent, uri, sessionMediaOptions());
   bindSession(inviter, target, latencyT0 === undefined ? {} : { latencyT0 });
   try {
     // A SIP rejection never rejects invite(): sip.js resolves once the
@@ -1821,11 +1832,7 @@ export function answerIncoming(target) {
   settleIncomingAfterRemoval();
   bindSession(entry.invitation, entry.from);
   entry.invitation
-    .accept({
-      sessionDescriptionHandlerOptions: {
-        constraints: { audio: true, video: false },
-      },
-    })
+    .accept(sessionMediaOptions())
     .catch((err) => {
       log(`accept failed: ${errorMessage(err)}`, "error");
       announce(t("acceptFailed")(errorMessage(err)), "error");
