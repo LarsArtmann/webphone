@@ -7,9 +7,6 @@ import (
 	"testing"
 	"time"
 
-	"github.com/larsartmann/go-cqrs-lite/projectionhost/v4"
-	"github.com/larsartmann/go-cqrs-lite/system/v4"
-
 	"github.com/larsartmann/webphone/internal/domain"
 	"github.com/larsartmann/webphone/internal/readmodels"
 )
@@ -19,16 +16,9 @@ import (
 func bootSnippetsSystem(t *testing.T, dir string) *Snippets {
 	t.Helper()
 	ctx := context.Background()
-	dsn := dir + "/system.db"
-	domainCfg := SnippetsDomainDecl()
-	domainCfg.ProjectionHostOptions = append(domainCfg.ProjectionHostOptions,
-		projectionhost.WithBackoff(time.Millisecond, 5*time.Millisecond))
-	sys, err := system.New(ctx, domainCfg, SQLiteDeployment(dsn))
+	sys, err := bootSystem(ctx, SnippetsDomainDecl(), dir+"/system.db", testBackoff())
 	if err != nil {
-		t.Fatalf("system.New: %v", err)
-	}
-	if err := sys.Start(ctx); err != nil {
-		t.Fatalf("sys.Start: %v", err)
+		t.Fatalf("boot snippets system: %v", err)
 	}
 	t.Cleanup(func() { _ = sys.GracefulClose(ctx) })
 	return NewSnippets(sys)
