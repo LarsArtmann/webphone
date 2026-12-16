@@ -66,6 +66,16 @@ interface Window {
 }
 
 /**
+ * `voiceIsolation` is the mediacapture-extensions flag Chrome 123+ lists
+ * in a microphone track's settings (on only where the platform has a
+ * system denoiser); the pinned TypeScript's DOM lib predates it. Merged
+ * into the lib's interface, so the device check reads it typed.
+ */
+interface MediaTrackSettings {
+  voiceIsolation?: boolean;
+}
+
+/**
  * The CommonJS seam the shell's node:test specs use to reach helpers that are
  * otherwise closure-private (`typeof module !== "undefined"` guards it, so the
  * browser never sees it). Declared separately from Window because this is a
