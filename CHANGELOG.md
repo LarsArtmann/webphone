@@ -270,6 +270,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **The journal boot and dispatch idioms have one home each (2026-12-16)**:
+  the five companion boots (`NewThreadsSystem`, `NewCoreSystem`,
+  `NewFaxesSystem`, `NewEnrollSystem`, `NewContactsSystem`) shared a
+  verbatim body — test-backoff append, system construction, `Start`,
+  close-on-failed-start — and the three stream-key dispatchers shared the
+  traced build + dispatch tail. Both now ride `cqrs.bootSystem` +
+  `cqrs.testBackoff` and `cqrs.dispatchTraced`; the seven test harnesses
+  and the `internal/fax` harness ride the same homes. Behavior-
+  preserving: every error code stays at its constructor site (the
+  registry is untouched), and a failed boot's wrap message now says
+  "boot <what> at %s" for both the construct and the start phase
+  (nothing pinned the split). Leaves the dedup detector with zero
+  actionable clone groups at `-t 5` type-aware.
 - **The voicemail nudge is quiet for reads that change nothing**: the
   `/phone-api` proxy publishes the `voicemail` SSE nudge for the
   message-list read and for every write; the summary count probe and the
