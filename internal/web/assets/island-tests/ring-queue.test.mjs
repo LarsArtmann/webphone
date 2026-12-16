@@ -109,7 +109,9 @@ const invitation = (caller) => {
     acceptCalls: 0,
     rejectCalls: 0,
     byeCalls: 0,
-    accept() {
+    acceptOptions: null,
+    accept(options) {
+      this.acceptOptions = options;
       this.acceptCalls += 1;
       this.state = globalThis.SIP.SessionState.Established;
       return Promise.resolve();
@@ -188,6 +190,15 @@ test("answer takes the OLDEST ring; Esc rejects the NEWEST", async () => {
 
   assert.equal(answerIncoming(), true, "the A path answers");
   assert.equal(oldest.acceptCalls, 1, "the oldest invite was accepted");
+  // The answer carries the same media ask as the dial (calls.js
+  // sessionMediaOptions): the HD-voice modifier rides the accepted
+  // dialog, so sip.js applies it to the PBX's offer too.
+  const { hdVoiceModifier } = await import("../island/app/hdvoice.js");
+  assert.deepEqual(
+    oldest.acceptOptions.sessionDescriptionHandlerModifiers,
+    [hdVoiceModifier],
+    "the answer carries the HD-voice modifier",
+  );
   assert.equal(newest.acceptCalls, 0);
   assert.equal(state.incomingSessions.length, 1, "the newest ring survives");
   assert.equal(
