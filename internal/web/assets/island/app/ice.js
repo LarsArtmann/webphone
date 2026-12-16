@@ -252,11 +252,11 @@ function msText(seconds) {
 }
 
 /**
- * @param {number | null} rate bits per second
+ * @param {number | null} rate kilobits per second
  * @returns {string}
  */
 function bitrateText(rate) {
-  return rate != null ? `${Math.round(rate / 1000)} kbps` : "—";
+  return rate != null ? `${Math.round(rate)} kbps` : "—";
 }
 
 /**

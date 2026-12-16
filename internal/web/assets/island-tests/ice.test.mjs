@@ -123,7 +123,7 @@ const healthyStep = (c, loss = {}) => ({
   bytesOut: c.bytesOut + 16000,
   concealed: c.concealed + (loss.concealed ?? 0),
   samples: c.samples + 96000 - (loss.concealed ?? 0),
-  delay: c.delay + 4.8,
+  delay: c.delay + 5,
   emitted: c.emitted + 100,
   ...(loss.rtt != null ? { rtt: loss.rtt } : {}),
 });
