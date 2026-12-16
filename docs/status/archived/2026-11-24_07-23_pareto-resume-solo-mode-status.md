@@ -224,7 +224,7 @@ Open, in execution order (each binds its TODO_LIST row):
 32. **The vendored-CHANGELOG blind spot** in fleet-tags (composite/wave
     headings naming submodule tags are not machine-swept — the T09
     residual).
-33. **Fresh stack clone for T16** (`/tmp/stack-clone-t16` state unknown
+33. **Fresh stack clone for T16** (`/tmp/stack-clone-t16` state unknown **→ resolved — routed to the live plan's T16 row (docs/planning/2026-11-24_01-24, unstruck, repo: stack); the /tmp scratch re-clone it asked for expired with the host's daily wipe**
     after the agent deaths — re-clone).
 
 Gated on the owner (see g): 36. T02 post-sitting conversion; 37. T22 D2
