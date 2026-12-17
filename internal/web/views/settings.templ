@@ -174,30 +174,10 @@ templ SettingsPanel(props SettingsPanelProps) {
 		</details>
 		<h3 class="wp-settings-head">{ T(props.Lang, "shortcuts.title") }</h3>
 		<dl class="wp-settings wp-shortcuts">
-			<dt><kbd>A</kbd></dt>
-			<dd>{ T(props.Lang, "shortcuts.a") }</dd>
-			<dt><kbd>H</kbd></dt>
-			<dd>{ T(props.Lang, "shortcuts.h") }</dd>
-			<dt><kbd>M</kbd></dt>
-			<dd>{ T(props.Lang, "shortcuts.m") }</dd>
-			<dt><kbd>P</kbd></dt>
-			<dd>{ T(props.Lang, "shortcuts.p") }</dd>
-			<dt><kbd>D</kbd></dt>
-			<dd>{ T(props.Lang, "shortcuts.d") }</dd>
-			<dt><kbd>Esc</kbd></dt>
-			<dd>{ T(props.Lang, "shortcuts.esc") }</dd>
-			<dt><kbd>[</kbd>/<kbd>]</kbd></dt>
-			<dd>{ T(props.Lang, "shortcuts.cycle") }</dd>
-			<dt><kbd>0</kbd>–<kbd>9</kbd> <kbd>*</kbd> <kbd>#</kbd></dt>
-			<dd>{ T(props.Lang, "shortcuts.dtmf") }</dd>
-			<dt><kbd>Enter</kbd></dt>
-			<dd>{ T(props.Lang, "shortcuts.enter") }</dd>
-			<dt><kbd>Shift</kbd>+<kbd>Enter</kbd></dt>
-			<dd>{ T(props.Lang, "shortcuts.shiftEnter") }</dd>
-			<dt><kbd>Ctrl</kbd>/<kbd>Cmd</kbd>+<kbd>K</kbd></dt>
-			<dd>{ T(props.Lang, "shortcuts.palette") }</dd>
-			<dt><kbd>?</kbd></dt>
-			<dd>{ T(props.Lang, "shortcuts.help") }</dd>
+			{{ for _, row := range shortcutRows {
+				<dt>{ templ.SafeString(shortcutKeysHTML(row)) }</dt>
+				<dd>{ T(props.Lang, row.Key) }</dd>
+			}}
 		</dl>
 		<p class="wp-empty">
 			{ T(props.Lang, "settings.themeNote") }
@@ -558,4 +538,42 @@ templ SnippetsSection(snippets []domain.Snippet, lang Lang) {
 		</label>
 		@display.Button(display.ButtonProps{Type: display.ButtonHTMLSubmit, Icon: sendIndicator(), Text: T(lang, "snippets.add")})
 	</form>
+}
+
+// shortcutRow is one cheat-sheet line of the settings shortcuts list:
+// the kbd segments and the separators between them, plus the full i18n
+// key (the literal stays greppable for the unused-key gate). The table
+// IS the list — the dl renders one row per entry, so adding a shortcut
+// is one line here, never a markup copy.
+type shortcutRow struct {
+	Keys  []string
+	Joins []string // len(Joins) == len(Keys)-1; the bytes between the kbds
+	Key   string
+}
+
+var shortcutRows = []shortcutRow{
+	{Keys: []string{"A"}, Key: "shortcuts.a"},
+	{Keys: []string{"H"}, Key: "shortcuts.h"},
+	{Keys: []string{"M"}, Key: "shortcuts.m"},
+	{Keys: []string{"P"}, Key: "shortcuts.p"},
+	{Keys: []string{"D"}, Key: "shortcuts.d"},
+	{Keys: []string{"Esc"}, Key: "shortcuts.esc"},
+	{Keys: []string{"[", "]"}, Joins: []string{"/"}, Key: "shortcuts.cycle"},
+	{Keys: []string{"0", "9", "*", "#"}, Joins: []string{"–", " ", " "}, Key: "shortcuts.dtmf"},
+	{Keys: []string{"Enter"}, Key: "shortcuts.enter"},
+	{Keys: []string{"Shift", "Enter"}, Joins: []string{"+"}, Key: "shortcuts.shiftEnter"},
+	{Keys: []string{"Ctrl", "Cmd", "K"}, Joins: []string{"/", "+"}, Key: "shortcuts.palette"},
+	{Keys: []string{"?"}, Key: "shortcuts.help"},
+}
+
+// shortcutKeysHTML renders one row's dt bytes verbatim: the kbd
+// segments joined by their separators. The keys are plain characters
+// (the table is an author-controlled literal, never request data), so
+// the concatenation needs no escaping.
+func shortcutKeysHTML(row shortcutRow) string {
+	html := "<kbd>" + row.Keys[0] + "</kbd>"
+	for i, join := range row.Joins {
+		html += join + "<kbd>" + row.Keys[i+1] + "</kbd>"
+	}
+	return html
 }
