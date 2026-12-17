@@ -1870,3 +1870,21 @@ they are behaviour rules, not chronology:
   regular; reality is late — give a fixture its irregularities on
   purpose (missing, late, restarted), and run the module over the real
   platform once before calling it verified.
+
+## Branded IDs are structs, not strings — the emptiness check needs `.String()` (2026-12-17, dedup-extraction train)
+
+- **What happened.** The scope-extraction tests wrote
+  `sess.Extension != ""` against the session's branded `domain.Extension`
+  — three compile errors in one train (note_scope_test's first draft,
+  then transcript_scope_test). The brand IS a struct: go-branded-id's
+  `ID[B, V] struct{ value V }`, embedded by `domain.Extension`
+  (ids.go), so it is not comparable with an untyped string constant. The
+  compiler caught all three at zero cost beyond a cycle, but the class
+  kept reappearing because the session wire and every log line render the
+  extension AS a string — the value reads like a string, the type is not
+  one.
+- **The rule.** Emptiness: `.String() != ""`. Value equality against a
+  raw number: never `.String() == "1001"` — `String()` renders
+  `"Brand:value"` — compare two branded values with `==` (struct
+  equality) or parse at the door; the raw wire field keeps the raw form
+  (the AGENTS.md strong-id ruling's JSON half).
