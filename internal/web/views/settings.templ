@@ -215,20 +215,41 @@ type AgentAuditRow struct {
 	At      time.Time
 }
 
-templ AgentAuditSection(rows []AgentAuditRow, lang Lang) {
-	<h3 class="wp-settings-head" id="wp-agent-audit-head">{ T(lang, "settings.audit.title") }</h3>
-	<p class="wp-empty">{ T(lang, "settings.audit.subtitle") }</p>
-	if len(rows) == 0 {
-		<p class="wp-empty" id="wp-agent-audit-empty">{ T(lang, "settings.audit.empty") }</p>
+// SettingsSection is the rows-or-seam scaffold the settings sections
+// share: the head, the subtitle, and the conditional seam — an empty
+// notice or the list. The three DOM-contract ids derive from one prefix
+// (the wp-agent-audit-* / wp-passkeys-* families); the list body rides
+// as a component because the sections' rows diverge (audit lines vs
+// credential rows + revoke).
+templ SettingsSection(prefix, title, subtitle string, empty bool, emptyText string, items templ.Component) {
+	<h3 class="wp-settings-head" id={ prefix + "-head" }>{ title }</h3>
+	<p class="wp-empty">{ subtitle }</p>
+	if empty {
+		<p class="wp-empty" id={ prefix + "-empty" }>{ emptyText }</p>
 	} else {
-		<ul class="wp-snippet-manage" id="wp-agent-audit-list">
-			for _, row := range rows {
-				<li class="wp-snippet-row">
-					<span class="wp-snippet-body">{ row.line() }</span>
-					<span class="wp-muted">{ formatFor(lang, row.At.Local(), "02.01. 15:04", "Jan 2, 3:04PM") }</span>
-				</li>
-			}
+		<ul class="wp-snippet-manage" id={ prefix + "-list" }>
+			@items
 		</ul>
+	}
+}
+
+templ AgentAuditSection(rows []AgentAuditRow, lang Lang) {
+	@SettingsSection(
+		"wp-agent-audit",
+		T(lang, "settings.audit.title"),
+		T(lang, "settings.audit.subtitle"),
+		len(rows) == 0,
+		T(lang, "settings.audit.empty"),
+		AgentAuditRows(rows, lang),
+	)
+}
+
+templ AgentAuditRows(rows []AgentAuditRow, lang Lang) {
+	for _, row := range rows {
+		<li class="wp-snippet-row">
+			<span class="wp-snippet-body">{ row.line() }</span>
+			<span class="wp-muted">{ formatFor(lang, row.At.Local(), "02.01. 15:04", "Jan 2, 3:04PM") }</span>
+		</li>
 	}
 }
 
@@ -260,29 +281,32 @@ type PasskeysSectionProps struct {
 }
 
 templ PasskeysSection(props PasskeysSectionProps) {
-	<h3 class="wp-settings-head" id="wp-passkeys-head">{ T(props.Lang, "passkeys.title") }</h3>
-	<p class="wp-empty">{ T(props.Lang, "passkeys.subtitle") }</p>
-	if props.Empty {
-		<p class="wp-empty" id="wp-passkeys-empty">{ T(props.Lang, "passkeys.empty") }</p>
-	} else {
-		<ul class="wp-snippet-manage" id="wp-passkeys-list">
-			for _, cred := range props.Credentials {
-				<li class="wp-snippet-row">
-					<span class="wp-snippet-body">{ cred.displayName() }</span>
-					<span class="wp-muted">{ cred.CreatedAt.Format("2006-01-02") }</span>
-					<button
-						type="button"
-						class="wp-mini"
-						hx-delete={ "/api/passkeys/" + cred.ID }
-						hx-target="#tab-content"
-						hx-swap="innerHTML"
-						hx-confirm={ T(props.Lang, "passkeys.confirm") }
-						aria-label={ T(props.Lang, "passkeys.revoke") }
-						title={ T(props.Lang, "passkeys.revoke") }
-					>@icons.Icon(icons.Close, "wp-icon")</button>
-				</li>
-			}
-		</ul>
+	@SettingsSection(
+		"wp-passkeys",
+		T(props.Lang, "passkeys.title"),
+		T(props.Lang, "passkeys.subtitle"),
+		props.Empty,
+		T(props.Lang, "passkeys.empty"),
+		PasskeyRows(props),
+	)
+}
+
+templ PasskeyRows(props PasskeysSectionProps) {
+	for _, cred := range props.Credentials {
+		<li class="wp-snippet-row">
+			<span class="wp-snippet-body">{ cred.displayName() }</span>
+			<span class="wp-muted">{ cred.CreatedAt.Format("2006-01-02") }</span>
+			<button
+				type="button"
+				class="wp-mini"
+				hx-delete={ "/api/passkeys/" + cred.ID }
+				hx-target="#tab-content"
+				hx-swap="innerHTML"
+				hx-confirm={ T(props.Lang, "passkeys.confirm") }
+				aria-label={ T(props.Lang, "passkeys.revoke") }
+				title={ T(props.Lang, "passkeys.revoke") }
+			>@icons.Icon(icons.Close, "wp-icon")</button>
+		</li>
 	}
 }
 
