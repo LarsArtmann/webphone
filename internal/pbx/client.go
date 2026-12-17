@@ -8,7 +8,6 @@ import (
 	"bytes"
 	"context"
 	"encoding/json/v2"
-	"errors"
 	"fmt"
 	"io"
 	"net/http"
@@ -43,24 +42,17 @@ func NewClient(baseURL string) (*Client, error) {
 	}, nil
 }
 
-// Sentinel families (family-adoption train, 2026-09-30): an
-// unconfigured phone API cannot serve (Infrastructure, nil-deps
-// class), and rejected credentials are the operator's/user's to fix
-// (Rejection). The sentinels keep their errors.New identity.
-func init() {
-	errorfamily.RegisterClassifications(map[error]errorfamily.Family{
-		ErrDisabled:     errorfamily.Infrastructure,
-		ErrUnauthorized: errorfamily.Rejection,
-	})
-}
+// Sentinels: an unconfigured phone API cannot serve (Infrastructure,
+// nil-deps class), and rejected credentials are the operator's/user's to
+// fix (Rejection). Coded errorfamily values carry family + code.
 
 // ErrDisabled is returned when no phone API is configured.
-var ErrDisabled = errors.New("phone api not configured")
+var ErrDisabled = errorfamily.NewInfrastructure("pbx.disabled", "phone api not configured")
 
 // ErrUnauthorized is returned when the phone API rejected the presented
 // credentials (HTTP 401/403): the server-side proof that the
 // extension/password pair is not valid in the PBX directory.
-var ErrUnauthorized = errors.New("phone api rejected the credentials")
+var ErrUnauthorized = errorfamily.NewRejection("pbx.unauthorized", "phone api rejected the credentials")
 
 // Enabled reports whether a phone API is wired up.
 func (c *Client) Enabled() bool { return c != nil && c.base != nil }

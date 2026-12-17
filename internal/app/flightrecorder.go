@@ -3,7 +3,6 @@ package app
 import (
 	"compress/gzip"
 	"context"
-	"errors"
 	"net/http"
 	"os"
 	"path/filepath"
@@ -11,6 +10,7 @@ import (
 	"syscall"
 	"time"
 
+	"github.com/larsartmann/go-error-family"
 	flightrecorder "github.com/larsartmann/go-flightrecorder"
 
 	"github.com/larsartmann/webphone/internal/server/platform"
@@ -42,7 +42,7 @@ const (
 // errTraceRequestFailed is the trigger vocabulary's error signal, used for
 // an HTTP 5xx: the recorder library reasons about operations that returned
 // errors, and a request that answered 5xx is this deployment's equivalent.
-var errTraceRequestFailed = errors.New("request answered 5xx")
+var errTraceRequestFailed = errorfamily.NewInfrastructure("app.trace_request_failed", "request answered 5xx")
 
 // debugFlightRecorderEnabled reads the opt-in once at construction, the
 // same convention WEBPHONE_DEBUG_TIMING follows: a debug surface an

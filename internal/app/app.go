@@ -24,7 +24,6 @@ package app
 
 import (
 	"context"
-	"fmt"
 	"log/slog"
 	"net/http"
 	"os"
@@ -42,6 +41,7 @@ import (
 	"github.com/larsartmann/webphone/internal/chatloop"
 	"github.com/larsartmann/webphone/internal/config"
 	"github.com/larsartmann/webphone/internal/crm"
+	"github.com/larsartmann/webphone/internal/errwrap"
 	"github.com/larsartmann/webphone/internal/fax"
 	"github.com/larsartmann/webphone/internal/gateway"
 	"github.com/larsartmann/webphone/internal/messaging"
@@ -142,7 +142,7 @@ type App struct {
 // error whose family varies by cause, so a fixed-family wrap here would
 // clobber the constructor's classification.
 func wrapf(format string, args ...any) error {
-	return fmt.Errorf(format, args...)
+	return errwrap.Errorf(format, args...)
 }
 
 // New builds the container: registers every service, eagerly

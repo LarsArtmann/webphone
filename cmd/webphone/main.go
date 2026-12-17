@@ -20,6 +20,7 @@ import (
 	"github.com/larsartmann/webphone/internal/authwiring"
 	"github.com/larsartmann/webphone/internal/config"
 	"github.com/larsartmann/webphone/internal/cqrs"
+	"github.com/larsartmann/webphone/internal/errwrap"
 	"github.com/larsartmann/webphone/internal/userauth"
 )
 
@@ -42,7 +43,7 @@ func main() {
 // typed bootStepError — an unclassified bootError — so the report's
 // classifier treats it as transparent and walks through to the cause.
 func propagatef(format string, args ...any) *bootStepError {
-	return &bootStepError{err: fmt.Errorf(format, args...)}
+	return &bootStepError{err: errwrap.Errorf(format, args...)}
 }
 
 // bootStepError is propagatef's product: boot context around an inner

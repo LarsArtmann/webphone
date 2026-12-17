@@ -9,7 +9,6 @@ import (
 	"bytes"
 	"context"
 	"encoding/json/v2"
-	"errors"
 	"io"
 	"net/http"
 	"net/url"
@@ -23,27 +22,20 @@ import (
 	"github.com/larsartmann/webphone/internal/domain"
 )
 
-// Sentinel families (family-adoption train, 2026-09-30), mirroring
-// the pbx seam: disabled is Infrastructure (nil deps), a rejected
-// bearer token and a no-match lookup are Rejections. The sentinels
-// keep their errors.New identity — errIsMiss compares by equality.
-func init() {
-	errorfamily.RegisterClassifications(map[error]errorfamily.Family{
-		ErrDisabled:     errorfamily.Infrastructure,
-		ErrUnauthorized: errorfamily.Rejection,
-		ErrNotFound:     errorfamily.Rejection,
-	})
-}
+// Sentinels mirror the pbx seam: disabled is Infrastructure (nil deps),
+// a rejected bearer token and a no-match lookup are Rejections. They
+// are coded errorfamily values (family + code ride the value itself),
+// and errIsMiss still compares the returned sentinels by equality.
 
 // ErrDisabled is returned when no CRM is configured.
-var ErrDisabled = errors.New("crm not configured")
+var ErrDisabled = errorfamily.NewInfrastructure("crm.disabled", "crm not configured")
 
 // ErrUnauthorized is returned when the CRM rejected the bearer token
 // (HTTP 401/403): the integration is half-configured and must surface.
-var ErrUnauthorized = errors.New("crm rejected the bearer token")
+var ErrUnauthorized = errorfamily.NewRejection("crm.unauthorized", "crm rejected the bearer token")
 
 // ErrNotFound is returned when the CRM holds no contact for the number.
-var ErrNotFound = errors.New("crm has no contact for this number")
+var ErrNotFound = errorfamily.NewRejection("crm.not_found", "crm has no contact for this number")
 
 // requestTimeout bounds every CRM round-trip. The integration is
 // best-effort decoration around the phone: a slow CRM must never make a

@@ -7,7 +7,6 @@ package readmodels
 
 import (
 	"context"
-	"errors"
 
 	"github.com/larsartmann/go-error-family"
 	"github.com/larsartmann/webphone/internal/domain"
@@ -30,20 +29,13 @@ const NotesMaxPerExtension = 2000
 // The sibling caps (contacts, snippets, push) stay Rejections: their
 // HTTP surfaces answer 422, where "this submission cannot be accepted"
 // is the honest family.
-var ErrNoteListFull = errors.New("call note list full")
+var ErrNoteListFull = errorfamily.NewConflict("readmodels.note_list_full", "call note list full")
 
 // ErrNoteMissing is returned when a DELETE names a slot the owner does
 // not hold. Classified Rejection (the snippet-delete precedent): the
 // ask cannot be accepted because its subject does not exist — the HTTP
 // surface maps it to the 404.
-var ErrNoteMissing = errors.New("call note not found")
-
-func init() {
-	errorfamily.RegisterClassifications(map[error]errorfamily.Family{
-		ErrNoteListFull: errorfamily.Conflict,
-		ErrNoteMissing:  errorfamily.Rejection,
-	})
-}
+var ErrNoteMissing = errorfamily.NewRejection("readmodels.note_missing", "call note not found")
 
 // CallNoteView is the projection row ONE journal fold produces for a
 // call's note slot: the freeform note plus the operator's disposition
