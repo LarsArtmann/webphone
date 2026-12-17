@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **Routing tab for a deployment-rendered call-routing page**
+  (2026-12-17): `routing.page_dir` (env `WEBPHONE_ROUTING__PAGE_DIR`)
+  names a read-only directory holding `routing.html` (an HTML fragment)
+  and `routing.css`; the webphone loads both once at boot and serves
+  them behind the session at `/routing` (deep link, `/partials/routing`
+  and `/routing.css`). The tab rides the Calls group and renders ONLY
+  with a page: unset, the product is byte-identical. A configured
+  directory that cannot be read logs an ERROR and keeps the tab off, so
+  a reference page never takes the phone down. The page itself is
+  rendered by the deployment from its dial plan, where the numbers and
+  the names live.
+
 ### Fixed
 
 - **Error handling is fully classified without losing causes**
