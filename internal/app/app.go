@@ -28,7 +28,6 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
-	"strings"
 	"time"
 
 	"github.com/larsartmann/go-health"
@@ -650,7 +649,10 @@ func (a *App) Start(ctx context.Context) error {
 // (cmd/webphone), then the probe flags itself shutting down (readiness
 // flips), then the container cascade closes every Shutdowner (the
 // dashboard's pusher, the SQLite handle among them), and the flight
-// recorder is drained last. Idempotent; a second call is inert.
+// recorder is drained last. Idempotent; a second call is inert. A
+// failed cascade rides errwrap.Join — errors.Join parity: one line per
+// cause, Unwrap() []error traversal so sentinel matching sees every
+// half.
 func (a *App) Shutdown() error {
 	a.Probe.Shutdown()
 	report := a.injector.Shutdown()
@@ -669,31 +671,5 @@ func (a *App) Shutdown() error {
 	for _, err := range report.Errors {
 		errs = append(errs, err)
 	}
-	return &ShutdownError{errs: errs}
+	return errwrap.Join(errs...)
 }
-
-// ShutdownError aggregates the container's per-service shutdown
-// failures, family-neutral, and traverses like errors.Join's product
-// (Unwrap() []error) so sentinel matching sees every half.
-type ShutdownError struct {
-	errs []error
-}
-
-func (e *ShutdownError) Error() string {
-	switch len(e.errs) {
-	case 0:
-		return ""
-	case 1:
-		return e.errs[0].Error()
-	}
-	var b strings.Builder
-	for i, err := range e.errs {
-		if i > 0 {
-			b.WriteByte('\n')
-		}
-		b.WriteString(err.Error())
-	}
-	return b.String()
-}
-
-func (e *ShutdownError) Unwrap() []error { return e.errs }
