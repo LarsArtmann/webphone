@@ -2,7 +2,6 @@ package signal
 
 import (
 	"context"
-	"errors"
 	"log/slog"
 	"os"
 	"path/filepath"
@@ -12,6 +11,7 @@ import (
 	"github.com/larsartmann/go-error-family"
 	"github.com/larsartmann/webphone/internal/chatloop"
 	"github.com/larsartmann/webphone/internal/domain"
+	"github.com/larsartmann/webphone/internal/errwrap"
 )
 
 // ReceiptSink applies delivery verdicts to outbound rows correlated by
@@ -141,8 +141,8 @@ func (r *Receiver) readAttachments(env Envelope) ([]domain.AttachmentContent, er
 		return nil, nil
 	}
 	var (
-		out []domain.AttachmentContent
-		err error
+		out  []domain.AttachmentContent
+		errs []error
 	)
 	for i, att := range atts {
 		if i >= maxInboundAttachments {
@@ -159,7 +159,7 @@ func (r *Receiver) readAttachments(env Envelope) ([]domain.AttachmentContent, er
 		}
 		data, readErr := os.ReadFile(filepath.Join(r.attachmentsDir, filepath.Base(att.ID)))
 		if readErr != nil {
-			err = errors.Join(err, errorfamily.WrapInfrastructuref(readErr, "signal.attachment_read", "signal: read attachment %s", att.ID))
+			errs = append(errs, errorfamily.WrapInfrastructuref(readErr, "signal.attachment_read", "signal: read attachment %s", att.ID))
 			continue
 		}
 		name := att.Filename
@@ -168,7 +168,7 @@ func (r *Receiver) readAttachments(env Envelope) ([]domain.AttachmentContent, er
 		}
 		out = append(out, domain.AttachmentContent{Name: name, MimeType: att.ContentType, Bytes: data})
 	}
-	return out, err
+	return out, errwrap.Join(errs...)
 }
 
 func (r *Receiver) handleReceipt(ctx context.Context, env Envelope) {

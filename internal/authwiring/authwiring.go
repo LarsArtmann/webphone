@@ -13,6 +13,7 @@ import (
 	"github.com/larsartmann/webphone/internal/authmap"
 	"github.com/larsartmann/webphone/internal/config"
 	"github.com/larsartmann/webphone/internal/domain"
+	"github.com/larsartmann/webphone/internal/errwrap"
 	"github.com/larsartmann/webphone/internal/sso"
 	"github.com/larsartmann/webphone/internal/userauth"
 )
@@ -115,5 +116,5 @@ func AdminService(cfg config.Config) (*admin.Service, error) {
 // step wraps an inner error whose family varies by cause, so a
 // fixed-family wrap here would clobber the constructor's classification.
 func wrapf(format string, args ...any) error {
-	return fmt.Errorf(format, args...)
+	return errwrap.Errorf(format, args...)
 }

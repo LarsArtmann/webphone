@@ -2,7 +2,6 @@ package server
 
 import (
 	"errors"
-	"fmt"
 	"net/http"
 	"sort"
 	"strings"
@@ -13,6 +12,7 @@ import (
 
 	"github.com/larsartmann/webphone/internal/authmap"
 	"github.com/larsartmann/webphone/internal/domain"
+	"github.com/larsartmann/webphone/internal/errwrap"
 	"github.com/larsartmann/webphone/internal/pbx"
 	"github.com/larsartmann/webphone/internal/session"
 	"github.com/larsartmann/webphone/internal/store"
@@ -335,5 +335,5 @@ func (h *handlers) fillAdminCalls(r *http.Request, props *views.AdminPanelProps)
 // copy in the panel) — the section's notice stays generic, the detail
 // stays out of the browser.
 func (h *handlers) adminSectionFailed(r *http.Request, op string, err error) {
-	errorfamily.LogErrorContext(r.Context(), fmt.Errorf("%s: %w", op, err), nil)
+	errorfamily.LogErrorContext(r.Context(), errwrap.Errorf("%s: %w", op, err), nil)
 }

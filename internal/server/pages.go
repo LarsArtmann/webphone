@@ -1,7 +1,6 @@
 package server
 
 import (
-	"fmt"
 	"net/http"
 	"strings"
 
@@ -11,6 +10,7 @@ import (
 	"github.com/larsartmann/httputil"
 
 	"github.com/larsartmann/webphone/internal/domain"
+	"github.com/larsartmann/webphone/internal/errwrap"
 	"github.com/larsartmann/webphone/internal/server/auth"
 	"github.com/larsartmann/webphone/internal/server/platform"
 	"github.com/larsartmann/webphone/internal/session"
@@ -161,7 +161,7 @@ func (h *handlers) identityFor(ext domain.Extension) string {
 // raw internal detail. Panels that degrade a page keep their own op
 // string so the log line names the surface that failed.
 func (h *handlers) safeDetail(r *http.Request, op string, err error) string {
-	errorfamily.LogErrorContext(r.Context(), fmt.Errorf("%s: %w", op, err), nil)
+	errorfamily.LogErrorContext(r.Context(), errwrap.Errorf("%s: %w", op, err), nil)
 	return httperr.SafeDetail(err, http.StatusInternalServerError, false)
 }
 

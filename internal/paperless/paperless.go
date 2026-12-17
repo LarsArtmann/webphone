@@ -17,6 +17,7 @@ import (
 	sdk "github.com/larsartmann/go-paperless"
 
 	"github.com/larsartmann/webphone/internal/domain"
+	"github.com/larsartmann/webphone/internal/errwrap"
 	"github.com/larsartmann/webphone/internal/fax"
 )
 
@@ -55,7 +56,7 @@ func (e *archiveError) Unwrap() error { return e.err }
 
 // archiveErrf builds an archiveError with context around a cause.
 func archiveErrf(format string, args ...any) *archiveError {
-	return &archiveError{err: fmt.Errorf(format, args...)}
+	return &archiveError{err: errwrap.Errorf(format, args...)}
 }
 
 // Archiver files inbound faxes into one Paperless-ngx instance.

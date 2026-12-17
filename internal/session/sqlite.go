@@ -171,7 +171,7 @@ func (s *SQLiteStore) ActiveTokens(extension domain.Extension) []Token {
 	if err != nil {
 		return nil
 	}
-	defer rows.Close() //nolint:errcheck // read-side close on defer; rows.Err owns the verdict
+	defer func() { _ = rows.Close() }() //nolint:erraudit // read-side close on defer; rows.Err owns the verdict
 	var out []Token
 	for rows.Next() {
 		var token string

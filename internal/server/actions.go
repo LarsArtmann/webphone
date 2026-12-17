@@ -14,6 +14,7 @@ import (
 	"github.com/a-h/templ"
 	"github.com/larsartmann/go-error-family"
 	"github.com/larsartmann/webphone/internal/domain"
+	"github.com/larsartmann/webphone/internal/errwrap"
 	"github.com/larsartmann/webphone/internal/fax"
 	"github.com/larsartmann/webphone/internal/gateway"
 	"github.com/larsartmann/webphone/internal/messaging"
@@ -623,7 +624,7 @@ func (h *handlers) sendFailure(
 	// the log attrs (errorfamily.LogErrorContext: family/code/retryable)
 	// so an unclassified error (defaults to transient) is visible
 	// without changing what the user sees.
-	errorfamily.LogErrorContext(r.Context(), fmt.Errorf("%s send gateway failure: %w", lane, err), nil)
+	errorfamily.LogErrorContext(r.Context(), errwrap.Errorf("%s send gateway failure: %w", lane, err), nil)
 	h.renderPanelError(w, r, sess, tab, classifyForUser(err), h.T(r, k.transport)) //nolint:branching-flow // i18n key plumbing (see k.rejected above)
 }
 

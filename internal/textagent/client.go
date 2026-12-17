@@ -151,7 +151,7 @@ func (c *Client) do(ctx context.Context, method, path string, body any, out any)
 	if err != nil {
 		return errorfamily.WrapTransientf(err, "textagent.reach", "textagent: reach %s", c.base)
 	}
-	defer response.Body.Close() //nolint:errcheck // read-side close on a loopback JSON body
+	defer func() { _ = response.Body.Close() }() //nolint:erraudit // read-side close on a loopback JSON body
 	raw, err := io.ReadAll(io.LimitReader(response.Body, 1<<20))
 	if err != nil {
 		return errorfamily.WrapTransientf(err, "textagent.read", "textagent: read response")

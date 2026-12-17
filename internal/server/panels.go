@@ -3,7 +3,6 @@ package server
 import (
 	"context"
 	"errors"
-	"fmt"
 	"log/slog"
 	"net/http"
 	"net/url"
@@ -21,6 +20,7 @@ import (
 	"github.com/larsartmann/webphone/internal/authmap"
 	"github.com/larsartmann/webphone/internal/crm"
 	"github.com/larsartmann/webphone/internal/domain"
+	"github.com/larsartmann/webphone/internal/errwrap"
 	"github.com/larsartmann/webphone/internal/pbx"
 	"github.com/larsartmann/webphone/internal/readmodels"
 	"github.com/larsartmann/webphone/internal/session"
@@ -113,7 +113,7 @@ func (h *handlers) threadPanelPrefilled(r *http.Request, sess session.Session, i
 	// the class of invisible breakage the error-surface ruling forbids.
 	rail, railErr := h.deps.Messaging.Threads(r.Context(), sess.Extension)
 	if railErr != nil {
-		errorfamily.LogErrorContext(r.Context(), fmt.Errorf("conversation rail: %w", railErr), nil)
+		errorfamily.LogErrorContext(r.Context(), errwrap.Errorf("conversation rail: %w", railErr), nil)
 		rail = nil
 	}
 	numbers := append(
@@ -841,7 +841,7 @@ func errorPanel(message string, lang views.Lang) templ.Component {
 // texts: client-caused 4xx detail is safe by construction and the
 // webhook bodies are byte-stable-pinned for providers.
 func (h *handlers) internalError(w http.ResponseWriter, r *http.Request, op string, err error) {
-	errorfamily.LogErrorContext(r.Context(), fmt.Errorf("%s: %w", op, err), nil)
+	errorfamily.LogErrorContext(r.Context(), errwrap.Errorf("%s: %w", op, err), nil)
 	http.Error(w, op+": "+httperr.SafeDetail(err, http.StatusInternalServerError, false), http.StatusInternalServerError)
 }
 
