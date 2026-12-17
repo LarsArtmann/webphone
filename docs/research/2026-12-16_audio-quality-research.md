@@ -113,7 +113,10 @@ With the vanilla `opus.conf.xml` the stack ships:
    declared; the override is deliberate and safe toward this PBX (no
    receive-side cap, source-read). The spec-clean form is the PBX
    advertising 64 kbps itself, after which the modifier changes nothing
-   on the wire.
+   on the wire. One trade is accepted: Chrome does not adapt the audio
+   bitrate to the link, so an uplink that cannot carry about 62 kbps of
+   speech loses more at this budget than at 32 — the panel's loss hints
+   are what makes that visible.
 2. **Connection-quality panel (`ice.js`).** Rates over a sliding 10 s
    window instead of call-long counters: loss in, loss out (the PBX's
    receiver reports — measured from the first sample that carries
