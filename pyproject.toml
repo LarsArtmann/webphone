@@ -1,0 +1,20 @@
+# Vulture configuration for the scripts/ tree. The remaining vulture hits
+# are framework-mandated signatures and external-driver attributes (the
+# http.server handlers BaseHTTPRequestHandler calls, urllib's redirect
+# hook, Selenium/WebAuthn attributes) — vulture's AST-only view cannot see
+# a stdlib caller, and the repo-root whitelist convention is unusable
+# under BuildFlow's `--whitelist` flag (vulture >= 2.x dropped it). The
+# ignore_names below is the working seam.
+[tool.vulture]
+ignore_names = [
+    "binary_location",
+    "do_DELETE",
+    "do_GET",
+    "do_POST",
+    "has_resident_key",
+    "is_user_verified",
+    "log_message",
+    "protocol",
+    "redirect_request",
+    "transport",
+]
