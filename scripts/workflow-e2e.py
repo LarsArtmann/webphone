@@ -651,7 +651,6 @@ def actions_verdict(measured: dict) -> tuple[bool, str]:
     return ok, detail
 
 
-
 def journey_island_scope(driver, base: str, c: Check) -> None:
     driver.get(base + "/")
     try:
