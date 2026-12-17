@@ -174,10 +174,11 @@ templ SettingsPanel(props SettingsPanelProps) {
 		</details>
 		<h3 class="wp-settings-head">{ T(props.Lang, "shortcuts.title") }</h3>
 		<dl class="wp-settings wp-shortcuts">
-			{{ for _, row := range shortcutRows {
-				<dt>{ templ.SafeString(shortcutKeysHTML(row)) }</dt>
+			for _, row := range shortcutRows {
+				{{ keys := templ.Raw(shortcutKeysHTML(row)) }}
+				<dt>@keys</dt>
 				<dd>{ T(props.Lang, row.Key) }</dd>
-			}}
+			}
 		</dl>
 		<p class="wp-empty">
 			{ T(props.Lang, "settings.themeNote") }
