@@ -16,6 +16,7 @@ func TestShellRendersTheSidebarRail(t *testing.T) {
 		SignedIn:  "1000",
 		ActiveTab: TabMessages,
 		Admin:     true,
+		Routing:   true,
 	}))
 
 	for _, want := range []string{

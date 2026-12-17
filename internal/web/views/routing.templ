@@ -1,0 +1,10 @@
+package views
+
+// RoutingPanel hosts the deployment's call-routing page (internal/routing):
+// the same panel box every tab lives in, named after the tab for assistive
+// tech. The fragment is the deployment's own markup, rendered unescaped.
+templ RoutingPanel(lang Lang, fragment templ.Component) {
+	<section class="wp-panel" id="routing-panel" aria-label={ T(lang, "tab.routing") }>
+		@fragment
+	</section>
+}

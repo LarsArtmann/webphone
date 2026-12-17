@@ -6,17 +6,20 @@
 package routing
 
 import (
+	"log/slog"
+	"net/http"
 	"os"
 	"path/filepath"
+
+	"github.com/a-h/templ"
 
 	"github.com/larsartmann/webphone/internal/errwrap"
 )
 
-// File names inside the page directory, and the tab's route.
+// File names inside the page directory.
 const (
 	FragmentName   = "routing.html"
 	StylesheetName = "routing.css"
-	RoutePath      = "/routing"
 )
 
 // Page is one loaded routing page: an HTML fragment and its stylesheet.
@@ -52,6 +55,35 @@ func (p *Page) Fragment() []byte { return p.fragment }
 
 // Stylesheet is the fragment's CSS, scoped under the page's own class.
 func (p *Page) Stylesheet() []byte { return p.stylesheet }
+
+// Component is the fragment as an unescaped component, or an empty one
+// without a page.
+func Component(page *Page) templ.Component {
+	if page == nil {
+		return templ.Raw("")
+	}
+
+	return templ.Raw(string(page.Fragment()))
+}
+
+// StylesheetHandler serves the page's stylesheet, or a plain 404 without
+// a page. Its URL carries no version, so the bytes are never stored: a
+// new deployment's page never meets the previous deployment's CSS.
+func StylesheetHandler(page *Page) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if page == nil {
+			http.NotFound(w, r)
+			return
+		}
+
+		w.Header().Set("Content-Type", "text/css; charset=utf-8")
+		w.Header().Set("Cache-Control", "no-store")
+
+		if _, err := w.Write(page.Stylesheet()); err != nil {
+			slog.WarnContext(r.Context(), "routing stylesheet write failed", "error", err)
+		}
+	})
+}
 
 func read(dir, name string) ([]byte, error) {
 	raw, err := os.ReadFile(filepath.Join(dir, name))

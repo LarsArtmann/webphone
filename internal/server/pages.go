@@ -220,6 +220,10 @@ func (h *handlers) partialSettings(w http.ResponseWriter, r *http.Request) {
 	h.partial(w, r, views.TabSettings)
 }
 
+func (h *handlers) partialRouting(w http.ResponseWriter, r *http.Request) {
+	h.partial(w, r, views.TabRouting)
+}
+
 func tabFromPath(path string) views.Tab {
 	switch path {
 	case "/fax", "/fax/":

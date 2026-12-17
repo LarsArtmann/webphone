@@ -23,6 +23,7 @@ import (
 	"github.com/larsartmann/webphone/internal/errwrap"
 	"github.com/larsartmann/webphone/internal/pbx"
 	"github.com/larsartmann/webphone/internal/readmodels"
+	"github.com/larsartmann/webphone/internal/routing"
 	"github.com/larsartmann/webphone/internal/session"
 	"github.com/larsartmann/webphone/internal/store"
 	"github.com/larsartmann/webphone/internal/textagent"
@@ -818,7 +819,7 @@ func (h *handlers) tabComponent(r *http.Request, tab views.Tab, sess session.Ses
 	case views.TabContacts:
 		return h.contactsPanel(r, sess)
 	case views.TabRouting:
-		return routingComponent(h.deps.Routing), nil
+		return views.RoutingPanel(h.lang(r), routing.Component(h.deps.Routing)), nil
 	case views.TabAdmin:
 		// Gated twice on purpose: the routes deny non-admins first; this
 		// arm re-checks so a future wiring mistake cannot route a
