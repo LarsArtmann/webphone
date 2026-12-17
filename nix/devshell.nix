@@ -77,11 +77,11 @@
           # 1.26.8, and its nixpkgs wrapper BAKES that GOROOT into the
           # binary — the package loader then dies (F1004, "crypto/mldsa
           # is not in std") on any dependency importing Go 1.27 stdlib,
-          # which go-webauthn/webauthn (passkey train) does. Both args
-          # matter: go pins the wrapper's GOROOT, buildGoModule the
-          # compiler.
+          # which go-webauthn/webauthn (passkey train) does. buildGoModule
+          # pins the compiler and its go arg (buildGo127Module carries
+          # go_1_27 itself; the 2026-12-17 nixpkgs bump dropped the
+          # package's own `go` arg, so passing one fails evaluation).
           (pkgs.go-licenses.override {
-            go = pkgs.go_1_27;
             buildGoModule = pkgs.buildGo127Module;
           })
           # codespell in the shell so BuildFlow's on-demand step runs the
