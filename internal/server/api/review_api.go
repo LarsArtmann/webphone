@@ -41,21 +41,8 @@ type ReviewDispatchResponse struct {
 //     leaves the idempotency key unrecorded, so the manual button (or a
 //     re-settle) stays retryable.
 func (h *Handlers) DispatchCallReview(w http.ResponseWriter, r *http.Request) {
-	sess, ok := h.deps.Server.RequireSession(w, r)
+	sess, callID, ok := h.agentCallScope(w, r, h.deps.Transcripts != nil, "transcript store unavailable")
 	if !ok {
-		return
-	}
-	if h.deps.TextAgent == nil {
-		http.Error(w, "not found", http.StatusNotFound)
-		return
-	}
-	if h.deps.Transcripts == nil {
-		http.Error(w, "transcript store unavailable", http.StatusServiceUnavailable)
-		return
-	}
-	callID := r.PathValue("id")
-	if callID == "" || len(callID) > summaryCallIDMax || strings.ContainsAny(callID, "/%") {
-		http.Error(w, "invalid call id", http.StatusBadRequest)
 		return
 	}
 
@@ -189,21 +176,8 @@ type CallReviewResponse struct {
 // surface's absent-is-empty precedent — the caller owns the absent
 // vocabulary). The seam-off case stays the disabled-seam 404.
 func (h *Handlers) GetCallReview(w http.ResponseWriter, r *http.Request) {
-	sess, ok := h.deps.Server.RequireSession(w, r)
+	sess, callID, ok := h.agentCallScope(w, r, h.deps.Reviews != nil, "review store unavailable")
 	if !ok {
-		return
-	}
-	if h.deps.TextAgent == nil {
-		http.Error(w, "not found", http.StatusNotFound)
-		return
-	}
-	if h.deps.Reviews == nil {
-		http.Error(w, "review store unavailable", http.StatusServiceUnavailable)
-		return
-	}
-	callID := r.PathValue("id")
-	if callID == "" || len(callID) > summaryCallIDMax || strings.ContainsAny(callID, "/%") {
-		http.Error(w, "invalid call id", http.StatusBadRequest)
 		return
 	}
 	view, err := h.deps.Reviews.Get(r.Context(), sess.Extension, callID)

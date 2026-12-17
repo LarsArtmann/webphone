@@ -85,7 +85,7 @@ func TestNoteCallScope(t *testing.T) {
 	})
 
 	t.Run("malformed call id", func(t *testing.T) {
-		for _, bad := range []string{"", "a/b", "a%2Fb", strings.Repeat("x", noteCallIDMax+1)} {
+		for _, bad := range []string{"", "a/b", "a%2Fb", strings.Repeat("x", callIDMax+1)} {
 			h := New(Deps{Server: contextSessionGate{}, Notes: scopeNotesGate{}})
 			w := httptest.NewRecorder()
 			_, callID, ok := h.noteCallScope(w, newRequest(bad, true))

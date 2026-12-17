@@ -16,9 +16,9 @@ import (
 // budget — a post-call note is a paragraph, not a document.
 const noteBodyMax = 4000
 
-// noteCallIDMax bounds the opaque island Call-ID before it reaches the
-// store key (the summary lane's guard, same vocabulary).
-const noteCallIDMax = 128
+// callIDMax bounds the opaque island Call-ID before it reaches the
+// store key or scan (a malformed path is a client bug, not a lookup).
+const callIDMax = 128
 
 // CallNoteRequest is the PUT /api/calls/{id}/note wire shape. Named
 // (not inline) so the machine-API contract derives its schema from
@@ -34,10 +34,10 @@ type CallNoteResponse struct {
 	Body string `description:"The note's plain text (empty when none)." json:"body"`
 }
 
-// validNoteCallID is the summary lane's path guard: the id is opaque,
+// validCallID is the call lanes' shared path guard: the id is opaque,
 // but the bounds keep malformed paths client-bug-shaped.
-func validNoteCallID(callID string) bool {
-	return callID != "" && len(callID) <= noteCallIDMax && !strings.ContainsAny(callID, "/%")
+func validCallID(callID string) bool {
+	return callID != "" && len(callID) <= callIDMax && !strings.ContainsAny(callID, "/%")
 }
 
 // noteCallScope is the notes lane's shared prologue: the read, upsert
@@ -55,7 +55,7 @@ func (h *Handlers) noteCallScope(w http.ResponseWriter, r *http.Request) (sessio
 		return session.Session{}, "", false
 	}
 	callID := r.PathValue("id")
-	if !validNoteCallID(callID) {
+	if !validCallID(callID) {
 		http.Error(w, "invalid call id", http.StatusBadRequest)
 		return session.Session{}, "", false
 	}
