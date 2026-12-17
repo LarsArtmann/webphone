@@ -7,6 +7,8 @@ import (
 	"net/http"
 	"strings"
 	"time"
+
+	"github.com/larsartmann/webphone/internal/session"
 )
 
 // dialGateMax bounds the dialable remote string (the island sanitizes
@@ -60,21 +62,33 @@ type DialSlotsResponse struct {
 	Slots []DialSlotView `description:"Active windows, newest first (empty when none are live)." json:"slots"`
 }
 
+// dialGateScope is the dial-gate lane's shared prologue: the session
+// gate, the disabled-seam 404 (a cooldown of zero means the surface
+// does not exist), and the window store's 503. ok=false means the
+// response is already answered.
+func (h *Handlers) dialGateScope(w http.ResponseWriter, r *http.Request) (session.Session, bool) {
+	sess, ok := h.deps.Server.RequireSession(w, r)
+	if !ok {
+		return session.Session{}, false
+	}
+	if h.deps.DialCooldown <= 0 {
+		http.Error(w, "not found", http.StatusNotFound)
+		return session.Session{}, false
+	}
+	if h.deps.Dials == nil {
+		http.Error(w, "dial window store unavailable", http.StatusServiceUnavailable)
+		return session.Session{}, false
+	}
+	return sess, true
+}
+
 // DialSlots serves the owner's active cooldown windows (issue #7: the
 // typeahead-row state). Same gate shape as the POST: 404 when the
 // cooldown is off, 503 when the store is nil, 502 on a store failure —
 // the island hides the decoration on failure, it never blocks a dial.
 func (h *Handlers) DialSlots(w http.ResponseWriter, r *http.Request) {
-	sess, ok := h.deps.Server.RequireSession(w, r)
+	sess, ok := h.dialGateScope(w, r)
 	if !ok {
-		return
-	}
-	if h.deps.DialCooldown <= 0 {
-		http.Error(w, "not found", http.StatusNotFound)
-		return
-	}
-	if h.deps.Dials == nil {
-		http.Error(w, "dial window store unavailable", http.StatusServiceUnavailable)
 		return
 	}
 	slots, err := h.deps.Dials.Active(r.Context(), sess.Extension, h.deps.DialCooldown)
@@ -91,16 +105,8 @@ func (h *Handlers) DialSlots(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *Handlers) DialGate(w http.ResponseWriter, r *http.Request) {
-	sess, ok := h.deps.Server.RequireSession(w, r)
+	sess, ok := h.dialGateScope(w, r)
 	if !ok {
-		return
-	}
-	if h.deps.DialCooldown <= 0 {
-		http.Error(w, "not found", http.StatusNotFound)
-		return
-	}
-	if h.deps.Dials == nil {
-		http.Error(w, "dial window store unavailable", http.StatusServiceUnavailable)
 		return
 	}
 	dec := jsontext.NewDecoder(r.Body, json.RejectUnknownMembers(true))
