@@ -35,17 +35,8 @@ type CallDispositionRequest struct {
 //     inert 204 without a second CRM journal entry; a DIFFERENT verdict
 //     is a correction and journals again.
 func (h *Handlers) ConfirmCallDisposition(w http.ResponseWriter, r *http.Request) {
-	sess, ok := h.deps.Server.RequireSession(w, r)
+	sess, callID, ok := h.noteCallScope(w, r)
 	if !ok {
-		return
-	}
-	if h.deps.Notes == nil {
-		http.Error(w, "note storage is unavailable", http.StatusServiceUnavailable)
-		return
-	}
-	callID := r.PathValue("id")
-	if !validNoteCallID(callID) {
-		http.Error(w, "invalid call id", http.StatusBadRequest)
 		return
 	}
 
