@@ -210,6 +210,16 @@ above stays complete without them, and the E2E must not assume them:
 
 ## Notes
 
+### Routing page (served only with `routing.page_dir` — 2026-12-17)
+
+With a page configured the shell carries one more nav link
+(`a[data-tab="routing"]`, href `/routing`, group Calls) and the head links
+`/routing.css`; the tab region is the deployment's own fragment
+(`div.wp-routing`), rendered unescaped from a read-only directory the
+deployment fills. The fragment's ids are the deployment's (prefix
+`routing-`) and are deliberately NOT part of this contract. Without a page
+none of this markup exists and `/routing` answers the styled 404.
+
 ### Served, not contracted: the palette disclosure (2026-11-07)
 
 `wp-palette-open` is served on every signed-in page but is NOT in the pinned
