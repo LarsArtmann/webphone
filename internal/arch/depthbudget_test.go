@@ -254,7 +254,11 @@ var templBudgetPins = map[string]int{
 	// renders them (6 loop lines + the table/builder) — the net +5 IS the
 	// extraction: duplication moved from markup into data, which is the
 	// point. Measured 3325.
-	"web/views": 3335,
+	// 3335 -> 3350 on 2026-12-17: the rows-or-seam scaffold extraction —
+	// the two sections' shared head/subtitle/seam became one SettingsSection
+	// component with divergent body components (audit rows, credential rows
+	// + revoke); the net +5 is the scaffold's own lines. Measured 3340.
+	"web/views": 3350,
 }
 
 // TestTemplDepthBudget walks every internal/ .templ tree and asserts
