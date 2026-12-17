@@ -22,6 +22,17 @@ front matter does not carry their history (one home per fact, per the rule above
 - [ ] (repo: nix-international-telephony) **Receive jitter buffer**: `auto-jitterbuffer-msec` (60–100) on the internal profile; FreeSWITCH conceals a late packet instead of waiting. Owes a listening test.
 - [ ] **Hear it live**: one internal and one external call on the deployment, quality panel open (`audio: opus 48 kHz  out 64 kbps`); the loopback probe proves the budget, not the sound.
 
+### 2026-12-17 audio-quality status harvest (from the 08-38 report §f)
+
+- [ ] **Dev shell broken by the nixpkgs bump**: the unattended landing `8442f774` (2026-12-17 02:09) moved the lock and upstream `go-licenses` no longer takes the `go` argument that `nix/devshell.nix` overrides, so `nix develop` exits 1 and every gate that enters the shell is blocked; adapt the override or revert the lock.
+- [ ] **Module hash check after the foreign go.sum delta**: `8442f774` dropped 35 `go.sum` lines beside the lock bump; run the dependency-hash recipe from AGENTS and restate the hash before the next release.
+- [ ] **Audio probe as a repo script**: the Chromium pair that measured the Opus budget lives in session cache only; decide on `scripts/audio-probe.py` (local-only, like the screenshot harness) or keep the recipe in the research note.
+- [ ] **Quality panel on a lossy path**: the hint thresholds (2 % loss, 300 ms round trip) have only ever seen a clean loopback pair; one run under network emulation owes the hint lines a real-data check.
+- [ ] **Firefox HD-voice probe**: the 64 kbps proof is Chromium 159 only; repeat the pair measurement on Firefox before calling HD voice engine-independent.
+- [ ] **HD voice across hold and transfer**: the re-INVITE path re-applies the Opus modifier (unit-pinned only); one stack browser E2E run with hold and transfer is owed.
+- [ ] **Stray status entry and result links**: a tracked zero-byte `docs/status/r` (since 2026-11-21) and eight `result*` symlinks in the repo root (the vulnix-poison class); trash both.
+- [ ] **Island test lint warnings**: about 20 unused-variable and useless-spread warnings in untouched `island-tests` specs; one sweep so the island lint output means something again.
+
 ### 2026-12-10 harness-honesty + docs-gate residue (from the 17-45 status report §f)
 
 - [ ] **Standing audit-all drains** (11-11_15-18 §f 18; 11-18_19-23 §f 12; 12-02_10-45 §f 25; 12-03_06-50 §f 20): the runbook archive-recipe row home in a report head; the pbx-artmann bridge endpoint (bearer-gated, loopback ACL, beside telnyx-webhooks.py); write `scripts/repin-vendorhash.sh` with a self-test; add `numbers` to the NixOS module option docs in the stack repo.
