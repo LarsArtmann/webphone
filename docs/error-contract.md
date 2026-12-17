@@ -310,13 +310,16 @@ a deliberate code change, regenerate:
 | agent.summarize                              | Transient                  | internal/server/api/review_api.go   |
 | api.note_delete                              | Infrastructure             | internal/server/api/note_api.go     |
 | api.note_save                                | Infrastructure             | internal/server/api/note_api.go     |
+| app.trace_request_failed                     | Infrastructure             | internal/app/flightrecorder.go      |
 | asr.decode                                   | Transient                  | internal/asr/google.go              |
+| asr.disabled                                 | Infrastructure             | internal/asr/asr.go                 |
 | asr.empty                                    | Rejection                  | internal/asr/client.go              |
 | asr.encode                                   | Infrastructure             | internal/asr/google.go              |
 | asr.http                                     | Transient, runtime-split   | internal/asr/transport.go           |
 | asr.read                                     | Transient                  | internal/asr/google.go              |
 | asr.request                                  | Infrastructure             | internal/asr/client.go              |
 | asr.transport                                | Transient                  | internal/asr/transport.go           |
+| asr.unauthorized                             | Rejection                  | internal/asr/asr.go                 |
 | asr.url                                      | Rejection                  | internal/asr/client.go              |
 | authmap.password_file.empty                  | Rejection                  | internal/authmap/authmap.go         |
 | authmap.password_file.missing                | Rejection                  | internal/authmap/authmap.go         |
@@ -527,14 +530,18 @@ a deliberate code change, regenerate:
 | crm.context_decode                           | Transient                  | internal/crm/context.go             |
 | crm.context_read                             | Transient                  | internal/crm/context.go             |
 | crm.decode                                   | Transient                  | internal/crm/client.go              |
+| crm.disabled                                 | Infrastructure             | internal/crm/client.go              |
 | crm.encode                                   | Infrastructure             | internal/crm/client.go              |
 | crm.health.failed                            | Transient                  | internal/crm/client.go              |
 | crm.health.unauthorized                      | Rejection                  | internal/crm/client.go              |
 | crm.http                                     | runtime-split              | internal/crm/client.go              |
+| crm.no_context                               | Rejection                  | internal/crm/context.go             |
+| crm.not_found                                | Rejection                  | internal/crm/client.go              |
 | crm.read                                     | Transient                  | internal/crm/client.go              |
 | crm.request                                  | Infrastructure             | internal/crm/client.go              |
 | crm.too_large                                | Transient                  | internal/crm/client.go              |
 | crm.transport                                | Transient                  | internal/crm/client.go              |
+| crm.unauthorized                             | Rejection                  | internal/crm/client.go              |
 | crm.url                                      | Rejection                  | internal/crm/client.go              |
 | domain.address                               | Rejection                  | internal/domain/network.go          |
 | domain.channel                               | Rejection                  | internal/domain/message.go          |
@@ -570,11 +577,14 @@ a deliberate code change, regenerate:
 | messaging.sender_register                    | Rejection                  | internal/messaging/service.go       |
 | messaging.verdict                            | Rejection                  | internal/messaging/service.go       |
 | pbx.decode                                   | Transient                  | internal/pbx/client.go              |
+| pbx.disabled                                 | Infrastructure             | internal/pbx/client.go              |
 | pbx.encode                                   | Infrastructure             | internal/pbx/client.go              |
 | pbx.http                                     | runtime-split              | internal/pbx/client.go              |
 | pbx.request                                  | Infrastructure             | internal/pbx/client.go              |
 | pbx.transport                                | Transient                  | internal/pbx/client.go              |
+| pbx.unauthorized                             | Rejection                  | internal/pbx/client.go              |
 | pbx.url                                      | Rejection                  | internal/pbx/client.go              |
+| push.disabled                                | Infrastructure             | internal/push/push.go               |
 | push.fact                                    | Rejection                  | internal/push/push.go               |
 | push.fcm_send                                | Infrastructure, Rejection  | internal/push/fcm.go                |
 | push.fcm_token                               | Infrastructure, Rejection  | internal/push/fcm.go                |
@@ -582,6 +592,13 @@ a deliberate code change, regenerate:
 | push.registry                                | Rejection                  | internal/push/push.go               |
 | push.transport                               | Rejection                  | internal/push/push.go               |
 | push.transport_parse                         | Rejection                  | internal/push/push.go               |
+| push.unauthorized                            | Rejection                  | internal/push/push.go               |
+| push.unregistered                            | Infrastructure             | internal/push/push.go               |
+| readmodels.list_full                         | Rejection                  | internal/readmodels/contactsgate.go |
+| readmodels.note_list_full                    | Conflict                   | internal/readmodels/notesgate.go    |
+| readmodels.note_missing                      | Rejection                  | internal/readmodels/notesgate.go    |
+| readmodels.review_list_full                  | Rejection                  | internal/readmodels/reviewsgate.go  |
+| readmodels.snippet_list_full                 | Rejection                  | internal/readmodels/snippetsgate.go |
 | session.insert                               | Infrastructure             | internal/session/sqlite.go          |
 | session.migrate                              | Infrastructure             | internal/session/sqlite.go          |
 | session.migrate_login_email                  | Infrastructure             | internal/session/sqlite.go          |
@@ -638,6 +655,7 @@ a deliberate code change, regenerate:
 | store.flag_write                             | Infrastructure             | internal/store/appflags.go          |
 | store.message_append                         | Infrastructure             | internal/messaging/service.go       |
 | store.migrate                                | Infrastructure             | internal/store/db.go                |
+| store.not_found                              | Rejection                  | internal/store/db.go                |
 | store.open                                   | Infrastructure             | internal/store/db.go                |
 | store.outbound_status                        | Infrastructure             | internal/messaging/service.go       |
 | store.ping                                   | Infrastructure             | internal/store/db.go                |
