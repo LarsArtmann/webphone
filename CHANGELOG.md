@@ -21,6 +21,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   rendered by the deployment from its dial plan, where the numbers and
   the names live.
 
+### Changed
+
+- **Nine duplicated handler prologues and two templ widgets collapsed
+  into their one-homes** (2026-12-17): the dedup-extraction train
+  extracted the notes, post-call-agent, transcripts, dial-gate, fax
+  and admin-thread scope prologues, the FCM sender pair, and the
+  toast mutation tail into shared helpers (each with its contract
+  test), retired the hand-written multi-error joins into
+  `errwrap.Join`, and rebuilt the settings shortcuts list and the
+  agent-audit/passkeys sections from a data table and one scaffold
+  component. The 218 all-test clone groups were adjudicated as the
+  standing test-fake/deliberate-parity classes and the detector's
+  baseline re-recorded 113 → 110 (post-write check: 0 new). No
+  behavior change — every extraction is proven by the suites or a
+  byte-identical render diff.
+
 ### Fixed
 
 - **Error handling is fully classified without losing causes**
