@@ -155,11 +155,10 @@ func (h *handlers) identityFor(ext domain.Extension) string {
 	return h.deps.Config.Identities[ext]
 }
 
-// safeDetail logs the full error for the operator (English op text,
-// via errorfamily.LogErrorContext — family/code/retryable attrs) and
-// returns the client-safe copy: the family default message, never the
-// raw internal detail. Panels that degrade a page keep their own op
-// string so the log line names the surface that failed.
+// safeDetail logs the full error for the operator (errorfamily.LogErrorContext:
+// family/code/retryable attrs, English op text) and returns the client-safe
+// copy: the family default message, never the raw internal detail. Panels
+// keep their own op string so the log line names the surface that failed.
 func (h *handlers) safeDetail(r *http.Request, op string, err error) string {
 	errorfamily.LogErrorContext(r.Context(), errwrap.Errorf("%s: %w", op, err), nil)
 	return httperr.SafeDetail(err, http.StatusInternalServerError, false)
