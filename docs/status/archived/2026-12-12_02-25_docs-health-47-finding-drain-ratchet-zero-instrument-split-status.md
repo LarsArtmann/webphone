@@ -1,5 +1,7 @@
 # Status: the docs-health drain train — 47 findings to zero, ratchets at the floor, the instrument split named
 
+> ARCHIVED 2026-12-17 (docs-health sweep): pre-drain verified (check-rows --strict + bare-rows green), drained for cadence
+
 > **Claims verified as of 2026-12-12 02:25 CET** — a point-in-time snapshot; push/CI/deploy
 > statements rot fastest. **Created:** 2026-12-12 02:25 CET · session under the standing
 > "fix it all!" + "execute the docs-health SKILL" instruction · backlog basis: the live

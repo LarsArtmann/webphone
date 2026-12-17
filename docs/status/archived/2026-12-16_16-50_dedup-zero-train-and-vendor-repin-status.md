@@ -1,5 +1,7 @@
 # Dedup-to-zero train + the reds it surfaced — session status
 
+> ARCHIVED 2026-12-17 (docs-health sweep): pre-drain verified (check-rows --strict + bare-rows green), drained for cadence
+
 > **Scope.** Claims verified as of 16:50 CET 2026-12-16, HEAD `14f0e1b1`
 > (CI green on this exact tip, workflow-name-verified via
 > `scripts/ci-verdict.sh`, run 49817854914's successor — the failed
