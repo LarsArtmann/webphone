@@ -18,8 +18,7 @@ Fleet-libs utilization audit (2026-11-04, docs/review/libs/ — index.html + one
 
 ## Owner decisions
 
-- 2026-09-20 Stack input policy: ride webphone `main` with a per-train lock bump. pbx-artmann keeps its pin type while all three repos live on this host.
-- Sanitization: the island keeps letters (`[^\d+*#a-zA-Z]`), matching `sanitizeDialable`; pinned on the served asset.
+- 2026-09-20 Stack input policy: ride webphone `main` with a per-train lock bump; pbx-artmann keeps its pin type while all three repos live on this host. Sanitization: the island keeps letters (`[^\d+*#a-zA-Z]`), matching `sanitizeDialable`; pinned on the served asset.
 - Own-number feed: static config map (`identities`); a stack `/phone-api` identity endpoint is the upgrade path. CDR-derive REJECTED (outbound `caller_id_number` is dialplan-dependent and absent before the first call).
 
 - 2026-10-12 SIP credential brokering (SUPERB train): with `sip.credential_secret*` set, the directory password NEVER reaches the browser — sessions REGISTER with a per-session derived credential (`sipcred.Derive`, HMAC-SHA256→base64url over the session token), FreeSWITCH validates it dynamically via the stack's xml_curl bridge reading `GET /internal/directory/{extension}` (loopback + Bearer, machine-facing), and logout revokes at the next REGISTER. OFF (zero config) = byte-identical legacy behavior; half config refuses boot. The `extension_password_files` read STAYS for the session row (`/phone-api` proxy needs it) — B removes the browser exposure, not the server-side secret.
