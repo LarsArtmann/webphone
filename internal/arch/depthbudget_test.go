@@ -60,7 +60,12 @@ var depthBudgetNames = map[string]depthCeiling{
 	// markAllVoicemailRead, mailboxWritten + ackVoicemailWrite) ride with
 	// their feature — they are methods on `handlers` by architecture (the
 	// session gate and the render seam live only here). Measured 5487.
-	"server": {loc: 5500, exports: 60},
+	// 5500 -> 5530 on 2026-12-17: the routing tab (the Deps.Routing
+	// field, three routes and the tab switch arms) rides with its
+	// feature — the handlers are methods on `handlers` by architecture
+	// (the session gate and the render seam live only here); the page's
+	// own bytes and handlers live in internal/routing. Measured 5527.
+	"server": {loc: 5530, exports: 60},
 	// The carved island JSON surface: fixture-heavy (wire DTOs + fuzz
 	// corpora) but the ceiling still pins today's shape.
 	"server/api": {loc: 1900, exports: 60},
@@ -96,7 +101,10 @@ var depthBudgetNames = map[string]depthCeiling{
 	// readmodels, which already owns the gate, the view AND the push
 	// import — a pure translation that never needed the injector.
 	// Measured 1915.
-	"app": {loc: 1925, exports: 40},
+	// 1925 -> 1960 on 2026-12-17: the routing page's adapter (the
+	// config-gated loader behind Deps.Routing) rides with its feature.
+	// Measured 1953.
+	"app": {loc: 1960, exports: 40},
 	// One struct, one loader, per-section validation: every optional
 	// seam adds its section + its validator (asr, push, chat, dial,
 	// lens…). Named pin 2026-11-21 at the lens seam (1532 measured),
@@ -108,7 +116,9 @@ var depthBudgetNames = map[string]depthCeiling{
 	// 1664; the validators now live in validate.go as the table's own
 	// seam (the budget counts the DIRECTORY, so a file seam cannot
 	// lower it — the next downward step is a types subpackage).
-	"config": {loc: 1700, exports: 60},
+	// 1700 -> 1730 on 2026-12-17: the routing section (the call-routing
+	// page's page_dir: one struct and Enabled) rides with its feature.
+	"config": {loc: 1730, exports: 60},
 }
 
 const (
@@ -230,7 +240,9 @@ func exemptionNote(exempt bool) string {
 // gets its own row with a reason. Ratchet rules identical to the
 // package budget.
 var templBudgetPins = map[string]int{
-	"web/views": 3313,
+	// 3313 -> 3320 on 2026-12-17: routing.templ (the one panel that hosts
+	// the deployment's call-routing fragment) rides with its feature.
+	"web/views": 3320,
 }
 
 // TestTemplDepthBudget walks every internal/ .templ tree and asserts
