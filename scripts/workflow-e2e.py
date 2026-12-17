@@ -222,12 +222,6 @@ class Seed:
         if status != 200:
             raise RuntimeError(f"seed contact: {status}")
 
-    def session_cookie(self) -> str:
-        for cookie in self.jar:
-            if cookie.name == "webphone_session":
-                return cookie.value
-        raise RuntimeError("no session cookie after seed login")
-
 
 def make_driver(insecure_origin: str = ""):
     from selenium import webdriver
@@ -657,21 +651,6 @@ def actions_verdict(measured: dict) -> tuple[bool, str]:
     return ok, detail
 
 
-def playback_verdict(state: dict) -> tuple[bool, str]:
-    """Pure decision over one PLAYBACK_STATE probe (self-tested): after two
-    panel swaps the SAME audio element is still connected and playing."""
-    flags = state.get("flags") or {}
-    ok = (
-        state.get("swaps", 0) >= 2
-        and bool(flags.get("played"))
-        and not flags.get("ended")
-        and not flags.get("reset")
-        and state.get("same") is True
-        and state.get("paused") is False
-        and state.get("advanced") is True
-    )
-    return ok, f"{state}"
-
 
 def journey_island_scope(driver, base: str, c: Check) -> None:
     driver.get(base + "/")
@@ -927,6 +906,8 @@ def mint_enroll_token(
         if match:
             return match.group(1)
         time.sleep(1)
+    if done is None:
+        raise RuntimeError("enroll token mint never ran")
     raise RuntimeError(
         f"enroll token mint failed: rc={done.returncode} err={(done.stderr or '')[:160]}"
     )
@@ -1607,6 +1588,18 @@ def self_test() -> int:
         and b'name="to"\r\n\r\n+123' in body,
     )
     check("free port binds", isinstance(free_port(), int))
+    tab_card = {
+        "bg": "rgba(0, 0, 0, 0)",
+        "color": "x",
+        "radius": "0px",
+        "borderWidth": "0px",
+    }
+    island_badge = {
+        "bg": "y",
+        "color": "x",
+        "radius": "999px",
+        "borderWidth": "1px",
+    }
     scoped = {
         "surface": "rgb(20, 23, 29)",
         "islandCard": {
@@ -1615,26 +1608,16 @@ def self_test() -> int:
             "radius": "16px",
             "borderWidth": "1px",
         },
-        "tabCard": {
-            "bg": "rgba(0, 0, 0, 0)",
-            "color": "x",
-            "radius": "0px",
-            "borderWidth": "0px",
-        },
-        "islandBadge": {
-            "bg": "y",
-            "color": "x",
-            "radius": "999px",
-            "borderWidth": "1px",
-        },
+        "tabCard": tab_card,
+        "islandBadge": island_badge,
         "tabBadge": {"bg": "y", "color": "x", "radius": "0px", "borderWidth": "0px"},
     }
     check("scope verdict accepts a scoped cascade", scope_verdict(scoped)[0])
     leaked = dict(scoped)
-    leaked["tabCard"] = dict(scoped["tabCard"], bg="rgb(20, 23, 29)")
+    leaked["tabCard"] = dict(tab_card, bg="rgb(20, 23, 29)")
     check("scope verdict rejects a leaked card", not scope_verdict(leaked)[0])
     unstyled = dict(scoped)
-    unstyled["islandBadge"] = dict(scoped["islandBadge"], radius="0px")
+    unstyled["islandBadge"] = dict(island_badge, radius="0px")
     check(
         "scope verdict rejects an unstyled island badge", not scope_verdict(unstyled)[0]
     )

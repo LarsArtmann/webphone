@@ -138,7 +138,7 @@ class Sweeper:
         ]
         return (cands, "fleet-suffix")
 
-    def classify(self, cite: str, path: str, end: int, slash: bool) -> tuple[str, str]:
+    def classify(self, path: str, end: int, slash: bool) -> tuple[str, str]:
         """Return (class, reason) for one cite."""
         if slash:
             cands, origin = self.resolve_slash_path(path)
@@ -195,7 +195,7 @@ class Sweeper:
                 # the :line tail is the cited path (the throwaway's trick).
                 path = m.group(0).rsplit(":", 1)[0]
                 end = int(m.group(3) or m.group(2))
-                cls, reason = self.classify(m.group(0), path, end, slash=True)
+                cls, reason = self.classify(path, end, slash=True)
                 counts[cls] += 1
                 if cls != "OK":
                     findings.append(
@@ -203,7 +203,7 @@ class Sweeper:
                     )
             for m in BARE_RE.finditer(line):
                 name, end = m.group(1), int(m.group(3) or m.group(2))
-                cls, reason = self.classify(m.group(0), name, end, slash=False)
+                cls, reason = self.classify(name, end, slash=False)
                 counts[cls] += 1
                 if cls != "OK":
                     findings.append(

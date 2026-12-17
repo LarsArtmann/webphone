@@ -620,7 +620,7 @@ class _FakeCRMHandler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(body)
 
-    def log_message(self, format: str, *args: object) -> None:
+    def log_message(self, _format: str, *args: object) -> None:
         # Silence: the harness's stdout is the shot ledger, not access logs.
         return
 
