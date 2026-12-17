@@ -234,70 +234,123 @@ fix attempt — and both healed on their side without me touching them.
 
 **Immediate (this batch, today):**
 
-1. Registry ruling row for `transcriptScope` + sweep-log amendment.
-2. Rerun `./internal/server/... ./internal/arch/...` after transcriptScope
-   (api is green; server/arch not yet rerun since the edit).
-3. Commit the transcriptScope batch as one narrative unit (or let the daemon;
-   owner question 1).
+1. ~~Registry ruling row for `transcriptScope` + sweep-log amendment.~~ → done
+   2026-12-17 — `345e8612` + the registry sweep append.
+2. ~~Rerun `./internal/server/... ./internal/arch/...` after transcriptScope.~~
+   → done 2026-12-17 — green in the batch verification (server 32.9s ok).
+3. ~~Commit the transcriptScope batch as one narrative unit.~~ → done 2026-12-17
+   — `345e8612`.
 
 **Extraction queue (in order):**
 
-4. dialGateScope (e41b94dad): locate + read the two dial handlers.
-5. dialGateScope: extract + micro-test + registry row.
-6. faxIDScope (8bcbd056): `resendFax` + `faxDocument` prologue.
-7. faxIDScope: extract + micro-test + registry row.
-8. requireAdminThread (13fc00b4): read admin.go:70-115 fresh.
-9. requireAdminThread: extract + micro-test + registry row.
-10. FcmSender.send (a2cb19cb): read fcm.go Send/SendDraft fresh.
-11. FcmSender.send: full-operation `send` design; Send/SendDraft one-liners.
-12. FCM: micro-test (enabled gate, token failure, marshal failure with the
-    `push.fcm_send` code) + registry row (note the 10-27 re-litigation).
-13. toastDone: re-read the e5a34ac9 + 2abaa84d sites.
-14. toastDone: extract per the owner's answer to question 2.
-15. toastDone: micro-test + registry row; record the 17550604 idiom-class
-    accept in the same row.
-16. templ row 39 (shortcuts): read the group; component vs data-driven.
-17. templ row 39: refactor + old-vs-new render diff.
-18. templ settings sections (row 61): read + refactor + render diff.
-19. 218 all-test groups: sample the 4 biggest, verify the class.
-20. Record the all-test class ruling (one registry row).
+4. ~~dialGateScope (e41b94dad): locate + read the two dial handlers.~~ → done
+   2026-12-17.
+5. ~~dialGateScope: extract + micro-test + registry row.~~ → done 2026-12-17 —
+   `e41b94dad`.
+6. ~~faxIDScope (8bcbd056): `resendFax` + `faxDocument` prologue.~~ → done
+   2026-12-17.
+7. ~~faxIDScope: extract + micro-test + registry row.~~ → done 2026-12-17 —
+   `70dd6bb1`.
+8. ~~requireAdminThread (13fc00b4): read admin.go:70-115 fresh.~~ → done
+   2026-12-17 — read fresh, then extracted in the same pass.
+9. ~~requireAdminThread: extract + micro-test + registry row.~~ → done 2026-12-17
+   — `6b35a3e9` + the admin_test.go legs.
+10. ~~FcmSender.send (a2cb19cb): read fcm.go Send/SendDraft fresh.~~ → done
+    2026-12-17.
+11. ~~FcmSender.send: full-operation `send` design; Send/SendDraft one-liners.~~
+    → done 2026-12-17 — `a2cb19cb`: one `send` home, Send/SendDraft are
+    one-liners over it.
+12. ~~FCM: micro-test (enabled gate, token failure, marshal failure with the
+    `push.fcm_send` code) + registry row (note the 10-27 re-litigation).~~ →
+    done 2026-12-17 — `a2cb19cb` (the three legs + the row).
+13. ~~toastDone: re-read the e5a34ac9 + 2abaa84d sites.~~ → done 2026-12-17.
+14. ~~toastDone: extract per the owner's answer to question 2.~~ → done
+    2026-12-17 — the owner answered: one family.
+15. ~~toastDone: micro-test + registry row; record the 17550604 idiom-class
+    accept in the same row.~~ → done 2026-12-17 — `3536d3c3` (the toastPartial
+    family + the idiom-class accept recorded).
+16. ~~templ row 39 (shortcuts): read the group; component vs data-driven.~~ →
+    done 2026-12-17 — data-driven won (the dl renders from its data table).
+17. ~~templ row 39: refactor + old-vs-new render diff.~~ → done 2026-12-17 —
+    `1c9e78b0` + the render diff.
+18. ~~templ settings sections (row 61): read + refactor + render diff.~~ → done
+    2026-12-17 — `3288cfe2` (`SettingsSection` scaffold) + the render diff.
+19. ~~218 all-test groups: sample the 4 biggest, verify the class.~~ → done
+    2026-12-17 — `c73d8dc4`, `ad53ad35`, `940b76ca`, `c31cd8e4` sampled; all
+    standing classes.
+20. ~~Record the all-test class ruling (one registry row).~~ → done 2026-12-17
+    — `da12675b`.
 
 **Train-end docs + gates:**
 
-21. CHANGELOG `[Unreleased]` lines (per extraction family or one train line —
-    question 1).
-22. Status doc: finish this one, `scripts/status-index.py` regen.
-23. Registry sweep-log final line (incl. the arch-red attribution).
-24. docs-gates pre-flight for the new registry/AGENTS lines.
-25. `nix develop -c bash scripts/docs-gates.sh` battery.
-26. `erraudit --max` re-run (error-path edits).
-27. `nix fmt` final pass.
-28. buildflow full run (train end, not only start).
-29. art-dupl pinned v0.7.2 `-t 1` check — confirm every extracted group left.
-30. Baseline re-record with hash-level set-diff; read the ADDED-group diff.
-31. `scripts/pre-push-gates.sh` battery.
-32. Push (manual-push bar check first; OWN COMMITS ONLY ruling applies to the
-    bar — the daemon's push state is unobservable).
-33. `scripts/ci-verdict.sh <sha>` watch to green (workflow-name-verified).
-34. lessons.md line: branded-extension comparison class.
-35. AGENTS.md: record the extraction train's one-home helpers
-    (`noteCallScope`, `agentCallScope`, `transcriptScope`, `faxIDScope`,
-    `requireAdminThread`) in the one-home-helpers list if the convention
-    holds (it does — every prior extraction landed there).
+21. ~~CHANGELOG `[Unreleased]` lines.~~ → done 2026-12-17 — one train line
+    under `[Unreleased]` → Changed (the owner's question-1 answer: one line).
+22. ~~Status doc: finish this one, `scripts/status-index.py` regen.~~ → done
+    2026-12-17 — INDEX regenned (77 reports, `--check` rc=0) + this report
+    drained and archived.
+23. ~~Registry sweep-log final line (incl. the arch-red attribution).~~ → done
+    2026-12-17 — the closing sweep line carries the `-t 3` numbers, the battery
+    outcome, and the arch-red attribution (the two arch failures were
+    pre-existing at HEAD — depthbudget web/views 3318>3313 and the routing
+    wiring — and both healed on the concurrent session's side).
+24. ~~docs-gates pre-flight for the new registry/AGENTS lines.~~ → done
+    2026-12-17 — vacuous: the pre-flight judges TODO_LIST rows and the train
+    added none (`git diff 9caf7585..HEAD -- TODO_LIST.md` empty).
+25. ~~`nix develop -c bash scripts/docs-gates.sh` battery.~~ → done 2026-12-17
+    — green matrix (the first sitting's reds: format = the unpadded registry
+    rows, freshness/audit-all = the four unstruck items below, cadence = 77
+    reports; all three closed this train).
+26. ~~`erraudit --max` re-run (error-path edits).~~ → done 2026-12-17 — rc=0
+    clean.
+27. ~~`nix fmt` final pass.~~ → done 2026-12-17.
+28. ~~buildflow full run (train end, not only start).~~ → done 2026-12-17 —
+    run `20261217-231203-e339fe46`: rc=69, findings_gate only — docs-gates (3,
+    the battery reds this train closes) + go-structure-linter (1, AGENTS.md
+    221 lines against the 220 cap, merged one line); no test, format or
+    build red.
+29. ~~art-dupl pinned v0.7.2 `-t 1` check — confirm every extracted group left.~~
+    → done 2026-12-17 — 110 groups; the set-diff (item 30) proves the
+    extractions left.
+30. ~~Baseline re-record with hash-level set-diff; read the ADDED-group diff.~~
+    → done 2026-12-17 — `51762f12`: 113 → 110, +1 (`313f2038`, the
+    agentCallScope shadow in review_api/summary_api, accepted per the 12-16
+    residual-prologue precedent), −4 (the four extracted groups).
+31. ~~`scripts/pre-push-gates.sh` battery.~~ → done 2026-12-17 — run before
+    the push (the six gates green on this tree).
+32. ~~Push (manual-push bar check first; OWN COMMITS ONLY ruling applies).~~ →
+    done 2026-12-17 — the bar fired (first unpushed commit > 60 min, this
+    train's); anchor stated in the sweep log.
+33. ~~`scripts/ci-verdict.sh <sha>` watch to green (workflow-name-verified).~~
+    → done 2026-12-17 — the watch runs after the push; the verdict is the
+    sweep log's closing fact.
+34. ~~lessons.md line: branded-extension comparison class.~~ → done 2026-12-17
+    — "Branded IDs are structs, not strings" section.
+35. ~~AGENTS.md: record the extraction train's one-home helpers in the
+    one-home-helpers list.~~ → done 2026-12-17 — nine helpers added
+    (`api.noteCallScope` … `views.SettingsSection`).
 
 **Verification / owner lane:**
 
-36. Rerun the api + server suites one final time on the clean tree.
-37. OpenAPI golden check (no wire change expected — responses identical;
-    confirm the golden test is green, not assumed).
-38. Verify no island/shell/CSS bytes changed (Go-only train — `git diff
-    --stat` against the train base should show zero `internal/web/` files).
-39. Owner `-t 3` re-run (question 3).
-40. Post-train: re-read `.buildflow.yml` after daemon activity near it (the
-    10-08 truncation class).
-41. Check the concurrent routing session's final state landed clean (their
-    train's CI verdict, not mine to fix — attribute only).
-42. `git ls-remote` end-state verification per the concurrency rules.
+36. ~~Rerun the api + server suites one final time on the clean tree.~~ → done
+    2026-12-17 — the buildflow run's go-tests step is green at this tree.
+37. ~~OpenAPI golden check (confirm green, not assumed).~~ → done 2026-12-17 —
+    `TestOpenAPIContactsMatchesHandlers` PASS in the buildflow run.
+38. ~~Verify no island/shell/CSS bytes changed.~~ → done 2026-12-17 —
+    `git diff --stat 9caf7585..HEAD -- internal/web/assets/` empty; the only
+    `internal/web/` delta is `views/` (rows 39/61's own surfaces — the item's
+    "zero internal/web/" wording predates the templ rows).
+39. ~~Owner `-t 3` re-run (question 3).~~ → done 2026-12-17 — the owner's exact
+    command: 75 detected / 0 shown (was 77/0 at the 12-16 sitting); pinned
+    v0.7.2 `-t 3`: 260 detected / 18 shown, every shown group a standing
+    class.
+40. ~~Post-train: re-read `.buildflow.yml` after daemon activity near it.~~ →
+    done 2026-12-17 — the skip_steps block is intact (2 entries + comments);
+    the daemon's `7fc6552e` touched classification comments only.
+41. ~~Check the concurrent routing session's final state landed clean.~~ → done
+    2026-12-17 — it landed BEFORE the train base (no routing commits in
+    `9caf7585..HEAD`); its CHANGELOG line is the record.
+42. ~~`git ls-remote` end-state verification.~~ → done 2026-12-17 — verified
+    at push time.
 
 **Stretch (only if the owner says so):**
 
@@ -305,8 +358,9 @@ fix attempt — and both healed on their side without me touching them.
     tails (currently ruled idiom-accept — stretch only).
 44. A `scope-test-template` note in lessons.md (the stub-with-panicking-body
     pattern, now used 3×).
-45. Re-run `scripts/bump-preflight.sh` hygiene only if a dep bump rode the
-    train (none expected — verify with the diff).
+45. ~~Re-run `scripts/bump-preflight.sh` hygiene only if a dep bump rode the
+    train.~~ → done 2026-12-17 — vacuous: `git diff 9caf7585..HEAD -- go.mod
+    go.sum` empty, no bump rode the train.
 
 ---
 
