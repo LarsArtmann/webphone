@@ -1,6 +1,6 @@
 {
   "dependencies": {
-    "@eventcatalog/core": "^5.24.1"
+    "@eventcatalog/core": "^5.24.2"
   },
   "description": "Webphone event catalog",
   "name": "webphone",
