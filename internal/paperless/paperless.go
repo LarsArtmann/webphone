@@ -84,7 +84,7 @@ func NewArchiver(baseURL, token string, log *slog.Logger) (fax.Archiver, error) 
 	}
 	client, err := sdk.New(baseURL, token)
 	if err != nil {
-		return nil, fmt.Errorf("paperless: %w", err) //nolint:erraudit // family-neutral propagation: the SDK classifies at origin (invalid_url Rejection)
+		return nil, errwrap.Errorf("paperless: %w", err)
 	}
 	if log == nil {
 		log = slog.Default()
