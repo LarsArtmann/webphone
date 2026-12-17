@@ -167,16 +167,27 @@ func (h *handlers) sendFax(w http.ResponseWriter, r *http.Request) {
 	h.partial(w, r, tabFromPath("/fax"))
 }
 
-// resendFax re-submits a failed outbound fax's stored document as a new
-// job (the original row stays as evidence); the refreshed panel answers.
-func (h *handlers) resendFax(w http.ResponseWriter, r *http.Request) {
+// faxIDScope is the fax lane's shared prologue: the session gate plus
+// the path's fax-id parse (an unparsable id is the plain 404 — it never
+// reaches the store). ok=false means the response is already answered.
+func (h *handlers) faxIDScope(w http.ResponseWriter, r *http.Request) (session.Session, domain.FaxID, bool) {
 	sess, ok := h.RequireSession(w, r)
 	if !ok {
-		return
+		return session.Session{}, domain.FaxID{}, false
 	}
 	faxID, err := domain.ParseFaxID(r.PathValue("id"))
 	if err != nil {
 		h.notFound(w, r)
+		return session.Session{}, domain.FaxID{}, false
+	}
+	return sess, faxID, true
+}
+
+// resendFax re-submits a failed outbound fax's stored document as a new
+// job (the original row stays as evidence); the refreshed panel answers.
+func (h *handlers) resendFax(w http.ResponseWriter, r *http.Request) {
+	sess, faxID, ok := h.faxIDScope(w, r)
+	if !ok {
 		return
 	}
 	// Owner-scoped pre-fetch: a missing or foreign id is a plain 404
@@ -198,13 +209,8 @@ func (h *handlers) resendFax(w http.ResponseWriter, r *http.Request) {
 
 // faxDocument streams a job's PDF (session-gated).
 func (h *handlers) faxDocument(w http.ResponseWriter, r *http.Request) {
-	sess, ok := h.RequireSession(w, r)
+	sess, faxID, ok := h.faxIDScope(w, r)
 	if !ok {
-		return
-	}
-	faxID, err := domain.ParseFaxID(r.PathValue("id"))
-	if err != nil {
-		h.notFound(w, r)
 		return
 	}
 	job, err := h.deps.Fax.Get(r.Context(), sess.Extension, faxID)
