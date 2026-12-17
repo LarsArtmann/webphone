@@ -207,8 +207,9 @@
     `3cc8da67..HEAD` are "chore: auto-commit N changed file(s)"; `git log`
     cannot answer "what shipped in the audio-quality train". The harness
     forbids this agent to commit, and the repo's convention asks for one
-    narrative commit per phase; the two rules collide on every train
-    (§g-3).
+    narrative commit per phase; the two rules collide on every train. The
+    owner call (may a session commit its own phase boundaries, never
+    amending, never another session's files?) is §f-31.
 
 ## e) WHAT WE SHOULD IMPROVE
 
@@ -337,7 +338,8 @@
 30. One full no-cache `buildflow` on a quiet host once the dev shell is
     repaired; the scoped re-runs stand in for it today.
 31. Give trains a narrative history: one commit per phase boundary, so
-    `git log` can answer what shipped (§d-10, §g-3).
+    `git log` can answer what shipped; the owner call on who may commit is
+    §d-10.
 32. Pin the probe's Chromium version whenever it is re-run; the encoder's
     bitrate behaviour is engine-specific.
 33. One disposition pass over the buildflow noise that is nobody's: jscpd
@@ -394,9 +396,10 @@
    nixpkgs (repair forward, keeps the Go 1.27.4 roll) or revert the lock
    bump (restores the 02:09 state and the dropped `go.sum` lines). I can do
    either; I did not touch a foreign landing without your word. Which one?
-3. **Narrative commits.** Every train lands as dozens of heuristic
-   auto-commits because this agent is forbidden to commit unless you say
-   so, while the repo's own convention asks for one narrative commit per
-   phase. May a session commit its own phase boundaries (never amend,
-   never another session's files), or do you want the daemon to keep being
-   the only committer?
+3. **The cadence pin.** This report is unarchived report 78 against a pin
+   of 77, so `docs-gates cadence` is red from the moment it lands. The
+   pre-drain names two READY reports, but READY only means the row gates
+   pass: the 2026-12-12 candidate still carries 50 unstruck §f items. Do
+   you want a real ANNOTATE pass on it first (every item struck or routed
+   with evidence, then the manifest ritual; its own task), or do you
+   accept the red cadence gate until a dedicated drain session?
