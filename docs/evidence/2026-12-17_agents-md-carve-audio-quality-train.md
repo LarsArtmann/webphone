@@ -62,3 +62,10 @@ reword the NEW lines, never the archived verdict.
 ### The middle form (the same day)
 
 - **Audio quality (2026-12-16; every measurement, the rejected levers and the stack-side ones: `docs/research/2026-12-16_audio-quality-research.md`)**: Chrome's Opus uplink follows the REMOTE fmtp's `maxaveragebitrate` (default 32 kbps; FreeSWITCH's offers say 30000), so `hdvoice.js` pins 64000 on every offer and answer — above the PBX's declared cap on purpose (safe: `mod_opus` has no receive-side cap, and FreeSWITCH never retransmits audio), through `calls.js` `sessionMediaOptions`, the ONE media-ask home. Never request echo/noise/AGC/`voiceIsolation` constraints (they are the defaults, or inert); `setParameters` spells it `maxBitrate` (`maxBitrateBps` is a silent no-op). `ice.js` reads the codec through the stream's `codecId` and every rate over a 10 s window.
+
+## The served-JS-file counts of the island type-gate bullet
+
+Until 2026-12-17 the bullet read "EVERY served JS file (31, 26 of them
+under island/app/)". The train's `hdvoice.js` made it (32, 27); the old
+numbers are recorded here so the no-loss proof stays exact.
+
