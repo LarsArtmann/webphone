@@ -2534,7 +2534,7 @@ def ratelimit_scenario(binary: str, workdir: str) -> int:
             status, _, headers = attacker.request(
                 "POST",
                 "/api/session",
-                json.dumps({"extension": "1001", "password": "pw"}).encode(),
+                json.dumps({"extension": "1001", "password": "pw"}).encode(),  # nosec B105 - fixture credential for the self-booted smoke server
                 "application/json",
             )
             if status == 429:
@@ -2738,7 +2738,7 @@ def numberlogin_scenario(binary: str, workdir: str) -> int:
             status, body, _ = s.request(
                 "POST",
                 "/api/session",
-                json.dumps({"extension": typed, "password": "pw"}).encode(),  # nosec B106 - fixture password for the loopback server
+                json.dumps({"extension": typed, "password": "pw"}).encode(),  # nosec B106,B105 - fixture password for the loopback server
                 "application/json",
             )
             if status != 201:
@@ -3052,7 +3052,7 @@ def push_scenario(binary: str, workdir: str) -> int:
                 {
                     "device_id": "smoke-device-1",
                     "transport": "ntfy",
-                    "token": "smoketopic111",
+                    "token": "smoketopic111",  # nosec B105 - fixture push topic for the loopback push server
                 }
             ).encode(),
             "application/json",
@@ -3074,7 +3074,7 @@ def push_scenario(binary: str, workdir: str) -> int:
                 {
                     "device_id": "smoke-device-1",
                     "transport": "ntfy",
-                    "token": "smoketopic222",
+                    "token": "smoketopic222",  # nosec B105 - fixture rotated push topic for the loopback push server
                 }
             ).encode(),
             "application/json",

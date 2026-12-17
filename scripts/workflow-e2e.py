@@ -173,7 +173,7 @@ class Seed:
         status, _ = self.request(
             "POST",
             "/api/session",
-            json.dumps({"extension": "1001", "password": "pw"}).encode(),
+            json.dumps({"extension": "1001", "password": "pw"}).encode(),  # nosec B105 - fixture credential for the self-booted test server
             "application/json",
         )
         if status != 201:
@@ -1685,7 +1685,7 @@ def main() -> int:
         if not binary:
             binary = f"{workdir}/webphone-bin"
             print(f"building {binary} ...")
-            build = subprocess.run(  # nosec B603 - argv-list (no shell) build of the binary under test
+            build = subprocess.run(  # nosec - argv-list (no shell) build of the binary under test; go resolves via PATH
                 ["go", "build", "-o", binary, "./cmd/webphone"],
                 capture_output=True,
                 text=True,
@@ -1740,7 +1740,7 @@ def main() -> int:
         config_path = f"{workdir}/config-{port}.json"
         with open(config_path, "w", encoding="utf-8") as handle:
             json.dump(config, handle)
-        token = ""
+        token = ""  # nosec B105 - placeholder until mint_enroll_token returns the one-shot token
         try:
             token = mint_enroll_token(
                 binary,

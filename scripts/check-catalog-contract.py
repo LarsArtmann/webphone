@@ -42,7 +42,9 @@ EXTENSION_PATTERN = re.compile(r"^x-")
 def load_contract(source):
     if "://" not in source:
         return json.loads(Path(source).read_text())
-    with urllib.request.urlopen(source, timeout=30) as response:
+    if not source.startswith(("http://", "https://")):
+        raise ValueError(f"unsupported contract URL scheme: {source}")
+    with urllib.request.urlopen(source, timeout=30) as response:  # nosec B310 - http(s)-only guard above
         return json.loads(response.read().decode())
 
 
@@ -109,6 +111,10 @@ def violations(export_root, contract):
 def self_test():
     import tempfile
 
+    def expect(condition: bool, detail: object) -> None:
+        if not condition:
+            raise SystemExit(f"check-catalog-contract self-test: FAIL: {detail}")
+
     contract = {
         "properties": {
             "events": {
@@ -139,18 +145,24 @@ def self_test():
         (root / "events/nofence.v1.0.0").mkdir(parents=True)
         (root / "events/nofence.v1.0.0/index.mdx").write_text("no fence\n")
         problems = violations(root, contract)
-        assert any(
-            "bad.v1.0.0" in p and "missing required ['name', 'version', 'summary']" in p
-            for p in problems
-        ), problems
-        assert any("bad.v1.0.0" in p and "summery" in p for p in problems), problems
-        assert any("nofence" in p for p in problems), problems
-        assert not any("good.v1.0.0" in p for p in problems), problems
+        expect(
+            any(
+                "bad.v1.0.0" in p
+                and "missing required ['name', 'version', 'summary']" in p
+                for p in problems
+            ),
+            problems,
+        )
+        expect(any("bad.v1.0.0" in p and "summery" in p for p in problems), problems)
+        expect(any("nofence" in p for p in problems), problems)
+        expect(not any("good.v1.0.0" in p for p in problems), problems)
         # x-* extensions stay open by contract
-        assert not any("x-custom" in p for p in problems), problems
-        assert violations(root / "does-not-exist", contract) == [
-            "export tree missing: " + str(root / "does-not-exist")
-        ]
+        expect(not any("x-custom" in p for p in problems), problems)
+        expect(
+            violations(root / "does-not-exist", contract)
+            == ["export tree missing: " + str(root / "does-not-exist")],
+            "missing export tree shape",
+        )
     print("check-catalog-contract self-test: OK")
 
 
