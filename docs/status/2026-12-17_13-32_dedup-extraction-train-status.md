@@ -12,7 +12,7 @@
 
 The owner adjudicated ~50 prod clone groups (prior session; verdicts in
 `docs/dedup-registry.md`) and ordered extraction twice, final verbatim:
-*"How about you start and fucking Extract the first duplication?!"* The
+_"How about you start and fucking Extract the first duplication?!"_ The
 "dedupe everything" mandate **supersedes standing rulings whose extraction was
 deferred behind named triggers** — that is what resolved the joinederr row
 (its fourth-aggregate trigger was never going to fire; the owner's order + the
@@ -169,8 +169,8 @@ Nothing irreparable. Honest inventory of the damage and friction:
    != ""` against branded `domain.Extension` (note_scope_test first draft,
    then transcript_scope_test — third occurrence of the class in this train;
    the compiler caught both, zero cost beyond a cycle). The class deserves a
-   lessons.md line: *branded string types are not comparable to untyped string
-   constants; use `.String()`*.
+   lessons.md line: _branded string types are not comparable to untyped string
+   constants; use `.String()`_.
 2. **Pointer-method call on a composite literal** (`App{...}.Shutdown()` —
    cannot call pointer method on App): fixed by assigning to a variable.
 3. **Edit-tool collision with the daemon**: `note_scope_test.go` modified
@@ -182,8 +182,8 @@ Nothing irreparable. Honest inventory of the damage and friction:
    auto-commit N changed file(s)`. The work is all in history (verified by
    `git show --stat` on `53c8232a`, `2d51a91b`, `9caf7585`), but the history
    reads as daemon noise, not as a train. Recovery option: the sweep-log line
-   + registry rows ARE the narrative record; individual re-commits are not
-   owed.
+   - registry rows ARE the narrative record; individual re-commits are not
+     owed.
 6. **The pre-compaction `tail -6` that cut the `internal/server` verdict**:
    cost one rerun cycle to confirm (32.9s ok). Lesson: pipe the full suite
    through `tail -8` or grep for `FAIL`.
@@ -336,6 +336,6 @@ fix attempt — and both healed on their side without me touching them.
 
 ---
 
-*Snapshot-rot header applies: the push/CI/daemon statements above were true
+_Snapshot-rot header applies: the push/CI/daemon statements above were true
 at 13:32 CET. The daemon commits continuously; the concurrent routing session
-may still be mid-train.*
+may still be mid-train._
