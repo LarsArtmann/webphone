@@ -151,6 +151,13 @@ type Config struct {
 	// because the dashboard is an OPT-IN operator surface the deployment
 	// must deliberately expose (and fence) like the probe triple.
 	Dashboard Dashboard `json:"dashboard" koanf:"dashboard"`
+	// Routing mounts the call-routing page: a reference of every
+	// number and the exact hops a call takes, rendered by the
+	// deployment from its dial plan (the deployment owns the numbers
+	// and the names) and handed over as two files. Zero value = no
+	// route and no tab, so a deployment that never set it is
+	// byte-identical.
+	Routing Routing `json:"routing" koanf:"routing"`
 	// Auth configures the optional passkey (WebAuthn) login mode backed
 	// by the embedded cqrs-htmx/usermgmt identity layer. Zero value =
 	// disabled: extension + SIP directory password stays the only login
@@ -196,6 +203,20 @@ type Dashboard struct {
 	// host). Empty keeps the library default.
 	Title string `json:"title,omitempty" koanf:"title"`
 }
+
+// Routing configures the optional call-routing page.
+type Routing struct {
+	// PageDir is a read-only directory holding routing.html (an HTML
+	// fragment) and routing.css (its stylesheet), rendered by the
+	// deployment (env WEBPHONE_ROUTING__PAGE_DIR). It is read once at
+	// boot; a directory that cannot be read logs an ERROR and leaves
+	// the tab off, because a reference page must never take the
+	// phone down.
+	PageDir string `json:"page_dir,omitempty" koanf:"page_dir"`
+}
+
+// Enabled reports whether a routing page is configured.
+func (r Routing) Enabled() bool { return r.PageDir != "" }
 
 // Auth selects the login modes. The extension login is ALWAYS available
 // (lifeline property: signing into a phone must never depend on more

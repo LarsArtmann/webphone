@@ -125,6 +125,8 @@ func (h *handlers) renderShell(w http.ResponseWriter, r *http.Request, tab views
 		// The Admin tab renders only for admin sessions (per-request
 		// resolution over the live mapping — see isAdminSession).
 		props.Admin = h.isAdminSession(sess)
+		// The Routing tab and its stylesheet exist only with a page.
+		props.Routing = h.deps.Routing != nil
 		// Keep the hub's language fresh so SSE fragments match the tabs.
 		h.deps.Hubs.SetLang(sess.Extension, lang)
 		props.Unread = h.countUnread(r, sess)
@@ -232,6 +234,8 @@ func tabFromPath(path string) views.Tab {
 		return views.TabContacts
 	case "/settings", "/settings/":
 		return views.TabSettings
+	case "/routing", "/routing/":
+		return views.TabRouting
 	case "/admin", "/admin/":
 		return views.TabAdmin
 	default:

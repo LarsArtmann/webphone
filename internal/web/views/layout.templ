@@ -18,6 +18,12 @@ const (
 	// outcome, the daily shape, the busiest hours and the contacts that
 	// consumed the time.
 	TabReports  Tab = "reports"
+	// TabRouting is the deployment's call-routing page: every number
+	// and the hops a call takes there. It exists ONLY when the
+	// deployment handed a page over — NavLinks skips it otherwise, so
+	// a deployment without the page is byte-identical to one without
+	// the feature.
+	TabRouting Tab = "routing"
 	TabContacts Tab = "contacts"
 	TabSettings Tab = "settings"
 	// TabAdmin is the cross-line admin surface (read-only visibility
@@ -30,7 +36,7 @@ const (
 
 // AllTabs is every tab in DOM order (TabAdmin rides at the end; NavLinks
 // hides it from non-admin sessions).
-var AllTabs = []Tab{TabMessages, TabVoicemail, TabFax, TabHistory, TabReports, TabContacts, TabSettings, TabAdmin}
+var AllTabs = []Tab{TabMessages, TabVoicemail, TabFax, TabHistory, TabReports, TabRouting, TabContacts, TabSettings, TabAdmin}
 
 // navGroup is one labelled section of the sidebar rail: the Google-Voice /
 // contact-centre IA (workspace, calls, people, system) instead of one flat
@@ -46,7 +52,7 @@ type navGroup struct {
 // call-overflow surface, not an archive.
 var navGroups = []navGroup{
 	{Key: "nav.group.workspace", Tabs: []Tab{TabMessages, TabVoicemail, TabFax}},
-	{Key: "nav.group.calls", Tabs: []Tab{TabHistory, TabReports}},
+	{Key: "nav.group.calls", Tabs: []Tab{TabHistory, TabReports, TabRouting}},
 	{Key: "nav.group.people", Tabs: []Tab{TabContacts}},
 	{Key: "nav.group.system", Tabs: []Tab{TabSettings, TabAdmin}},
 }
@@ -69,6 +75,8 @@ func tabIcon(t Tab) icons.Name {
 		return icons.Clock
 	case TabReports:
 		return icons.Chart
+	case TabRouting:
+		return icons.ArrowPath
 	case TabContacts:
 		return icons.Users
 	case TabSettings:
@@ -106,6 +114,9 @@ type ShellProps struct {
 	// live mapping). False keeps the served shell byte-equivalent to a
 	// non-admin build.
 	Admin bool
+	// Routing renders the Routing tab in the nav and links its
+	// stylesheet: true only when the deployment handed a page over.
+	Routing bool
 	// LiveContext renders the island's live-call context slot (issue #10):
 	// the aside gains an empty container the shell fills from
 	// /partials/live-context while a call runs. False (the CRM off, which
@@ -137,7 +148,7 @@ templ Shell(props ShellProps) {
 		// zero-inline-script CSP — the same job is done pre-paint by the
 		// same-origin /assets/theme-preload.js loaded in headExtras below.
 		NoThemeScript: true,
-		HeadContent:   headExtras(props.CSRFToken),
+		HeadContent:   headExtras(props.CSRFToken, props.Routing),
 		BodyDataAttrs: bodyAttrs(props),
 	}) {
 		if props.SignedIn != "" {
@@ -297,10 +308,11 @@ templ NavLinks(props ShellProps) {
 			<div class="wp-nav-group" role="group" aria-label={ T(props.Lang, group.Key) }>
 				@navGroupLabel(props.Lang, group.Key)
 				for _, tab := range group.Tabs {
-					// templ has no loop `continue`: the admin tab's visibility is an
-					// if-guard around the whole link (a non-admin session renders no
-					// admin nav entry at all).
-					if tab != TabAdmin || props.Admin {
+					// templ has no loop `continue`: a conditional tab's visibility is
+					// an if-guard around the whole link (a non-admin session renders
+					// no admin nav entry; a deployment without a routing page renders
+					// no routing entry).
+					if (tab != TabAdmin || props.Admin) && (tab != TabRouting || props.Routing) {
 						<a
 							class={ "wp-nav-link", templ.KV("wp-active", props.ActiveTab == tab) }
 							href={ tab.Path() }
@@ -408,7 +420,7 @@ templ sendIndicator() {
 // /htmx-ext.js), the adopted-component stylesheet (tw.css, after app.css),
 // and the tiny shell script that tracks the active nav item
 // across partial swaps.
-templ headExtras(csrfToken string) {
+templ headExtras(csrfToken string, routing bool) {
 	// M19: layout.Base hardcodes `width=device-width, initial-scale=1.0`
 	// and offers no viewport prop. A second viewport meta MERGES with the
 	// first per the CSS Viewport spec (keys are combined in document
@@ -436,6 +448,11 @@ templ headExtras(csrfToken string) {
 	<script src="/htmx.min.js" defer></script>
 	<script src="/htmx-ext.js" defer></script>
 	<link rel="stylesheet" href="/assets/tw.css"/>
+	// The routing page's stylesheet loads with the shell, not with the
+	// tab's swap, so the page never flashes unstyled.
+	if routing {
+		<link rel="stylesheet" href="/routing.css"/>
+	}
 	<script src="/assets/shell.js" defer></script>
 }
 

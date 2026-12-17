@@ -502,6 +502,7 @@ func New(cfg config.Config, log *slog.Logger) (*App, error) {
 			BlobRoot:        blobs.Root(),
 			Probe:           probe,
 			Dashboard:       dashboardHandler,
+			Routing:         newRoutingPage(cfg),
 			UserAuth:        auth,
 			SSO:             ssoClient,
 			Trace:           traceSeam(trace),

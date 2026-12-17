@@ -39,6 +39,7 @@ import (
 	"github.com/larsartmann/webphone/internal/pbx"
 	"github.com/larsartmann/webphone/internal/push"
 	"github.com/larsartmann/webphone/internal/readmodels"
+	"github.com/larsartmann/webphone/internal/routing"
 	"github.com/larsartmann/webphone/internal/server/api"
 	"github.com/larsartmann/webphone/internal/server/auth"
 	"github.com/larsartmann/webphone/internal/server/hooks"
@@ -291,6 +292,11 @@ type Deps struct {
 	// non-nil (config-gated in the composition root). Nil: no /health
 	// surface exists, the styled 404 answers.
 	Dashboard http.Handler
+	// Routing is the deployment's call-routing page (config-gated in
+	// the composition root). Non-nil mounts /routing, its partial and
+	// its stylesheet behind the session and renders the tab; nil keeps
+	// answering the styled 404 with no tab at all.
+	Routing *routing.Page
 	// Dedup is the OPTIONAL engine-backed dedup window behind the
 	// webhook and call idem gates (metaengine DedupStore, adapted in
 	// the composition root). Nil: the in-process map — byte-identical
@@ -519,6 +525,15 @@ func New(deps Deps) http.Handler {
 	protected.HandleFunc("GET /reports", h.tabPage)
 	protected.HandleFunc("GET /contacts", h.tabPage)
 	protected.HandleFunc("GET /settings", h.tabPage)
+	// The call-routing page: registered ONLY when the deployment
+	// handed one over (config-gated in the composition root) — without
+	// a page no route and no tab exist and /routing keeps answering
+	// the styled 404.
+	if deps.Routing != nil {
+		protected.HandleFunc("GET /routing", h.tabPage)
+		protected.HandleFunc("GET /partials/routing", h.partialRouting)
+		protected.HandleFunc("GET /routing.css", h.routingStylesheet)
+	}
 	// The admin surface (read-only cross-line visibility): every route
 	// gates on the admin flag, and a miss answers the styled 404 — the
 	// surface never confirms it exists to a non-admin.
