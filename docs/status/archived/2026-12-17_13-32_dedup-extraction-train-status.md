@@ -1,5 +1,7 @@
 # Dedup-extraction train — full status report
 
+> ARCHIVED 2026-12-17 (docs-health sweep): pre-drain verified (check-rows --strict + bare-rows green after the §f strikes), drained for cadence
+
 > STATUS: point-in-time snapshot. Claims verified as of **2026-12-17 13:32 CET** at
 > HEAD `9caf7585` with the transcriptScope batch in flight (uncommitted:
 > `transcripts_api.go`, new `transcript_scope_test.go`, fmt-touched
