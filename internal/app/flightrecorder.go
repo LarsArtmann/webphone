@@ -42,7 +42,7 @@ const (
 // errTraceRequestFailed is the trigger vocabulary's error signal, used for
 // an HTTP 5xx: the recorder library reasons about operations that returned
 // errors, and a request that answered 5xx is this deployment's equivalent.
-var errTraceRequestFailed = errorfamily.NewInfrastructure("app.trace_request_failed", "request answered 5xx")
+var errTraceRequestFailed error = errorfamily.NewInfrastructure("app.trace_request_failed", "request answered 5xx")
 
 // debugFlightRecorderEnabled reads the opt-in once at construction, the
 // same convention WEBPHONE_DEBUG_TIMING follows: a debug surface an

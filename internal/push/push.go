@@ -95,16 +95,16 @@ type Draft struct {
 
 // ErrDisabled is returned when no transport is configured (or the
 // whole seam is nil).
-var ErrDisabled = errorfamily.NewInfrastructure("push.disabled", "push not configured")
+var ErrDisabled error = errorfamily.NewInfrastructure("push.disabled", "push not configured")
 
 // ErrUnauthorized is returned when a transport rejected the credential
 // (HTTP 401/403): the integration is half-configured and must surface.
-var ErrUnauthorized = errorfamily.NewRejection("push.unauthorized", "push transport rejected the credential")
+var ErrUnauthorized error = errorfamily.NewRejection("push.unauthorized", "push transport rejected the credential")
 
 // ErrUnregistered is returned when the transport reports the device
 // address as dead (FCM UNREGISTERED, ntfy's 404 lane): the caller
 // should prune the registration — shipping to it again is waste.
-var ErrUnregistered = errorfamily.NewInfrastructure("push.unregistered", "push device no longer registered")
+var ErrUnregistered error = errorfamily.NewInfrastructure("push.unregistered", "push device no longer registered")
 
 // Sender is one transport's wire: one device address, one ring fact.
 // The ntfy and FCM clients implement it; tests inject fakes.

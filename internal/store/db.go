@@ -28,7 +28,7 @@ import (
 // deleted 2026-11-20 with the frozen-ladder cleanup (test-only since
 // the journal swap; the retention sweep's behavior pins seed the
 // frozen tables with raw SQL now).
-var ErrNotFound = errorfamily.NewRejection("store.not_found", "not found")
+var ErrNotFound error = errorfamily.NewRejection("store.not_found", "not found")
 
 // migrateError is the typed product of a failed schema migration: the
 // inner error owns its family (the migration ladder classifies each

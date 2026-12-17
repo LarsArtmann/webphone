@@ -28,14 +28,14 @@ import (
 // and errIsMiss still compares the returned sentinels by equality.
 
 // ErrDisabled is returned when no CRM is configured.
-var ErrDisabled = errorfamily.NewInfrastructure("crm.disabled", "crm not configured")
+var ErrDisabled error = errorfamily.NewInfrastructure("crm.disabled", "crm not configured")
 
 // ErrUnauthorized is returned when the CRM rejected the bearer token
 // (HTTP 401/403): the integration is half-configured and must surface.
-var ErrUnauthorized = errorfamily.NewRejection("crm.unauthorized", "crm rejected the bearer token")
+var ErrUnauthorized error = errorfamily.NewRejection("crm.unauthorized", "crm rejected the bearer token")
 
 // ErrNotFound is returned when the CRM holds no contact for the number.
-var ErrNotFound = errorfamily.NewRejection("crm.not_found", "crm has no contact for this number")
+var ErrNotFound error = errorfamily.NewRejection("crm.not_found", "crm has no contact for this number")
 
 // requestTimeout bounds every CRM round-trip. The integration is
 // best-effort decoration around the phone: a slow CRM must never make a

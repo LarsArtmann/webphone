@@ -19,7 +19,7 @@ const ContactsMaxPerExtension = 500
 
 // ErrListFull is returned when a NEW contact would exceed the
 // per-owner cap; renaming an existing contact stays open.
-var ErrListFull = errorfamily.NewRejection("readmodels.list_full", "contact list full")
+var ErrListFull error = errorfamily.NewRejection("readmodels.list_full", "contact list full")
 
 // ContactView is the projection row ONE journal fold produces for a
 // personal contact.

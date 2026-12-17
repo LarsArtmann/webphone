@@ -47,12 +47,12 @@ func NewClient(baseURL string) (*Client, error) {
 // fix (Rejection). Coded errorfamily values carry family + code.
 
 // ErrDisabled is returned when no phone API is configured.
-var ErrDisabled = errorfamily.NewInfrastructure("pbx.disabled", "phone api not configured")
+var ErrDisabled error = errorfamily.NewInfrastructure("pbx.disabled", "phone api not configured")
 
 // ErrUnauthorized is returned when the phone API rejected the presented
 // credentials (HTTP 401/403): the server-side proof that the
 // extension/password pair is not valid in the PBX directory.
-var ErrUnauthorized = errorfamily.NewRejection("pbx.unauthorized", "phone api rejected the credentials")
+var ErrUnauthorized error = errorfamily.NewRejection("pbx.unauthorized", "phone api rejected the credentials")
 
 // Enabled reports whether a phone API is wired up.
 func (c *Client) Enabled() bool { return c != nil && c.base != nil }
