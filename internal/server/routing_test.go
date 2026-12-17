@@ -14,7 +14,8 @@ const routingFixture = `<div class="wp-routing"><h2>Call routing</h2><p>+1 202 5
 
 const routingFixtureCSS = ".wp-routing { color: inherit; }"
 
-// routingPage writes a two-file page into a fresh directory and loads it.
+// routingPage writes a two-file routing page into a fresh directory and
+// loads it, the way the composition root hands one over.
 func routingPage(t *testing.T) *routing.Page {
 	t.Helper()
 
@@ -37,20 +38,23 @@ func routingPage(t *testing.T) *routing.Page {
 // TestRoutingPage pins the routing tab: it exists only when the
 // deployment handed a page over (otherwise 404 and no nav entry), and it
 // answers behind the session — the deep link renders the shell around
-// the fragment and links the stylesheet, the partial is the fragment
-// alone, the stylesheet route serves CSS, and every tab's nav carries
-// the entry.
+// the fragment and links the stylesheet, the partial is the panel with
+// the fragment, the stylesheet route serves CSS, and every tab's nav
+// carries the entry.
 func TestRoutingPage(t *testing.T) {
 	t.Parallel()
 
-	page := routingPage(t)
-
-	ts := newTestServerWithPhoneAPI(t, "", func(deps *Deps) { deps.Routing = page })
+	ts := newTestServerWithPhoneAPI(t, "", func(deps *Deps) { deps.Routing = routingPage(t) })
 	anonymous := clientFor(t, ts)
 
 	resp, body := anonymous.do(http.MethodGet, "/routing", nil, "")
-	if resp.StatusCode == http.StatusOK || strings.Contains(string(body), "wp-routing") {
+	if strings.Contains(string(body), "wp-routing") {
 		t.Fatalf("anonymous /routing answered %d with the page", resp.StatusCode)
+	}
+
+	resp, body = anonymous.do(http.MethodGet, "/partials/routing", nil, "")
+	if resp.StatusCode == http.StatusOK || strings.Contains(string(body), "wp-routing") {
+		t.Fatalf("anonymous /partials/routing answered %d with the page", resp.StatusCode)
 	}
 
 	c := clientFor(t, ts)
@@ -63,7 +67,8 @@ func TestRoutingPage(t *testing.T) {
 
 	for _, want := range []string{
 		routingFixture,
-		`<link rel="stylesheet" href="/routing.css"/>`,
+		`<link rel="stylesheet" href="/routing.css">`,
+		`<section class="wp-panel" id="routing-panel" aria-label="Routing">`,
 		`data-tab="routing"`,
 		`aria-current="page"`,
 		`<span class="wp-nav-label">Routing</span>`,
@@ -74,7 +79,8 @@ func TestRoutingPage(t *testing.T) {
 	}
 
 	resp, body = c.do(http.MethodGet, "/partials/routing", nil, "")
-	if resp.StatusCode != http.StatusOK || strings.TrimSpace(string(body)) != routingFixture {
+	if resp.StatusCode != http.StatusOK || !strings.Contains(string(body), routingFixture) ||
+		!strings.Contains(string(body), `id="routing-panel"`) {
 		t.Fatalf("GET /partials/routing: %d %q", resp.StatusCode, body)
 	}
 

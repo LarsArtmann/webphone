@@ -292,9 +292,9 @@ type Deps struct {
 	// non-nil (config-gated in the composition root). Nil: no /health
 	// surface exists, the styled 404 answers.
 	Dashboard http.Handler
-	// Routing is the deployment's call-routing page (config-gated in
-	// the composition root). Non-nil mounts /routing, its partial and
-	// its stylesheet behind the session and renders the tab; nil keeps
+	// Routing is the deployment's call-routing page (config-gated in the
+	// composition root). Non-nil mounts /routing, its partial and its
+	// stylesheet behind the session and renders the tab; nil keeps
 	// answering the styled 404 with no tab at all.
 	Routing *routing.Page
 	// Dedup is the OPTIONAL engine-backed dedup window behind the
@@ -532,7 +532,7 @@ func New(deps Deps) http.Handler {
 	if deps.Routing != nil {
 		protected.HandleFunc("GET /routing", h.tabPage)
 		protected.HandleFunc("GET /partials/routing", h.partialRouting)
-		protected.HandleFunc("GET /routing.css", h.routingStylesheet)
+		protected.Handle("GET /routing.css", routing.StylesheetHandler(deps.Routing))
 	}
 	// The admin surface (read-only cross-line visibility): every route
 	// gates on the admin flag, and a miss answers the styled 404 — the
