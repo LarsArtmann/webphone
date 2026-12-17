@@ -77,9 +77,7 @@ test("the check opens the PICKED microphone, exactly as a call would", async () 
   try {
     const { asked } = stubMedia();
     await runDeviceCheck();
-    assert.deepEqual(asked, [
-      { video: false, audio: { deviceId: { exact: "dev-9" } } },
-    ]);
+    assert.deepEqual(asked, [{ video: false, audio: { deviceId: { exact: "dev-9" } } }]);
   } finally {
     localStorage.store.delete("wp-mic");
   }
@@ -122,7 +120,7 @@ test("a track that reports no settings still passes, without a dangling dash", a
 
 test("a build without a processing flag leaves it off the line", async () => {
   doc.getElementById("log").replaceChildren();
-  const { voiceIsolation, ...safariLike } = CHROME_SETTINGS;
+  const { voiceIsolation: _noSuchFlag, ...safariLike } = CHROME_SETTINGS;
   stubMedia({ settings: { ...safariLike, autoGainControl: undefined } });
   await runDeviceCheck();
   assert.match(

@@ -3,9 +3,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 
-const { OPUS_MAX_BITRATE, hdVoiceModifier, tuneOpusFmtp } = await import(
-  "../island/app/hdvoice.js"
-);
+const { OPUS_MAX_BITRATE, hdVoiceModifier, tuneOpusFmtp } =
+  await import("../island/app/hdvoice.js");
 
 // Chrome's own audio section (CRLF), as sip.js hands it to a modifier.
 const chromeOffer = [
@@ -53,7 +52,8 @@ test("a FreeSWITCH offer (30 kbps, spaced pairs) is raised to the budget", () =>
 });
 
 test("a PBX that allows 510 kbps is pinned DOWN to the budget", () => {
-  const generous = "a=rtpmap:111 opus/48000/2\r\na=fmtp:111 maxaveragebitrate=510000; useinbandfec=1\r\n";
+  const generous =
+    "a=rtpmap:111 opus/48000/2\r\na=fmtp:111 maxaveragebitrate=510000; useinbandfec=1\r\n";
   assert.equal(
     tuneOpusFmtp(generous, OPUS_MAX_BITRATE),
     "a=rtpmap:111 opus/48000/2\r\na=fmtp:111 maxaveragebitrate=64000; useinbandfec=1\r\n",

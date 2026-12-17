@@ -300,10 +300,12 @@ test("a suspended context queues ONE burst; a running clock keeps the cadence", 
   const savedClear = globalThis.clearInterval;
   /** @type {Array<() => void>} */
   const ticks = [];
-  globalThis.setInterval = /** @type {any} */ ((fn) => {
-    ticks.push(/** @type {() => void} */ (fn));
-    return 1;
-  });
+  globalThis.setInterval = /** @type {any} */ (
+    (fn) => {
+      ticks.push(/** @type {() => void} */ (fn));
+      return 1;
+    }
+  );
   globalThis.clearInterval = /** @type {any} */ (() => {});
   try {
     const audio = await loadAudio("suspended-queue");

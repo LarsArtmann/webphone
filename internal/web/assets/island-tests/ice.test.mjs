@@ -17,10 +17,12 @@ let clock = 1_000_000;
 Date.now = () => clock;
 /** @type {(() => Promise<void>) | null} */
 let tickFn = null;
-globalThis.setInterval = /** @type {any} */ ((fn) => {
-  tickFn = /** @type {any} */ (fn);
-  return 1;
-});
+globalThis.setInterval = /** @type {any} */ (
+  (fn) => {
+    tickFn = /** @type {any} */ (fn);
+    return 1;
+  }
+);
 globalThis.clearInterval = /** @type {any} */ (() => {});
 
 const { sessions, state } = await import("../island/app/state.js");
@@ -231,11 +233,7 @@ test("rates are measured over the window and read clean on a healthy call", asyn
     text,
     /quality \(10 s\):  loss 0\.0% in · 0\.0% out · synthesized 0\.0% · jitter 2 ms · buffer 50 ms/,
   );
-  assert.deepEqual(
-    hints,
-    [`· ${i18n.t("iceSrflx")}`],
-    "a clean window adds no quality hint",
-  );
+  assert.deepEqual(hints, [`· ${i18n.t("iceSrflx")}`], "a clean window adds no quality hint");
 });
 
 test("loss hints follow the RATE, not the call-long count", async () => {
