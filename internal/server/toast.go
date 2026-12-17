@@ -5,6 +5,8 @@ import (
 	"net/http"
 
 	cqrshtmx "github.com/larsartmann/cqrs-htmx/v4"
+
+	"github.com/larsartmann/webphone/internal/web/views"
 )
 
 // toastDetail is the library's HX-Trigger wire shape ({message, kind} under
@@ -25,4 +27,13 @@ func notifyToast(w http.ResponseWriter, kind, message string) {
 		return // header is best-effort; the swap itself is the primary feedback
 	}
 	w.Header().Set("HX-Trigger", string(payload))
+}
+
+// toastPartial is the mutation lanes' shared tail: the success toast in
+// the request's language plus the lane's tab partial re-render. One home
+// for the pair every write lane ends with — the toast must ride the
+// header BEFORE the partial writes the body (the notifyToast contract).
+func (h *handlers) toastPartial(w http.ResponseWriter, r *http.Request, toastKey string, tab views.Tab) {
+	notifyToast(w, "ok", h.T(r, toastKey))
+	h.partial(w, r, tab)
 }

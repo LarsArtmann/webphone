@@ -133,8 +133,7 @@ func (h *handlers) sendMessage(w http.ResponseWriter, r *http.Request) {
 		}
 		return
 	}
-	notifyToast(w, "ok", h.T(r, "toast.messageSent"))
-	h.partial(w, r, tabFromPath("/messages"))
+	h.toastPartial(w, r, "toast.messageSent", tabFromPath("/messages"))
 }
 
 // sendFax handles the fax upload form.
@@ -163,8 +162,7 @@ func (h *handlers) sendFax(w http.ResponseWriter, r *http.Request) {
 		})
 		return
 	}
-	notifyToast(w, "ok", h.T(r, "toast.faxSent"))
-	h.partial(w, r, tabFromPath("/fax"))
+	h.toastPartial(w, r, "toast.faxSent", tabFromPath("/fax"))
 }
 
 // faxIDScope is the fax lane's shared prologue: the session gate plus
@@ -203,8 +201,7 @@ func (h *handlers) resendFax(w http.ResponseWriter, r *http.Request) {
 		})
 		return
 	}
-	notifyToast(w, "ok", h.T(r, "toast.faxSent"))
-	h.partial(w, r, tabFromPath("/fax"))
+	h.toastPartial(w, r, "toast.faxSent", tabFromPath("/fax"))
 }
 
 // faxDocument streams a job's PDF (session-gated).
@@ -412,8 +409,7 @@ func (h *handlers) saveContact(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	h.NotifyContactsChanged(sess.Extension)
-	notifyToast(w, "ok", h.T(r, "toast.contactSaved"))
-	h.partial(w, r, tabFromPath("/contacts"))
+	h.toastPartial(w, r, "toast.contactSaved", tabFromPath("/contacts"))
 }
 
 // NotifyContactsChanged nudges the extension's other surfaces (open
@@ -457,8 +453,7 @@ func (h *handlers) deleteContact(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	h.NotifyContactsChanged(sess.Extension)
-	notifyToast(w, "ok", h.T(r, "toast.contactDeleted"))
-	h.partial(w, r, tabFromPath("/contacts"))
+	h.toastPartial(w, r, "toast.contactDeleted", tabFromPath("/contacts"))
 }
 
 // saveSnippet adds (or, with a stale id, replaces) one reply snippet
@@ -494,8 +489,7 @@ func (h *handlers) saveSnippet(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "could not save the snippet", http.StatusInternalServerError)
 		return
 	}
-	notifyToast(w, "ok", h.T(r, "toast.snippetSaved"))
-	h.partial(w, r, tabFromPath("/settings"))
+	h.toastPartial(w, r, "toast.snippetSaved", tabFromPath("/settings"))
 }
 
 // deleteSnippet removes one reply snippet (owner-scoped; a miss is 404).
@@ -513,8 +507,7 @@ func (h *handlers) deleteSnippet(w http.ResponseWriter, r *http.Request) {
 		h.notFound(w, r)
 		return
 	}
-	notifyToast(w, "ok", h.T(r, "toast.snippetDeleted"))
-	h.partial(w, r, tabFromPath("/settings"))
+	h.toastPartial(w, r, "toast.snippetDeleted", tabFromPath("/settings"))
 }
 
 // countUnread sums unread messages across threads for the nav badge,
