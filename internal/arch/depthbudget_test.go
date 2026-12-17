@@ -65,7 +65,14 @@ var depthBudgetNames = map[string]depthCeiling{
 	// feature — the handlers are methods on `handlers` by architecture
 	// (the session gate and the render seam live only here); the page's
 	// own bytes and handlers live in internal/routing. Measured 5527.
-	"server": {loc: 5530, exports: 60},
+	// 5530 -> 5553 on 2026-12-17: the dedup-extraction train's three
+	// server-package helpers (faxIDScope, requireAdminThread,
+	// toastPartial) ride with their feature — every call site shrank but
+	// the helpers are methods on `handlers` by architecture (the session
+	// gate, the 404 seam and the toast contract live only here), so the
+	// directory grew +16 net while the package got leaner per site.
+	// Measured 5543.
+	"server": {loc: 5553, exports: 60},
 	// The carved island JSON surface: fixture-heavy (wire DTOs + fuzz
 	// corpora) but the ceiling still pins today's shape.
 	"server/api": {loc: 1900, exports: 60},
