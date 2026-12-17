@@ -9,6 +9,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **Error handling is fully classified without losing causes**
+  (2026-12-17): family-neutral context and aggregation moved to
+  `internal/errwrap`, the seam sentinels are coded errorfamily values
+  (error registry updated), and the erraudit backlog is 0. The
+  new-nixpkgs `go-licenses` devshell override and the always-reexec
+  buildflow wrapper fix lychee/vulnix and the docs-gates toolchain split.
 - **The ring tones no longer click, and a suspended page queues one
   ring burst instead of one per interval** (2026-12-16): Web Audio de-clicks
   nothing on `OscillatorNode.start`/`stop`, so every ringback and ring

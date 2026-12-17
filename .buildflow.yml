@@ -193,7 +193,8 @@ exclude:
 #   F021 fold-count advisories (deliberate view decomposition). D006
 #   errTraceRequestFailed LEFT the set 2026-12-09: the sentinel became
 #   errors.New, the shape the rule itself accepts (behavior-neutral,
-#   erraudit's count unchanged). F033 hand-registered catalog (standalone
+#   erraudit's count unchanged); since 2026-12-17 it is a coded
+#   errorfamily.Infrastructure value (still no D006, erraudit 0). F033 hand-registered catalog (standalone
 #   dev 4b01f3e+ only, WARNING) carries a per-site directive at
 #   domain/catalog.go BuildCatalog: systemcatalog.DeriveInto registers the
 #   whole declared journal event universe (verified in the library
@@ -255,7 +256,9 @@ exclude:
 #   (no stale directive) — BuildFlow's toolspec path takes no extra flags,
 #   an upstream ask; samber-linter 0, io-surface 6, jscpd 16
 #   (island-test fixtures, ACCEPT row in docs/dedup-registry.md),
-#   bandit furniture-only (real issues 0 — all six sites nosec'd; the
+#   bandit furniture-only (real issues 0; the 2026-12-17 sweep cleared
+#   the 15 info/warning rows — asserts became raise-based expects, the
+#   urlopen/partial-path/fixture-secret sites carry reasoned nosec; the
 #   ~244 text rows are the upstream #64-class parser disease, draft at
 #   docs/drafts/2026-10-11_buildflow-bandit-stdout-findings.md).
 # - nix-hash-fix: UNSKIPPED 2026-10-15 (owner decision). Its 10/10
