@@ -249,7 +249,12 @@ func exemptionNote(exempt bool) string {
 var templBudgetPins = map[string]int{
 	// 3313 -> 3320 on 2026-12-17: routing.templ (the one panel that hosts
 	// the deployment's call-routing fragment) rides with its feature.
-	"web/views": 3320,
+	// 3320 -> 3335 on 2026-12-17: the shortcuts dl extraction moved the
+	// 12 literal dt/dd rows (24 markup lines) into the data table that
+	// renders them (6 loop lines + the table/builder) — the net +5 IS the
+	// extraction: duplication moved from markup into data, which is the
+	// point. Measured 3325.
+	"web/views": 3335,
 }
 
 // TestTemplDepthBudget walks every internal/ .templ tree and asserts
