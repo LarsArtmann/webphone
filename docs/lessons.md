@@ -1855,7 +1855,10 @@ they are behaviour rules, not chronology:
   it against the last revision BEFORE the train, so a rewrite of the
   train's own text cannot hide behind it. The first attempt at the
   carve was caught by its own assertion: popping one line shifted the
-  indices of every later target.
+  indices of every later target. The file has a SECOND ceiling the size
+  test does not see: 220 lines (`go-structure-linter`, an error-level
+  finding), so the new rule was appended to the telephony bullet instead
+  of taking a line of its own.
 - **A third finding, made by running the shipped module for real.** The
   panel's unit fixtures hand the PBX's receiver report
   (`remote-inbound-rtp`) to the very first poll. A real pair delivers

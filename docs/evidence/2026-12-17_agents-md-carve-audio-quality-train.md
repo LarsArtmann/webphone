@@ -68,4 +68,3 @@ reword the NEW lines, never the archived verdict.
 Until 2026-12-17 the bullet read "EVERY served JS file (31, 26 of them
 under island/app/)". The train's `hdvoice.js` made it (32, 27); the old
 numbers are recorded here so the no-loss proof stays exact.
-
