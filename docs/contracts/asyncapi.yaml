@@ -9,7 +9,7 @@ channels:
     commands.wire.hooks.calllog:
         address: webphone-wire.commands.wire.hooks.calllog
         title: Call Log Hook command Channel
-        description: 'POST /hooks/calllog — one batch of a phone''s call log from the Android call-log sync app: a JSON array of CallLog.Calls rows (ID, NUMBER, TYPE, DATE, DURATION). Device-Token header (the phone''s own credential, never the gateway secret); Device-Name names the phone. 200 only when every row is settled (the app advances its cursor on 200 alone); 503 + Retry-After past one request''s work bound; a resend never journals twice (every settled row is remembered for good).'
+        description: 'POST /hooks/calllog: one batch of a phone''s call log from the Android call-log sync app: a JSON array of CallLog.Calls rows (ID, NUMBER, TYPE, DATE, DURATION). Device-Token header (the phone''s own credential, never the gateway secret); Device-Name names the phone. 200 only when every row is settled (the app advances its cursor on 200 alone); 503 + Retry-After past one request''s work bound; a resend never journals twice (every settled row is remembered for good).'
         messages:
             command.wire.hooks.calllog:
                 $ref: '#/components/messages/command.wire.hooks.calllog'
@@ -195,7 +195,7 @@ operations:
             -   name: webphone-wire
     receivewire.hooks.calllog:
         title: Receive Call Log Hook
-        summary: 'POST /hooks/calllog — one batch of a phone''s call log from the Android call-log sync app: a JSON array of CallLog.Calls rows (ID, NUMBER, TYPE, DATE, DURATION). Device-Token header (the phone''s own credential, never the gateway secret); Device-Name names the phone. 200 only when every row is settled (the app advances its cursor on 200 alone); 503 + Retry-After past one request''s work bound; a resend never journals twice (every settled row is remembered for good).'
+        summary: 'POST /hooks/calllog: one batch of a phone''s call log from the Android call-log sync app: a JSON array of CallLog.Calls rows (ID, NUMBER, TYPE, DATE, DURATION). Device-Token header (the phone''s own credential, never the gateway secret); Device-Name names the phone. 200 only when every row is settled (the app advances its cursor on 200 alone); 503 + Retry-After past one request''s work bound; a resend never journals twice (every settled row is remembered for good).'
         action: receive
         channel:
             $ref: '#/channels/commands.wire.hooks.calllog'
@@ -274,22 +274,27 @@ components:
                 properties:
                     DATE:
                         deprecated: false
+                        description: 'When the call started: epoch milliseconds, bare or quoted.'
                         nullable: false
                         type: integer
                     DURATION:
                         deprecated: false
+                        description: The call's duration in seconds, bare or quoted.
                         nullable: false
                         type: integer
                     ID:
                         deprecated: false
+                        description: 'The row''s id in the phone''s call log: an integer, bare or quoted.'
                         nullable: false
                         type: string
                     NUMBER:
                         deprecated: false
+                        description: The remote number as the phone logged it.
                         nullable: false
                         type: string
                     TYPE:
                         deprecated: false
+                        description: 'Android CallLog.Calls.TYPE: 1 incoming, 2 outgoing, 3 missed, 4 voicemail, 5 rejected, 6 blocked, 7 answered elsewhere.'
                         nullable: false
                         type: integer
                 required:
@@ -489,7 +494,7 @@ components:
         command.wire.hooks.calllog:
             name: wire.hooks.calllog
             title: Call Log Hook
-            summary: 'POST /hooks/calllog — one batch of a phone''s call log from the Android call-log sync app: a JSON array of CallLog.Calls rows (ID, NUMBER, TYPE, DATE, DURATION). Device-Token header (the phone''s own credential, never the gateway secret); Device-Name names the phone. 200 only when every row is settled (the app advances its cursor on 200 alone); 503 + Retry-After past one request''s work bound; a resend never journals twice (every settled row is remembered for good).'
+            summary: 'POST /hooks/calllog: one batch of a phone''s call log from the Android call-log sync app: a JSON array of CallLog.Calls rows (ID, NUMBER, TYPE, DATE, DURATION). Device-Token header (the phone''s own credential, never the gateway secret); Device-Name names the phone. 200 only when every row is settled (the app advances its cursor on 200 alone); 503 + Retry-After past one request''s work bound; a resend never journals twice (every settled row is remembered for good).'
             contentType: application/json
             payload:
                 $ref: '#/components/schemas/command.wire.hooks.calllog'
