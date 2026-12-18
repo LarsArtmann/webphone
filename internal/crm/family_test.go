@@ -16,6 +16,7 @@ import (
 	"github.com/larsartmann/go-error-family"
 	errorfamilytest "github.com/larsartmann/go-error-family/errorfamilytest"
 	"github.com/larsartmann/webphone/internal/crm"
+	"github.com/larsartmann/webphone/internal/domain"
 )
 
 func TestSentinelsClassify(t *testing.T) {
@@ -104,7 +105,13 @@ func TestCallLogStatusSplit(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			err = client.LogCall(t.Context(), crm.NewContactRef("contact-1"), "out", "+441632960961", 60, "completed")
+			fact := crm.CallFact{
+				Direction:   crm.DirectionOut,
+				Number:      domain.MustParsePhone("+441632960961"),
+				Seconds:     60,
+				Disposition: domain.Disposition("completed"),
+			}
+			err = client.LogCall(t.Context(), crm.NewContactRef("contact-1"), fact)
 			if err == nil {
 				t.Fatal("non-204: want error")
 			}

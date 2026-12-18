@@ -70,7 +70,7 @@ func newFakeDedup() *fakeDedup { return &fakeDedup{seen: map[string]time.Time{}}
 // record lands in the command collection only.
 func TestDedupIdempotencyStoreMapsTheContract(t *testing.T) {
 	ctx := context.Background()
-	store := dedupIdempotencyStore{store: newFakeDedup()}
+	store := dedupIdempotencyStore{store: newFakeDedup(), collection: commandIdemCollection}
 	if err := store.CheckAndRecord(ctx, "k1", time.Minute); err != nil {
 		t.Fatalf("first record: %v", err)
 	}
@@ -99,7 +99,7 @@ func TestClientKeyExtractorPassesThroughWithoutKey(t *testing.T) {
 func TestCommandResilienceRecoveryRetryDedup(t *testing.T) {
 	ctx := context.Background()
 	dedup := newFakeDedup()
-	chain := commandResilience(quietLog(), dedupIdempotencyStore{store: dedup})
+	chain := commandResilience(quietLog(), dedupIdempotencyStore{store: dedup, collection: commandIdemCollection})
 
 	newDispatcher := func(handler command.Handler) *command.Dispatcher {
 		d := command.NewDispatcher()
@@ -171,7 +171,7 @@ func TestCommandIdempotencySurvivesRestart(t *testing.T) {
 	if err != nil {
 		t.Fatalf("dedup: %v", err)
 	}
-	store := dedupIdempotencyStore{store: dedup}
+	store := dedupIdempotencyStore{store: dedup, collection: commandIdemCollection}
 	if err := store.CheckAndRecord(ctx, "restart-key", commandIdempotencyTTL); err != nil {
 		t.Fatalf("record: %v", err)
 	}
@@ -186,7 +186,7 @@ func TestCommandIdempotencySurvivesRestart(t *testing.T) {
 	if err != nil {
 		t.Fatalf("dedup: %v", err)
 	}
-	err = dedupIdempotencyStore{store: dedup}.CheckAndRecord(ctx, "restart-key", commandIdempotencyTTL)
+	err = dedupIdempotencyStore{store: dedup, collection: commandIdemCollection}.CheckAndRecord(ctx, "restart-key", commandIdempotencyTTL)
 	if !errors.Is(err, idempotency.ErrDuplicate) {
 		t.Fatalf("after restart = %v, want ErrDuplicate", err)
 	}
@@ -233,7 +233,7 @@ func TestSweepOnceReclaimsEveryDedupCollection(t *testing.T) {
 	dedup := newFakeDedup()
 	now := time.Now()
 	window := engineDedupWindow{store: dedup}
-	if err := (dedupIdempotencyStore{store: dedup}).CheckAndRecord(ctx, "gone", time.Second); err != nil {
+	if err := (dedupIdempotencyStore{store: dedup, collection: commandIdemCollection}).CheckAndRecord(ctx, "gone", time.Second); err != nil {
 		t.Fatalf("record: %v", err)
 	}
 	sweepOnce(ctx, quietLog(), window, now.Add(time.Minute))

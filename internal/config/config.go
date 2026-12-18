@@ -76,6 +76,10 @@ type Config struct {
 	// CRM is the OPTIONAL integration with the Ledger CRM (contact name
 	// enrichment + call-activity logging). Zero value = disabled.
 	CRM CRM `json:"crm" koanf:"crm"`
+	// CallLog is the OPTIONAL phone call-log ingest (the Android call-log
+	// sync app's POST /hooks/calllog): the owner's phone reports its call
+	// history into the CRM. Zero value = disabled (the route answers 404).
+	CallLog CallLog `json:"calllog" koanf:"calllog"`
 	// Lens is the OPTIONAL read-only integration with pbx-lens (the call
 	// analytics app): History rows gain a deep link into the lens call
 	// detail. Zero value = disabled: rendered bytes stay identical. The
@@ -440,6 +444,29 @@ type CRM struct {
 	CAFile string `json:"ca_file,omitempty" koanf:"ca_file"`
 }
 
+// CallLog configures the optional phone call-log ingest: the Android
+// call-log sync app on the owner's phone posts its call rows to
+// POST /hooks/calllog, and every row that names a CRM contact becomes
+// one sourced call on that contact's journal. The block is
+// all-or-nothing (device, token and a configured CRM): validation fails
+// closed on half a configuration, exactly like the CRM seam, so a typo
+// can never leave a phone syncing into a 404 or a hook open without its
+// credential. TokenFile is the systemd-credential form of Token
+// (at-most-one-of: the NixOS module wires LoadCredential through it,
+// keeping the phone's credential out of the world-readable config JSON).
+type CallLog struct {
+	// Device is the phone's name: the first half of every settled ref
+	// ("<device>:<row id>"), so two phones never claim each other's
+	// rows. Lower-case letters, digits, dashes and underscores, at most
+	// 32 characters; the app's Device-Name header announces it.
+	Device string `json:"device" koanf:"device"`
+	// Token is the credential the phone presents (the app's Device-Token
+	// header). Generate it like any bearer secret (32 or more random
+	// bytes); it is never the shared /hooks/* secret.
+	Token     string `json:"token" koanf:"token"`
+	TokenFile string `json:"token_file,omitempty" koanf:"token_file"`
+}
+
 // Lens configures the optional pbx-lens deep-link seam (the 2026-11-15
 // do-not-merge ruling's read-only half): History rows link into the
 // lens call detail when a browser-facing lens origin is configured.
@@ -729,6 +756,13 @@ var errSIPSecretBothSources error = errorfamily.NewRejection("config.sip.credent
 // the deployment's config before the service can start.
 var errCRMTokenBothSources error = errorfamily.NewRejection("config.crm.token_sources", "crm: set at most one of token / token_file")
 
+// errCallLogTokenBothSources: exactly-one-of calllog.token /
+// calllog.token_file: the same one-fact-one-source drift argument as
+// the gateway, SIP and CRM pairs.
+// Classified Rejection: the operator must fix
+// the deployment's config before the service can start.
+var errCallLogTokenBothSources error = errorfamily.NewRejection("config.calllog.token_sources", "calllog: set at most one of token / token_file")
+
 // errPaperlessTokenBothSources: exactly-one-of paperless.token /
 // paperless.token_file — the same one-fact-one-source drift argument as
 // the gateway, SIP and CRM pairs.
@@ -894,6 +928,23 @@ func Load() (Config, error) {
 			return Config{}, errorfamily.Newf(errorfamily.Rejection, "config.crm.token_file", "crm.token_file %s is empty", cfg.CRM.TokenFile)
 		}
 		cfg.CRM.Token = token
+	}
+
+	// calllog.token / calllog.token_file: the same at-most-one-of +
+	// resolve-before-validate pairing as the CRM block above.
+	if cfg.CallLog.TokenFile != "" && cfg.CallLog.Token != "" {
+		return Config{}, &ConfigInvalidError{err: errCallLogTokenBothSources}
+	}
+	if cfg.CallLog.TokenFile != "" {
+		data, err := os.ReadFile(cfg.CallLog.TokenFile)
+		if err != nil {
+			return Config{}, errorfamily.WrapRejectionf(err, "config.calllog.token_file", "calllog.token_file %s", cfg.CallLog.TokenFile)
+		}
+		token := strings.TrimSpace(string(data))
+		if token == "" {
+			return Config{}, errorfamily.Newf(errorfamily.Rejection, "config.calllog.token_file", "calllog.token_file %s is empty", cfg.CallLog.TokenFile)
+		}
+		cfg.CallLog.Token = token
 	}
 
 	// paperless.token / paperless.token_file: the same at-most-one-of +
@@ -1148,6 +1199,9 @@ func validate(cfg Config) error {
 		return err
 	}
 	if err := validateCRMCAFile(cfg.CRM); err != nil {
+		return err
+	}
+	if err := validateCallLog(cfg); err != nil {
 		return err
 	}
 	if err := validateLens(cfg.Lens); err != nil {

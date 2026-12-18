@@ -6,6 +6,7 @@ import (
 	"log/slog"
 	"net/http"
 
+	"github.com/larsartmann/webphone/internal/crm"
 	"github.com/larsartmann/webphone/internal/domain"
 	"github.com/larsartmann/webphone/internal/readmodels"
 )
@@ -33,7 +34,9 @@ type CallDispositionRequest struct {
 //     same never-mint-contacts doctrine as the auto-report).
 //   - Idempotent per (call, verdict): the same verdict again is an
 //     inert 204 without a second CRM journal entry; a DIFFERENT verdict
-//     is a correction and journals again.
+//     is a correction and journals again. The pair also rides to the
+//     CRM as the report's provenance (source webphone, source_ref
+//     "<call id>:<verdict>"), so the replay is inert there too.
 func (h *Handlers) ConfirmCallDisposition(w http.ResponseWriter, r *http.Request) {
 	sess, callID, ok := h.noteCallScope(w, r)
 	if !ok {
@@ -93,15 +96,33 @@ func (h *Handlers) ConfirmCallDisposition(w http.ResponseWriter, r *http.Request
 		return
 	}
 
-	person, found := h.deps.CRM.Resolve(r.Context(), phone.String())
-	if !found {
+	person, err := h.deps.CRM.Lookup(r.Context(), phone.String())
+	if errors.Is(err, crm.ErrNotFound) {
 		slog.Debug("crm: disposition not corrected; no contact for number", "extension", sess.Extension.String())
 		h.recordCallIdem(idemKey)
 		w.WriteHeader(http.StatusNoContent)
 		return
 	}
+	if err != nil {
+		// The verdict stays stored and the retry stays open: a failed
+		// lookup is an outage, not a contact that does not exist.
+		slog.Warn("crm: disposition not corrected; the lookup failed", "error", err, "extension", sess.Extension.String())
+		http.Error(w, "the CRM could not record the correction", http.StatusBadGateway)
+		return
+	}
 
-	if err := h.deps.CRM.LogCall(r.Context(), person.Ref, body.Direction, phone.String(), body.Seconds, disposition); err != nil {
+	// The ref names the call AND the verdict: at the CRM's journal the
+	// same verdict again is a replay, and another verdict is another
+	// fact under its own ref (the correction).
+	fact := crm.CallFact{
+		Direction:   crm.Direction(body.Direction),
+		Number:      phone,
+		Seconds:     body.Seconds,
+		Disposition: disposition,
+		Source:      crm.SourceWebphone,
+		SourceRef:   callID + ":" + disposition.String(),
+	}
+	if err := h.deps.CRM.LogCall(r.Context(), person.Ref, fact); err != nil {
 		slog.Warn("crm: disposition correction failed", "error", err, "extension", sess.Extension.String())
 		http.Error(w, "the CRM could not record the correction", http.StatusBadGateway)
 		return

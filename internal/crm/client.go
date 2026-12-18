@@ -18,8 +18,6 @@ import (
 
 	id "github.com/larsartmann/go-branded-id"
 	"github.com/larsartmann/go-error-family"
-
-	"github.com/larsartmann/webphone/internal/domain"
 )
 
 // Sentinels mirror the pbx seam: disabled is Infrastructure (nil deps),
@@ -310,15 +308,8 @@ func (c *Client) noteHealthy() {
 // made the CRM reject every answered call. The number still travels verbatim
 // (the CRM owns matching), and an honest unknown arrives as "no disposition
 // recorded" rather than a guessed outcome.
-func (c *Client) LogCall(ctx context.Context, contactID ContactRef, direction, number string, seconds int, disposition domain.Disposition) error { //nolint:branching-flow // the number travels VERBATIM by domain intent (the CRM owns matching); direction is the CRM's wire vocabulary
-	payload := struct {
-		Direction string `json:"direction"`
-		Number    string `json:"number"`
-		Seconds   int    `json:"seconds"`
-		Outcome   string `json:"outcome,omitempty"`
-	}{Direction: direction, Number: number, Seconds: seconds, Outcome: crmOutcome(disposition)}
-
-	encoded, err := json.Marshal(payload)
+func (c *Client) LogCall(ctx context.Context, contactID ContactRef, fact CallFact) error {
+	encoded, err := json.Marshal(fact.body())
 	if err != nil {
 		return errorfamily.WrapInfrastructuref(err, "crm.encode", "crm: encode call log (contact %s)", contactID)
 	}

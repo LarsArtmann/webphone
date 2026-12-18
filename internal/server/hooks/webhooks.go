@@ -21,6 +21,7 @@ import (
 
 	"github.com/larsartmann/cqrs-htmx/v4/httperr"
 	"github.com/larsartmann/go-error-family"
+	"github.com/larsartmann/webphone/internal/calllog"
 	"github.com/larsartmann/webphone/internal/domain"
 	"github.com/larsartmann/webphone/internal/fax"
 	"github.com/larsartmann/webphone/internal/messaging"
@@ -50,6 +51,10 @@ type Deps struct {
 	// (armed at the composition root); the hook hands facts, never
 	// loops.
 	Push *push.Fanout
+	// CallLog is the OPTIONAL phone call-log ingest behind the calllog
+	// hook (config-gated in the composition root). Nil: the route answers
+	// 404: an unset seam is declared, never discovered as a failed sync.
+	CallLog *calllog.Service
 }
 
 // UnreadCache is the narrow nav-badge seam the message hook
@@ -67,6 +72,7 @@ type Handlers struct {
 	unread    UnreadCache
 	idem      Gate
 	push      *push.Fanout
+	calllog   *calllog.Service
 }
 
 // New builds the webhook ingest handlers, including their idempotency
@@ -79,6 +85,7 @@ func New(deps Deps) *Handlers {
 		unread:    deps.Unread,
 		idem:      NewGate(deps.Dedup, hookIdempotencyTTL),
 		push:      deps.Push,
+		calllog:   deps.CallLog,
 	}
 }
 
@@ -171,14 +178,27 @@ func BearerGate(secret, unavailable string, next http.Handler) http.Handler { //
 			return
 		}
 		provided := strings.TrimPrefix(r.Header.Get("Authorization"), "Bearer ")
-		wantHash := sha256.Sum256([]byte(secret))
-		gotHash := sha256.Sum256([]byte(provided))
-		if subtle.ConstantTimeCompare(wantHash[:], gotHash[:]) != 1 {
+		if !secretEqual(secret, provided) {
 			http.Error(w, "bad secret", http.StatusUnauthorized)
 			return
 		}
 		next.ServeHTTP(w, r)
 	})
+}
+
+// secretEqual compares a presented credential with the configured one
+// in constant time over SHA-256 digests: no early-exit on the first
+// mismatched byte and no secret-length leak. An empty configured secret
+// matches nothing (a surface without a credential stays closed).
+func secretEqual(secret, provided string) bool {
+	if secret == "" {
+		return false
+	}
+
+	wantHash := sha256.Sum256([]byte(secret))
+	gotHash := sha256.Sum256([]byte(provided))
+
+	return subtle.ConstantTimeCompare(wantHash[:], gotHash[:]) == 1
 }
 
 // SecretGate guards the /hooks/* surface with the configured shared

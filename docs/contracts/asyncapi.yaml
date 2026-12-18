@@ -6,6 +6,13 @@ info:
     description: 'Generated from the handler wire types (go-cqrs-lite/catalog). The lanes are plain HTTPS calls: the telephony stack POSTs the /hooks/* channels with the Bearer gateway secret, and webphone''s browser clients live on the /events SSE stream.'
 defaultContentType: application/json
 channels:
+    commands.wire.hooks.calllog:
+        address: webphone-wire.commands.wire.hooks.calllog
+        title: Call Log Hook command Channel
+        description: 'POST /hooks/calllog — one batch of a phone''s call log from the Android call-log sync app: a JSON array of CallLog.Calls rows (ID, NUMBER, TYPE, DATE, DURATION). Device-Token header (the phone''s own credential, never the gateway secret); Device-Name names the phone. 200 only when every row is settled (the app advances its cursor on 200 alone); 503 + Retry-After past one request''s work bound; a resend never journals twice (every settled row is remembered for good).'
+        messages:
+            command.wire.hooks.calllog:
+                $ref: '#/components/messages/command.wire.hooks.calllog'
     commands.wire.hooks.fax:
         address: webphone-wire.commands.wire.hooks.fax
         title: Inbound Fax Hook command Channel
@@ -186,6 +193,18 @@ operations:
         tags:
             -   name: events
             -   name: webphone-wire
+    receivewire.hooks.calllog:
+        title: Receive Call Log Hook
+        summary: 'POST /hooks/calllog — one batch of a phone''s call log from the Android call-log sync app: a JSON array of CallLog.Calls rows (ID, NUMBER, TYPE, DATE, DURATION). Device-Token header (the phone''s own credential, never the gateway secret); Device-Name names the phone. 200 only when every row is settled (the app advances its cursor on 200 alone); 503 + Retry-After past one request''s work bound; a resend never journals twice (every settled row is remembered for good).'
+        action: receive
+        channel:
+            $ref: '#/channels/commands.wire.hooks.calllog'
+        messages:
+            -   $ref: '#/channels/commands.wire.hooks.calllog/messages/command.wire.hooks.calllog'
+        tags:
+            -   name: commands
+            -   name: webphone-wire
+            -   name: http:POST
     receivewire.hooks.fax:
         title: Receive Inbound Fax Hook
         summary: POST /hooks/fax — inbound fax document (base64 PDF) from the bridge. Bearer gateway secret.
@@ -248,6 +267,39 @@ operations:
             -   name: http:POST
 components:
     schemas:
+        command.wire.hooks.calllog:
+            items:
+                deprecated: false
+                nullable: false
+                properties:
+                    DATE:
+                        deprecated: false
+                        nullable: false
+                        type: integer
+                    DURATION:
+                        deprecated: false
+                        nullable: false
+                        type: integer
+                    ID:
+                        deprecated: false
+                        nullable: false
+                        type: string
+                    NUMBER:
+                        deprecated: false
+                        nullable: false
+                        type: string
+                    TYPE:
+                        deprecated: false
+                        nullable: false
+                        type: integer
+                required:
+                    - ID
+                    - NUMBER
+                    - TYPE
+                    - DATE
+                    - DURATION
+                type: object
+            type: array
         command.wire.hooks.fax:
             properties:
                 from:
@@ -434,6 +486,15 @@ components:
         event.wire.sse.voicemail:
             type: object
     messages:
+        command.wire.hooks.calllog:
+            name: wire.hooks.calllog
+            title: Call Log Hook
+            summary: 'POST /hooks/calllog — one batch of a phone''s call log from the Android call-log sync app: a JSON array of CallLog.Calls rows (ID, NUMBER, TYPE, DATE, DURATION). Device-Token header (the phone''s own credential, never the gateway secret); Device-Name names the phone. 200 only when every row is settled (the app advances its cursor on 200 alone); 503 + Retry-After past one request''s work bound; a resend never journals twice (every settled row is remembered for good).'
+            contentType: application/json
+            payload:
+                $ref: '#/components/schemas/command.wire.hooks.calllog'
+            tags:
+                -   name: commands
         command.wire.hooks.fax:
             name: wire.hooks.fax
             title: Inbound Fax Hook

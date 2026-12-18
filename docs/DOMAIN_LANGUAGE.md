@@ -185,6 +185,11 @@ session still names its one line (synthesized from `identities`).
   `<ext>:<client key>` (calls); only successes are recorded — failures
   stay retryable. The in-memory map is the nil-window fallback and the
   test/rollback seam.
+- **claim** — the call-log ingest's memory that a row is settled
+  (journaled, unmatched or refused). A claim lives FOR GOOD on the same
+  CAS home (collection `webphone.calllog`, `idempotency.Forever`), unlike
+  the 1h idem keys: the sync app resends its whole tail until a request
+  answers 200, so "already settled" must outlive every window.
 
 ## Live updates
 
@@ -202,6 +207,17 @@ session still names its one line (synthesized from `identities`).
 
 - **CRM seam** — optional read-only enrichment (`crm.url`/`crm.token`)
   - idempotent post-call journaling; a dead CRM never breaks a page.
+- **call fact** (`crm.CallFact`) — one call as its reporter states it:
+  who placed it, the number (verbatim), the seconds, the phone's
+  disposition, and its provenance: the reporting seam (`webphone` or
+  `calllog`), the call's ref at that seam, and when it happened. A
+  complete provenance pair is idempotent at the CRM's journal: the same
+  ref with the same facts journals once.
+- **call-log ingest** — the seam that brings a phone's cellular call
+  history into the CRM: the Android call-log sync app posts its unsynced
+  rows to `POST /hooks/calllog` under its own device token; each row that
+  names a CRM contact becomes one call fact on that contact, a number
+  without a contact is settled unmatched, and nothing is ever created.
 - **consuming stack** — nix-international-telephony: fronts the
   binary with TLS, proxies `/sip`, `/events`, `/phone-api`; pbx
   -artmann consumes the stack via a rev pin. Tri-repo chain.

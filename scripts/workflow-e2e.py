@@ -1497,7 +1497,8 @@ def journey_voicemail(
         ok, detail = playback_verdict(nudge_state())
         c.ok(nudge_label, ok, detail)
     except Exception as err:  # noqa: BLE001 - journey assertion failure, not control flow
-        c.ok(nudge_label, False, f"at '{step}': {str(err)[:80]} {nudge_state()}")
+        reason = str(err)[:80] or type(err).__name__
+        c.ok(nudge_label, False, f"at '{step}': {reason} {nudge_state()}")
     finally:
         # The row leaves through the product's own delete lane and the
         # fake forgets it whatever happened above, so the checks that

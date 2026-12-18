@@ -24,6 +24,7 @@ import (
 	"github.com/larsartmann/go-cqrs-lite/catalog/v4/asyncapi"
 	errorfamily "github.com/larsartmann/go-error-family"
 
+	"github.com/larsartmann/webphone/internal/calllog"
 	"github.com/larsartmann/webphone/internal/gateway"
 	"github.com/larsartmann/webphone/internal/server/hooks"
 )
@@ -80,6 +81,15 @@ func BuildWireContracts() *catalog.Catalog {
 			catalog.WithName("Message Status Hook"),
 			catalog.WithSummary("POST /hooks/message/status — outbound message verdict from the provider (delivered | failed). "+
 				"Bearer gateway secret; idempotent (1 h window)."),
+		),
+		catalog.Command[[]calllog.Row]("wire.hooks.calllog",
+			catalog.MsgOperation("POST", "/hooks/calllog"),
+			catalog.WithName("Call Log Hook"),
+			catalog.WithSummary("POST /hooks/calllog: one batch of a phone's call log from the Android call-log "+
+				"sync app: a JSON array of CallLog.Calls rows (ID, NUMBER, TYPE, DATE, DURATION). "+
+				"Device-Token header (the phone's own credential, never the gateway secret); Device-Name names the phone. "+
+				"200 only when every row is settled (the app advances its cursor on 200 alone); 503 + Retry-After past "+
+				"one request's work bound; a resend never journals twice (every settled row is remembered for good)."),
 		),
 		catalog.Event[gateway.ReceiptEnvelope]("wire.gateway.receipt",
 			catalog.Receives,

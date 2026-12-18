@@ -25,6 +25,7 @@
       backupCases = import ./module-check-backup.nix { inherit lib pkgs base; };
       oauth2Cases = import ./module-check-oauth2.nix { inherit lib pkgs base; };
       crmCases = import ./module-check-crm.nix { inherit lib pkgs base; };
+      calllogCases = import ./module-check-calllog.nix { inherit lib pkgs base; };
       textagentCases = import ./module-check-textagent.nix { inherit lib pkgs base; };
       observabilityCases = import ./module-check-observability.nix { inherit lib pkgs base; };
       passkeyCases = import ./module-check-passkey.nix { inherit lib pkgs base; };
@@ -262,6 +263,7 @@
         ++ backupCases
         ++ oauth2Cases
         ++ crmCases
+        ++ calllogCases
         ++ textagentCases
         ++ observabilityCases
         ++ passkeyCases

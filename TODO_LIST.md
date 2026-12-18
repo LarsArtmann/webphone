@@ -577,6 +577,41 @@ now names itself via the toast (silence = fixed; text = live trigger named).
 - ~~**Local freshness replay** before push (rebuild `tw.css` + `git diff`
   inside the battery)~~ → done 2026-11-11 — `scripts/build-tw-css.sh --check`: the same staged pipeline, then byte-compare against the committed artifacts, restore + exit 1 on drift (verified in-sync at HEAD; the sibling's docs-gates `--check` CI leg covers the docs half)
 
+### Voicemail read-state and player train residue (harvested 2026-12-18)
+
+Open items of two live reports: `docs/status/2026-12-09_02-15_voicemail-row-layout-fixed-and-measured-selector-bug-committed-push-stall-root-caused.md` (A) and `docs/status/2026-12-11_07-05_voicemail-playback-and-keypad-tones-status.md` (B). Landed the same day, so not re-rowed: the caller wrap selector, the E2E nudge and caller checks, the CHANGELOG lines, the repo rulebook's daemon-push correction, the README digit-tone line.
+
+- [ ] **Release the voicemail fixes and check them on prod** (report B f1-f3, f20): last release is 2.15.0 (2026-11-21); `release.sh`, re-pin the stack, relock pbx-artmann (docs/release-runbook.md), re-run `scripts/webphone-smoke.py` on the release binary, then play a voicemail end to end on prod and press `1` on the keyboard in a voicemail menu (`RECV DTMF 1` in the FreeSWITCH journal).
+- [ ] **Browser E2E: a digit keydown in a LIVE call sends a DTMF INFO** (report B f8): the keyboard tone door is unit-tested only; stub the SIP layer in a browser journey.
+- [ ] **Make the play read receipt a targetless POST** (report B e2, f9): `vmMarkRead` in `shell.js` still fires a panel morph at play; answer 204 without a nudge, or swap the row only.
+- [ ] **Auto-retry playback once after the error-triggered refresh** (report B e3, f10): the one-hour streaming token makes a stale tab's first press fail and the second work.
+- [ ] **Specific "link expired, refreshing" toast** (report B f25): `vmPlaybackFailed` shows the generic failure when `audio.error.code === 4` follows a token refresh.
+- [ ] **Upstream proposal: a stable recording URL contract in the phone API** (repo: nix-international-telephony, report B e1, f11): the per-response signed token is what `data-vm-src` works around.
+- [ ] **Check the `Duration=` header parsing** (repo: nix-international-telephony, report B e7, f12): FreeSWITCH logged `RECV DTMF *:2000` where a parsed line would read 16000; it decides whether tones are 250 ms or 2 s.
+- [ ] **DTMF debug beacon or log mirror behind the metrics flag** (report B e6, f13): the island `#log` holds `dtmf <digit>` and nothing reaches the server.
+- [ ] **Audit the other E2E fakes for wire variance** (report B e4, f15): CDR history, contacts and hooks stand-ins in `scripts/workflow-e2e.py` against the real wire, the voicemail phantom `old` key class.
+- [ ] **Write down that idiomorph has no CSP-legal config hook** (report B e5, f16): a note in the repo rulebook or docs/type-gate.md, or a tiny wrapper around `Idiomorph.morph`.
+- [ ] **Scanner INVITEs: a rate limit or a quieter reject log** (repo: nix-international-telephony, report B e8, f17): one host sends a rejected INVITE every 12 s.
+- [ ] **Quiet leg part 2 in `scripts/review/voice.sh`** (repo: pbx-artmann, report B f14): internal legs only.
+- [ ] **Check whether an urgent message reads as unread forever** (report B f23): the 2026-12-10 row stayed urgent and the panel re-fetched on every play.
+- [ ] **Decide whether `vmMarkRead`'s optimistic class drop can disagree with the server re-render for longer than one frame** (report B f24).
+- [x] ~~**Extend the extension pin to `hx-trigger="sse:..."`** (report A f17): `internal/server/swap_extensions_test.go` must find `sse` enabled on an ancestor too, the silent-fallback class.~~ → done 2026-12-18 — `TestEveryPrefixedSwapStyleHasItsExtensionEnabled` now scans every view's `hx-trigger` tokens (htmx's own modifiers excluded) against both enable sites.
+- [ ] **`scripts/webphone-smoke.py` voicemail lane** (report A f18): read toggle, mark all, the terse fetch answer.
+- [ ] **Read-route capability probe, or a 404-specific copy for a stack older than 2026-09-24** (report A f19): declare, never discover.
+- [ ] **"Download recording" action on the voicemail row** (report A f20): same-origin WAV; judge the row's crowding first.
+- [ ] **Unread-first filter for large mailboxes** (report A f21): the stack lists newest first only.
+- [ ] **Voicemail nudge content-hash guard** (report A f22): a re-render with no change still costs a swap.
+- [ ] **Chip parity for the island's own voicemail list** (report A f24): it styles `unread`, it has no "New" chip.
+- [ ] **Decide whether `ackVoicemailWrite` nudges on failure** (report A f25): a refused write still re-renders the row the user listens to.
+- [ ] **`m:ss` review of the History tab's durations** (report A f26): the Voicemail lists changed, History still prints seconds.
+- [ ] **Carve the voicemail write lanes out of `internal/server`** (report A f23, f34): the directory rides its 5530-line size pin (raised for the routing tab); a split buys nothing while the count stays.
+- [ ] **Owner eye check of the two-line voicemail row** (report A f37, f38; report B f21): the wrapped caller is in the E2E `--shots`, the `call-keypad` surface wants a re-shoot, and `nix run .#ui-track -- --base-url <host> --track` has not seen prod.
+- [ ] **Re-run the stack's `tests/browser-e2e.py`** (repo: nix-international-telephony, report A f14, report B f5): after the `data-vm-src` markup change and the `hx-ext` switch the voicemail arm's `currentSrc` observable holds by reading only.
+- [ ] **Re-point the daemon's commit-message provider at a live LLM** (repo: SystemNix, report A f29): every commit in the fleet is a heuristic `chore:` since 2026-11-05.
+- [ ] **Decide the daemon's push policy** (repo: SystemNix, report A f30): `auto_push` on, or the manual-push bar rewritten around "sessions push" (the repo rulebook states the daemon never pushes, since 2026-12-18).
+- [ ] **Add the voicemail wire fixture to the fleet sweep's refresh list** (report A f33): `internal/pbx/testdata/phone_api_voicemail.json`, the phantom `old` key survived eleven weeks.
+- [ ] **Check the dedup baseline's templ group at the quarterly audit** (report A f32): the registry row and the baseline disagreed on `contacts.templ` and `voicemail.templ`.
+
 ### Reports tab quality train (2026-11-10, owner triage of the live panel — plan: docs/planning/2026-11-10_10-15_SUPERB-reports-tab-quality-plan.html)
 
 DONE 2026-11-10 (trains cabdeeb8 / abed8247 / 3d1c1ba2 / 12cee0b3): C1 is the one-line root fix
@@ -2244,3 +2279,10 @@ T01–T16 are done (strikes live in the plan file + the 2026-11-12 status report
 1. **Run "`nix flake check` once, full `go test ./...` once"** (sidebar-phone-area report §f 3): the session's whole-suite verification debt; run at the next quiescent tree.
 2. **Run `scripts/whitespace-drift.sh --ref 90123132` on the landed commits** (sidebar-phone-area report §f 19): adjudicate the swept mid-train bytes.
 3. **Full `buildflow` (not run this session — sidebar-phone-area report §f 33)**: the train's full-gate verdict; the §D10 file-size row above governs the expected findings.
+
+### 2026-12-18 phone call-log ingest: the steps that stay the owner's
+
+1. **Install the sync app and point it at the lane** (docs/calllog-sync.md "Setup order"): the server half is built (`POST /hooks/calllog`); the phone's token is born on the phone, so the app comes first and the token file second.
+2. **Deploy the ingest** (owner-held by his word, 2026-12-18): the stack re-pin and the `webphone-calllog-token` credential (`services.webphone.calllog.{enable,device,tokenFile}`); confirm from outside that `https://<host>/hooks/calllog` answers 401, never a proxy page.
+3. **Paging fork of the app** (the plan's step 4): a backfill action (a REAL sync from cursor 0: `SettingsFragment.java`'s `test` handler without `Test-Run`, with the worker's cursor-saving callback) and paging of a whole log into bounded requests. The server needs no change for either: 503 plus the app's resends already settle a log of any size.
+4. **Run the backfill** (owner-held): after 2 and 3, one dry run for the counts, then the real run under the CRM's machine-surface rules (projection lag 0 before and after; docs/calllog-sync.md "The history before the install").

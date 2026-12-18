@@ -31,6 +31,7 @@ import (
 	"github.com/larsartmann/webphone/internal/admin"
 	"github.com/larsartmann/webphone/internal/asr"
 	"github.com/larsartmann/webphone/internal/blob"
+	"github.com/larsartmann/webphone/internal/calllog"
 	"github.com/larsartmann/webphone/internal/config"
 	"github.com/larsartmann/webphone/internal/crm"
 	"github.com/larsartmann/webphone/internal/domain"
@@ -302,6 +303,11 @@ type Deps struct {
 	// the composition root). Nil: the in-process map — byte-identical
 	// legacy behavior, dedup memory lost on restart (tests, rollback).
 	Dedup hooks.DedupWindow
+	// CallLog is the OPTIONAL phone call-log ingest behind the calllog
+	// hook (config-gated in the composition root). Nil: the route
+	// answers 404, an unset seam declared and never discovered as a
+	// failed sync.
+	CallLog *calllog.Service
 	// UserAuth is the OPTIONAL embedded passkey identity layer
 	// (config-gated). Nil: the passkey mode is off — every passkey
 	// surface 404s and the login page renders the extension form only.
@@ -456,6 +462,7 @@ func New(deps Deps) http.Handler {
 		Unread:    h.unread,
 		Dedup:     deps.Dedup,
 		Push:      deps.Push,
+		CallLog:   deps.CallLog,
 	})
 	// The carved island JSON surface (internal/server/api): the hub
 	// implements the narrow Server seam (session gate + contacts nudge)
@@ -905,6 +912,10 @@ func New(deps Deps) http.Handler {
 	open.Handle("GET /version", versionHandler())
 	open.Handle("GET /openapi.json", conditionalGET(http.HandlerFunc(openapiHandler)))
 	open.Handle("/hooks/", h.hookLimiter.Middleware()(hooksHandlers.SecretGate(http.HandlerFunc(hooksHandlers.Webhooks))))
+	// The phone call-log sync app's endpoint: the app's own wire. It is
+	// NOT behind the /hooks/* secret (that one could inject SMS and fax
+	// callbacks); the handler checks the phone's Device-Token itself.
+	open.Handle("POST /hooks/calllog", h.hookLimiter.Middleware()(http.HandlerFunc(hooksHandlers.CallLog)))
 	// The CSP violation-report intake (session-free — the browser delivers
 	// without credentials; the bucket + the 4 KiB cap are the fences). One
 	// greppable journal line per accepted report makes a live XSS-class

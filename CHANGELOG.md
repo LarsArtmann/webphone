@@ -9,6 +9,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Phone call-log ingest** (2026-12-18): the Android call-log sync app
+  on the owner's phone posts its unsynced call rows to
+  `POST /hooks/calllog` (a JSON array of CallLog.Calls columns, numbers
+  bare or quoted) under its own `Device-Token`; every row that names a
+  CRM contact journals one sourced call on that contact (ref
+  `<device>:<row id>:<date>`), and every settled row is remembered for
+  good, so the app's resends never journal
+  twice. Config `calllog.device` + `calllog.token` or
+  `calllog.token_file` (all-or-nothing with a configured CRM; NixOS
+  `services.webphone.calllog.{enable,device,tokenFile}`). Answers: 404
+  unconfigured, 401 wrong token, 400 another device's name or a
+  malformed batch, 200 only for a fully settled batch, 503 +
+  Retry-After past one request's work bound, 200 for a dry run too
+  (`Test-Run`, `dry_run` in the body), 502 on a CRM outage, 500 on a
+  claims-store outage.
 - **Routing tab for a deployment-rendered call-routing page**
   (2026-12-17): `routing.page_dir` (env `WEBPHONE_ROUTING__PAGE_DIR`)
   names a read-only directory holding `routing.html` (an HTML fragment)
@@ -23,6 +38,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **Island call reports carry their provenance to the CRM**
+  (2026-12-18): `POST /api/calls` sends `source: webphone` and
+  `source_ref` (the island's key; a disposition correction uses
+  `<call id>:<verdict>`), so a retry that outlives the local dedupe
+  window journals nothing at the CRM. A failed CRM lookup now answers
+  502 instead of passing for "no contact": before, every call during a
+  CRM outage was dropped silently as an unknown number and its key
+  recorded as delivered.
 - **Voicemail row actions fit two lines at every width** (2026-12-08):
   the row grid gives the caller the flexible track and the actions a
   content-sized track capped at 16rem, and drops the actions under the

@@ -511,8 +511,9 @@ func New(cfg config.Config, log *slog.Logger) (*App, error) {
 			// The dedup window lives in system.db since A43 (sys.Dedup, the
 			// same CAS capability the fax replay guard rides): readmodels.db's
 			// window retired with the engine.
-			Dedup: engineDedupWindow{store: systemDedup(i)},
-			Push:  pushFanout,
+			Dedup:   engineDedupWindow{store: systemDedup(i)},
+			CallLog: newCallLog(cfg, crmResolver, systemDedup(i), log),
+			Push:    pushFanout,
 			// The device registry answers from the journal since the SUPERB
 			// Phase 3 swap (the PushDeviceGate seam's one home is the
 			// journal backend; the engine store retired).

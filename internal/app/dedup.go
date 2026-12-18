@@ -78,7 +78,7 @@ func sweepOnce(ctx context.Context, log *slog.Logger, window hooks.DedupWindow, 
 
 // dedupCollections are every dedup namespace on the system's CAS home;
 // one tick reclaims them all.
-var dedupCollections = []string{hooks.DedupCollection, commandIdemCollection}
+var dedupCollections = []string{hooks.DedupCollection, commandIdemCollection, calllogClaimsCollection}
 
 func sweepCollection(ctx context.Context, log *slog.Logger, window hooks.DedupWindow, now time.Time, collection string) {
 	removed, err := window.Sweep(ctx, collection, now)
