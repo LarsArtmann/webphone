@@ -633,22 +633,63 @@ def actions_verdict(measured: dict) -> tuple[bool, str]:
     """Pure decision over one ACTIONS_PROBE result (self-tested).
 
     Every action button of every voicemail row must sit inside its row's
-    content box AND the viewport, in at most two lines, and the page must
-    not scroll sideways: the shared row grid once gave the actions a
-    column narrower than one button and they left the panel at 390px
-    (2026-12-08)."""
+    content box AND the viewport, in at most two lines, the page must not
+    scroll sideways, and no caller label may be cut: the shared row grid
+    once gave the actions a column narrower than one button and they left
+    the panel at 390px (2026-12-08), and a wrap rule whose selector
+    matched nothing truncated every long caller to an ellipsis on desktop
+    (2026-12-18) while every byte-level pin stayed green."""
     rows = measured.get("rows") or []
     clipped = [row["id"] for row in rows if row["clipped"]]
+    cut = [row["id"] for row in rows if row.get("callerClipped")]
     detail = f"vw={measured.get('vw')} docW={measured.get('docW')} rows=" + " ".join(
-        f"{row['id']}:lines={row['lines']}" for row in rows
+        f"{row['id']}:lines={row['lines']} callerClipped={row.get('callerClipped')}"
+        for row in rows
     )
     ok = (
         bool(rows)
         and not clipped
+        and not cut
         and max(row["lines"] for row in rows) <= 2
         and measured.get("docW", 1) <= measured.get("vw", 0)
     )
     return ok, detail
+
+
+def playback_verdict(state: dict) -> tuple[bool, str]:
+    """Pure decision over one NUDGE_PROBE state (self-tested).
+
+    Two panel nudges land while a long clip plays, and the clip must run
+    through both untouched: playback started on the element still in the
+    DOM at the end, nothing emptied or reloaded it, its time never
+    stepped back, it was never paused before its own end, and it reached
+    that end. A morph that writes the recording URL back onto `src`
+    restarts the clip (the 2026-12-10 production defect), which shows up
+    as a second load and a jump back toward zero."""
+    counts = {
+        key: int(state.get(key) or 0)
+        for key in ("played", "ended", "pauses", "jumps", "error", "emptied", "loads", "swaps")
+    }
+    samples = state.get("samples") or []
+    ok = (
+        counts["played"] >= 1
+        and counts["ended"] >= 1
+        and not counts["pauses"]
+        and not counts["jumps"]
+        and not counts["error"]
+        and not counts["emptied"]
+        and counts["loads"] <= 1
+        and counts["swaps"] >= 2
+        and state.get("same") is True
+        and all(sample.get("same") for sample in samples)
+    )
+    detail = " ".join(f"{key}={value}" for key, value in counts.items())
+    detail += f" same={state.get('same')} last={state.get('last')} samples=["
+    detail += " ".join(
+        f"{sample.get('why')}:{sample.get('t')}/{'paused' if sample.get('paused') else 'running'}"
+        for sample in samples
+    )
+    return ok, detail + "]"
 
 
 def journey_island_scope(driver, base: str, c: Check) -> None:
@@ -717,7 +758,10 @@ class FakePhoneAPI:
             {
                 "uuid": "e2e-live-uuid",
                 "cid_number": "+441632960901",
-                "cid_name": "Live Recording",
+                # A CID name long enough to overflow the desktop text
+                # column: the caller wraps instead of truncating, and
+                # the actions probe measures that the label is not cut.
+                "cid_name": "Live Recording With An Extremely Long Caller Identification Name",
                 "seconds": 3,
                 "created": int(time.time()),
                 "read": False,
@@ -1255,8 +1299,10 @@ def journey_voicemail(
     # the actions a column narrower than one button: they left the panel at
     # 390px (2026-12-08) while every byte-level pin stayed green. At the
     # journey's own width and at two phone widths every action must sit
-    # inside its row and the viewport, in at most two lines. Measured, never
-    # shot; the mobile shot rides the same resize.
+    # inside its row and the viewport, in at most two lines, and no caller
+    # label may be cut (a wrap rule whose selector matched nothing,
+    # 2026-12-18). Measured, never shot; the mobile shot rides the same
+    # resize.
     ACTIONS_PROBE = """
         var vw = document.documentElement.clientWidth;
         var out = {vw: vw, docW: document.documentElement.scrollWidth, rows: []};
@@ -1282,7 +1328,26 @@ def journey_voicemail(
                             tops.push(t);
                         }
                     });
-                out.rows.push({id: row.id, clipped: clipped, lines: tops.length});
+                // The caller wraps instead of truncating: the number's
+                // tail is the callback. A Range over the label reports
+                // every glyph box, clipped ones included, so a box that
+                // runs past the label's own box is a cut caller.
+                var caller = row.querySelector('.wp-thread-remote');
+                var callerClipped = false;
+                if (caller) {
+                    var cb = caller.getBoundingClientRect();
+                    var range = document.createRange();
+                    range.selectNodeContents(caller);
+                    callerClipped = Array.prototype.some.call(
+                        range.getClientRects(),
+                        function (r) {
+                            return r.width > 0 && (r.right > cb.right + 1 || r.left < cb.left - 1);
+                        }
+                    );
+                }
+                out.rows.push({
+                    id: row.id, clipped: clipped, lines: tops.length, callerClipped: callerClipped
+                });
             });
         return out;
     """
@@ -1307,6 +1372,150 @@ def journey_voicemail(
             if width:
                 driver.set_window_size(previous["width"], previous["height"])
     time.sleep(0.4)
+
+    # The live-recording check below covers the FIRST morph of a play (the
+    # read receipt lands about 20 ms after `playing`). The production
+    # defect was every morph: the phone API signs a fresh recording URL on
+    # each message-list read, and a panel swap that synced it onto `src`
+    # re-ran the media load and silenced the clip. A long clip plays at 4x
+    # while two more nudges land inside it; the clip must run through both.
+    NUDGE_PROBE_INSTALL = """
+        var uuid = arguments[0];
+        var id = 'vm-audio-' + uuid;
+        var el = document.getElementById(id);
+        if (!el) return false;
+        if (window.__vmNudgeProbe) {
+            clearInterval(window.__vmNudgeProbe.timer);
+            document.removeEventListener('htmx:afterSwap', window.__vmNudgeProbe.onSwap);
+        }
+        var probe = window.__vmNudgeProbe = {
+            orig: el, samples: [], swaps: 0, pauses: 0, jumps: 0, maxTime: 0,
+            played: 0, ended: 0, error: 0, emptied: 0, loads: 0,
+        };
+        var audio = function () { return document.getElementById(id); };
+        var stamp = function (why) {
+            var a = audio();
+            probe.samples.push({
+                why: why,
+                t: a ? Math.round(a.currentTime * 100) / 100 : -1,
+                paused: a ? a.paused : null,
+                same: a === probe.orig,
+            });
+        };
+        el.addEventListener('play', function () { el.playbackRate = 4; });
+        el.addEventListener('playing', function () { probe.played += 1; });
+        el.addEventListener('pause', function () { if (!el.ended) probe.pauses += 1; });
+        el.addEventListener('ended', function () { probe.ended += 1; stamp('ended'); });
+        el.addEventListener('error', function () { probe.error += 1; });
+        el.addEventListener('emptied', function () { probe.emptied += 1; });
+        el.addEventListener('loadstart', function () { probe.loads += 1; });
+        probe.onSwap = function (e) {
+            var target = e.detail && e.detail.target;
+            if (!target || target.id !== 'tab-content') return;
+            probe.swaps += 1;
+            stamp('swap');
+        };
+        document.addEventListener('htmx:afterSwap', probe.onSwap);
+        probe.timer = setInterval(function () {
+            var a = audio();
+            if (!a) return;
+            if (a.currentTime + 0.05 < probe.maxTime) probe.jumps += 1;
+            probe.maxTime = Math.max(probe.maxTime, a.currentTime);
+        }, 250);
+        return true;
+    """
+    NUDGE_PROBE_PLAYING = """
+        var p = window.__vmNudgeProbe;
+        return !!(p && p.played);
+    """
+    NUDGE_PROBE_STATE = """
+        var p = window.__vmNudgeProbe;
+        if (!p) return null;
+        var a = document.getElementById('vm-audio-' + arguments[0]);
+        return {
+            played: p.played, ended: p.ended, pauses: p.pauses, jumps: p.jumps,
+            error: p.error, emptied: p.emptied, loads: p.loads, swaps: p.swaps,
+            same: a === p.orig,
+            last: a ? Math.round(a.currentTime * 100) / 100 : -1,
+            samples: p.samples,
+        };
+    """
+    NUDGE_PROBE_STOP = """
+        var p = window.__vmNudgeProbe;
+        if (!p) return;
+        clearInterval(p.timer);
+        document.removeEventListener('htmx:afterSwap', p.onSwap);
+    """
+    nudge_uuid = "e2e-long-uuid"
+    nudge_label = "J-vm panel nudges mid-playback leave the clip playing"
+
+    def nudge_panel() -> None:
+        driver.execute_script("window.htmx.trigger('#voicemail-panel', 'sse:voicemail');")
+
+    def nudge_state() -> dict:
+        try:
+            return driver.execute_script(NUDGE_PROBE_STATE, nudge_uuid) or {}
+        except Exception:  # noqa: BLE001 - a dead page reports as no state
+            return {}
+
+    def confirm_dialogs() -> None:
+        driver.execute_script("window.confirm = function () { return true; };")
+
+    confirm_dialogs()
+    fake.messages.append(
+        {
+            "uuid": nudge_uuid,
+            "cid_number": "+441632960903",
+            "cid_name": "Long Recording",
+            "seconds": 60,
+            "created": int(time.time()),
+            "read": True,
+            "audio_url": "",
+        }
+    )
+    try:
+        nudge_panel()
+        wait(
+            driver,
+            lambda d: d.find_elements("css selector", f"[data-vm-play='{nudge_uuid}']"),
+            timeout=15,
+        )
+        driver.execute_script(NUDGE_PROBE_INSTALL, nudge_uuid)
+        click_retry(f"[data-vm-play='{nudge_uuid}']")
+        wait(driver, lambda d: d.execute_script(NUDGE_PROBE_PLAYING), timeout=15)
+        for _ in range(2):
+            time.sleep(1.5)
+            nudge_panel()
+        wait(driver, lambda d: nudge_state().get("ended"), timeout=45)
+        ok, detail = playback_verdict(nudge_state())
+        c.ok(nudge_label, ok, detail)
+    except Exception as err:  # noqa: BLE001 - journey assertion failure, not control flow
+        c.ok(nudge_label, False, f"{str(err)[:100]} {nudge_state()}")
+    finally:
+        # The row leaves through the product's own delete lane and the
+        # fake forgets it whatever happened above, so the checks that
+        # follow see exactly the two rows they were written against.
+        try:
+            driver.execute_script(NUDGE_PROBE_STOP)
+        except Exception:  # noqa: BLE001 - a dead page has no probe to stop
+            pass
+        try:
+            confirm_dialogs()
+            click_retry(
+                f"button[hx-post^='/voicemail/delete'][hx-post*='uuid={nudge_uuid}']"
+            )
+            wait(
+                driver,
+                lambda d: not d.find_elements(
+                    "css selector", f"[data-vm-play='{nudge_uuid}']"
+                ),
+                timeout=15,
+            )
+        except Exception:  # noqa: BLE001 - cleanup is best effort, the resync below owns it
+            pass
+        fake.messages[:] = [m for m in fake.messages if m["uuid"] != nudge_uuid]
+        nudge_panel()
+        time.sleep(0.5)
 
     # Playback is a MOMENT, not a state: the clip is short and a media
     # element that reaches its end is paused again, so polling the element
@@ -1573,9 +1782,11 @@ def journey_voicemail(
 
 def self_test() -> int:
     failures = 0
+    total = 0
 
     def check(name: str, ok: bool) -> None:
-        nonlocal failures
+        nonlocal failures, total
+        total += 1
         print(f"  [{'ok' if ok else 'FAIL'}] {name}")
         if not ok:
             failures += 1
@@ -1650,7 +1861,80 @@ def self_test() -> int:
         "dot verdict rejects a dot moved inside the island",
         not dot_verdict(displaced_dot)[0],
     )
-    print(f"self-test: {11 - failures} passed, {failures} failed")
+    clean_actions = {
+        "vw": 1280,
+        "docW": 1280,
+        "rows": [
+            {"id": "vm-a", "clipped": 0, "lines": 2, "callerClipped": False},
+            {"id": "vm-b", "clipped": 0, "lines": 1, "callerClipped": False},
+        ],
+    }
+    check("actions verdict accepts two in-panel lines", actions_verdict(clean_actions)[0])
+    three_lines = {
+        "vw": 1280,
+        "docW": 1280,
+        "rows": [{"id": "vm-a", "clipped": 0, "lines": 3, "callerClipped": False}],
+    }
+    check("actions verdict rejects a third action line", not actions_verdict(three_lines)[0])
+    cut_caller = {
+        "vw": 1280,
+        "docW": 1280,
+        "rows": [{"id": "vm-a", "clipped": 0, "lines": 2, "callerClipped": True}],
+    }
+    check(
+        "actions verdict rejects a truncated caller label",
+        not actions_verdict(cut_caller)[0],
+    )
+    sideways = {
+        "vw": 390,
+        "docW": 541,
+        "rows": [{"id": "vm-a", "clipped": 0, "lines": 2, "callerClipped": False}],
+    }
+    check("actions verdict rejects sideways scroll", not actions_verdict(sideways)[0])
+    healthy_playback = {
+        "played": 1,
+        "ended": 1,
+        "pauses": 0,
+        "jumps": 0,
+        "error": 0,
+        "emptied": 0,
+        "loads": 1,
+        "swaps": 2,
+        "same": True,
+        "last": 60.0,
+        "samples": [
+            {"why": "swap", "t": 6.1, "paused": False, "same": True},
+            {"why": "swap", "t": 12.2, "paused": False, "same": True},
+            {"why": "ended", "t": 60.0, "paused": True, "same": True},
+        ],
+    }
+    check(
+        "playback verdict accepts a clip that runs through two nudges",
+        playback_verdict(healthy_playback)[0],
+    )
+    restarted = dict(healthy_playback, loads=2, jumps=1, ended=0, last=0.0)
+    check(
+        "playback verdict rejects a clip restarted by a swap",
+        not playback_verdict(restarted)[0],
+    )
+    paused = dict(healthy_playback, pauses=1)
+    check(
+        "playback verdict rejects a clip paused by a swap",
+        not playback_verdict(paused)[0],
+    )
+    replaced = dict(healthy_playback, same=False)
+    check(
+        "playback verdict rejects a replaced audio element",
+        not playback_verdict(replaced)[0],
+    )
+    unnudged = dict(healthy_playback, swaps=0, samples=[])
+    check(
+        "playback verdict rejects a run whose nudges never landed",
+        not playback_verdict(unnudged)[0],
+    )
+    # The total is counted, never written down: a hardcoded one reported
+    # 11 passes over 11 checks while checks were being added.
+    print(f"self-test: {total - failures} passed, {failures} failed")
     return 1 if failures else 0
 
 
