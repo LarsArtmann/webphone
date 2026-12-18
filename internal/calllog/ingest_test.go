@@ -32,6 +32,8 @@ type fakeCRM struct {
 	refs      []crm.ContactRef
 	lookupErr error
 	logErr    error
+	// onLog, when set, runs while a journal write is in flight.
+	onLog func(crm.CallFact)
 }
 
 func (f *fakeCRM) Lookup(_ context.Context, number string) (crm.Person, error) {
@@ -49,6 +51,9 @@ func (f *fakeCRM) Lookup(_ context.Context, number string) (crm.Person, error) {
 func (f *fakeCRM) LogCall(_ context.Context, contactID crm.ContactRef, fact crm.CallFact) error {
 	if f.logErr != nil {
 		return f.logErr
+	}
+	if f.onLog != nil {
+		f.onLog(fact)
 	}
 	f.logged = append(f.logged, fact)
 	f.refs = append(f.refs, contactID)
@@ -203,6 +208,27 @@ func TestIngestJournalsEachCallOnce(t *testing.T) {
 	if seam.lookups != lookups || len(seam.logged) != 2 {
 		t.Fatalf("a resend must cost the CRM nothing: lookups %d (were %d), journaled %d", seam.lookups, lookups, len(seam.logged))
 	}
+}
+
+// TestIngestClaimsOnlyAfterTheJournalWrite pins the claim order: while
+// the CRM write is in flight the ref is still unclaimed (a claim taken
+// first would strand the row on a crash between the two), and it is
+// claimed for good once the write answered.
+func TestIngestClaimsOnlyAfterTheJournalWrite(t *testing.T) {
+	t.Parallel()
+
+	seam, claims := &fakeCRM{}, newClaims()
+	ingest := newIngest(seam, claims)
+	seam.onLog = func(fact crm.CallFact) {
+		if _, claimed := claims.ttl(fact.SourceRef); claimed {
+			t.Errorf("ref %q is claimed while the CRM write is in flight", fact.SourceRef)
+		}
+	}
+
+	if _, err := ingest.Ingest(t.Context(), []Row{callRow(1, known)}, false); err != nil {
+		t.Fatalf("ingest: %v", err)
+	}
+	requireClaimsForGood(t, claims, ref(1))
 }
 
 // TestIngestSettlesRowsItCannotJournal pins the two settled non-writes:

@@ -99,11 +99,11 @@ func TestCallLogClaimsDrills(t *testing.T) {
 
 	storm := idemtest.NewExecutions()
 	idemtest.RequireExactlyOnce(t, dispatchOf(storm, "1"), "drill:storm", 5, storm)
-	idemtest.RequireClaimed(t, recorder, drillRef("1"), idempotency.Forever)
+	requireClaimedAfterTheRead(t, recorder, drillRef("1"))
 
 	race := idemtest.NewExecutions()
 	idemtest.RequireOneWinner(t, dispatchOf(race, "2"), "drill:race", 25, race)
-	idemtest.RequireClaimed(t, recorder, drillRef("2"), idempotency.Forever)
+	requireClaimedAfterTheRead(t, recorder, drillRef("2"))
 
 	broken := dedupIdempotencyStore{
 		store:      failingDedup{err: errors.New("window down")},
@@ -125,6 +125,41 @@ func TestCallLogClaimsDrills(t *testing.T) {
 	}
 	if seen, err := commandKey.Seen(t.Context(), drillRef("1")); err != nil || seen {
 		t.Fatalf("a call-log claim must not answer on the command window: seen %v, %v", seen, err)
+	}
+}
+
+// requireClaimedAfterTheRead pins the ingest's claim discipline on the
+// recorder: the ref is read (Seen) before the first claim, exactly one
+// Record for good follows (later arrivals only read), and no
+// CheckAndRecord ever runs. The ingest claims AFTER its work on
+// purpose; the library's RequireClaimed reads the claim-first
+// discipline and would not fit it.
+func requireClaimedAfterTheRead(t *testing.T, recorder *idemtest.Recorder, ref string) {
+	t.Helper()
+
+	reads, claims := 0, 0
+	for _, call := range recorder.Calls() {
+		if call.Key != ref {
+			continue
+		}
+
+		switch call.Op {
+		case idemtest.OpSeen:
+			reads++
+		case idemtest.OpRecord:
+			if reads == 0 {
+				t.Fatalf("ref %q was claimed before it was read", ref)
+			}
+			if call.TTL != idempotency.Forever {
+				t.Fatalf("ref %q is claimed until %s, want for good", ref, call.TTL)
+			}
+			claims++
+		case idemtest.OpCheckAndRecord:
+			t.Fatalf("ref %q was claimed with CheckAndRecord; the ingest claims only after its work", ref)
+		}
+	}
+	if reads == 0 || claims != 1 {
+		t.Fatalf("ref %q: %d reads and %d claims on the window, want at least one read and exactly one claim", ref, reads, claims)
 	}
 }
 
