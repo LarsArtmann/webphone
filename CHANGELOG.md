@@ -12,12 +12,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Phone call-log ingest** (2026-12-18): the Android call-log sync app
   on the owner's phone posts its unsynced call rows to
   `POST /hooks/calllog` (a JSON array of CallLog.Calls columns, numbers
-  bare or quoted) under its own `Device-Token`; every row that names a
+  bare or quoted) under its own `Device-Token`. Every row that names a
   CRM contact journals one sourced call on that contact (ref
   `<device>:<row id>:<date>`), and every settled row is remembered for
-  good, so the app's resends never journal
-  twice. Config `calllog.device` + `calllog.token` or
-  `calllog.token_file` (all-or-nothing with a configured CRM; NixOS
+  good, so the app's resends never journal twice. A call dated ahead of
+  the server's clock is held for a later request, never refused. Config
+  `calllog.device` + `calllog.token` or `calllog.token_file`
+  (all-or-nothing with a configured CRM; NixOS
   `services.webphone.calllog.{enable,device,tokenFile}`). Answers: 404
   unconfigured, 401 wrong token, 400 another device's name or a
   malformed batch, 200 only for a fully settled batch, 503 +
