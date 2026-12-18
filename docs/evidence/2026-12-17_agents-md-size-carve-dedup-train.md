@@ -20,8 +20,8 @@ retired 2026-12-17)".
 
 Moved verbatim (the retired parenthetical's tail):
 
-> `(`ShutdownError`/`bootJoinError` retired 2026-12-17: the boot side at
-> `448cb328`, the app side's `App.Shutdown` returns the Join product)`
+> `(`ShutdownError`/`bootJoinError`retired 2026-12-17: the boot side at
+>`448cb328`, the app side's`App.Shutdown`returns the Join product)`
 
 One home of the fact: the CHANGELOG's 2026-12-17 entry plus
 `docs/lessons.md`'s erraudit family-adoption train section.
@@ -46,10 +46,22 @@ functions clean".
 
 Moved verbatim (the worked example and its cost rationale):
 
-> `(`authwiring.wrapf` is the moved `app.wrapf`: same-package,
+> `(`authwiring.wrapf`is the moved`app.wrapf`: same-package,
 > family-neutral, same accepted class); changing signatures instead
 > would have forced fax.Store/FaxGateway/fax.Archiver rewrites + fakes.`
 
 One home of the fact: the 2026-10-27 error-surface train's own record
 (the `authwiring.wrapf` move is in `git show` history and the lessons
 file).
+
+## The helpers-list addition's parenthetical (the one-home-helpers bullet)
+
+The rule that stayed: the helpers list itself — its preamble already
+carries the contract ("each with its own micro-test"), so the
+addition's parenthetical was redundant framing and compacted to the
+train date.
+
+Moved verbatim (the addition, as it stood at 2cdb2511):
+
+> `, and the 2026-12-17 extraction train's one-homes (each with its
+> contract test):`
