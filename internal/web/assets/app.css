@@ -2391,8 +2391,9 @@ a:focus-visible {
 }
 
 /* The caller wraps instead of truncating: the number's tail is the
- * callback. */
-.wp-vm-row > .wp-thread-remote {
+ * callback. The strong sits inside .wp-thread-text, so this is a
+ * descendant selector; the child form matched nothing (2026-12-18). */
+.wp-vm-row .wp-thread-remote {
   overflow-wrap: anywhere;
   white-space: normal;
 }
