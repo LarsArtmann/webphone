@@ -72,7 +72,10 @@ var depthBudgetNames = map[string]depthCeiling{
 	// gate, the 404 seam and the toast contract live only here), so the
 	// directory grew +16 net while the package got leaner per site.
 	// Measured 5543.
-	"server": {loc: 5553, exports: 60},
+	// 5553 -> 5575 on 2026-12-18: the call-log ingest hook's Deps field
+	// and route mount (the hook itself lives in internal/server/hooks)
+	// ride with its feature. Measured 5564.
+	"server": {loc: 5575, exports: 60},
 	// The carved island JSON surface: fixture-heavy (wire DTOs + fuzz
 	// corpora) but the ceiling still pins today's shape.
 	"server/api": {loc: 1900, exports: 60},
@@ -111,7 +114,10 @@ var depthBudgetNames = map[string]depthCeiling{
 	// 1925 -> 1960 on 2026-12-17: the routing page's adapter (the
 	// config-gated loader behind Deps.Routing) rides with its feature.
 	// Measured 1953.
-	"app": {loc: 1960, exports: 40},
+	// 1960 -> 1980 on 2026-12-18: the call-log ingest adapter (calllog.go:
+	// the config-gated claims store + ingest service behind Deps) rides
+	// with its feature. Measured 1967.
+	"app": {loc: 1980, exports: 40},
 	// One struct, one loader, per-section validation: every optional
 	// seam adds its section + its validator (asr, push, chat, dial,
 	// lens…). Named pin 2026-11-21 at the lens seam (1532 measured),
@@ -125,7 +131,10 @@ var depthBudgetNames = map[string]depthCeiling{
 	// lower it — the next downward step is a types subpackage).
 	// 1700 -> 1730 on 2026-12-17: the routing section (the call-routing
 	// page's page_dir: one struct and Enabled) rides with its feature.
-	"config": {loc: 1730, exports: 60},
+	// 1730 -> 1800 on 2026-12-18: the calllog section (the device name, the
+	// token-or-file rule and the all-or-nothing validator) rides with its
+	// feature. Measured 1785.
+	"config": {loc: 1800, exports: 60},
 }
 
 const (
