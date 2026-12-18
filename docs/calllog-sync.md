@@ -41,7 +41,7 @@ Verified from its source at `HEAD` on 2026-12-18 (`Sync.java`,
 | 404    | No device is configured on the server.                                                                  |
 | 502    | The CRM failed mid-batch (down, 5xx). The rows it did not reach stay unsettled.                          |
 | 500    | The claims store failed. The rows it did not settle stay unsettled.                                     |
-| 503    | The batch exceeded one request's work bound (500 rows asked of the CRM, or 12 seconds). `Retry-After: 900`. The next request skips what this one settled. |
+| 503    | The batch exceeded one request's work bound (500 rows asked of the CRM, or 12 seconds), or holds a call dated more than 5 minutes ahead of the server's clock (a phone clock running fast). `Retry-After: 900`. The next request skips what this one settled. |
 
 A settled row is one of four things, and only the first writes to the
 CRM:
@@ -94,8 +94,9 @@ The body is one JSON object (the app shows it verbatim):
 - `skipped`: rows an earlier request already settled.
 - `unmatched`, `refused`, `unsupported`: settled without a journal
   entry. A dry run cannot see a refusal, so it reports 0 there.
-- `remaining`: rows this request did not start, past its work bound.
-  The app resends them with its next request.
+- `remaining`: rows this request did not settle: past its work bound,
+  or dated ahead of the server's clock. The app resends them with its
+  next request.
 - `dry_run`: nothing was written.
 
 The server log carries the same counts per settled batch
