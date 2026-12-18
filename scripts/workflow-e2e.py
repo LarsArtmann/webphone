@@ -1462,6 +1462,8 @@ def journey_voicemail(
         driver.execute_script("window.confirm = function () { return true; };")
 
     confirm_dialogs()
+    # audio_path is relative like the seeded rows: the browser resolves it
+    # against the page origin, so playback rides the session-gated proxy.
     fake.messages.append(
         {
             "uuid": nudge_uuid,
@@ -1470,9 +1472,11 @@ def journey_voicemail(
             "seconds": 60,
             "created": int(time.time()),
             "read": True,
+            "audio_path": f"/phone-api/vm/{nudge_uuid}.wav",
             "audio_url": "",
         }
     )
+    step = "render the long row"
     try:
         nudge_panel()
         wait(
@@ -1480,9 +1484,12 @@ def journey_voicemail(
             lambda d: d.find_elements("css selector", f"[data-vm-play='{nudge_uuid}']"),
             timeout=15,
         )
+        step = "install the probe"
         driver.execute_script(NUDGE_PROBE_INSTALL, nudge_uuid)
+        step = "start playback"
         click_retry(f"[data-vm-play='{nudge_uuid}']")
         wait(driver, lambda d: d.execute_script(NUDGE_PROBE_PLAYING), timeout=15)
+        step = "play through two nudges"
         for _ in range(2):
             time.sleep(1.5)
             nudge_panel()
@@ -1490,7 +1497,7 @@ def journey_voicemail(
         ok, detail = playback_verdict(nudge_state())
         c.ok(nudge_label, ok, detail)
     except Exception as err:  # noqa: BLE001 - journey assertion failure, not control flow
-        c.ok(nudge_label, False, f"{str(err)[:100]} {nudge_state()}")
+        c.ok(nudge_label, False, f"at '{step}': {str(err)[:80]} {nudge_state()}")
     finally:
         # The row leaves through the product's own delete lane and the
         # fake forgets it whatever happened above, so the checks that
