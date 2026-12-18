@@ -7,7 +7,9 @@ audio-quality train's carve (the sibling evidence file) had left 46
 bytes of headroom at `9caf7585`, and the extraction train's two
 AGENTS edits — the erraudit product-list correction and the nine
 one-homes the extraction train added to the helpers list — crossed it.
-Nothing below was reworded. The no-loss proof is
+Nothing below was reworded; each moved passage stands as a plain
+paragraph (blockquote reflow is the rule-F damage class — the sibling
+file's style is the proven one). The no-loss proof is
 `scripts/agents-md-carve-check.sh 2cdb2511 --evidence docs/evidence`
 (2cdb2511 is the pre-carve revision). Each section names the rule that
 stayed behind and the paragraph's one home.
@@ -20,8 +22,7 @@ retired 2026-12-17)".
 
 Moved verbatim (the retired parenthetical's tail):
 
-> `(`ShutdownError`/`bootJoinError`retired 2026-12-17: the boot side at
->`448cb328`, the app side's`App.Shutdown`returns the Join product)`
+`(`ShutdownError`/`bootJoinError`retired 2026-12-17: the boot side at`448cb328`, the app side's`App.Shutdown`returns the Join product)`
 
 One home of the fact: the CHANGELOG's 2026-12-17 entry plus
 `docs/lessons.md`'s erraudit family-adoption train section.
@@ -34,7 +35,7 @@ after any error-path refactor".
 
 Moved verbatim (the measurement the rule was earned with):
 
-> `(same day, 41 of 109 directives stale within hours)`
+`(same day, 41 of 109 directives stale within hours)`
 
 One home of the fact: `docs/lessons.md` (the story the AGENTS line
 already pointed at).
@@ -46,9 +47,7 @@ functions clean".
 
 Moved verbatim (the worked example and its cost rationale):
 
-> `(`authwiring.wrapf`is the moved`app.wrapf`: same-package,
-> family-neutral, same accepted class); changing signatures instead
-> would have forced fax.Store/FaxGateway/fax.Archiver rewrites + fakes.`
+`(`authwiring.wrapf`is the moved`app.wrapf`: same-package, family-neutral, same accepted class); changing signatures instead would have forced fax.Store/FaxGateway/fax.Archiver rewrites + fakes.`
 
 One home of the fact: the 2026-10-27 error-surface train's own record
 (the `authwiring.wrapf` move is in `git show` history and the lessons
@@ -63,5 +62,4 @@ train date.
 
 Moved verbatim (the addition, as it stood at 2cdb2511):
 
-> `, and the 2026-12-17 extraction train's one-homes (each with its
-> contract test):`
+`, and the 2026-12-17 extraction train's one-homes (each with its contract test):`
