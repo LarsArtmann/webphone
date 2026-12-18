@@ -333,6 +333,12 @@ a deliberate code change, regenerate:
 | blob.root                                    | Infrastructure             | internal/blob/store.go              |
 | blob.subdir                                  | Infrastructure             | internal/blob/store.go              |
 | blob.write                                   | Infrastructure             | internal/blob/store.go              |
+| calllog.claims                               | Infrastructure             | internal/calllog/ingest.go          |
+| calllog.crm_log                              | Transient                  | internal/calllog/ingest.go          |
+| calllog.crm_lookup                           | Transient                  | internal/calllog/ingest.go          |
+| calllog.pace                                 | Transient                  | internal/calllog/ingest.go          |
+| calllog.row                                  | Rejection                  | internal/calllog/row.go             |
+| calllog.row_unsupported                      | Rejection                  | internal/calllog/row.go             |
 | config.addr                                  | Rejection                  | internal/config/config.go           |
 | config.asr.project                           | Rejection                  | internal/config/config.go           |
 | config.asr.provider                          | Rejection                  | internal/config/config.go           |
@@ -348,6 +354,11 @@ a deliberate code change, regenerate:
 | config.auth.passkey.rp_origins               | Rejection                  | internal/config/validate.go         |
 | config.auth.passkey.users                    | Rejection                  | internal/config/validate.go         |
 | config.auth.users                            | Rejection                  | internal/config/config.go           |
+| config.calllog.crm                           | Rejection                  | internal/config/validate.go         |
+| config.calllog.device                        | Rejection                  | internal/config/validate.go         |
+| config.calllog.token                         | Rejection                  | internal/config/validate.go         |
+| config.calllog.token_file                    | Rejection                  | internal/config/config.go           |
+| config.calllog.token_sources                 | Rejection                  | internal/config/config.go           |
 | config.contacts                              | Rejection                  | internal/config/config.go           |
 | config.crm.ca_file                           | Rejection                  | internal/config/validate.go         |
 | config.crm.contact_url                       | Rejection                  | internal/config/validate.go         |
