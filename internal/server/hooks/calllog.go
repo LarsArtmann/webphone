@@ -62,16 +62,23 @@ func (h *Handlers) CallLog(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	report, err := h.calllog.Ingest(r.Context(), rows, isAffirmative(r.Header.Get("Test-Run")))
+	dryRun := isAffirmative(r.Header.Get("Test-Run"))
+	report, err := h.calllog.Ingest(r.Context(), rows, dryRun)
 	if err != nil {
 		slog.Warn("calllog: ingest stopped", "error", err,
 			"family", errorfamily.Classify(err).String(), "code", errorfamily.Code(err),
-			"device", h.calllog.Device(), "settled", report.Skipped)
+			"device", h.calllog.Device(), "dry_run", dryRun, "settled", report.Skipped)
+		// The app's real runs resend on their own; its two tests (the
+		// endpoint change and the Test button) are the operator's click.
+		again := "send the batch again"
+		if dryRun {
+			again = "run the test again"
+		}
 		if errorfamily.Classify(err) == errorfamily.Transient {
-			http.Error(w, "the CRM could not settle the batch; send it again", http.StatusBadGateway)
+			http.Error(w, "the CRM could not settle the batch; "+again, http.StatusBadGateway)
 			return
 		}
-		http.Error(w, "the batch could not be settled; send it again", http.StatusInternalServerError)
+		http.Error(w, "the batch could not be settled; "+again, http.StatusInternalServerError)
 		return
 	}
 
