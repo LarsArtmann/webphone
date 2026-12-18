@@ -440,6 +440,52 @@ func TestIngestStopsAtItsWorkBound(t *testing.T) {
 	})
 }
 
+// TestIngestHoldsACallDatedAheadOfTheClock pins the clock-skew arm: a
+// call dated beyond the CRM's future budget is neither journaled nor
+// claimed (the CRM's refusal would be settled for good here), the batch
+// is not settled, and once the server's clock has passed the call it
+// journals like any other.
+func TestIngestHoldsACallDatedAheadOfTheClock(t *testing.T) {
+	t.Parallel()
+
+	seam, claims := &fakeCRM{}, newClaims()
+	ingest := newIngest(seam, claims)
+	now := time.Date(2026, 12, 18, 20, 0, 0, 0, time.UTC)
+	ingest.now = func() time.Time { return now }
+
+	ahead := callRow(1, known)
+	ahead.Date = now.Add(clockSkewBudget + time.Minute).UnixMilli()
+	aheadRef := "edge60:1:" + strconv.FormatInt(ahead.Date, 10)
+	rows := []Row{callRow(2, known), ahead}
+
+	report, err := ingest.Ingest(t.Context(), rows, false)
+	if err != nil {
+		t.Fatalf("ingest: %v", err)
+	}
+	if want := (Report{Logged: 1, Remaining: 1}); report != want {
+		t.Fatalf("report: want %+v, got %+v", want, report)
+	}
+	if report.Settled() {
+		t.Fatal("a batch holding a call for a later request is not settled")
+	}
+	if _, claimed := claims.ttl(aheadRef); claimed {
+		t.Fatal("a call dated ahead of the clock must stay unclaimed")
+	}
+	if seam.lookups != 1 {
+		t.Fatalf("a call dated ahead of the clock is not asked about yet: %d lookups", seam.lookups)
+	}
+
+	now = now.Add(2 * clockSkewBudget)
+	report, err = ingest.Ingest(t.Context(), rows, false)
+	if err != nil {
+		t.Fatalf("next request: %v", err)
+	}
+	if want := (Report{Logged: 1, Skipped: 1}); report != want {
+		t.Fatalf("next report: want %+v, got %+v", want, report)
+	}
+	requireClaimsForGood(t, claims, aheadRef)
+}
+
 // TestIngestDryRunWritesNothing pins the operator's preview: it reads
 // what a real run reads (which rows journal, which numbers have no
 // contact), reports the same counts, journals nothing, claims nothing,

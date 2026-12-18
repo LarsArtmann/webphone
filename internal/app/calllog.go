@@ -19,8 +19,8 @@ import (
 const calllogClaimsCollection = "webphone.calllog"
 
 // newCallLog builds the phone call-log ingest for the configured device.
-// It rides the CRM seam (the calls journal into the CRM) and the
-// journal's dedup store (its claims). An unset block yields nil, which
+// It rides the CRM seam (the calls journal into the CRM) and the CAS
+// dedup window (its claims). An unset block yields nil, which
 // the hook answers with 404: an unset seam is declared, never discovered
 // as a failed sync.
 func newCallLog(cfg config.Config, seam *crm.Resolver, dedup metaengine.DedupStore, log *slog.Logger) *calllog.Service {

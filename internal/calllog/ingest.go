@@ -29,6 +29,12 @@ const (
 	// journal is a single-writer store with async projections, and a
 	// machine writer that floods it delays the owner's own page.
 	writePace = 50 * time.Millisecond
+	// clockSkewBudget is how far ahead of this server's clock a call
+	// may be dated before the ingest holds it back. It mirrors the
+	// CRM's own budget for a declared occurrence: a call dated beyond
+	// it is refused there, and a refusal is settled for good here, so
+	// a phone clock running fast must cost one resend, never the call.
+	clockSkewBudget = 5 * time.Minute
 )
 
 // CRM is what the ingest needs from the CRM seam.
@@ -108,8 +114,9 @@ type Report struct {
 	// cheap decision on every resend; never journaled and never claimed,
 	// so the claims hold calls only.
 	Unsupported int `json:"unsupported"`
-	// Remaining: rows this request did not start, past its work bound.
-	// The app resends them with its next request.
+	// Remaining: rows this request did not settle, so the app resends
+	// them with its next request: past its work bound, or dated ahead
+	// of this server's clock.
 	Remaining int `json:"remaining"`
 	// DryRun: nothing was written; the counts say what a real run does.
 	DryRun bool `json:"dry_run"`
@@ -128,6 +135,9 @@ const (
 	outcomeUnmatched
 	outcomeRefused
 	outcomeUnsupported
+	// outcomeNotYet: a call dated ahead of the server's clock. Neither
+	// journaled nor claimed; the next request reads it again.
+	outcomeNotYet
 )
 
 // Ingest settles rows in order and stops at the first failure: settled
@@ -144,7 +154,7 @@ func (s *Service) Ingest(ctx context.Context, rows []Row, dryRun bool) (Report, 
 
 	for i, row := range rows {
 		if (i > 0 && !s.now().Before(deadline)) || report.Logged+report.Unmatched+report.Refused >= s.maxRows {
-			report.Remaining = len(rows) - i
+			report.Remaining += len(rows) - i
 			break
 		}
 
@@ -172,6 +182,8 @@ func (s *Service) count(report *Report, result outcome) {
 		report.Refused++
 	case outcomeUnsupported:
 		report.Unsupported++
+	case outcomeNotYet:
+		report.Remaining++
 	case outcomeSkipped:
 		report.Skipped++
 	}
@@ -187,6 +199,13 @@ func (s *Service) settle(ctx context.Context, row Row, dryRun bool) (outcome, er
 	if errors.Is(err, ErrUnsupported) {
 		s.log.Warn("calllog: row states a call this version cannot read", "row", row.ID, "type", row.Type)
 		return outcomeUnsupported, nil
+	}
+
+	if fact.OccurredAt.After(s.now().Add(clockSkewBudget)) {
+		s.log.Warn("calllog: a call is dated ahead of this server's clock; the phone's clock runs fast",
+			"ref", fact.SourceRef, "occurred_at", fact.OccurredAt)
+
+		return outcomeNotYet, nil
 	}
 
 	seen, err := s.claims.Seen(ctx, fact.SourceRef)
