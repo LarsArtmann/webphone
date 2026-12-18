@@ -23,6 +23,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **Voicemail row actions fit two lines at every width** (2026-12-08):
+  the row grid gives the caller the flexible track and the actions a
+  content-sized track capped at 16rem, and drops the actions under the
+  caller below a 34rem tab column. Before, five actions around an
+  unbounded caller name left the actions four or five wrapped lines on a
+  desktop panel and, on a phone, a column narrower than one button: the
+  actions left the panel and the page scrolled sideways. The German
+  toggle labels are shortened to "Als gelesen" / "Als ungelesen" so the
+  pair fits two lines.
+
 - **Nine duplicated handler prologues and two templ widgets collapsed
   into their one-homes** (2026-12-17): the dedup-extraction train
   extracted the notes, post-call-agent, transcripts, dial-gate, fax
@@ -38,6 +48,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   byte-identical render diff.
 
 ### Fixed
+
+- **Long voicemail caller names wrap instead of truncating**
+  (2026-12-18): the caller label's wrap rule was written with a child
+  combinator and matched nothing, because the label sits inside the row's
+  text column, so a long caller was cut to an ellipsis on desktop and the
+  tail of the number, the part needed to call back, was hidden. The
+  rule is a descendant selector now.
 
 - **Error handling is fully classified without losing causes**
   (2026-12-17): family-neutral context and aggregation moved to
