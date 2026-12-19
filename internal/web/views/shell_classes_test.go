@@ -13,7 +13,7 @@ import (
 // tailwindEscape renders a class name the way Tailwind writes its selector
 // (every CSS-special character gets a backslash).
 func tailwindEscape(class string) string {
-	return regexp.MustCompile(`[!"#$%&'()*+,./:;<=>?@\[\\\]^` + "`" + `{|}~]`).ReplaceAllStringFunc(class, func(c string) string {
+	return regexp.MustCompile(`[!"#$%&'()*+,./:;<=>?@\[\\\]^`+"`"+`{|}~]`).ReplaceAllStringFunc(class, func(c string) string {
 		return `\` + c
 	})
 }
@@ -42,7 +42,7 @@ func TestShellClassConstantsCompile(t *testing.T) {
 			t.Fatalf("read %s: %v", path, err)
 		}
 		var classLists []string
-		for _, line := range strings.Split(string(raw), "\n") {
+		for line := range strings.SplitSeq(string(raw), "\n") {
 			if m := constLine.FindStringSubmatch(line); m != nil && name == "shell_classes.go" {
 				classLists = append(classLists, m[1])
 			}
@@ -51,7 +51,7 @@ func TestShellClassConstantsCompile(t *testing.T) {
 			}
 		}
 		for _, list := range classLists {
-			for _, token := range strings.Fields(list) {
+			for token := range strings.FieldsSeq(list) {
 				// The hook names (wp-*) carry no style: they are the JS and
 				// test contract, not utilities.
 				if strings.HasPrefix(token, "wp-") {
