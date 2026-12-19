@@ -78,8 +78,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   no line. Before, a gofmt repair waited behind the guard until some real
   change moved the changelog, and main sat red on one unformatted file
   while the push that carried the fix was refused. A real change beside an
-  alignment
-  still fails, and only the real change is named.
+  alignment still fails, and only the real change is named.
 - **The pre-push battery refuses a tree that outgrew a ceiling**
   (2026-12-19): its first gate runs the three `internal/arch` pins (the
   error-code registry, the package depth budget, the AGENTS.md size
