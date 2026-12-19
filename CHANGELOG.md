@@ -73,6 +73,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `title` names it for a pointer hover. The template change had been
   committed without regenerating the views, so the served page gained
   the tooltip only with the regeneration.
+- **The changelog guard passes a whitespace-only change** (2026-12-19): a
+  formatter's alignment in a product file changes no code path and owes
+  no line. Before, a gofmt repair waited behind the guard until some real
+  change moved the changelog, and main sat red on one unformatted file
+  while the fix could not be pushed. A real change beside an alignment
+  still fails, and only the real change is named.
 - **The pre-push battery refuses a tree that outgrew a ceiling**
   (2026-12-19): its first gate runs the three `internal/arch` pins (the
   error-code registry, the package depth budget, the AGENTS.md size
