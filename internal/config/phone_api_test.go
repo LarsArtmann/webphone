@@ -193,8 +193,8 @@ func TestPhoneAPIPartialBlockFailsClosedNamingEveryGap(t *testing.T) {
 
 	// ONE verdict, not a chain: the wrapped cause is a single
 	// family-classified error whose own message carries every gap.
-	var verdict *errorfamily.Error
-	if !errors.As(err, &verdict) {
+	verdict, ok := errors.AsType[*errorfamily.Error](err)
+	if !ok {
 		t.Fatalf("want one family-classified verdict, got %T", err)
 	}
 	if verdict.Cause() != nil {
