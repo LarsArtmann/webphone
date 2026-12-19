@@ -2220,6 +2220,9 @@
     ):focus-visible {
     outline-color: var(--danger);
   }
+  .\[\&\:popover-open\]\:flex:popover-open {
+    display: flex;
+  }
 }
 :root,
 :root[data-theme="dark"] {

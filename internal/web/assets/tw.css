@@ -2402,6 +2402,9 @@
       line-height: var(--tw-leading, var(--text-sm--line-height));
     }
   }
+  .\[\&\:popover-open\]\:flex:popover-open {
+    display: flex;
+  }
 }
 @property --tw-rotate-x {
   syntax: "*";

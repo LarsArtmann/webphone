@@ -50,9 +50,12 @@ const (
 	// newButtonClass is the bar's primary action: the round accent "+" that
 	// opens the new-call / new-message menu (the Google-apps create button).
 	newButtonClass = "wp-new inline-flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-full border-0 bg-accent text-on-accent transition-colors duration-(--dur-fast) hover:bg-accent-strong active:scale-95"
-	// newMenuClass places the native popover (position: fixed in the UA
-	// sheet, centred by inset + auto margins) under the bar's trailing edge.
-	newMenuClass = "wp-new-menu m-0 flex w-60 flex-col gap-1 rounded-2xl border border-line bg-surface p-2 text-ink shadow-overlay [inset:auto] [inset-block-start:calc(var(--header-h)+0.25rem)] [inset-inline-end:1.5rem]"
+	// newMenuClass places the native popover under the bar's trailing edge.
+	// The UA sheet hides a closed popover with `display: none`; an author
+	// `flex` would beat it (author origin wins) and leave the menu always
+	// open, so the display rides the :popover-open hook and the insets are
+	// reset (the UA centres a popover with inset + auto margins).
+	newMenuClass = "wp-new-menu hidden w-60 flex-col gap-1 rounded-2xl border border-line bg-surface p-2 text-ink shadow-overlay [&:popover-open]:flex [inset:auto] [inset-block-start:calc(var(--header-h)+0.25rem)] [inset-inline-end:1.5rem]"
 	newItemClass = "flex w-full cursor-pointer items-center gap-3 rounded-full border-0 bg-transparent px-4 py-2.5 text-start text-sm text-ink transition-colors duration-(--dur-fast) hover:bg-ink/6 focus-visible:bg-ink/6"
 
 	// islandToggleClass collapses the phone column (desk only).
