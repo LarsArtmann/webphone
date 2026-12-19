@@ -315,6 +315,10 @@ can find them:
   column (rendered only when signed in; signed out the island IS the login
   card). `aria-controls="wp-island"`; `aria-expanded` is the state channel and
   is re-asserted on load so it matches the pre-paint class.
+- `wp-new` — the top bar's round "+" (signed in only): `popovertarget` of
+  `wp-new-menu`, the native popover listing "New call" and "New message"
+  (`role="menu"`, one `button[role="menuitem"][data-new=call|message]` each;
+  shell.js runs the choice and closes the menu).
 - `wp-conversation-rail` — the Messages master pane (`<nav aria-label>`); one
   `a.wp-rail-row` per active conversation, the open one carrying
   `aria-current="page"`. Hidden below the `44rem` container threshold, where
