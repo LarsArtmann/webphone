@@ -9,6 +9,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Unified dial pad (2026-12-19)**: the island's `#keypad` is one node
+  with two modes — at home (always visible in the island) its keys
+  compose the destination field, with a long-press `0` inserting `+`,
+  the dial row gaining a backspace and contact suggestions staying open
+  across pad taps; moved into a call's sheet the same keys send DTMF as
+  before. The mode is read from the DOM position (`island/app/keypad.js`
+  `keypadMode()`), so the pre-call phone stops being a bare text field
+  and the in-call pad stops being a different idiom.
 - **Phone call-log ingest** (2026-12-18): the Android call-log sync app
   on the owner's phone posts its unsynced call rows to
   `POST /hooks/calllog` (a JSON array of CallLog.Calls columns, numbers
