@@ -94,7 +94,7 @@ const (
 
 	// mainColClass: the workspace column, capped and centred, a query
 	// container for everything inside the tabs.
-	mainColClass = "wp-main-col flex min-w-0 flex-1 flex-col gap-4 max-desk:px-3.5 desk:col-start-2 desk:row-start-2 desk:pt-4 desk:max-w-(--content-max)"
+	mainColClass = "wp-main-col flex w-full min-w-0 flex-1 flex-col gap-4 max-desk:px-3.5 desk:col-start-2 desk:row-start-2 desk:mx-auto desk:max-w-(--content-max) desk:pt-4 [container-name:tabcol] [container-type:inline-size]"
 
 	// islandClass: the phone column. On desk the dock sits at the END of its
 	// track like a call panel and stays in view while the workspace scrolls;
