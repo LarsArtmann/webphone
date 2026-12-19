@@ -1523,6 +1523,9 @@
     .max-desk\:bottom-0 {
       bottom: 0px;
     }
+    .max-desk\:-order-4 {
+      order: calc(4 * -1);
+    }
     .max-desk\:mx-3\.5 {
       margin-inline: calc(var(--spacing) * 3.5);
     }
@@ -1704,6 +1707,9 @@
     }
     .desk\:flex-1 {
       flex: 1;
+    }
+    .desk\:\[scrollbar-width\:thin\] {
+      scrollbar-width: thin;
     }
     .desk\:grid-rows-\[auto_minmax\(0\,1fr\)\] {
       grid-template-rows: auto minmax(0, 1fr);

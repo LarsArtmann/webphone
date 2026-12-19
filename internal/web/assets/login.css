@@ -2289,7 +2289,7 @@
   --island-w-max: 400px;
   --island-col: minmax(var(--island-w-min), var(--island-w-max));
   --rail-w: 216px;
-  --rail-w-icon: 88px;
+  --rail-w-icon: 104px;
   --header-h: 52px;
   --content-max: 1120px;
   --shell-gap: 28px;
@@ -2527,13 +2527,7 @@
     flex: 1;
     min-height: 0;
   }
-  .wp-nav-phone {
-    display: none;
-  }
   @media (max-width: 900px) {
-    .wp-nav-phone {
-      display: inline-flex;
-    }
     html.wp-phone-focus #tab-content,
     html.wp-phone-focus #wp-tab-error {
       display: none;
@@ -5972,6 +5966,14 @@
     margin-inline-start: 0.5rem;
     font-size: 0.85rem;
     white-space: pre-wrap;
+  }
+}
+.wp-nav-phone {
+  display: none;
+}
+@media (max-width: 900px) {
+  .wp-nav-phone {
+    display: inline-flex;
   }
 }
 @property --tw-rotate-x {
