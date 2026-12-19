@@ -83,6 +83,7 @@ def exported_syms(content):
 
 
 def preflight(module, old_v, new_v):
+    old_v, new_v = with_v(old_v), with_v(new_v)
     esc = escape_module(module)
     base = f"https://proxy.golang.org/{esc}/@v/"
     old_zip = zip_files(fetch(base + old_v + ".zip"))
@@ -210,13 +211,12 @@ if len(positional) != 3:
     print("usage: bump-preflight.sh <module-path> <old-version> <new-version> [--json]", file=sys.stderr)
     raise SystemExit(1)
 module, old_v, new_v = positional
-old_v, new_v = with_v(old_v), with_v(new_v)
 try:
     report = preflight(module, old_v, new_v)
 except urllib.error.HTTPError as e:
     # the proxy answered: the request is wrong (usually a version that
     # names nothing), which must never read as "offline".
-    print(f"bump-preflight: WARN proxy answered HTTP {e.code} for {module} {old_v} -> {new_v}: no verdict, train proceeds (fail-open; 404 means that version is not on the proxy)")
+    print(f"bump-preflight: WARN proxy answered HTTP {e.code} for {module} {with_v(old_v)} -> {with_v(new_v)}: no verdict, train proceeds (fail-open; 404 means that version is not on the proxy)")
     raise SystemExit(0)
 except Exception as e:  # noqa: BLE001 — fail-open offline is the doctrine
     print(f"bump-preflight: WARN proxy unreachable ({e}) — no verdict, train proceeds (fail-open)")
