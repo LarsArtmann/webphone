@@ -1888,3 +1888,20 @@ they are behaviour rules, not chronology:
   `"Brand:value"` — compare two branded values with `==` (struct
   equality) or parse at the door; the raw wire field keeps the raw form
   (the AGENTS.md strong-id ruling's JSON half).
+
+## Three ceilings a feature train never measured (2026-12-18, call-log train)
+
+- **What happened.** The call-log ingest train landed complete (docs,
+  contracts, module checks) and pushed red: 11 new error codes without a
+  registry regen, three pinned packages 7 to 55 lines past their depth
+  ceiling, and `AGENTS.md` 3.4 KB over its size ceiling. The pre-push
+  battery was green on that tree because its first gate filtered the
+  arch package down to the registry test, and none of the three tests
+  runs at commit time. The author's session fixed its own failing drill
+  test within the hour; the voicemail session carried the regen, the
+  pins and the carve.
+- **The rule.** A train that adds a code, grows a pinned package or adds
+  a rule to `AGENTS.md` runs the three pins before it pushes:
+  `go test ./internal/arch/ -run
+  'TestErrorCodeRegistryIsFresh|TestPackageDepthBudget|TestAgentsMdStaysReadable'`.
+  That is the pre-push battery's first gate since 2026-12-19.
