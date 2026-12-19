@@ -113,31 +113,32 @@ The server log carries the same counts per settled batch
 ## The history before the install (the backfill)
 
 The stock app never sends the rows before its first sync (the cursor
-rule above). Three ways exist, in the order worth trying:
+rule above). Two ways exist, in the order worth trying:
 
-1. **The fork's backfill action** (the planned paging fork): one
-   settings entry that runs a REAL sync from cursor 0. In
-   `SettingsFragment.java` that is the `test` click handler without the
-   `Test-Run` header and with the worker's own result callback (the one
-   that saves the cursor). The server needs no change for it: a whole
-   log arrives as one request, each request settles up to its work
-   bound and answers 503 while rows remain, and every resend skips what
-   the earlier ones settled. Press the manual sync, or wait for the
-   15-minute worker, until a request answers 200.
-2. **A debug build and `run-as`**: write `lastcalllogid` = 0 into the
-   app's `shared_prefs/callhistory.xml` over ADB, then sync once. Only
-   a debuggable build allows it; the release APKs do not.
-3. **Accept it**: history starts at the install.
+1. **The backfill script** (the CRM repo's `scripts/calllog-backfill.py`):
+   it reads the same call log over ADB (`adb shell content query` on
+   `content://call_log/calls`; the phone needs USB debugging and has to
+   allow this computer), reduces every number exactly as the app does,
+   pages the rows and posts them through this hook with the phone's own
+   token, so every row settles under the ref the app would use and the
+   phone's later sends skip it. No fork of the app is needed. Order:
+   `plan` (the hook's dry run, writes nothing) for the counts, then
+   `execute --yes`, then `verify` (the script reads the CRM journal
+   read-only and holds it against its ledger). The script refuses to
+   start unless the CRM's projection lag is 0, and it resends a page
+   after the hook's 503. Whether a given phone lets the shell read the
+   call log is inferred from the platform's permissions until the first
+   phone answers rows; the script says so when it does not.
+2. **Accept it**: history starts at the install. (A debug build of the
+   app plus `run-as` can also reset the cursor to 0; that needs a
+   build of the app from source.)
 
 A backfill is a production write to the CRM journal, so it follows the
 CRM's machine-surface rules (`docs/agent/MACHINE-SURFACE.md` there):
 projection lag 0 before the first request and after the last one, and
-a ledger per ref. The ingest paces itself (50 ms between two journal
+a ledger per run. The ingest paces itself (50 ms between two journal
 writes, at most 500 rows asked of the CRM or 12 seconds per request),
-so a phone with a thousand matching calls takes about five requests.
-Count the journal's `contact.call_logged` events whose payload carries
-`"source":"calllog"` before and after, and compare with the reports'
-`logged` sums.
+so a phone with a thousand matching calls takes a few requests.
 
 ## What resets and wipes do
 
