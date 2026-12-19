@@ -87,6 +87,19 @@ func tabIcon(t Tab) icons.Name {
 	return icons.Name("")
 }
 
+// newItem is one entry of the "new" popover under the bar's trailing
+// edge: what it starts, and the glyph and label it shows.
+type newItem struct {
+	DataNew  string
+	Icon     icons.Name
+	LabelKey string
+}
+
+var newItems = []newItem{
+	{DataNew: "call", Icon: icons.Phone, LabelKey: "shell.new.call"},
+	{DataNew: "message", Icon: icons.Inbox, LabelKey: "shell.new.message"},
+}
+
 // ShellProps carries everything the outer page needs.
 type ShellProps struct {
 	ActiveTab Tab
@@ -225,8 +238,9 @@ templ ShellBody(props ShellProps) {
 	// bar's trailing edge; shell.js closes it after a choice.
 	if props.SignedIn != "" {
 		<div id="wp-new-menu" popover="auto" class={ newMenuClass } role="menu" aria-labelledby="wp-new">
-			<button type="button" class={ newItemClass } role="menuitem" data-new="call">@icons.Icon(icons.Phone, "wp-icon size-5 text-muted")<span>{ T(props.Lang, "shell.new.call") }</span></button>
-			<button type="button" class={ newItemClass } role="menuitem" data-new="message">@icons.Icon(icons.Inbox, "wp-icon size-5 text-muted")<span>{ T(props.Lang, "shell.new.message") }</span></button>
+			for _, item := range newItems {
+				<button type="button" class={ newItemClass } role="menuitem" data-new={ item.DataNew }>@icons.Icon(item.Icon, "wp-icon size-5 text-muted")<span>{ T(props.Lang, item.LabelKey) }</span></button>
+			}
 		</div>
 	}
 	// display: contents: the wrapper names the signed-out door state and
@@ -295,6 +309,11 @@ templ collapseToggle(lang Lang, id, buttonClass, hideClass, showClass, labelClas
 
 // navGroupLabel is the one home for the group label line; the group's
 // accessible name rides the wrapping div's aria-label.
+// navIconSpan is the nav's icon slot: the one home for the slot's class.
+templ navIconSpan(name icons.Name, class string) {
+	<span class="wp-nav-ic">@icons.Icon(name, class)</span>
+}
+
 templ navGroupLabel(lang Lang, key string) {
 	<p class={ navGroupLabelClass } aria-hidden="true">{ T(lang, key) }</p>
 }
@@ -307,7 +326,7 @@ templ NavLinks(props ShellProps) {
 	if props.SignedIn != "" {
 		<div class={ navPhoneGroupClass } role="group" aria-label={ T(props.Lang, "nav.group.phone") }>
 			@navGroupLabel(props.Lang, "nav.group.phone")
-			<button type="button" id="wp-nav-phone-open" class={ "wp-nav-link wp-nav-phone-open", navItemClass } aria-controls="wp-island" title={ T(props.Lang, "nav.phone.open") }><span class="wp-nav-ic">@icons.Icon(icons.Phone, navIconClass)</span><span class={ navLabelClass }>{ T(props.Lang, "nav.phone.open") }</span></button>
+			<button type="button" id="wp-nav-phone-open" class={ "wp-nav-link wp-nav-phone-open", navItemClass } aria-controls="wp-island" title={ T(props.Lang, "nav.phone.open") }>@navIconSpan(icons.Phone, navIconClass)<span class={ navLabelClass }>{ T(props.Lang, "nav.phone.open") }</span></button>
 		</div>
 		for _, group := range navGroups {
 			// The System group docks at the rail's foot on desk (where Google
@@ -330,7 +349,7 @@ templ NavLinks(props ShellProps) {
 							hx-push-url={ tab.Path() }
 							data-tab={ string(tab) }
 						>
-							<span class="wp-nav-ic">@icons.Icon(tabIcon(tab), navIconClass)</span>
+							@navIconSpan(tabIcon(tab), navIconClass)
 							<span class={ navLabelClass }>{ T(props.Lang, "tab."+string(tab)) }</span>
 							if tab == TabMessages && props.Unread > 0 {
 								<span class={ navBadgeClass } aria-label={ badgeCount(props.Lang, props.Unread, "nav.unread") }>{ fmtInt(props.Unread) }</span>
