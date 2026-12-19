@@ -234,8 +234,8 @@ flake pin). All fixed and verified; the green verdict is a snapshot and the tip 
     decision, one ruling in the fleet-libs registry rather than per-site rewrites.
 24. go-structure-linter's `openapi_golden_test.go` testdata suggestion — tiny refactor
     decision (info-level).
-25. nix-checker's vendorHash/hash-extraction suggestions — declined by repo convention;
-    consider a one-line ruling note so the findings stop recurring.
+25. nix-checker's vendorHash/hash-extraction suggestions (the nvfetcher ergonomics ask) — declined
+    by repo convention; consider a one-line ruling note so the findings stop recurring.
 26. cqrs-lint armed keeps (13) — standing owner policy; next monthly re-measure per the
     watch calendar.
 27. art-dupl 222 / branching-flow 103 — known accepted noise; next quarterly baseline audit.
@@ -260,8 +260,7 @@ flake pin). All fixed and verified; the green verdict is a snapshot and the tip 
     release.sh's buildflow step in full no-cache mode).
 37. The fleet-frame go-appkit asks — re-rule when a tag ships the three closed asks (#59-#61).
 38. The chat-network v2 fences (signal compose, matrix attachments) — standing plan items.
-39. The nvfetcher/vendorHash-extraction ergonomics ask from nix-checker's output (see 25).
-40. Datastar / PWA / native-shell seams — untouched, listed only because they were visible in
+39. Datastar / PWA / native-shell seams — untouched, listed only because they were visible in
     the corpus this session touched.
 
 ## g) QUESTIONS (unanswerable from the repo alone)

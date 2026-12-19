@@ -68,7 +68,12 @@ are production changes and stay the owner's call.
 3. Server: put that token in a runtime file (mode 0600, one line) and
    configure the ingest: NixOS
    `services.webphone.calllog = { enable = true; device = "edge60"; tokenFile = "<that file>"; }`,
-   or raw `calllog.device` + `calllog.token_file`. Deploy.
+   or raw `calllog.device` + `calllog.token_file`. Deploy. The CRM
+   server goes FIRST: it must already carry the sourced call event (CRM
+   commit `d77fe223`, 2026-12-18) before this webphone is live. An older
+   CRM door does not refuse the fields it does not know, so a webphone
+   that is live first journals every phone call without its provenance
+   and without the journal-level dedupe.
 4. From OUTSIDE the server's network, probe the lane:
    `curl -s -o /dev/null -w '%{http_code}\n' -X POST https://<webphone host>/hooks/calllog`
    answers 401 once the token is configured (a request without one).
