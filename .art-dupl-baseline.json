@@ -1,7 +1,7 @@
 {
   "version": "1.0",
   "threshold": 1,
-  "recordedAt": "2026-12-07T18:42:01.222197625Z",
+  "recordedAt": "2026-12-19T07:26:25.694889698Z",
   "entries": [
     {
       "hash": "0074763f10c77d08",
@@ -153,9 +153,10 @@
       "hash": "2402a74aa8444580",
       "files": [
         "internal/web/views/layout.templ",
+        "internal/web/views/layout.templ",
         "internal/web/views/layout.templ"
       ],
-      "tokens": 4
+      "tokens": 6
     },
     {
       "hash": "24af4146b4455d6c",
@@ -177,12 +178,12 @@
       "tokens": 5
     },
     {
-      "hash": "27ab997cb72e3bcc",
+      "hash": "2a7d3b9a3f6e192b",
       "files": [
-        "internal/pbx/client.go",
-        "internal/web/views/types.go"
+        "internal/sso/sso.go",
+        "internal/pbx/client.go"
       ],
-      "tokens": 4
+      "tokens": 6
     },
     {
       "hash": "2b0d49d1429850ef",
@@ -291,6 +292,14 @@
         "internal/sso/sso.go"
       ],
       "tokens": 4
+    },
+    {
+      "hash": "444b0f878c9b684e",
+      "files": [
+        "internal/pbx/client.go",
+        "internal/web/views/types.go"
+      ],
+      "tokens": 2
     },
     {
       "hash": "4b666670c30bf96c",
@@ -798,14 +807,6 @@
       "files": [
         "internal/web/views/contacts.templ",
         "internal/web/views/contacts.templ"
-      ],
-      "tokens": 4
-    },
-    {
-      "hash": "bd5db208c9eaa819",
-      "files": [
-        "internal/server/api/responses.go",
-        "internal/server/voicemail_chain_test.go"
       ],
       "tokens": 4
     },
