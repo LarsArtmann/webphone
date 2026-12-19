@@ -56,11 +56,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `rail-icon`, `rail-wide`; webphone's own markup rides Tailwind
   utilities now (class constants in `internal/web/views/shell_classes.go`),
   and every hand-written `app.css` rule moved into the CSS components
-  layer, so a utility always wins over legacy CSS. The shell's legacy
+  layer, with the layer order declared at the top of the file (app.css
+  loads before tw.css), so a utility always wins over legacy CSS and
+  Tailwind's preflight never outranks it. The shell's legacy
   header, rail and navigation rules are gone (about 700 lines); what
   stays in `app.css` is the root-state-keyed column template. The
   palette's coarse-pointer icon button became the search field on every
   pointer. Visual proof: `scripts/ui-capture.py` desktop + mobile runs.
+- **The layout template's twins have one home each** (2026-12-19): the
+  top bar's "new" popover renders from a two-entry data table, and a
+  navigation entry's glyph and label are one component pair
+  (`navIconSpan`, `navIconLabel`). The two glyph idioms that remain are
+  ruled twins in the dedup registry.
 - **The pre-push battery refuses a tree that outgrew a ceiling**
   (2026-12-19): its first gate runs the three `internal/arch` pins (the
   error-code registry, the package depth budget, the AGENTS.md size
