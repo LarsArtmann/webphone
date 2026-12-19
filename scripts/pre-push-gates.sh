@@ -9,7 +9,8 @@
 # tw.css landed. This battery runs every push-critical gate LOCALLY so
 # the surprise happens before the push, not after:
 #
-#   1. errorfamily registry freshness (the arch test)
+#   1. the tree-shape pins of internal/arch (errorfamily registry,
+#      package depth budget, AGENTS.md ceilings)
 #   2. art-dupl check (pinned v0.7.2, new-only vs the baseline)
 #   3. changelog-guard (code-path deltas carry an [Unreleased] line)
 #   4. templ-generate --check (views match the pinned compiler)
@@ -116,7 +117,11 @@ run_gate() {
 
 # env -u GOEXPERIMENT: the host-env leak flips encoding/json to v2 locally
 # (AGENTS § Commands); the registry test must read the CI semantics.
-run_gate registry env -u GOEXPERIMENT go test -count=1 ./internal/arch/ -run TestErrorCodeRegistryIsFresh
+# Three pins, not the registry test alone: the 2026-12-18 call-log train
+# pushed red on the depth budget and the AGENTS.md ceiling while this
+# battery was green, because this gate filtered to one test. The package's
+# other tests walk `go list` for minutes; they stay with CI.
+run_gate pins env -u GOEXPERIMENT go test -count=1 ./internal/arch/ -run 'TestErrorCodeRegistryIsFresh|TestPackageDepthBudget|TestAgentsMdStaysReadable'
 # shellcheck disable=SC2016  # the $(go env GOPATH) must expand inside the nested bash -c, not here
 run_gate dup bash -c 'command -v art-dupl >/dev/null 2>&1 || go install github.com/LarsArtmann/art-dupl/cmd/art-dupl@v0.7.2; "$(go env GOPATH)/bin/art-dupl" check . -t 1 --baseline-path .art-dupl-baseline.json'
 run_gate changelog scripts/changelog-guard.sh
