@@ -2,7 +2,6 @@ package server
 
 import (
 	"net/http"
-	"net/http/httptest"
 	"strings"
 	"testing"
 	"time"
@@ -10,39 +9,24 @@ import (
 	"github.com/larsartmann/webphone/internal/config"
 )
 
-// reportsStub serves the login credential probe plus a fixed CDR page.
-// The starts are generated RELATIVE to now so the "this week" assertions
-// hold whenever the suite runs — a hardcoded 2026 date would silently
-// drift out of the week window and turn a real check into a no-op.
-func reportsStub(t *testing.T) *httptest.Server {
+// reportsRig holds the login credential proof plus a fixed week of call
+// records. The starts are generated RELATIVE to now so the "this week"
+// assertions hold whenever the suite runs — a hardcoded 2026 date would
+// silently drift out of the week window and turn a real check into a
+// no-op.
+func reportsRig(t *testing.T) *phoneAPIRig {
 	t.Helper()
 
 	now := time.Now()
 	today := now.Format("2006-01-02")
 	yesterday := now.AddDate(0, 0, -1).Format("2006-01-02")
 
-	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if strings.HasPrefix(r.URL.RequestURI(), "/phone-api/voicemail/") && strings.HasSuffix(r.URL.RequestURI(), "/summary") {
-			w.Header().Set("Content-Type", "application/json")
-			_, _ = w.Write([]byte(`{"new":0,"saved":0}`))
-			return
-		}
-		if !strings.HasPrefix(r.URL.RequestURI(), "/phone-api/history") {
-			http.NotFound(w, r)
-			return
-		}
-
-		w.Header().Set("Content-Type", "application/json")
-		_, _ = w.Write([]byte(`{"entries":[
-			{"context":"public","caller_id_number":"+441632960961","caller_id_name":"Alice","destination_number":"1001","start":"` + yesterday + ` 09:00:00","billsec":120},
-			{"context":"public","caller_id_number":"+441632960961","caller_id_name":"Alice","destination_number":"1001","start":"` + today + ` 10:00:00","billsec":60},
-			{"context":"public","caller_id_number":"+491700000000","caller_id_name":"Bob","destination_number":"1001","start":"` + today + ` 11:00:00","billsec":0},
-			{"context":"from-internal","caller_id_number":"1001","caller_id_name":"","destination_number":"+493012345678","start":"` + today + ` 12:00:00","billsec":30}
-		]}`))
-	}))
-	t.Cleanup(srv.Close)
-
-	return srv
+	return historyRig(t, `{"entries":[
+		{"context":"public","caller_id_number":"+441632960961","caller_id_name":"Alice","destination_number":"1001","start":"`+yesterday+` 09:00:00","billsec":120},
+		{"context":"public","caller_id_number":"+441632960961","caller_id_name":"Alice","destination_number":"1001","start":"`+today+` 10:00:00","billsec":60},
+		{"context":"public","caller_id_number":"+491700000000","caller_id_name":"Bob","destination_number":"1001","start":"`+today+` 11:00:00","billsec":0},
+		{"context":"from-internal","caller_id_number":"1001","caller_id_name":"","destination_number":"+493012345678","start":"`+today+` 12:00:00","billsec":30}
+	]}`)
 }
 
 // TestReportsPanelFoldsTheCallLog pins issue #12's acceptance: the tab
@@ -51,8 +35,8 @@ func reportsStub(t *testing.T) *httptest.Server {
 // ranking all visible without SQL, and the budget bar only when one is
 // configured.
 func TestReportsPanelFoldsTheCallLog(t *testing.T) {
-	server := newTestServerWithPhoneAPI(t, reportsStub(t).URL)
-	c := signIn(t, server)
+	server := newTestServerWithPhoneAPI(t, reportsRig(t).client)
+	c := signInNative(t, server)
 
 	resp, body := c.do(http.MethodGet, "/partials/reports", nil, "")
 	if resp.StatusCode != http.StatusOK {
@@ -95,10 +79,10 @@ func TestReportsPanelFoldsTheCallLog(t *testing.T) {
 // the deployment set one — and flags the overspend instead of silently
 // clamping a bar at full.
 func TestReportsBudgetBarRendersOnlyWhenConfigured(t *testing.T) {
-	server := newTestServerWithConfig(t, reportsStub(t).URL, func(cfg *config.Config) {
+	server := newTestServerWithConfig(t, reportsRig(t).client, func(cfg *config.Config) {
 		cfg.Reports.WeeklyTalkBudget = time.Minute
 	})
-	c := signIn(t, server)
+	c := signInNative(t, server)
 
 	_, body := c.do(http.MethodGet, "/partials/reports", nil, "")
 	page := string(body)
@@ -123,8 +107,8 @@ func TestReportsPanelWithoutPhoneAPISaysSo(t *testing.T) {
 	_, body := c.do(http.MethodGet, "/partials/reports", nil, "")
 	page := string(body)
 
-	if !strings.Contains(page, "phone_api_url") {
-		t.Errorf("disabled phone API must name the missing knob: %.400s", page)
+	if !strings.Contains(page, "phone_api") {
+		t.Errorf("disabled phone API must name the missing block: %.400s", page)
 	}
 
 	if strings.Contains(page, "wp-stat-value") {
@@ -136,20 +120,10 @@ func TestReportsPanelWithoutPhoneAPISaysSo(t *testing.T) {
 // held nothing, which is a different fact from "unreachable" — the panel
 // shows the empty state, never an error banner.
 func TestReportsPanelEmptyWindow(t *testing.T) {
-	upstream := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if strings.HasPrefix(r.URL.RequestURI(), "/phone-api/voicemail/") && strings.HasSuffix(r.URL.RequestURI(), "/summary") {
-			w.Header().Set("Content-Type", "application/json")
-			_, _ = w.Write([]byte(`{"new":0,"saved":0}`))
-			return
-		}
+	rig := historyRig(t, `{"entries":[]}`)
 
-		w.Header().Set("Content-Type", "application/json")
-		_, _ = w.Write([]byte(`{"entries":[]}`))
-	}))
-	t.Cleanup(upstream.Close)
-
-	server := newTestServerWithPhoneAPI(t, upstream.URL)
-	c := signIn(t, server)
+	server := newTestServerWithPhoneAPI(t, rig.client)
+	c := signInNative(t, server)
 
 	_, body := c.do(http.MethodGet, "/partials/reports", nil, "")
 	page := string(body)
@@ -167,8 +141,8 @@ func TestReportsPanelEmptyWindow(t *testing.T) {
 // route renders the full shell, and the nav offers the tab (a tab nobody
 // can see is not a feature).
 func TestReportsTabIsReachableAndNavigable(t *testing.T) {
-	server := newTestServerWithPhoneAPI(t, reportsStub(t).URL)
-	c := signIn(t, server)
+	server := newTestServerWithPhoneAPI(t, reportsRig(t).client)
+	c := signInNative(t, server)
 
 	resp, body := c.do(http.MethodGet, "/reports", nil, "")
 	if resp.StatusCode != http.StatusOK {

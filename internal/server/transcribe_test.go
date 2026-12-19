@@ -29,7 +29,7 @@ func TestTranscribeAbsentSeamIs404(t *testing.T) {
 
 func TestTranscribeRoundTrip(t *testing.T) {
 	provider, seen := fakeProvider(t, http.StatusOK, "hello from the provider")
-	server := newTestServerWithPhoneAPI(t, "", func(d *Deps) { d.ASR = asrClientFor(t, provider.URL) })
+	server := newTestServerWithPhoneAPI(t, nil, func(d *Deps) { d.ASR = asrClientFor(t, provider.URL) })
 	c := signIn(t, server)
 
 	resp, body := c.do(http.MethodPost, "/api/transcribe?filename=clip.webm", []byte("RAWAUDIO"), "audio/webm")
@@ -52,7 +52,7 @@ func TestTranscribeRoundTrip(t *testing.T) {
 
 func TestTranscribeEmptyBodyIs400(t *testing.T) {
 	provider, _ := fakeProvider(t, http.StatusOK, "x")
-	server := newTestServerWithPhoneAPI(t, "", func(d *Deps) { d.ASR = asrClientFor(t, provider.URL) })
+	server := newTestServerWithPhoneAPI(t, nil, func(d *Deps) { d.ASR = asrClientFor(t, provider.URL) })
 	c := signIn(t, server)
 	resp, _ := c.do(http.MethodPost, "/api/transcribe", nil, "audio/webm")
 	if resp.StatusCode != http.StatusBadRequest {
@@ -62,7 +62,7 @@ func TestTranscribeEmptyBodyIs400(t *testing.T) {
 
 func TestTranscribeProviderFailureIs502(t *testing.T) {
 	provider, _ := fakeProvider(t, http.StatusUnauthorized, "")
-	server := newTestServerWithPhoneAPI(t, "", func(d *Deps) { d.ASR = asrClientFor(t, provider.URL) })
+	server := newTestServerWithPhoneAPI(t, nil, func(d *Deps) { d.ASR = asrClientFor(t, provider.URL) })
 	c := signIn(t, server)
 	resp, _ := c.do(http.MethodPost, "/api/transcribe", []byte("audio"), "audio/webm")
 	if resp.StatusCode != http.StatusBadGateway {
@@ -75,7 +75,7 @@ func TestTranscribeProviderFailureIs502(t *testing.T) {
 // segment (the 16-54 §f #32 debt).
 func TestTranscribeOversizedBodyIs400(t *testing.T) {
 	provider, seen := fakeProvider(t, http.StatusOK, "x")
-	server := newTestServerWithPhoneAPI(t, "", func(d *Deps) { d.ASR = asrClientFor(t, provider.URL) })
+	server := newTestServerWithPhoneAPI(t, nil, func(d *Deps) { d.ASR = asrClientFor(t, provider.URL) })
 	c := signIn(t, server)
 	oversized := bytes.Repeat([]byte("a"), (25<<20)+1)
 	resp, _ := c.do(http.MethodPost, "/api/transcribe", oversized, "audio/webm")
@@ -92,7 +92,7 @@ func TestTranscribeOversizedBodyIs400(t *testing.T) {
 // the provider multipart verbatim (the 16-54 §f #33 debt).
 func TestTranscribeWirePassThrough(t *testing.T) {
 	provider, seen := fakeProvider(t, http.StatusOK, "hello")
-	server := newTestServerWithPhoneAPI(t, "", func(d *Deps) { d.ASR = asrClientFor(t, provider.URL) })
+	server := newTestServerWithPhoneAPI(t, nil, func(d *Deps) { d.ASR = asrClientFor(t, provider.URL) })
 	c := signIn(t, server)
 	resp, _ := c.do(http.MethodPost, "/api/transcribe?filename=clip.ogg&lang=de", []byte("RAW"), "audio/ogg")
 	if resp.StatusCode != http.StatusOK {
@@ -107,7 +107,7 @@ func TestTranscribeWirePassThrough(t *testing.T) {
 // window.PBX_CONFIG must mirror the seam's Enabled() state.
 func TestConfigJSCarriesASRFlag(t *testing.T) {
 	provider, _ := fakeProvider(t, http.StatusOK, "x")
-	server := newTestServerWithPhoneAPI(t, "", func(d *Deps) { d.ASR = asrClientFor(t, provider.URL) })
+	server := newTestServerWithPhoneAPI(t, nil, func(d *Deps) { d.ASR = asrClientFor(t, provider.URL) })
 	c := clientFor(t, server)
 	resp, body := c.do(http.MethodGet, "/config.js", nil, "")
 	if resp.StatusCode != http.StatusOK {

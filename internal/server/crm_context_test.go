@@ -61,7 +61,7 @@ func openThreadWithCRM(t *testing.T, stub *crmStub) string {
 	t.Helper()
 
 	resolver := crmResolverFor(t, stub)
-	server := newTestServerWithPhoneAPI(t, "", func(d *Deps) { d.CRM = resolver })
+	server := newTestServerWithPhoneAPI(t, nil, func(d *Deps) { d.CRM = resolver })
 	c := signIn(t, server)
 
 	deliverInbound(t, server, "+493012345678", "hello from Ada")
@@ -213,7 +213,7 @@ func TestMatrixThreadNeverReachesTheCRM(t *testing.T) {
 
 	var deps *Deps
 
-	server := newTestServerWithPhoneAPI(t, "", func(d *Deps) {
+	server := newTestServerWithPhoneAPI(t, nil, func(d *Deps) {
 		d.CRM = resolver
 		deps = d
 	})

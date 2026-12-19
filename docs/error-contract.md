@@ -374,6 +374,7 @@ a deliberate code change, regenerate:
 | config.paperless.token_sources               | Rejection                  | internal/config/config.go            |
 | config.paperless.url                         | Rejection                  | internal/config/config.go            |
 | config.phone_api                             | Rejection                  | internal/config/phoneapi/validate.go |
+| config.phone_api_url                         | Rejection                  | internal/config/phoneapi/validate.go |
 | config.push.fcm                              | Rejection                  | internal/push/fcm.go                 |
 | config.push.ntfy.url                         | Rejection                  | internal/config/validate.go          |
 | config.reports.weekly_talk_budget            | Rejection                  | internal/config/validate.go          |
@@ -570,12 +571,22 @@ a deliberate code change, regenerate:
 | matrix.upload                                | Infrastructure, Transient  | internal/matrix/client.go            |
 | messaging.sender_register                    | Rejection                  | internal/messaging/service.go        |
 | messaging.verdict                            | Rejection                  | internal/messaging/service.go        |
-| pbx.decode                                   | Transient                  | internal/pbx/client.go               |
-| pbx.encode                                   | Infrastructure             | internal/pbx/client.go               |
-| pbx.http                                     | runtime-split              | internal/pbx/client.go               |
-| pbx.request                                  | Infrastructure             | internal/pbx/client.go               |
-| pbx.transport                                | Transient                  | internal/pbx/client.go               |
-| pbx.url                                      | Rejection                  | internal/pbx/client.go               |
+| pbx.audio.path                               | Rejection                  | internal/pbx/audio.go                |
+| pbx.cdr.open                                 | Infrastructure             | internal/pbx/cdr.go                  |
+| pbx.cdr.read                                 | Infrastructure             | internal/pbx/cdr.go                  |
+| pbx.esl.argument                             | Rejection                  | internal/pbx/esl.go                  |
+| pbx.esl.auth                                 | Infrastructure             | internal/pbx/esl.go                  |
+| pbx.esl.connect                              | Transient                  | internal/pbx/esl.go                  |
+| pbx.esl.io                                   | Transient                  | internal/pbx/esl.go                  |
+| pbx.esl.protocol                             | Transient                  | internal/pbx/esl.go                  |
+| pbx.esl.refused                              | Rejection                  | internal/pbx/esl.go                  |
+| pbx.esl.timeout                              | Transient                  | internal/pbx/esl.go                  |
+| pbx.esl_password_file                        | Rejection                  | internal/pbx/client.go               |
+| pbx.voicemail_db.missing                     | Infrastructure             | internal/pbx/voicemail.go            |
+| pbx.voicemail_db.open                        | Infrastructure             | internal/pbx/voicemail.go            |
+| pbx.voicemail_db.read                        | Infrastructure             | internal/pbx/voicemail.go            |
+| pbx.voicemail_db.stat                        | Infrastructure             | internal/pbx/voicemail.go            |
+| pbx.voicemail_db.timeout                     | Transient                  | internal/pbx/voicemail.go            |
 | push.fact                                    | Rejection                  | internal/push/push.go                |
 | push.fcm_send                                | Infrastructure, Rejection  | internal/push/fcm.go                 |
 | push.fcm_token                               | Infrastructure, Rejection  | internal/push/fcm.go                 |

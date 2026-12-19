@@ -100,7 +100,7 @@ func newPasskeyServerWithConfig(t *testing.T, tweak func(*config.Config), depsMu
 	}
 	t.Cleanup(func() { _ = svc.Shutdown() })
 
-	server := newTestServerWithConfig(t, "", func(cfg *config.Config) {
+	server := newTestServerWithConfig(t, nil, func(cfg *config.Config) {
 		cfg.Identities = map[domain.Extension]string{domain.MustParseExtension("1000"): "+17287289311"}
 		if tweak != nil {
 			tweak(cfg)

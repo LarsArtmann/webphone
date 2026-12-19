@@ -218,7 +218,7 @@ func TestSSOBeginShellFormRefusesMalformedHandshakes(t *testing.T) {
 	} {
 		t.Run(name, func(t *testing.T) {
 			stub := &countingSSOStub{ssoStub: *happySSOStub()}
-			server := newTestServerWithConfig(t, "", nil, func(deps *Deps) { deps.SSO = stub })
+			server := newTestServerWithConfig(t, nil, nil, func(deps *Deps) { deps.SSO = stub })
 			resp, err := handoffBrowser(t).Get(server.URL + "/api/auth/oauth2/begin?" + query)
 			if err != nil {
 				t.Fatalf("begin: %v", err)

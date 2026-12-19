@@ -5,7 +5,7 @@ Recreates the ephemeral 14-check suite (the /tmp copy evaporated; this is
 its in-repo home). It boots a FRESH binary + data dir (or reuses a running
 server via --base) and verifies the surfaces only a running server proves:
 CSRF gating, session cookies, signed-in SSE, webhook-to-SSE liveness,
-swap-safe fragments, and the proxy/read contracts.
+swap-safe fragments, and the phone-api/read contracts.
 
 Usage:
   python3 scripts/webphone-smoke.py                 # build + boot + smoke
@@ -1714,9 +1714,9 @@ def run_checks(
 
         # 10c. The Reports tab (issue #12): a deep link renders the full
         # shell with the panel, and the partial answers on its own. The
-        # loopback smoke runs WITHOUT a phone API, so the panel must say
-        # which knob is missing rather than render a quiet week of zeros —
-        # the same honesty the History tab owes.
+        # loopback smoke runs WITHOUT a phone API (no phone_api block), so
+        # the panel must say which knob is missing rather than render a
+        # quiet week of zeros — the same honesty the History tab owes.
         status, body, _ = s.request("GET", "/reports")
         reports_page = body.decode("utf-8", "replace")
         c.ok(
@@ -1731,7 +1731,7 @@ def run_checks(
         c.ok(
             "reports names the missing phone API",
             status == 200
-            and "phone_api_url" in reports_partial
+            and "<code>phone_api</code>" in reports_partial
             and "wp-stat-value" not in reports_partial,
             f"{status} disabled-API shape wrong: {reports_partial[:80]!r}",
         )
@@ -2168,9 +2168,9 @@ def run_checks(
             "no inbound row or a resend button rendered on a healthy row",
         )
 
-    # 14. Phone-api proxy fails closed while the PBX API is not configured.
+    # 14. The phone API fails closed while no phone_api block is configured.
     status, _, _ = s.request("GET", "/phone-api/history?limit=5")
-    c.ok("phone-api proxy fails closed", status in (503, 401, 404), f"got {status}")
+    c.ok("phone-api fails closed", status in (503, 401, 404), f"got {status}")
 
     # 15. The TLS-fronted login shape. Without csrf.trusted_* the scheme
     # mismatch (https Origin vs plain-http listener) 403s EVERY login —

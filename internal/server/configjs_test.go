@@ -37,7 +37,7 @@ func decodePBXConfig(t *testing.T, body []byte) (iceServers []config.ICEServer) 
 // credential-free.
 func TestConfigJSTurnRESTCredentials(t *testing.T) {
 	const secret = "coturn-shared-secret"
-	server := newTestServerWithConfig(t, "", func(cfg *config.Config) {
+	server := newTestServerWithConfig(t, nil, func(cfg *config.Config) {
 		cfg.ICEServers = []config.ICEServer{
 			{URLs: []string{"turn:turn.example.org:3478?transport=udp"}, Username: "static-user", Credential: "static-password"},
 			{URLs: []string{"stun:stun.example.org:3478"}},
@@ -80,7 +80,7 @@ func TestConfigJSTurnRESTCredentials(t *testing.T) {
 // turn_rest.secret, configured static credentials ship verbatim — the
 // pre-REST behavior stays available (e.g. static-auth coturn setups).
 func TestConfigJSStaticICEWithoutTurnSecret(t *testing.T) {
-	server := newTestServerWithConfig(t, "", func(cfg *config.Config) {
+	server := newTestServerWithConfig(t, nil, func(cfg *config.Config) {
 		cfg.ICEServers = []config.ICEServer{
 			{URLs: []string{"turn:turn.example.org:3478"}, Username: "static-user", Credential: "static-password"},
 		}
@@ -114,7 +114,7 @@ func TestConfigJSStaticICEWithoutTurnSecret(t *testing.T) {
 // round-trip consume this contract — they were updated in the same
 // train. Change all three together.
 func TestConfigJSCarriesNoSharedDirectory(t *testing.T) {
-	server := newTestServerWithConfig(t, "", nil, func(d *Deps) {
+	server := newTestServerWithConfig(t, nil, nil, func(d *Deps) {
 		d.Shared = []domain.SharedContact{{Name: `O"Brien`, Number: "1000"}}
 	})
 
@@ -185,7 +185,7 @@ func turnPairVerifies(secret, username, credential string) bool {
 // deployment config; the pin is the KEY NAMES, anonymous payload like
 // the real boot probe).
 func TestConfigJSPinsTheAndroidReadKeys(t *testing.T) {
-	server := newTestServerWithConfig(t, "", nil)
+	server := newTestServerWithConfig(t, nil, nil)
 	anon := clientFor(t, server)
 
 	resp, body := anon.do(http.MethodGet, "/config.js", nil, "")

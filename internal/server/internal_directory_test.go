@@ -20,7 +20,7 @@ const dirSecret = "dir-derive-secret"
 
 func newDirectoryServer(t *testing.T, sip config.SIP) *testServer {
 	t.Helper()
-	return newTestServerWithConfig(t, "", func(cfg *config.Config) {
+	return newTestServerWithConfig(t, nil, func(cfg *config.Config) {
 		cfg.SIP = sip
 	})
 }
@@ -169,7 +169,7 @@ func sessionTokenFromResponse(t *testing.T, resp *http.Response) string {
 // at boot, so the number resolves through the same identities map the
 // whoami line reads.
 func TestLoginAcceptsTheLineNumber(t *testing.T) {
-	ts := newTestServerWithConfig(t, "", func(cfg *config.Config) {
+	ts := newTestServerWithConfig(t, nil, func(cfg *config.Config) {
 		cfg.Identities = map[domain.Extension]string{
 			domain.MustParseExtension("1001"): "+49 30 12345678",
 			domain.MustParseExtension("1002"): "+49 30 87654321",

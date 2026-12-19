@@ -80,7 +80,7 @@ func (p *Hub) ConfigJS(w http.ResponseWriter, _ *http.Request) {
 		SIPDomain:           p.deps.Config.SIPDomain,
 		WebsocketPath:       p.deps.Config.WebsocketPath,
 		ICEServers:          iceServers,
-		PhoneAPI:            p.deps.PhoneAPI.Enabled(),
+		PhoneAPI:            p.deps.PhoneAPIOn,
 		CRM:                 p.deps.CRM.Enabled(),
 		ASR:                 p.asrOn(),
 		Agent:               p.deps.TextAgent != nil,

@@ -13,10 +13,12 @@ import (
 // the owner's call history, the login password proof): the event socket
 // answers the commands, the stack's voicemail DB answers the mailbox lists
 // and the CDR CSV answers the call history. The block is ALL-OR-NOTHING:
-// with no phone_api key set anywhere it stays the zero value and the
-// phone_api_url proxy keeps serving every phone route; with any key set,
-// the loader fills the stock FreeSWITCH defaults and validation demands
-// every required key in one verdict naming each gap.
+// with no phone_api key set anywhere it stays the zero value and every
+// phone route answers 503; with any key set, the loader fills the stock
+// FreeSWITCH defaults and validation demands every required key in one
+// verdict naming each gap. It replaced the phone_api_url proxy (the
+// stack's Python phone API) on 2026-12-19; a set phone_api_url fails the
+// boot.
 type Config struct {
 	// ESLHost is the FreeSWITCH event socket host (env
 	// WEBPHONE_PHONE_API__ESL_HOST or config phone_api.esl_host).
@@ -67,7 +69,7 @@ func (p Config) ESLAddress() string {
 // field counts. It is the all-or-nothing trigger: defaults apply and
 // validation fires only when at least one phone_api key arrived from the
 // file or the environment, so a fully absent block keeps the zero value
-// (the phone_api_url proxy path) byte-for-byte.
+// (the phone API off) byte-for-byte.
 func (p Config) AnySet() bool {
 	return p.ESLHost != "" || p.ESLPort != 0 || p.ESLPasswordFile != "" || p.Domain != "" ||
 		p.VoicemailDB != "" || p.CDRFile != "" || p.FSRoot != "" ||

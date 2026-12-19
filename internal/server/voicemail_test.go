@@ -2,7 +2,6 @@ package server
 
 import (
 	"net/http"
-	"net/http/httptest"
 	"strings"
 	"testing"
 )
@@ -11,25 +10,13 @@ import (
 // voicemail row whose sender left a CID number carries a data-dial
 // button; anonymous senders render no dead button.
 func TestVoicemailRowsOfferCallBack(t *testing.T) {
-	upstream := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		uri := r.URL.RequestURI()
-		w.Header().Set("Content-Type", "application/json")
-		switch {
-		case strings.HasPrefix(uri, "/phone-api/voicemail/") && strings.HasSuffix(uri, "/summary"):
-			_, _ = w.Write([]byte(`{"new":1,"saved":1}`))
-		case strings.HasPrefix(uri, "/phone-api/voicemail/"):
-			_, _ = w.Write([]byte(`{"messages":[
+	rig := voicemailRig(t, `{"messages":[
 				{"uuid":"vm-1","cid_number":"+441632960961","cid_name":"Alice","seconds":12,"created":1758300000,"read":false,"audio_url":"/phone-api/voicemail/1001/messages/vm-1/audio"},
 				{"uuid":"vm-2","cid_number":"","cid_name":"Withheld","seconds":8,"created":1758300100,"read":true,"audio_url":"/phone-api/voicemail/1001/messages/vm-2/audio"}
-			]}`))
-		default:
-			http.NotFound(w, r)
-		}
-	}))
-	t.Cleanup(upstream.Close)
+			]}`)
 
-	server := newTestServerWithPhoneAPI(t, upstream.URL)
-	c := signIn(t, server)
+	server := newTestServerWithPhoneAPI(t, rig.client)
+	c := signInNative(t, server)
 
 	_, body := c.do(http.MethodGet, "/partials/voicemail", nil, "")
 	page := string(body)
@@ -60,38 +47,36 @@ func TestVoicemailRowsOfferCallBack(t *testing.T) {
 // receipt triggers exactly that swap, so every clip died at its first
 // millisecond. The URL rides data-vm-src and the shell is the only writer
 // of src; this pins the served half of that contract (the browser half is
-// the workflow E2E's "J-vm live recording plays", whose fake mints the
-// token per response like the real API).
+// the workflow E2E's "J-vm live recording plays"). Since the phone API
+// went native (2026-12-19) the recording URL is the session's own route
+// and carries no token: it is identical on every read, which the second
+// fetch here pins, so a re-fetch morph never changes a kept element's
+// URL at all.
 func TestVoicemailRowsCarryStableMorphIds(t *testing.T) {
-	upstream := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		uri := r.URL.RequestURI()
-		w.Header().Set("Content-Type", "application/json")
-		switch {
-		case strings.HasPrefix(uri, "/phone-api/voicemail/") && strings.HasSuffix(uri, "/summary"):
-			_, _ = w.Write([]byte(`{"new":1,"saved":0}`))
-		case strings.HasPrefix(uri, "/phone-api/voicemail/"):
-			_, _ = w.Write([]byte(`{"messages":[
+	rig := voicemailRig(t, `{"messages":[
 				{"uuid":"vm-1","cid_number":"+441632960961","cid_name":"Alice","seconds":12,"created":1758300000,"read":false,"audio_url":"/phone-api/voicemail/1001/messages/vm-1/audio?t=tok&e=1795003600"}
-			]}`))
-		default:
-			http.NotFound(w, r)
-		}
-	}))
-	t.Cleanup(upstream.Close)
+			]}`)
 
-	server := newTestServerWithPhoneAPI(t, upstream.URL)
-	c := signIn(t, server)
+	server := newTestServerWithPhoneAPI(t, rig.client)
+	c := signInNative(t, server)
 
 	_, body := c.do(http.MethodGet, "/partials/voicemail", nil, "")
 	page := string(body)
 	for _, want := range []string{
 		`id="vm-vm-1"`,
 		`id="vm-audio-vm-1"`,
-		`data-vm-src="/phone-api/voicemail/1001/messages/vm-1/audio?t=tok&amp;e=1795003600"`,
+		`data-vm-src="/phone-api/voicemail/1001/messages/vm-1/audio"`,
 	} {
 		if !strings.Contains(page, want) {
 			t.Errorf("voicemail partial missing %s: idiomorph cannot persist the node across the re-fetch morph: %.400s", want, page)
 		}
+	}
+	if strings.Contains(page, "audio?") {
+		t.Errorf("the native recording URL carries no query (no token to differ between reads): %.400s", page)
+	}
+	_, again := c.do(http.MethodGet, "/partials/voicemail", nil, "")
+	if string(again) != page {
+		t.Errorf("two reads of an unchanged mailbox must serve identical bytes (a morph then changes nothing)")
 	}
 	// The audio element must never carry src: idiomorph syncs it onto the
 	// kept node whenever the re-rendered token differs, and a changed src
@@ -109,27 +94,19 @@ func TestVoicemailRowsCarryStableMorphIds(t *testing.T) {
 // audio element ships WITHOUT native controls (the custom chrome drives
 // it), the play/speed buttons and waveform canvas carry the uuid ids the
 // shell wires, and both label variants ride the server-rendered data
-// attributes so the per-extension language survives the JS toggle.
+// attributes so the per-extension language survives the JS toggle. Every
+// listed message carries its own chrome: the native phone API gives each
+// one a recording URL (the stub this test replaced served one row
+// without; the view's guard for that case is pinned in the views
+// package, TestVoicemailRowWithoutRecordingRendersNoPlayerChrome).
 func TestVoicemailRowsRenderPlayerChrome(t *testing.T) {
-	upstream := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		uri := r.URL.RequestURI()
-		w.Header().Set("Content-Type", "application/json")
-		switch {
-		case strings.HasPrefix(uri, "/phone-api/voicemail/") && strings.HasSuffix(uri, "/summary"):
-			_, _ = w.Write([]byte(`{"new":1,"saved":0}`))
-		case strings.HasPrefix(uri, "/phone-api/voicemail/"):
-			_, _ = w.Write([]byte(`{"messages":[
+	rig := voicemailRig(t, `{"messages":[
 				{"uuid":"vm-1","cid_number":"+441632960961","cid_name":"Alice","seconds":12,"created":1758300000,"read":false,"audio_url":"/phone-api/voicemail/1001/messages/vm-1/audio"},
 				{"uuid":"vm-3","cid_number":"","cid_name":"","seconds":5,"created":1758300200,"read":true,"audio_url":""}
-			]}`))
-		default:
-			http.NotFound(w, r)
-		}
-	}))
-	t.Cleanup(upstream.Close)
+			]}`)
 
-	server := newTestServerWithPhoneAPI(t, upstream.URL)
-	c := signIn(t, server)
+	server := newTestServerWithPhoneAPI(t, rig.client)
+	c := signInNative(t, server)
 
 	_, body := c.do(http.MethodGet, "/partials/voicemail", nil, "")
 	page := string(body)
@@ -155,8 +132,10 @@ func TestVoicemailRowsRenderPlayerChrome(t *testing.T) {
 	if strings.Contains(page, `<audio class="wp-audio" controls`) {
 		t.Error("the audio element must ship controls-free; the native UI is only the fallback")
 	}
-	if strings.Contains(page, "vm-play-vm-3") || strings.Contains(page, "vm-audio-vm-3") {
-		t.Error("a row without audio_url must not render player chrome")
+	for _, want := range []string{`id="vm-play-vm-3"`, `id="vm-audio-vm-3"`, `id="vm-speed-vm-3"`, `0:00 / 0:05`} {
+		if !strings.Contains(page, want) {
+			t.Errorf("the second row carries its own player chrome, missing %s: %.600s", want, page)
+		}
 	}
 }
 
@@ -166,26 +145,14 @@ func TestVoicemailRowsRenderPlayerChrome(t *testing.T) {
 // exactly while an unread row does, and every mailbox write swaps with
 // morph so a row that is playing survives another row's write.
 func TestVoicemailRowsCarryTheReadStateContract(t *testing.T) {
-	upstream := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		uri := r.URL.RequestURI()
-		w.Header().Set("Content-Type", "application/json")
-		switch {
-		case strings.HasPrefix(uri, "/phone-api/voicemail/") && strings.HasSuffix(uri, "/summary"):
-			_, _ = w.Write([]byte(`{"new":1,"saved":2}`))
-		case strings.HasPrefix(uri, "/phone-api/voicemail/"):
-			_, _ = w.Write([]byte(`{"messages":[
+	rig := voicemailRig(t, `{"messages":[
 				{"uuid":"vm-1","cid_number":"+441632960961","cid_name":"Alice","seconds":12,"created":1758300000,"read":false,"audio_url":"/phone-api/voicemail/1001/messages/vm-1/audio"},
 				{"uuid":"vm-2","cid_number":"+441632960078","cid_name":"Bob","seconds":95,"created":1758300100,"read":true,"audio_url":"/phone-api/voicemail/1001/messages/vm-2/audio"},
 				{"uuid":"vm-3","cid_number":"","cid_name":"","seconds":5,"created":1758300200,"read":true,"audio_url":""}
-			]}`))
-		default:
-			http.NotFound(w, r)
-		}
-	}))
-	t.Cleanup(upstream.Close)
+			]}`)
 
-	server := newTestServerWithPhoneAPI(t, upstream.URL)
-	c := signIn(t, server)
+	server := newTestServerWithPhoneAPI(t, rig.client)
+	c := signInNative(t, server)
 
 	_, body := c.do(http.MethodGet, "/partials/voicemail", nil, "")
 	page := string(body)
@@ -235,24 +202,12 @@ func TestVoicemailRowsCarryTheReadStateContract(t *testing.T) {
 // A mailbox with nothing unread offers no bulk action: a button that
 // changes nothing is a lie.
 func TestVoicemailPanelHidesMarkAllWithoutUnreadRows(t *testing.T) {
-	upstream := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		uri := r.URL.RequestURI()
-		w.Header().Set("Content-Type", "application/json")
-		switch {
-		case strings.HasPrefix(uri, "/phone-api/voicemail/") && strings.HasSuffix(uri, "/summary"):
-			_, _ = w.Write([]byte(`{"new":0,"saved":1}`))
-		case strings.HasPrefix(uri, "/phone-api/voicemail/"):
-			_, _ = w.Write([]byte(`{"messages":[
+	rig := voicemailRig(t, `{"messages":[
 				{"uuid":"vm-1","cid_number":"+441632960961","cid_name":"Alice","seconds":12,"created":1758300000,"read":true,"audio_url":"/phone-api/voicemail/1001/messages/vm-1/audio"}
-			]}`))
-		default:
-			http.NotFound(w, r)
-		}
-	}))
-	t.Cleanup(upstream.Close)
+			]}`)
 
-	server := newTestServerWithPhoneAPI(t, upstream.URL)
-	c := signIn(t, server)
+	server := newTestServerWithPhoneAPI(t, rig.client)
+	c := signInNative(t, server)
 
 	_, body := c.do(http.MethodGet, "/partials/voicemail", nil, "")
 	page := string(body)

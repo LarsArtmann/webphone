@@ -65,7 +65,7 @@ templ VoicemailPanel(props VoicemailPanelProps) {
 		@panelError(props.Error)
 		if !props.Enabled {
 			<p class="wp-empty">
-				{ T(props.Lang, "vm.disabled.pre") }<code>phone_api_url</code>{ T(props.Lang, "vm.disabled.post") }
+				{ T(props.Lang, "vm.disabled.pre") }<code>phone_api</code>{ T(props.Lang, "vm.disabled.post") }
 			</p>
 		}
 		for _, msg := range props.Messages {
@@ -97,13 +97,17 @@ templ VoicemailRow(msg VoicemailMessage, contacts CRMContacts, lang Lang, asr bo
 	// shell falls back to the native controls — the audio element itself is
 	// the fallback surface, which is why it stays in the DOM either way.
 	//
-	// The recording URL rides data-vm-src, NEVER a src attribute: every
-	// message-list read mints a fresh signed streaming token, so each
-	// re-render carries a DIFFERENT URL, and idiomorph syncing that onto a
-	// src attribute re-runs the media load algorithm and silences the clip
-	// mid-playback (the player's own read receipt triggers that swap). The
-	// shell assigns src from data-vm-src when playback starts; a morph may
-	// only REMOVE the attribute, which leaves a loaded element alone.
+	// The recording URL rides data-vm-src, NEVER a src attribute: the
+	// Python phone API minted a fresh signed streaming token on every
+	// message-list read, so each re-render carried a DIFFERENT URL, and
+	// idiomorph syncing that onto a src attribute re-ran the media load
+	// algorithm and silenced the clip mid-playback (the player's own read
+	// receipt triggered that swap). The native phone API's URL is the
+	// session's own route and stable across reads; the rule stays, because
+	// it is what keeps a future URL change from re-loading a playing
+	// element. The shell assigns src from data-vm-src when playback
+	// starts; a morph may only REMOVE the attribute, which leaves a
+	// loaded element alone.
 	<article class={ "wp-row wp-vm-row", templ.KV("wp-unread", !msg.Read) } id={ "vm-" + msg.UUID }>
 		<span class="wp-thread-text">
 			<strong class="wp-thread-remote">

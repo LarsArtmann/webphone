@@ -13,7 +13,7 @@ import (
 // transcribe.test.mjs) is the response to exactly this verdict.
 func TestTranscribeFlood429SpansTheCombinedSurfaces(t *testing.T) {
 	provider, _ := fakeProvider(t, http.StatusOK, "x")
-	server := newTestServerWithPhoneAPI(t, "", func(d *Deps) { d.ASR = asrClientFor(t, provider.URL) })
+	server := newTestServerWithPhoneAPI(t, nil, func(d *Deps) { d.ASR = asrClientFor(t, provider.URL) })
 	c := signIn(t, server)
 
 	seen429 := false

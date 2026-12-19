@@ -42,14 +42,14 @@ type Config struct {
 	DataDir       string `json:"data_dir" koanf:"data_dir"`
 	SIPDomain     string `json:"sip_domain" koanf:"sip_domain"`
 	WebsocketPath string `json:"websocket_path" koanf:"websocket_path"`
-	PhoneAPIURL   string `json:"phone_api_url" koanf:"phone_api_url"`
+	// PhoneAPIURL is RETIRED: a set value fails the boot (it named the Python phone API).
+	PhoneAPIURL string `json:"phone_api_url" koanf:"phone_api_url"`
 	// PhoneAPI is the OPTIONAL native phone-API seam: voicemail, own
 	// call history and the login password proof read FreeSWITCH directly
-	// (event socket, its voicemail DB, its CDR CSV) instead of riding the
-	// phone_api_url proxy. All-or-nothing: the zero value leaves the
-	// proxy path byte-identical; ANY phone_api key set turns the block on
-	// and validation then demands every required key, or the boot fails
-	// naming every gap at once.
+	// (event socket, its voicemail DB, its CDR CSV). All-or-nothing: the
+	// zero value keeps the phone API off (every route answers 503); ANY
+	// phone_api key set turns the block on and validation then demands
+	// every required key, or the boot fails naming every gap at once.
 	PhoneAPI phoneapi.Config `json:"phone_api" koanf:"phone_api"`
 	// SessionTTL is the SLIDING idle window: activity past its halfway
 	// point extends the session back to the full window, so a device in
@@ -346,7 +346,7 @@ type Passkey struct {
 	// ExtensionPasswordFiles maps a normalized extension to a runtime
 	// file carrying its SIP directory password (single line). Passkey
 	// login never asks the user for the password, but the session row
-	// must carry it (the island REGISTER and the /phone-api proxy are
+	// must carry it (the island REGISTER and the native phone API are
 	// password-based by design), so the server sources it the same way
 	// the bridge sources its secrets: an operator-managed file, read at
 	// login, never cached. Every extension listed in Users needs one.
@@ -829,8 +829,8 @@ func Load() (Config, error) {
 
 	// phone_api is all-or-nothing: the stock defaults land only when the
 	// operator touched the block at all, so an absent block stays the
-	// zero value (the phone_api_url proxy keeps serving) and a touched
-	// block is validated whole (phoneapi.Validate).
+	// zero value (the phone API stays off) and a touched block is
+	// validated whole (phoneapi.Validate).
 	if cfg.PhoneAPI.AnySet() {
 		cfg.PhoneAPI = phoneapi.WithDefaults(cfg.PhoneAPI)
 	}
@@ -1106,7 +1106,7 @@ func validate(cfg Config) error {
 	if err := validateSignal(cfg.Signal); err != nil {
 		return err
 	}
-	if err := phoneapi.Validate(cfg.PhoneAPI); err != nil {
+	if err := phoneapi.Validate(cfg.PhoneAPI, cfg.PhoneAPIURL); err != nil {
 		return err
 	}
 	switch {

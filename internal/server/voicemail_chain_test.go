@@ -1,122 +1,11 @@
 package server
 
 import (
-	"encoding/json/v2"
 	"net/http"
-	"net/http/httptest"
 	"regexp"
 	"strings"
-	"sync"
 	"testing"
 )
-
-// fakeMessage is one row of the fake mailbox, carrying the phone API's own
-// wire field names.
-type fakeMessage struct {
-	UUID      string `json:"uuid"`
-	CIDNumber string `json:"cid_number"`
-	CIDName   string `json:"cid_name"`
-	Seconds   int    `json:"seconds"`
-	Created   int64  `json:"created"`
-	Read      bool   `json:"read"`
-	AudioURL  string `json:"audio_url"`
-}
-
-// fakeMailbox stands in for the PBX's voicemail API with REAL state: the
-// summary counts and the message list are derived from the rows, the
-// read/unread writes flip them and the DELETE removes them — so a test
-// proves a write reached the PBX by reading the mailbox back. Every request
-// is recorded. refuseRead names the uuids whose read-state write the PBX
-// refuses (the "message vanished" arm).
-type fakeMailbox struct {
-	mu         sync.Mutex
-	rows       []fakeMessage
-	requests   []string
-	refuseRead map[string]bool
-}
-
-func newFakeMailbox(rows ...fakeMessage) *fakeMailbox {
-	return &fakeMailbox{rows: rows}
-}
-
-func (f *fakeMailbox) handler() http.Handler {
-	mux := http.NewServeMux()
-	mux.HandleFunc("GET /phone-api/voicemail/{ext}/summary", func(w http.ResponseWriter, _ *http.Request) {
-		f.record("GET summary")
-		f.mu.Lock()
-		defer f.mu.Unlock()
-		fresh, saved := 0, 0
-		for _, row := range f.rows {
-			if row.Read {
-				saved++
-			} else {
-				fresh++
-			}
-		}
-		writeJSON(w, map[string]int{"new": fresh, "saved": saved})
-	})
-	mux.HandleFunc("GET /phone-api/voicemail/{ext}/messages", func(w http.ResponseWriter, _ *http.Request) {
-		f.record("GET messages")
-		f.mu.Lock()
-		defer f.mu.Unlock()
-		writeJSON(w, map[string]any{"messages": f.rows})
-	})
-	mux.HandleFunc("POST /phone-api/voicemail/{ext}/messages/{uuid}/{state}", func(w http.ResponseWriter, r *http.Request) {
-		uuid, state := r.PathValue("uuid"), r.PathValue("state")
-		f.record("POST " + state + " " + uuid)
-		f.mu.Lock()
-		defer f.mu.Unlock()
-		if f.refuseRead[uuid] {
-			w.WriteHeader(http.StatusNotFound)
-			return
-		}
-		for i := range f.rows {
-			if f.rows[i].UUID == uuid {
-				f.rows[i].Read = state == "read"
-				writeJSON(w, map[string]any{"uuid": uuid, "read": state == "read"})
-				return
-			}
-		}
-		w.WriteHeader(http.StatusNotFound)
-	})
-	mux.HandleFunc("DELETE /phone-api/voicemail/{ext}/messages/{uuid}", func(w http.ResponseWriter, r *http.Request) {
-		uuid := r.PathValue("uuid")
-		f.record("DELETE " + uuid)
-		f.mu.Lock()
-		defer f.mu.Unlock()
-		kept := f.rows[:0]
-		for _, row := range f.rows {
-			if row.UUID != uuid {
-				kept = append(kept, row)
-			}
-		}
-		f.rows = kept
-		w.WriteHeader(http.StatusOK)
-	})
-	return mux
-}
-
-func (f *fakeMailbox) record(what string) {
-	f.mu.Lock()
-	defer f.mu.Unlock()
-	f.requests = append(f.requests, what)
-}
-
-func (f *fakeMailbox) saw(needle string) bool {
-	f.mu.Lock()
-	defer f.mu.Unlock()
-	for _, r := range f.requests {
-		if strings.Contains(r, needle) {
-			return true
-		}
-	}
-	return false
-}
-
-func writeJSON(w http.ResponseWriter, payload any) {
-	w.Header().Set("Content-Type", "application/json")
-	_ = json.MarshalWrite(w, payload)
-}
 
 // postHTMX issues a voicemail write the way an hx-post element does: the
 // HX-Request header is what the read lane reads to answer a re-rendered
@@ -177,20 +66,17 @@ func vmCounts(t *testing.T, page []byte) string {
 	return match
 }
 
-// The voicemail chain over the REAL proxy: the panel reads the PBX's
+// The voicemail chain over the REAL native phone API: the panel reads the PBX's
 // rows, the delete lane proxies to the PBX and lands as the payload-less
 // "voicemail" SSE nudge, and the response re-renders the mailbox as the
 // PBX now holds it.
 func TestVoicemailChainOverProxy(t *testing.T) {
-	mailbox := newFakeMailbox(
-		fakeMessage{UUID: "vm-chain-1", CIDNumber: "+441632960401", Seconds: 12, Created: 1795000000, AudioURL: "/voicemail/audio/vm-chain-1.wav"},
-		fakeMessage{UUID: "vm-chain-2", CIDNumber: "+441632960402", Seconds: 5, Created: 1795000100, Read: true, AudioURL: "/voicemail/audio/vm-chain-2.wav"},
+	mailbox := newLiveMailbox(t,
+		rigMessage{UUID: "vm-chain-1", CIDNumber: "+441632960401", Seconds: 12, Created: 1795000000},
+		rigMessage{UUID: "vm-chain-2", CIDNumber: "+441632960402", Seconds: 5, Created: 1795000100, Read: true},
 	)
-	pbx := httptest.NewServer(mailbox.handler())
-	t.Cleanup(pbx.Close)
-
-	server := newTestServerWithPhoneAPI(t, pbx.URL)
-	c := signIn(t, server)
+	server := newTestServerWithPhoneAPI(t, mailbox.client)
+	c := signInNative(t, server)
 	events := subscribeEvents(t, server)
 
 	_, body := c.do(http.MethodGet, "/partials/voicemail", nil, "")
@@ -226,15 +112,12 @@ func TestVoicemailChainOverProxy(t *testing.T) {
 // response re-renders the row from the PBX's new truth, the label names
 // the NEXT state, and the count line follows.
 func TestVoicemailReadToggleWritesThePBX(t *testing.T) {
-	mailbox := newFakeMailbox(
-		fakeMessage{UUID: "vm-a", CIDNumber: "+441632960401", Seconds: 12, Created: 1795000000},
-		fakeMessage{UUID: "vm-b", CIDNumber: "+441632960402", Seconds: 5, Created: 1795000100, Read: true},
+	mailbox := newLiveMailbox(t,
+		rigMessage{UUID: "vm-a", CIDNumber: "+441632960401", Seconds: 12, Created: 1795000000},
+		rigMessage{UUID: "vm-b", CIDNumber: "+441632960402", Seconds: 5, Created: 1795000100, Read: true},
 	)
-	pbx := httptest.NewServer(mailbox.handler())
-	t.Cleanup(pbx.Close)
-
-	server := newTestServerWithPhoneAPI(t, pbx.URL)
-	c := signIn(t, server)
+	server := newTestServerWithPhoneAPI(t, mailbox.client)
+	c := signInNative(t, server)
 	events := subscribeEvents(t, server)
 
 	_, shell := c.do(http.MethodGet, "/voicemail", nil, "")
@@ -296,16 +179,13 @@ func TestVoicemailReadToggleWritesThePBX(t *testing.T) {
 // a plain 502 — and still nudges, because the mailbox moved under the
 // request and the re-fetch shows what is true now.
 func TestVoicemailReadAnswersPlainFetchesTerse(t *testing.T) {
-	mailbox := newFakeMailbox(
-		fakeMessage{UUID: "vm-a", CIDNumber: "+441632960401", Seconds: 12, Created: 1795000000},
-		fakeMessage{UUID: "vm-b", CIDNumber: "+441632960402", Seconds: 5, Created: 1795000100},
+	mailbox := newLiveMailbox(t,
+		rigMessage{UUID: "vm-a", CIDNumber: "+441632960401", Seconds: 12, Created: 1795000000},
+		rigMessage{UUID: "vm-b", CIDNumber: "+441632960402", Seconds: 5, Created: 1795000100},
 	)
-	mailbox.refuseRead = map[string]bool{"vm-b": true}
-	pbx := httptest.NewServer(mailbox.handler())
-	t.Cleanup(pbx.Close)
-
-	server := newTestServerWithPhoneAPI(t, pbx.URL)
-	c := signIn(t, server)
+	mailbox.refuseRead("vm-b")
+	server := newTestServerWithPhoneAPI(t, mailbox.client)
+	c := signInNative(t, server)
 	events := subscribeEvents(t, server)
 
 	resp, body := c.do(http.MethodPost, "/voicemail/read?uuid=vm-a&read=1", nil, "")
@@ -336,16 +216,13 @@ func TestVoicemailReadAnswersPlainFetchesTerse(t *testing.T) {
 // The bulk action flips exactly the unread rows — a read row is never
 // rewritten — and retires itself once nothing is left to mark.
 func TestVoicemailReadAllMarksEveryUnread(t *testing.T) {
-	mailbox := newFakeMailbox(
-		fakeMessage{UUID: "vm-a", CIDNumber: "+441632960401", Seconds: 12, Created: 1795000200},
-		fakeMessage{UUID: "vm-b", CIDNumber: "+441632960402", Seconds: 5, Created: 1795000100},
-		fakeMessage{UUID: "vm-c", CIDNumber: "+441632960403", Seconds: 8, Created: 1795000000, Read: true},
+	mailbox := newLiveMailbox(t,
+		rigMessage{UUID: "vm-a", CIDNumber: "+441632960401", Seconds: 12, Created: 1795000200},
+		rigMessage{UUID: "vm-b", CIDNumber: "+441632960402", Seconds: 5, Created: 1795000100},
+		rigMessage{UUID: "vm-c", CIDNumber: "+441632960403", Seconds: 8, Created: 1795000000, Read: true},
 	)
-	pbx := httptest.NewServer(mailbox.handler())
-	t.Cleanup(pbx.Close)
-
-	server := newTestServerWithPhoneAPI(t, pbx.URL)
-	c := signIn(t, server)
+	server := newTestServerWithPhoneAPI(t, mailbox.client)
+	c := signInNative(t, server)
 	events := subscribeEvents(t, server)
 
 	_, page := c.do(http.MethodGet, "/partials/voicemail", nil, "")
@@ -386,16 +263,13 @@ func TestVoicemailReadAllMarksEveryUnread(t *testing.T) {
 // are saved, the verdict names how many did not, and a retry after the
 // PBX heals finishes the job.
 func TestVoicemailReadAllReportsPartialFailure(t *testing.T) {
-	mailbox := newFakeMailbox(
-		fakeMessage{UUID: "vm-a", CIDNumber: "+441632960401", Seconds: 12, Created: 1795000200},
-		fakeMessage{UUID: "vm-b", CIDNumber: "+441632960402", Seconds: 5, Created: 1795000100},
+	mailbox := newLiveMailbox(t,
+		rigMessage{UUID: "vm-a", CIDNumber: "+441632960401", Seconds: 12, Created: 1795000200},
+		rigMessage{UUID: "vm-b", CIDNumber: "+441632960402", Seconds: 5, Created: 1795000100},
 	)
-	mailbox.refuseRead = map[string]bool{"vm-b": true}
-	pbx := httptest.NewServer(mailbox.handler())
-	t.Cleanup(pbx.Close)
-
-	server := newTestServerWithPhoneAPI(t, pbx.URL)
-	c := signIn(t, server)
+	mailbox.refuseRead("vm-b")
+	server := newTestServerWithPhoneAPI(t, mailbox.client)
+	c := signInNative(t, server)
 	events := subscribeEvents(t, server)
 
 	resp, body := postHTMX(t, c, "/voicemail/read-all")
@@ -413,9 +287,7 @@ func TestVoicemailReadAllReportsPartialFailure(t *testing.T) {
 	}
 	expectEvent(t, events, "voicemail")
 
-	mailbox.mu.Lock()
-	mailbox.refuseRead = nil
-	mailbox.mu.Unlock()
+	mailbox.heal()
 	resp, body = postHTMX(t, c, "/voicemail/read-all")
 	if resp.StatusCode != http.StatusOK {
 		t.Fatalf("mark-all retry: %d %s", resp.StatusCode, body)
@@ -429,14 +301,11 @@ func TestVoicemailReadAllReportsPartialFailure(t *testing.T) {
 // The German delete toast names ONE message: it used to read "Mailbox
 // gelöscht." — "mailbox deleted" — for a single removed message.
 func TestVoicemailDeleteToastNamesOneMessageInGerman(t *testing.T) {
-	mailbox := newFakeMailbox(
-		fakeMessage{UUID: "vm-a", CIDNumber: "+441632960401", Seconds: 12, Created: 1795000000},
+	mailbox := newLiveMailbox(t,
+		rigMessage{UUID: "vm-a", CIDNumber: "+441632960401", Seconds: 12, Created: 1795000000},
 	)
-	pbx := httptest.NewServer(mailbox.handler())
-	t.Cleanup(pbx.Close)
-
-	server := newTestServerWithPhoneAPI(t, pbx.URL)
-	c := signIn(t, server)
+	server := newTestServerWithPhoneAPI(t, mailbox.client)
+	c := signInNative(t, server)
 
 	req, err := http.NewRequest(http.MethodPost, c.base+"/voicemail/delete?uuid=vm-a", nil)
 	if err != nil {

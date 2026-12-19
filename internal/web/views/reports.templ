@@ -49,7 +49,7 @@ templ ReportsPanel(props ReportsPanelProps) {
 		@panelHead(props.Lang, "tab.reports", "reports.subtitle")
 		@panelError(props.Error)
 		if !props.Enabled {
-			<p class="wp-empty">{ T(props.Lang, "reports.needsAPI.pre") }<code>phone_api_url</code>{ T(props.Lang, "reports.needsAPI.post") }</p>
+			<p class="wp-empty">{ T(props.Lang, "reports.needsAPI.pre") }<code>phone_api</code>{ T(props.Lang, "reports.needsAPI.post") }</p>
 		} else if props.Error == "" && props.Report.Totals.Calls == 0 {
 			@display.EmptyState(display.EmptyStateProps{Title: T(props.Lang, "reports.empty"), Icon: icons.Clock})
 		} else if props.Error == "" {

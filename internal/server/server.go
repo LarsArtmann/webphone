@@ -1,6 +1,6 @@
 // Package server wires every HTTP surface of the webphone: the templ
 // shell and tab partials, the island's assets and /config.js, the session
-// API, the phone-api proxy, the message/fax actions, the inbound webhook
+// API, the native phone API, the message/fax actions, the inbound webhook
 // ingest (internal/server/hooks), and the SSE feed. cqrs-htmx supplies
 // the embedded HTMX scripts and the SSE broadcaster; httputil supplies
 // security headers and CSRF.
@@ -42,6 +42,7 @@ import (
 	"github.com/larsartmann/webphone/internal/server/api"
 	"github.com/larsartmann/webphone/internal/server/auth"
 	"github.com/larsartmann/webphone/internal/server/hooks"
+	"github.com/larsartmann/webphone/internal/server/phoneapi"
 	"github.com/larsartmann/webphone/internal/server/platform"
 	"github.com/larsartmann/webphone/internal/session"
 	"github.com/larsartmann/webphone/internal/textagent"
@@ -360,7 +361,7 @@ func New(deps Deps) http.Handler {
 	// behavior instead of renewing against a zero cap.
 	lifetime := session.Lifetime{Idle: deps.Config.SessionTTL, Max: deps.Config.SessionMaxTTL}
 	// The CSRF-protected surface: pages, partials, tab actions, the
-	// session API and the phone-api proxy. Assets, SSE, webhooks and
+	// session API and the phone API. Assets, SSE, webhooks and
 	// health live outside it (GET-only or secret-authed). The CSRF
 	// config carries the fronting deployment shape: without it, a
 	// browser behind the TLS-terminating proxy sends Origin https://host,
@@ -475,10 +476,9 @@ func New(deps Deps) http.Handler {
 
 	// The carved platform surface (internal/server/platform): the asset
 	// tree, /metrics, the CSP intake, the flight-recorder snapshot, the
-	// /phone-api proxy, the directory bridge, /config.js and the export.
-	// The hub reaches the session gate and the render/error plumbing back
-	// through h (the platform.Server seam); the SSE nudge vocabulary keeps
-	// its one home in this package.
+	// directory bridge, /config.js and the export. The hub reaches the
+	// session gate and the render/error plumbing back through h (the
+	// platform.Server seam).
 	platformHub := platform.New(platform.Deps{
 		Version:      DisplayVersion(),
 		Config:       deps.Config,
@@ -490,7 +490,7 @@ func New(deps Deps) http.Handler {
 		Transcripts:  deps.Transcripts,
 		CRM:          deps.CRM,
 		Shared:       deps.Shared,
-		PhoneAPI:     deps.PhoneAPI,
+		PhoneAPIOn:   deps.PhoneAPI.Enabled(),
 		TextAgent:    deps.TextAgent,
 		ASR:          deps.ASR,
 		ASRLocality:  deps.ASRLocality,
@@ -704,7 +704,7 @@ func New(deps Deps) http.Handler {
 	// per-peer-host bucket (60/min burst 60) is orders of magnitude above
 	// real traffic (one fetch per login rotation).
 	protected.Handle("GET /api/csrf", h.csrfLimiter.Middleware()(http.HandlerFunc(apiHandlers.RefreshCSRF)))
-	protected.Handle("/phone-api/", session.Require(h.deps.Sessions, http.HandlerFunc(platformHub.ProxyPhoneAPI), lifetime, cookies))
+	protected.Handle("/phone-api/", session.Require(h.deps.Sessions, http.HandlerFunc(phoneapi.New(deps.PhoneAPI, h).ServePhoneAPI), lifetime, cookies))
 	// Unknown paths render the styled 404 (shell + error panel), not Go's
 	// bare-text default — the catch-all sits inside the CSRF layer so the
 	// response shape matches every other full page.

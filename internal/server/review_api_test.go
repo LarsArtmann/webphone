@@ -114,7 +114,7 @@ func TestAutoReviewDispatchSeamOffAndScoping(t *testing.T) {
 // job must never start from an input it cannot read.
 func TestAutoReviewDispatchTranscriptsNilIs503(t *testing.T) {
 	stub := newStubReviewAPI(t)
-	srv := newTestServerWithPhoneAPI(t, "", func(d *Deps) {
+	srv := newTestServerWithPhoneAPI(t, nil, func(d *Deps) {
 		d.TextAgent = agentClientFor(t, stub.server.URL)
 		d.Transcripts = nil
 	})
@@ -354,7 +354,7 @@ func TestCallReviewGetSeamOffAndGuards(t *testing.T) {
 	}
 
 	stub := newStubReviewAPI(t)
-	srv := newTestServerWithPhoneAPI(t, "", func(d *Deps) {
+	srv := newTestServerWithPhoneAPI(t, nil, func(d *Deps) {
 		d.TextAgent = agentClientFor(t, stub.server.URL)
 		d.Reviews = nil
 	})

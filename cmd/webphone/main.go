@@ -161,8 +161,8 @@ func run() error {
 	// verifies the submitted credentials against the PBX directory and
 	// fails closed (401/502). Without one (loopback dev), logins are
 	// unverified by construction — operators must see that state.
-	if cfg.PhoneAPIURL == "" {
-		slog.Warn("pbx credential verification disabled (no phone_api_url configured; logins are not verified)")
+	if !cfg.PhoneAPI.Configured() {
+		slog.Warn("pbx credential verification disabled (no phone_api block configured; logins are not verified, voicemail and history panels are off)")
 	} else {
 		slog.Info("pbx credential verification", "mode", "enforced")
 	}

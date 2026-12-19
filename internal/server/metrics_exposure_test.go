@@ -49,7 +49,7 @@ func (brokenAppender) AppendMetrics(io.Writer) error { return errors.New("gather
 // contract: a failing CQRS appender answers 500 instead of publishing a
 // partial page that reads as "no operations".
 func TestMetricsFailsClosedWhenTheCqrsAppenderFails(t *testing.T) {
-	srv := newTestServerWithPhoneAPI(t, "", func(d *Deps) {
+	srv := newTestServerWithPhoneAPI(t, nil, func(d *Deps) {
 		d.CQRSMetrics = brokenAppender{}
 	})
 	c := signIn(t, srv)

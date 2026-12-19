@@ -76,7 +76,7 @@ func cqrshtmxReadinessForTest(checks ...cqrshtmx.NamedCheck) http.Handler {
 // overall status degraded, the failing check named with its error, and
 // the healthy check still reported ok.
 func TestHealthzDegradesTo503WhenSqliteFails(t *testing.T) {
-	ts := newTestServerWithPhoneAPI(t, "", func(d *Deps) { _ = d.DB.Close() })
+	ts := newTestServerWithPhoneAPI(t, nil, func(d *Deps) { _ = d.DB.Close() })
 
 	res, err := http.Get(ts.URL + "/healthz")
 	if err != nil {

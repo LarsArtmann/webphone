@@ -12,6 +12,7 @@ import (
 	"net/http/cookiejar"
 	"net/http/httptest"
 	"net/url"
+	"os"
 	"regexp"
 	"time"
 
@@ -20,6 +21,7 @@ import (
 
 	"github.com/larsartmann/webphone/internal/blob"
 	"github.com/larsartmann/webphone/internal/config"
+	"github.com/larsartmann/webphone/internal/config/phoneapi"
 	"github.com/larsartmann/webphone/internal/fax"
 	"github.com/larsartmann/webphone/internal/gateway"
 	"github.com/larsartmann/webphone/internal/messaging"
@@ -43,17 +45,19 @@ type webphone struct {
 	token  string
 }
 
-// start boots a fresh instance; phoneAPIURL is the upstream the login
-// credential proof rides ("" = loopback dev mode, no verification).
-func start(t GinkgoTInterface, phoneAPIURL string, mutate ...func(*config.Config)) *webphone {
+// start boots a fresh instance; phoneAPI is the seam the login
+// credential proof rides (nil = loopback dev mode, no verification).
+func start(t GinkgoTInterface, phoneAPI *pbx.Client, mutate ...func(*config.Config)) *webphone {
 	db, err := store.Open(":memory:")
 	Expect(err).NotTo(HaveOccurred())
 	t.Cleanup(func() { _ = db.Close() })
 
 	blobs, err := blob.New(t.TempDir())
 	Expect(err).NotTo(HaveOccurred())
-	phoneAPI, err := pbx.NewClient(phoneAPIURL)
-	Expect(err).NotTo(HaveOccurred())
+	if phoneAPI == nil {
+		phoneAPI, err = pbx.NewClient(phoneapi.Config{})
+		Expect(err).NotTo(HaveOccurred())
+	}
 
 	hubs := server.NewHubs()
 	coreSys, err := cqrs.NewCoreSystem(context.Background(), "file:"+filepath.Join(t.TempDir(), "system.db"))
@@ -115,7 +119,7 @@ var _ = Describe("Signing in", func() {
 
 	When("the PBX directory accepts the credentials (loopback dev: no phone API)", func() {
 		BeforeEach(func() {
-			wp = start(GinkgoT(), "")
+			wp = start(GinkgoT(), nil)
 		})
 
 		It("opens a session cookie that unlocks the tab data", func() {
@@ -137,7 +141,7 @@ var _ = Describe("Signing in", func() {
 
 	When("the extension carries no dialable characters", func() {
 		BeforeEach(func() {
-			wp = start(GinkgoT(), "")
+			wp = start(GinkgoT(), nil)
 		})
 
 		It("rejects the login without minting a session", func() {
@@ -152,7 +156,7 @@ var _ = Describe("Signing in", func() {
 
 	DescribeTable("rejecting broken login bodies",
 		func(body string, wantStatus int) {
-			wp = start(GinkgoT(), "")
+			wp = start(GinkgoT(), nil)
 			resp, _ := wp.postRaw("/api/session", []byte(body))
 			Expect(resp.StatusCode).To(Equal(wantStatus))
 		},
@@ -163,7 +167,7 @@ var _ = Describe("Signing in", func() {
 
 var _ = Describe("Signing out", func() {
 	It("ends the session so the tab data stops answering", func() {
-		wp := start(GinkgoT(), "")
+		wp := start(GinkgoT(), nil)
 		wp.loginExpecting("1001", "secret", http.StatusCreated)
 		wp.adoptFreshCSRFToken()
 
@@ -181,7 +185,7 @@ var _ = Describe("A forged login without a reachable PBX", func() {
 	It("fails closed instead of minting an unverified session", func() {
 		// A phone API configured but unreachable must NOT fall back to
 		// trust: the forged-session fix deliberately fails closed (502).
-		wp := start(GinkgoT(), "http://127.0.0.1:1")
+		wp := start(GinkgoT(), deadPhoneAPI(GinkgoT()))
 		wp.loginExpecting("1001", "anything", http.StatusBadGateway)
 		Expect(wp.sessionCookie()).To(BeNil())
 	})
@@ -194,7 +198,7 @@ var _ = Describe("A TLS-fronted deployment (https trusted origins)", func() {
 		// Secure flag for BOTH cookies (the CSRF one always did — this pins
 		// the session cookie joining it, and the login-rotation deletion
 		// cookie matching what it deletes).
-		wp := start(GinkgoT(), "", func(c *config.Config) {
+		wp := start(GinkgoT(), nil, func(c *config.Config) {
 			c.CSRF.TrustedOrigins = []string{"https://pbx.example.com"}
 		})
 		payload, err := json.Marshal(map[string]string{"extension": "1001", "password": "pw"})
@@ -228,7 +232,7 @@ var _ = Describe("A TLS-fronted deployment (https trusted origins)", func() {
 		// nil behind the suite's plain-HTTP server, so a re-issue that
 		// forgot the policy would downgrade the browser cookie mid-session.
 		const idle = 1200 * time.Millisecond
-		wp := start(GinkgoT(), "", func(c *config.Config) {
+		wp := start(GinkgoT(), nil, func(c *config.Config) {
 			c.CSRF.TrustedOrigins = []string{"https://pbx.example.com"}
 			c.SessionTTL = idle
 			c.SessionMaxTTL = 3 * idle
@@ -357,4 +361,22 @@ func readAllBody(resp *http.Response) []byte {
 	var buf bytes.Buffer
 	_, _ = buf.ReadFrom(resp.Body)
 	return buf.Bytes()
+}
+
+// deadPhoneAPI builds a configured seam whose event socket port is
+// closed: a deployment whose PBX cannot be asked at all.
+func deadPhoneAPI(t GinkgoTInterface) *pbx.Client {
+	passwordFile := filepath.Join(t.TempDir(), "esl-password")
+	Expect(os.WriteFile(passwordFile, []byte("stub socket secret\n"), 0o600)).To(Succeed())
+	client, err := pbx.NewClient(phoneapi.Config{
+		ESLHost:         "127.0.0.1",
+		ESLPort:         1,
+		ESLPasswordFile: passwordFile,
+		Domain:          "pbx.test",
+		VoicemailDB:     "/nonexistent/voicemail_default.db",
+		CDRFile:         "/nonexistent/Master.csv",
+	})
+	Expect(err).NotTo(HaveOccurred())
+	t.Cleanup(func() { _ = client.Close() })
+	return client
 }

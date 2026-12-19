@@ -64,7 +64,7 @@ func TestFaxProviderRefusalAnswers422(t *testing.T) {
 		http.Error(w, "217022: not a valid fax destination", http.StatusUnprocessableEntity)
 	}))
 	t.Cleanup(rejecting.Close)
-	server := newTestServerWithConfig(t, "", func(cfg *config.Config) {
+	server := newTestServerWithConfig(t, nil, func(cfg *config.Config) {
 		cfg.Gateway = config.Gateway{
 			Mode:          config.GatewayWebhook,
 			WebhookURL:    rejecting.URL,
@@ -98,7 +98,7 @@ func TestFaxProviderRefusalAnswers422(t *testing.T) {
 // a fax to it is refused locally — 422 with the reason, no provider
 // roundtrip — and the job is saved as failed (evidence-preserving).
 func TestFaxToOwnNumberIsRefusedLocally(t *testing.T) {
-	server := newTestServerWithConfig(t, "", func(cfg *config.Config) {
+	server := newTestServerWithConfig(t, nil, func(cfg *config.Config) {
 		cfg.Identities = map[domain.Extension]string{domain.MustParseExtension("1001"): "+17287289311"}
 	})
 	c := clientFor(t, server)
@@ -156,7 +156,7 @@ func TestFaxResendFailedJobCreatesNewJob(t *testing.T) {
 		http.Error(w, "217022: not a valid fax destination", http.StatusUnprocessableEntity)
 	}))
 	t.Cleanup(gateway.Close)
-	server := newTestServerWithConfig(t, "", func(cfg *config.Config) {
+	server := newTestServerWithConfig(t, nil, func(cfg *config.Config) {
 		cfg.Gateway = config.Gateway{
 			Mode:          config.GatewayWebhook,
 			WebhookURL:    gateway.URL,
@@ -281,7 +281,7 @@ func TestFaxResendRefusesNonFailedRows(t *testing.T) {
 // the view; this pins that the server actually feeds it the config.
 func TestFaxPanelDeclaresTheDeploymentLane(t *testing.T) {
 	off := false
-	server := newTestServerWithConfig(t, "", func(cfg *config.Config) {
+	server := newTestServerWithConfig(t, nil, func(cfg *config.Config) {
 		cfg.Fax = config.Fax{Send: &off, Receive: &off}
 	})
 	c := clientFor(t, server)
@@ -314,7 +314,7 @@ func TestFaxPanelDeclaresTheDeploymentLane(t *testing.T) {
 // inwards instead of implying it is merely empty.
 func TestFaxPanelKeepsSendingOnADeploymentWithoutInbound(t *testing.T) {
 	off := false
-	server := newTestServerWithConfig(t, "", func(cfg *config.Config) {
+	server := newTestServerWithConfig(t, nil, func(cfg *config.Config) {
 		cfg.Fax = config.Fax{Receive: &off}
 	})
 	c := clientFor(t, server)

@@ -1951,7 +1951,8 @@ LANDED as `internal/server/auth` — both login modes, the ceremonies, the OIDC
 dance, the library /login page and the session spine, behind a narrow
 `auth.Shell` seam (the 2026-10-17 api/hooks pattern). Step 2 landed the same
 day: `internal/server/platform` — assets, /metrics + recorders, CSP intake,
-flight-recorder seam (+ TraceRecorder's new home), /phone-api proxy,
+flight-recorder seam (+ TraceRecorder's new home), /phone-api proxy (its
+own package, `internal/server/phoneapi`, and native since 2026-12-19),
 directory bridge (+ machineSurface), /config.js, export. **The planned html
 carve (pages/panels/actions/notifier/sse) is RULED OUT structurally**:
 pages.go holds the `handlers` hub itself and panels/actions reference

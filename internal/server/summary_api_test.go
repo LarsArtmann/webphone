@@ -32,7 +32,7 @@ func postSummaryDraft(t *testing.T, c *client, callID string) (*http.Response, [
 func serverWithAgentAndASR(t *testing.T, agentURL string) *testServer {
 	t.Helper()
 	provider, _ := fakeProvider(t, http.StatusOK, "hi")
-	return newTestServerWithPhoneAPI(t, "", func(deps *Deps) {
+	return newTestServerWithPhoneAPI(t, nil, func(deps *Deps) {
 		deps.ASR = asrClientFor(t, provider.URL)
 		deps.TextAgent = agentClientFor(t, agentURL)
 	})
@@ -43,7 +43,7 @@ func serverWithAgentAndASR(t *testing.T, agentURL string) *testServer {
 // on with a client wired, absent (the zero value) without.
 func TestConfigJSCarriesAgentFlag(t *testing.T) {
 	stub := newStubReviewAPI(t)
-	server := newTestServerWithPhoneAPI(t, "", func(d *Deps) {
+	server := newTestServerWithPhoneAPI(t, nil, func(d *Deps) {
 		d.TextAgent = agentClientFor(t, stub.server.URL)
 	})
 	c := clientFor(t, server)
@@ -55,7 +55,7 @@ func TestConfigJSCarriesAgentFlag(t *testing.T) {
 		t.Errorf("config.js must carry agent:true with the seam wired: %.300s", body)
 	}
 
-	off := newTestServerWithPhoneAPI(t, "")
+	off := newTestServerWithPhoneAPI(t, nil)
 	oc := clientFor(t, off)
 	_, obody := oc.do(http.MethodGet, "/config.js", nil, "")
 	if strings.Contains(string(obody), `"agent":true`) {
@@ -233,7 +233,7 @@ func summaryServerWithPush(t *testing.T, transport push.Sender) (*testServer, *c
 	devices := cqrs.NewPushDevices(newCoreSystem(t))
 	fanout := push.NewFanout(map[push.Transport]push.Sender{push.Transport(transport.Describe()): transport}, summaryFanRegistry{devices})
 	provider, _ := fakeProvider(t, http.StatusOK, "hi")
-	server := newTestServerWithPhoneAPI(t, "", func(deps *Deps) {
+	server := newTestServerWithPhoneAPI(t, nil, func(deps *Deps) {
 		deps.ASR = asrClientFor(t, provider.URL)
 		deps.TextAgent = agentClientFor(t, stub.server.URL)
 		deps.Push = fanout

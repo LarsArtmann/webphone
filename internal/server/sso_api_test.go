@@ -51,7 +51,7 @@ func (s *ssoStub) MappedByLogin(extension domain.Extension, loginEmail string) (
 
 func newSSOServer(t *testing.T, stub *ssoStub) *testServer {
 	t.Helper()
-	return newTestServerWithConfig(t, "", nil, func(deps *Deps) {
+	return newTestServerWithConfig(t, nil, nil, func(deps *Deps) {
 		deps.SSO = stub
 	})
 }

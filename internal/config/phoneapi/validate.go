@@ -14,8 +14,13 @@ import (
 // error. Every missing or invalid key lands in ONE verdict: collecting
 // them spares the operator a fix-one-reboot-see-next round trip. Load
 // has already filled the defaulted keys, so those keys can only fail on
-// an explicitly invalid value.
-func Validate(p Config) error {
+// an explicitly invalid value. The retired upstream is judged first, so
+// a deployment that still names it learns the replacement before
+// anything else.
+func Validate(p Config, retiredURL string) error {
+	if err := validateRetiredURL(retiredURL); err != nil {
+		return err
+	}
 	if !p.AnySet() {
 		return nil
 	}
@@ -51,4 +56,17 @@ func Validate(p Config) error {
 	return errorfamily.Newf(errorfamily.Rejection, "config.phone_api",
 		"phone_api is half-configured (%s): set every phone_api key or remove the whole block (env form WEBPHONE_PHONE_API__ESL_PASSWORD_FILE, double underscore nests the section, single underscores inside a key stay literal)",
 		strings.Join(problems, "; "))
+}
+
+// validateRetiredURL fails a configuration that still names the
+// proxy's upstream. The key is no longer read (the phone API is served
+// natively from FreeSWITCH), and ignoring it silently would leave a
+// deployment with unverified password logins; the boot names the
+// replacement instead.
+func validateRetiredURL(upstream string) error {
+	if upstream == "" {
+		return nil
+	}
+	return errorfamily.NewRejection("config.phone_api_url",
+		"phone_api_url is retired and no longer read: the phone API is served natively from FreeSWITCH. Remove phone_api_url (env WEBPHONE_PHONE_API_URL) and set the whole phone_api block (esl_host, esl_port, esl_password_file, domain, voicemail_db, cdr_file)")
 }

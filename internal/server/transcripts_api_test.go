@@ -45,7 +45,7 @@ func TestSaveTranscriptAbsentSeamIs404(t *testing.T) {
 
 func TestSaveTranscriptRoundTripAndHistoryRendering(t *testing.T) {
 	provider, _ := fakeProvider(t, http.StatusOK, "x")
-	server := newTestServerWithPhoneAPI(t, "", func(d *Deps) { d.ASR = asrClientFor(t, provider.URL) })
+	server := newTestServerWithPhoneAPI(t, nil, func(d *Deps) { d.ASR = asrClientFor(t, provider.URL) })
 	c := signIn(t, server)
 
 	for _, text := range []string{"guten tag", "wie gehts"} {
@@ -92,7 +92,7 @@ func TestSaveTranscriptRoundTripAndHistoryRendering(t *testing.T) {
 
 func TestSaveTranscriptValidation(t *testing.T) {
 	provider, _ := fakeProvider(t, http.StatusOK, "x")
-	server := newTestServerWithPhoneAPI(t, "", func(d *Deps) { d.ASR = asrClientFor(t, provider.URL) })
+	server := newTestServerWithPhoneAPI(t, nil, func(d *Deps) { d.ASR = asrClientFor(t, provider.URL) })
 	c := signIn(t, server)
 
 	cases := []struct {
@@ -118,7 +118,7 @@ func TestSaveTranscriptValidation(t *testing.T) {
 
 func TestSaveTranscriptSanitizesRemoteAtBoundary(t *testing.T) {
 	provider, _ := fakeProvider(t, http.StatusOK, "x")
-	server := newTestServerWithPhoneAPI(t, "", func(d *Deps) { d.ASR = asrClientFor(t, provider.URL) })
+	server := newTestServerWithPhoneAPI(t, nil, func(d *Deps) { d.ASR = asrClientFor(t, provider.URL) })
 	c := signIn(t, server)
 
 	resp, body := postTranscript(t, c, "call-9", "out", " +44 1632 960961 ", "hello there")
@@ -141,7 +141,7 @@ func TestSaveTranscriptSanitizesRemoteAtBoundary(t *testing.T) {
 
 func TestSaveTranscriptNilStoreIs503(t *testing.T) {
 	provider, _ := fakeProvider(t, http.StatusOK, "x")
-	server := newTestServerWithPhoneAPI(t, "", func(d *Deps) {
+	server := newTestServerWithPhoneAPI(t, nil, func(d *Deps) {
 		d.ASR = asrClientFor(t, provider.URL)
 		d.Transcripts = nil
 	})
@@ -154,7 +154,7 @@ func TestSaveTranscriptNilStoreIs503(t *testing.T) {
 
 func TestHistoryTranscriptSearchMatchesOwnerScopedAndHinted(t *testing.T) {
 	provider, _ := fakeProvider(t, http.StatusOK, "x")
-	server := newTestServerWithPhoneAPI(t, "", func(d *Deps) { d.ASR = asrClientFor(t, provider.URL) })
+	server := newTestServerWithPhoneAPI(t, nil, func(d *Deps) { d.ASR = asrClientFor(t, provider.URL) })
 	c := signIn(t, server)
 
 	for _, text := range []string{"guten tag", "wie gehts"} {
@@ -231,7 +231,7 @@ func TestHistoryTranscriptSearchMatchesOwnerScopedAndHinted(t *testing.T) {
 
 func TestSettingsNamesTheASRProviderWhenSeamIsOn(t *testing.T) {
 	provider, _ := fakeProvider(t, http.StatusOK, "x")
-	server := newTestServerWithPhoneAPI(t, "", func(d *Deps) { d.ASR = asrClientFor(t, provider.URL) })
+	server := newTestServerWithPhoneAPI(t, nil, func(d *Deps) { d.ASR = asrClientFor(t, provider.URL) })
 	c := signIn(t, server)
 	_, body := c.do(http.MethodGet, "/partials/settings", nil, "")
 	if page := string(body); !strings.Contains(page, "openai-compatible · whisper-1") {
@@ -262,7 +262,7 @@ func TestSettingsNamesTheASRProviderWhenSeamIsOn(t *testing.T) {
 // row exists at all.
 func TestSettingsNamesTheAgentRowWhenSeamIsOn(t *testing.T) {
 	stub := newStubReviewAPI(t)
-	server := newTestServerWithPhoneAPI(t, "", func(d *Deps) {
+	server := newTestServerWithPhoneAPI(t, nil, func(d *Deps) {
 		d.TextAgent = agentClientFor(t, stub.server.URL)
 	})
 	c := signIn(t, server)
@@ -301,7 +301,7 @@ func TestDeleteTranscriptAbsentSeamIs404(t *testing.T) {
 
 func TestDeleteTranscriptRoundTripOwnerScopingAndIdempotency(t *testing.T) {
 	provider, _ := fakeProvider(t, http.StatusOK, "x")
-	server := newTestServerWithPhoneAPI(t, "", func(d *Deps) { d.ASR = asrClientFor(t, provider.URL) })
+	server := newTestServerWithPhoneAPI(t, nil, func(d *Deps) { d.ASR = asrClientFor(t, provider.URL) })
 	c := signIn(t, server)
 
 	for _, text := range []string{"guten tag", "wie gehts"} {

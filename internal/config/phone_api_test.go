@@ -11,10 +11,11 @@ import (
 )
 
 // The phone_api block's pins: it is all-or-nothing (absent = the zero
-// value, the phone_api_url proxy keeps serving; any key set = every
-// required key must hold), the stock FreeSWITCH defaults land only on a
-// touched block, and a half configuration fails the boot with ONE
-// verdict naming every gap.
+// value, the phone API then answers 503; any key set = every required
+// key must hold), the stock FreeSWITCH defaults land only on a touched
+// block, a half configuration fails the boot with ONE verdict naming
+// every gap, and the retired proxy upstream (phone_api_url) fails the
+// boot naming its replacement instead of being ignored.
 
 // completePhoneAPIEnv returns the four required phone_api keys as env
 // vars (the __ nesting form), leaving every defaulted key unset so the
@@ -266,18 +267,30 @@ func TestPhoneAPIRejectsInvalidValues(t *testing.T) {
 	}
 }
 
-func TestPhoneAPIURLLegacyKeyUntouched(t *testing.T) {
-	scrubEnv(t)
-	t.Setenv("WEBPHONE_CONFIG", writeConfigFile(t, `{"phone_api_url": "https://pbx.example.com"}`))
+func TestPhoneAPIURLIsRetiredAtBoot(t *testing.T) {
+	for name, set := range map[string]func(t *testing.T){
+		"config file": func(t *testing.T) {
+			t.Setenv("WEBPHONE_CONFIG", writeConfigFile(t, `{"phone_api_url": "https://pbx.example.com"}`))
+		},
+		"environment": func(t *testing.T) {
+			t.Setenv("WEBPHONE_PHONE_API_URL", "https://pbx.example.com")
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			scrubEnv(t)
+			set(t)
 
-	cfg, err := Load()
-	if err != nil {
-		t.Fatal(err)
-	}
-	if cfg.PhoneAPIURL != "https://pbx.example.com" {
-		t.Errorf("phone_api_url: got %q", cfg.PhoneAPIURL)
-	}
-	if cfg.PhoneAPI != (phoneapi.Config{}) || cfg.PhoneAPI.Configured() {
-		t.Errorf("the legacy proxy key must leave the phone_api block untouched: %+v", cfg.PhoneAPI)
+			_, err := Load()
+			if err == nil {
+				t.Fatal("the retired phone_api_url must fail the boot, not be ignored")
+			}
+			errorfamilytest.AssertCode(t, err, "config.phone_api_url")
+			verdict := err.Error()
+			for _, needle := range []string{"phone_api_url is retired", "WEBPHONE_PHONE_API_URL", "esl_password_file"} {
+				if !strings.Contains(verdict, needle) {
+					t.Errorf("the verdict must name %q: %v", needle, err)
+				}
+			}
+		})
 	}
 }

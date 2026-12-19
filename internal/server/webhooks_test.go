@@ -40,7 +40,7 @@ func unreadBadge(t *testing.T, c *client) string {
 // the byte-stable body AND a Retry-After hint (cqrs-htmx's conservative
 // 1s) so provider retry bursts back off instead of hammering.
 func TestFailClosedHooksCarryRetryAfter(t *testing.T) {
-	server := newTestServerWithConfig(t, "", func(cfg *config.Config) {
+	server := newTestServerWithConfig(t, nil, func(cfg *config.Config) {
 		cfg.Gateway.WebhookSecret = ""
 	})
 	req, err := http.NewRequest(http.MethodPost, server.URL+"/hooks/message", strings.NewReader("{}"))

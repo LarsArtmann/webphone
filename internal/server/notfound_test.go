@@ -263,7 +263,7 @@ func TestDashboardSubtreeRootReachesThePage(t *testing.T) {
 		}
 		_, _ = w.Write([]byte("dashboard page"))
 	})
-	server := newTestServerWithConfig(t, "", func(cfg *config.Config) {
+	server := newTestServerWithConfig(t, nil, func(cfg *config.Config) {
 		cfg.Dashboard.Enable = true
 	}, func(d *Deps) {
 		d.Dashboard = dashboard

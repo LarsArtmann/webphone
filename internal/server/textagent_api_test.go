@@ -10,7 +10,7 @@ import (
 
 func clientWithAgent(t *testing.T, stub *stubReviewAPI) *client {
 	t.Helper()
-	server := newTestServerWithPhoneAPI(t, "", func(deps *Deps) {
+	server := newTestServerWithPhoneAPI(t, nil, func(deps *Deps) {
 		deps.TextAgent = agentClientFor(t, stub.server.URL)
 	})
 	return clientFor(t, server)

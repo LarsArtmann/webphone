@@ -12,7 +12,6 @@ import (
 	"encoding/json/v2"
 	"log/slog"
 	"net/http"
-	"net/http/httptest"
 	"net/url"
 	"os"
 	"path/filepath"
@@ -23,6 +22,7 @@ import (
 	"github.com/larsartmann/webphone/internal/config"
 	"github.com/larsartmann/webphone/internal/cqrs"
 	"github.com/larsartmann/webphone/internal/domain"
+	"github.com/larsartmann/webphone/internal/pbx/pbxtest"
 	"github.com/larsartmann/webphone/internal/session"
 	"github.com/larsartmann/webphone/internal/userauth"
 )
@@ -103,7 +103,7 @@ func passkeyLoginOn(t *testing.T, c *client, svc *userauth.Service) {
 func newSwitchServer(t *testing.T) (*testServer, *client) {
 	t.Helper()
 	svc := newSwitchIdentity(t)
-	server := newTestServerWithConfig(t, "", func(cfg *config.Config) {
+	server := newTestServerWithConfig(t, nil, func(cfg *config.Config) {
 		cfg.Identities = map[domain.Extension]string{domain.MustParseExtension("1000"): "+17287289311", domain.MustParseExtension("1001"): "+17287289312"}
 	}, func(deps *Deps) {
 		deps.UserAuth = svc
@@ -298,19 +298,16 @@ func TestSessionSwitchDirectoryRejectedKeepsTheOldLine(t *testing.T) {
 	// switch answers 401 and the old session stays minted (a failed
 	// switch must leave the operator on their working line).
 	svc := newSwitchIdentity(t)
-	// The phone API stub accepts 1000's summary (the login verify) and
-	// rejects 1001's (the switch verify).
-	pbxStub := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if strings.Contains(r.URL.Path, "/1001/") {
-			w.WriteHeader(http.StatusUnauthorized)
-			return
-		}
-		w.Header().Set("Content-Type", "application/json")
-		_, _ = w.Write([]byte(`{"total":0}`))
-	}))
-	t.Cleanup(pbxStub.Close)
-
-	server := newTestServerWithPhoneAPI(t, pbxStub.URL, func(deps *Deps) {
+	// The directory answers 1000's password (the login verify) and
+	// another one for 1001 (the switch verify).
+	options := rigPeerOptions()
+	options.Extension = "1000"
+	options.Planted = map[string]string{
+		"api user_data 1000@pbx.test param password": pbxtest.APIResponse(pkPassword),
+		"api user_data 1001@pbx.test param password": pbxtest.APIResponse("not-the-target-password"),
+	}
+	rig := newPhoneAPIRig(t, options)
+	server := newTestServerWithPhoneAPI(t, rig.client, func(deps *Deps) {
 		deps.UserAuth = svc
 	})
 	c := clientFor(t, server)

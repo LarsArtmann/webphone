@@ -180,7 +180,7 @@ func TestNavPartialAndLiveMarkRead(t *testing.T) {
 // outage masqueraded as a client error with the gateway's internal
 // error text leaked into the page.
 func TestSendClassifiesGatewayOutageAs502(t *testing.T) {
-	server := newTestServerWithConfig(t, "", func(cfg *config.Config) {
+	server := newTestServerWithConfig(t, nil, func(cfg *config.Config) {
 		cfg.Gateway = config.Gateway{
 			Mode:          config.GatewayWebhook,
 			WebhookURL:    "http://127.0.0.1:1", // nothing listens there
@@ -223,7 +223,7 @@ func TestSendClassifiesGatewayOutageAs502(t *testing.T) {
 // thread view still carries the intent-time caution (train B). A non-self
 // thread must never carry the notice.
 func TestThreadViewWarnsOnSelfSend(t *testing.T) {
-	server := newTestServerWithConfig(t, "", func(c *config.Config) {
+	server := newTestServerWithConfig(t, nil, func(c *config.Config) {
 		c.Identities = map[domain.Extension]string{domain.MustParseExtension("1001"): "+17287289311"}
 	})
 	c := clientFor(t, server)
@@ -450,7 +450,7 @@ func TestFailedBubbleCarriesReasonAndRetry(t *testing.T) {
 			WebhookSecret: "test-secret",
 		}
 	}
-	server := newTestServerWithConfig(t, "", outage)
+	server := newTestServerWithConfig(t, nil, outage)
 	c := clientFor(t, server)
 	c.login("1001", "pw")
 
@@ -471,7 +471,7 @@ func TestFailedBubbleCarriesReasonAndRetry(t *testing.T) {
 		http.Error(w, "217022: not a valid SMS destination", http.StatusUnprocessableEntity)
 	}))
 	t.Cleanup(rejecting.Close)
-	server2 := newTestServerWithConfig(t, "", func(cfg *config.Config) {
+	server2 := newTestServerWithConfig(t, nil, func(cfg *config.Config) {
 		cfg.Gateway = config.Gateway{
 			Mode:          config.GatewayWebhook,
 			WebhookURL:    rejecting.URL,
@@ -501,7 +501,7 @@ func TestFailedBubbleCarriesReasonAndRetry(t *testing.T) {
 		_, _ = w.Write([]byte(`{"provider_ref":"ref-deliver-1"}`))
 	}))
 	t.Cleanup(accepting.Close)
-	server3 := newTestServerWithConfig(t, "", func(cfg *config.Config) {
+	server3 := newTestServerWithConfig(t, nil, func(cfg *config.Config) {
 		cfg.Gateway = config.Gateway{
 			Mode:          config.GatewayWebhook,
 			WebhookURL:    accepting.URL,

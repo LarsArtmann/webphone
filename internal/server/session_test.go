@@ -5,7 +5,6 @@ import (
 	"encoding/json/v2"
 	"html"
 	"net/http"
-	"net/http/httptest"
 	"regexp"
 	"strings"
 	"testing"
@@ -46,18 +45,11 @@ func TestSessionGatesAndFlows(t *testing.T) {
 // another extension — the tab partials, fax and attachment streams,
 // and SSE fragments scope by the session alone.
 func TestSessionCreationVerifiesCredentials(t *testing.T) {
-	pbxStub := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		user, pass, ok := r.BasicAuth()
-		if ok && user == "1001" && pass == "good" {
-			w.Header().Set("Content-Type", "application/json")
-			_, _ = w.Write([]byte(`{"new":0,"saved":0}`))
-			return
-		}
-		w.WriteHeader(http.StatusUnauthorized)
-	}))
-	t.Cleanup(pbxStub.Close)
-
-	c := clientFor(t, newTestServerWithPhoneAPI(t, pbxStub.URL))
+	// The directory proof rides the captured event-socket exchange: the
+	// rig's voicemail database holds whatever password FreeSWITCH's
+	// directory answers for 1001 (rigPassword).
+	rig := newPhoneAPIRig(t, rigPeerOptions())
+	c := clientFor(t, newTestServerWithPhoneAPI(t, rig.client))
 
 	bad, _ := json.Marshal(map[string]string{"extension": "1001", "password": "wrong"})
 	resp, body := c.do(http.MethodPost, "/api/session", bad, "application/json")
@@ -68,7 +60,7 @@ func TestSessionCreationVerifiesCredentials(t *testing.T) {
 		t.Fatalf("rejected login must not mint a session: partials %d", gated.StatusCode)
 	}
 
-	good, _ := json.Marshal(map[string]string{"extension": "1001", "password": "good"})
+	good, _ := json.Marshal(map[string]string{"extension": "1001", "password": rigPassword})
 	resp, body = c.do(http.MethodPost, "/api/session", good, "application/json")
 	if resp.StatusCode != http.StatusCreated {
 		t.Fatalf("correct password: %d %s (want 201)", resp.StatusCode, body)
@@ -82,13 +74,11 @@ func TestSessionCreationVerifiesCredentials(t *testing.T) {
 // contract: a PBX outage must fail CLOSED (502), never fail open with
 // an unverified session.
 func TestSessionCreationFailsClosedWhenPbxDown(t *testing.T) {
-	pbxStub := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
-		w.WriteHeader(http.StatusInternalServerError)
-	}))
-	c := clientFor(t, newTestServerWithPhoneAPI(t, pbxStub.URL))
-	pbxStub.Close()
+	// A configured seam whose event socket cannot be reached.
+	rig := newPhoneAPIRig(t, rigPeerOptions())
+	c := clientFor(t, newTestServerWithPhoneAPI(t, rig.deadSocket(t)))
 
-	payload, _ := json.Marshal(map[string]string{"extension": "1001", "password": "good"})
+	payload, _ := json.Marshal(map[string]string{"extension": "1001", "password": rigPassword})
 	resp, body := c.do(http.MethodPost, "/api/session", payload, "application/json")
 	if resp.StatusCode != http.StatusBadGateway {
 		t.Fatalf("PBX down: %d %s (want 502)", resp.StatusCode, body)
@@ -236,7 +226,7 @@ func TestCSRFTrustsTheFrontingProxy(t *testing.T) {
 		},
 	} {
 		t.Run(name, func(t *testing.T) {
-			server := newTestServerWithPhoneAPI(t, "", func(d *Deps) {
+			server := newTestServerWithPhoneAPI(t, nil, func(d *Deps) {
 				d.Config.CSRF = tc.csrf
 			})
 			c := clientFor(t, server)
@@ -304,7 +294,7 @@ func TestCSRFSecureFollowsTrustedOrigins(t *testing.T) {
 		"unconfigured stays plain": {wantStray: false},
 	} {
 		t.Run(name, func(t *testing.T) {
-			server := newTestServerWithPhoneAPI(t, "", func(d *Deps) {
+			server := newTestServerWithPhoneAPI(t, nil, func(d *Deps) {
 				d.Config.CSRF = config.CSRF{TrustedProxies: []string{"127.0.0.1"}, TrustedOrigins: tc.origins}
 			})
 			req, err := http.NewRequest(http.MethodGet, server.URL+"/", nil)
@@ -370,7 +360,7 @@ func TestShellRendersValidJSONCSRFHxHeaders(t *testing.T) {
 // identity. An extension without a configured DID gets none of it —
 // absence stays silent, never a placeholder.
 func TestIdentitySurfacesOwnNumber(t *testing.T) {
-	srv := newTestServerWithConfig(t, "", func(cfg *config.Config) {
+	srv := newTestServerWithConfig(t, nil, func(cfg *config.Config) {
 		cfg.Identities = map[domain.Extension]string{domain.MustParseExtension("1001"): "+49 30 12345678"}
 	})
 	c := clientFor(t, srv)
@@ -432,7 +422,7 @@ func TestIdentitySurfacesOwnNumber(t *testing.T) {
 // unreachable agent degrades to NO fields, never to a broken login.
 func TestSessionIdentityCarriesAgentMode(t *testing.T) {
 	stub := newStubReviewAPI(t)
-	server := newTestServerWithPhoneAPI(t, "", func(d *Deps) {
+	server := newTestServerWithPhoneAPI(t, nil, func(d *Deps) {
 		d.TextAgent = agentClientFor(t, stub.server.URL)
 	})
 	c := clientFor(t, server)
@@ -453,7 +443,7 @@ func TestSessionIdentityCarriesAgentMode(t *testing.T) {
 	}
 
 	// Seam off: none of the fields exist on the wire.
-	plain := newTestServerWithPhoneAPI(t, "")
+	plain := newTestServerWithPhoneAPI(t, nil)
 	pc := clientFor(t, plain)
 	resp2, body2 := pc.do(http.MethodPost, "/api/session", payload, "application/json")
 	if resp2.StatusCode != http.StatusCreated {
@@ -486,7 +476,7 @@ var (
 // visible text. Markup may still carry it as an attribute or a script
 // value (the SIP island registers with it); the human never reads it.
 func TestDIDBearingLineNeverRendersItsExtension(t *testing.T) {
-	srv := newTestServerWithConfig(t, "", func(cfg *config.Config) {
+	srv := newTestServerWithConfig(t, nil, func(cfg *config.Config) {
 		cfg.Identities = map[domain.Extension]string{domain.MustParseExtension("1001"): "+49 30 12345678"}
 	})
 	c := clientFor(t, srv)

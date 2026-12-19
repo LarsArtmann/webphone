@@ -67,9 +67,9 @@ func (h *handlers) InternalError(w http.ResponseWriter, r *http.Request, op stri
 	h.internalError(w, r, op, err)
 }
 
-// NotifyVoicemail is the platform seam's post-read voicemail nudge (the
-// proxy forwards a 2xx voicemail read; the event vocabulary's one home
-// stays here).
+// NotifyVoicemail is the phone API seam's voicemail nudge (the surface
+// forwards a 2xx voicemail list read or write; the event vocabulary's
+// one home stays here).
 func (h *handlers) NotifyVoicemail(extension domain.Extension) {
 	h.deps.Hubs.Publish(extension, sseEventVoicemail, "")
 }

@@ -27,7 +27,7 @@ but usable against any SIP/WebSocket PBX (FreeSWITCH/sofia or compatible).
 | Call comfort        | Dial typeahead from your contacts, call state chip, missed-call badge, audio input/output picker for multi-output desks (the chosen devices carry the call audio AND the locally generated ring tones), live-call context beside the island when the CRM knows the caller                                                 |
 | SMS & MMS           | Threads with unread badges, attachments in/out, delivery receipts, live updates, search over remote + message bodies; pin/mute/archive a conversation, quick reply snippets, optimistic send with retry                                                                                                                   |
 | Fax                 | Send PDFs, receive documents, per-job status timeline, resend failed jobs, download; optional fire-and-forget Paperless-ngx archive of inbound faxes. **Per-deployment**: a server with no fax lane hides the send form and says so (`fax.send` / `fax.receive`, see _Fax capabilities_)                                  |
-| Voicemail           | List, play (inline scrubber + speed control), delete — straight from the PBX's per-extension API; playing marks the message read on the PBX, per-row mark read/unread, mark all read                                                                                                                                      |
+| Voicemail           | List, play (inline scrubber + speed control), delete — straight from the PBX's voicemail store; playing marks the message read on the PBX, per-row mark read/unread, mark all read                                                                                                                                      |
 | Call history        | Server-side CDR records through the same API; outcome filters (missed/answered), day grouping, shareable filter URLs; per-call notes + reassembled live transcripts with search                                                                                                                                           |
 | Contacts            | Shared (config) + personal (per extension), vCard import/export, click-to-dial                                                                                                                                                                                                                                            |
 | Reports             | A pure fold of the same call records History lists: talk time, calls by direction and outcome, the per-day and busiest-hour ladders, the contacts that consumed the time, and an optional weekly talk-time budget as one bar (`reports.weekly_talk_budget`)                                                               |
@@ -160,7 +160,9 @@ For real use you want, in front of or around the binary:
 1. **TLS + `wss://<host>/sip`** proxied to your PBX's WebSocket transport
    (FreeSWITCH: sofia `wss-binding`). The island speaks SIP over that
    socket.
-2. Optionally a **phone API** upstream (voicemail + CDR history).
+2. Optionally the **`phone_api` block**: read access to FreeSWITCH's
+   event socket, voicemail database and CDR file (voicemail, call history,
+   reports and the login password proof). Without it those surfaces say so.
 3. Optionally a **gateway** for real SMS/MMS/fax delivery (webhook mode).
 
 ## Configuration
@@ -184,12 +186,12 @@ design and are exempt.
 | --------------------------------------- | ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `addr`                                  | `:8080`                      | Listen address                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
 | `data_dir`                              | `/var/lib/webphone`          | SQLite DB + content-addressed attachment/fax files (created if missing)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
-| `sip_domain`                            | _empty_                      | SIP domain the island registers at (rendered into `/config.js`)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| --------------------------------------- | ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `websocket_path`                        | `/sip`                       | WSS path the island connects to (must be proxied to the PBX)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
 | `sip.credential_secret`                 | _empty_                      | Derivation secret for session-derived SIP REGISTER credentials (`base64url(HMAC-SHA256(secret, session))`): with it set, the directory password never reaches the browser (see _Derived SIP credentials_); at most one of the two may be set                                                                                                                                                                                                                                                                                                                                                                                             |
 | `sip.credential_secret_file`            | _empty_                      | Read the derivation secret from a runtime file (single line) instead of `sip.credential_secret`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
-| `phone_api_url`                         | _empty_ = disabled           | Base URL of the per-extension API, e.g. `https://pbx.example.com`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
-| `phone_api.esl_host`                    | `127.0.0.1`                  | FreeSWITCH event socket host the native phone API dials (the block is all-or-nothing: any one `phone_api.*` key set turns it on and every required key must then hold, or the boot fails naming every gap at once; until then `phone_api_url` keeps serving the proxy lane)                                                                                                                                                                                                                                                                                                                                                              |
+| `phone_api_url`                         | _retired_                    | No longer read: a set value fails the boot naming the `phone_api` block (the Python phone API it pointed at is gone)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| `phone_api.esl_host`                    | `127.0.0.1`                  | FreeSWITCH event socket host the native phone API dials (the block is all-or-nothing: any one `phone_api.*` key set turns it on and every required key must then hold, or the boot fails naming every gap at once; with no `phone_api.*` key set the phone API is off and every `/phone-api` route answers 503)                                                                                                                                                                                                                                                                                                                          |
 | `phone_api.esl_port`                    | `8021`                       | Event socket port (1-65535)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
 | `phone_api.esl_password_file`           | _required_                   | Runtime file with the event socket password (single line); the socket refuses unauthenticated commands, so the seam cannot boot without it                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
 | `phone_api.domain`                      | _required_                   | FreeSWITCH directory domain the mailboxes and users live in; every voicemail and history lookup keys on it                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
@@ -280,7 +282,12 @@ Example file:
   "data_dir": "/var/lib/webphone",
   "sip_domain": "pbx.example.com",
   "websocket_path": "/sip",
-  "phone_api_url": "https://pbx.example.com",
+  "phone_api": {
+    "esl_password_file": "/run/secrets/webphone-esl",
+    "domain": "pbx.example.com",
+    "voicemail_db": "/var/lib/freeswitch/db/voicemail_default.db",
+    "cdr_file": "/var/log/freeswitch/cdr-csv/Master.csv"
+  },
   "session_ttl": "168h",
   "session_max_ttl": "720h",
   "ice_servers": [{ "urls": ["stun:pbx.example.com:3478"] }],
@@ -317,8 +324,7 @@ Example file:
 
 History answers "what happened"; Reports answers "what is this adding
 up to". It is a pure projection over the same call records the History
-tab lists (`GET /history` on the operator phone API, one page of up to
-500 records), folded by `internal/reports`: total talk time, call counts
+tab lists (the phone API's history page, up to 500 records), folded by `internal/reports`: total talk time, call counts
 split by direction (in/out) and outcome (answered/missed — two
 independent axes, so an outbound call that never connected is neither),
 the per-day ladder, the busiest hours, and the contacts that consumed
@@ -489,8 +495,8 @@ the OS theme on `/login`.
   same struct `GET /api/session` answers on resume. With SIP
   credential brokering on (`sip.credential_secret`), that field is the
   session-derived REGISTER credential: the directory password never
-  reaches the browser (the file read stays, feeding the `/phone-api`
-  proxy server-side). Without brokering, the legacy wire keeps the
+  reaches the browser (the file read stays, feeding the native phone API
+  server-side). Without brokering, the legacy wire keeps the
   file-sourced password byte-identical. After finish the library page
   redirects to `/`, where the island's existing boot probe (`GET
   /api/session`) resumes the session and REGISTERs — the same proven
@@ -587,18 +593,22 @@ window.PBX_CONFIG = {
 };
 ```
 
-### Phone API (upstream, per-extension)
+### Phone API
 
-The server calls these with the signed-in extension's credentials (Basic
-auth), both directly and through the transparent `/phone-api/*` proxy the
-island uses:
+The `/phone-api/*` routes are the island's machine surface over
+FreeSWITCH's own state. The server answers them natively from the
+`phone_api` sources (event socket, voicemail database, CDR file) in the
+shape of the Python phone API the telephony stack used to serve, so no
+upstream has to be deployed. The caller is the signed-in webphone
+session: no credential travels in the request, and a path extension
+other than the session's is refused.
 
 | Method & path                                            | Response                                                                         |
 | -------------------------------------------------------- | -------------------------------------------------------------------------------- |
 | `GET /phone-api/history?limit=N`                         | `{"entries":[{caller_id_number, destination_number, start, billsec, …}]}`        |
 | `GET /phone-api/voicemail/{ext}/summary`                 | `{"new":1,"saved":0}`                                                            |
 | `GET /phone-api/voicemail/{ext}/messages`                | `{"messages":[{uuid, cid_number, cid_name, seconds, created, read, audio_url}]}` |
-| `DELETE /phone-api/voicemail/{ext}/messages/{uuid}`      | _(2xx)_                                                                          |
+| `DELETE /phone-api/voicemail/{ext}/messages/{uuid}`      | `200 {"deleted":…, "new":N, "saved":M}`                                          |
 | `POST /phone-api/voicemail/{ext}/messages/{uuid}/read`   | `200 {"uuid":…, "read":true, "new":N, "saved":M}`                                |
 | `POST /phone-api/voicemail/{ext}/messages/{uuid}/unread` | `200 {"uuid":…, "read":false, "new":N, "saved":M}`                               |
 
@@ -956,7 +966,12 @@ services.webphone = {
   package = inputs.webphone.packages."${pkgs.system}".webphone;
   settings = {
     sip_domain = "pbx.example.com";
-    phone_api_url = "https://pbx.example.com";
+    phone_api = {
+      esl_password_file = "/run/secrets/webphone-esl";
+      domain = "pbx.example.com";
+      voicemail_db = "/var/lib/freeswitch/db/voicemail_default.db";
+      cdr_file = "/var/log/freeswitch/cdr-csv/Master.csv";
+    };
     ice_servers = [{ urls = [ "stun:pbx.example.com:3478" ]; }];
   };
   environmentFile = "/run/secrets/webphone-env";   # WEBPHONE_GATEWAY__WEBHOOK_SECRET
