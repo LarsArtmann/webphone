@@ -121,19 +121,12 @@
   --island-w-min: 320px;
   --island-w-max: 400px;
   --island-col: minmax(var(--island-w-min), var(--island-w-max));
-  /* The sidebar rail's column bounds: full (labels) and compact (glyphs
-   * only). The compact width is what the auto-compact breakpoint and the
-   * stored collapse preference both fall back to. */
-  --rail-col: 216px;
-  --rail-col-compact: 72px;
-  /* Whole column templates as tokens: the raw chains are long enough that
-   * prettier breaks them mid-var(), and a grid template nobody can read is
-   * a layout nobody will maintain. One token per shell shape. */
-  --grid-full: var(--rail-col) minmax(0, 1fr) var(--island-col);
-  --grid-full-compact: var(--rail-col-compact) minmax(0, 1fr) var(--island-col);
-  --grid-no-island: var(--rail-col) minmax(0, 1fr);
-  --grid-no-island-compact: var(--rail-col-compact) minmax(0, 1fr);
-  --grid-door: minmax(0, 1fr) var(--island-col);
+  /* The sidebar rail's two widths: the icon rail (the default — glyph over
+   * caption, the Google-Voice shape) and the wide rail (labels beside the
+   * glyphs, from 1200px up when the stored preference asks for it). The
+   * frame's column template composes them in the app-frame-state block. */
+  --rail-w: 216px;
+  --rail-w-icon: 88px;
   /* The sticky header's height: the docked rail pins its top edge to this,
    * so the sidebar starts exactly at the header's bottom border. The header
    * enforces the same number as min-height, so the two cannot drift apart
@@ -220,6 +213,18 @@
   --shadow: var(--shadow-1);
 }
 
+/* EVERYTHING BELOW SITS IN THE COMPONENTS LAYER (2026-12-19). Unlayered
+ * rules beat every layered rule at any specificity, which made each
+ * hand-written app.css rule stronger than every Tailwind utility: a
+ * surface could never gain a utility without first deleting the rule it
+ * fought. In the components layer the order is the one Tailwind designs
+ * for — theme, base (preflight), components (this file), utilities (the
+ * templ-components surfaces AND webphone's own utilities in markup) — so
+ * a utility in markup always wins and a surface migrates by gaining
+ * utilities and losing its legacy rules in the same change. The token
+ * blocks above stay unlayered on purpose: they are values, not rules,
+ * and must not be shadowed by a theme variable of the same name. */
+@layer components {
 * {
   box-sizing: border-box;
 }
@@ -259,8 +264,8 @@ body {
 }
 
 /* The framework layout emits a Tailwind-styled skip link
- * (`sr-only focus:not-sr-only`), but this app does not load Tailwind —
- * so app.css owns those utilities or the link shows permanently. */
+ * (`sr-only focus:not-sr-only`); app.css carries its own .sr-only too (the
+ * shell's live regions and labels use it), so the two definitions agree. */
 .sr-only {
   position: absolute;
   width: 1px;
@@ -300,6 +305,58 @@ h3 {
 }
 
 /* --- shell layout -------------------------------------------------------- */
+
+/* --- app frame state ------------------------------------------------------ */
+
+/* The ONE hand-written piece of the shell layout (2026-12-19): the frame's
+ * column template. Everything else the shell used to style here is a
+ * Tailwind utility in layout.templ and views/shell_classes.go.
+ *
+ * The template rides a custom property because the columns are a FUNCTION
+ * OF ROOT STATE (classes on <html>, applied before first paint by
+ * theme-preload.js and flipped by shell.js): rail icons or labels, phone
+ * column open or collapsed. Each state sets the one track that changes. */
+.wp-root {
+  --rail-track: var(--rail-w-icon);
+  grid-template-columns: var(--rail-track) minmax(0, 1fr) var(--island-col);
+}
+
+/* Three labelled columns fit from 1200px up (the shell's wide breakpoint,
+ * --breakpoint-wide in tw.css.input); below that the icon rail is forced
+ * even when the stored preference asks for labels. */
+@media (min-width: 1200px) {
+  :root:not(.wp-rail-collapsed) .wp-root {
+    --rail-track: var(--rail-w);
+  }
+}
+
+/* The phone column collapsed (desktop only — on phones the island is part
+ * of the single-column flow): the track leaves the grid outright. A live
+ * call always wins the width argument: :has() keeps the evaluation in CSS,
+ * so a hidden RTCPeerConnection (indistinguishable from a dropped call) can
+ * never be stranded in a column that is not there. */
+:root.wp-island-collapsed .wp-root {
+  grid-template-columns: var(--rail-track) minmax(0, 1fr);
+}
+
+@media (min-width: 901px) {
+  :root.wp-island-collapsed .wp-island {
+    display: none;
+  }
+}
+
+:root.wp-island-collapsed .wp-root:has(.wp-island .call-card) {
+  grid-template-columns: var(--rail-track) minmax(0, 1fr) var(--island-col);
+}
+
+:root.wp-island-collapsed .wp-root:has(.wp-island .call-card) .wp-island {
+  display: block;
+}
+
+/* Signed out is a door, not a floor plan: no rail track. */
+.wp-root:has(.wp-body-signed-out) {
+  grid-template-columns: minmax(0, 1fr) var(--island-col);
+}
 
 /* Accent wash (2026-11-11 restyle, hue corrected to the brand the same
  * day): a faint green bloom behind the top
@@ -4861,4 +4918,5 @@ html.wp-incoming-focus #toasts {
   margin-inline-start: 0.5rem;
   font-size: 0.85rem;
   white-space: pre-wrap;
+}
 }
