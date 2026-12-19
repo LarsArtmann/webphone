@@ -192,9 +192,7 @@ templ ShellBody(props ShellProps) {
 		// when the keyboard opened the overlay (the button is not the
 		// control in that path, and the dialog announces itself).
 		<button id="wp-palette-open" class={ searchClass } type="button" aria-label={ T(props.Lang, "shell.search") } aria-controls="wp-palette" aria-expanded="false" title={ T(props.Lang, "shortcuts.palette") }>
-			@icons.Icon(icons.Search, "wp-icon size-4 shrink-0")
-			<span class={ searchLabel }>{ T(props.Lang, "shell.search") }</span>
-			<kbd class={ searchHint }>Ctrl K</kbd>
+			@icons.Icon(icons.Search, "wp-icon size-4 shrink-0")<span class={ searchLabel }>{ T(props.Lang, "shell.search") }</span><kbd class={ searchHint }>Ctrl K</kbd>
 		</button>
 		<div class={ headerActionsClass }>
 			if props.SignedIn != "" {
@@ -218,9 +216,7 @@ templ ShellBody(props ShellProps) {
 			// The bar's primary action (the Google-apps create button): the
 			// round "+" opens the menu below; shell.js owns its two actions.
 			if props.SignedIn != "" {
-				<button id="wp-new" class={ newButtonClass } type="button" popovertarget="wp-new-menu" aria-label={ T(props.Lang, "shell.new") } title={ T(props.Lang, "shell.new") }>
-					@icons.Icon(icons.Plus, "wp-icon size-5")
-				</button>
+				<button id="wp-new" class={ newButtonClass } type="button" popovertarget="wp-new-menu" aria-label={ T(props.Lang, "shell.new") } title={ T(props.Lang, "shell.new") }>@icons.Icon(icons.Plus, "wp-icon size-5")</button>
 			}
 			<button id="theme-toggle" class={ themeToggleClass } type="button" title="Color theme (auto, light, dark)">Theme: auto</button>
 		</div>
@@ -229,23 +225,15 @@ templ ShellBody(props ShellProps) {
 	// bar's trailing edge; shell.js closes it after a choice.
 	if props.SignedIn != "" {
 		<div id="wp-new-menu" popover="auto" class={ newMenuClass } role="menu" aria-labelledby="wp-new">
-			<button type="button" class={ newItemClass } role="menuitem" data-new="call">
-				@icons.Icon(icons.Phone, "wp-icon size-5 text-muted")
-				<span>{ T(props.Lang, "shell.new.call") }</span>
-			</button>
-			<button type="button" class={ newItemClass } role="menuitem" data-new="message">
-				@icons.Icon(icons.Inbox, "wp-icon size-5 text-muted")
-				<span>{ T(props.Lang, "shell.new.message") }</span>
-			</button>
+			<button type="button" class={ newItemClass } role="menuitem" data-new="call">@icons.Icon(icons.Phone, "wp-icon size-5 text-muted")<span>{ T(props.Lang, "shell.new.call") }</span></button>
+			<button type="button" class={ newItemClass } role="menuitem" data-new="message">@icons.Icon(icons.Inbox, "wp-icon size-5 text-muted")<span>{ T(props.Lang, "shell.new.message") }</span></button>
 		</div>
 	}
 	// display: contents: the wrapper names the signed-out door state and
 	// lets its children join the frame grid directly (the rail spans both).
 	<div class={ "wp-body contents", templ.KV("wp-body-signed-out", props.SignedIn == "") }>
 		<aside class={ railClass, templ.KV("desk:hidden", props.SignedIn == "") } id="wp-rail" aria-label="Workspace">
-			<nav class={ railNavClass } id="wp-nav" aria-label="Sections">
-				@NavLinks(props)
-			</nav>
+			<nav class={ railNavClass } id="wp-nav" aria-label="Sections">@NavLinks(props)</nav>
 			// Widens the icon rail to labels from 1200px up (theme-preload.js
 			// applies the preference pre-paint, shell.js owns the toggle);
 			// signed out the door has no navigation, so no control either.
@@ -267,11 +255,7 @@ templ ShellBody(props ShellProps) {
 			</main>
 			// Skeleton placeholder (F1): revealed while a navigation partial
 			// is in flight, so a slow tab reads as loading, not dead air.
-			<div id="wp-tab-skeleton" class="wp-skeleton" hidden aria-hidden="true">
-				<span></span>
-				<span></span>
-				<span></span>
-			</div>
+			<div id="wp-tab-skeleton" class="wp-skeleton" hidden aria-hidden="true"><span></span><span></span><span></span></div>
 		</div>
 		// The phone dock sits at the END of its track like a call panel.
 		<aside class={ islandClass } id="wp-island" aria-label="Phone">
@@ -323,10 +307,7 @@ templ NavLinks(props ShellProps) {
 	if props.SignedIn != "" {
 		<div class={ navPhoneGroupClass } role="group" aria-label={ T(props.Lang, "nav.group.phone") }>
 			@navGroupLabel(props.Lang, "nav.group.phone")
-			<button type="button" id="wp-nav-phone-open" class={ "wp-nav-link wp-nav-phone-open", navItemClass } aria-controls="wp-island" title={ T(props.Lang, "nav.phone.open") }>
-				<span class="wp-nav-ic">@icons.Icon(icons.Phone, navIconClass)</span>
-				<span class={ navLabelClass }>{ T(props.Lang, "nav.phone.open") }</span>
-			</button>
+			<button type="button" id="wp-nav-phone-open" class={ "wp-nav-link wp-nav-phone-open", navItemClass } aria-controls="wp-island" title={ T(props.Lang, "nav.phone.open") }><span class="wp-nav-ic">@icons.Icon(icons.Phone, navIconClass)</span><span class={ navLabelClass }>{ T(props.Lang, "nav.phone.open") }</span></button>
 		</div>
 		for _, group := range navGroups {
 			// The System group docks at the rail's foot on desk (where Google
