@@ -205,7 +205,7 @@ templ ShellBody(props ShellProps) {
 		// when the keyboard opened the overlay (the button is not the
 		// control in that path, and the dialog announces itself).
 		<button id="wp-palette-open" class={ searchClass } type="button" aria-label={ T(props.Lang, "shell.search") } aria-controls="wp-palette" aria-expanded="false" title={ T(props.Lang, "shortcuts.palette") }>
-			@icons.Icon(icons.Search, "wp-icon size-4 shrink-0")<span class={ searchLabel }>{ T(props.Lang, "shell.search") }</span><kbd class={ searchHint }>Ctrl K</kbd>
+			@icons.Icon(icons.Search, searchIconClass)<span class={ searchLabel }>{ T(props.Lang, "shell.search") }</span><kbd class={ searchHint }>Ctrl K</kbd>
 		</button>
 		<div class={ headerActionsClass }>
 			if props.SignedIn != "" {
