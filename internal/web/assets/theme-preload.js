@@ -13,7 +13,9 @@
     theme = localStorage.getItem("wp-theme");
     welcomeDismissed = localStorage.getItem("wp-welcome-dismissed") === "1";
     islandCollapsed = localStorage.getItem("wp-island-collapsed") === "1";
-    railCollapsed = localStorage.getItem("wp-rail-collapsed") === "1";
+    // The icon rail is the default: only an explicit "0" (the owner
+    // widened the rail and that was stored) keeps the labelled one.
+    railCollapsed = localStorage.getItem("wp-rail-collapsed") !== "0";
   } catch {
     return; // storage unavailable (private mode) — ride the OS theme
   }
@@ -33,9 +35,10 @@
   if (islandCollapsed) {
     document.documentElement.classList.add("wp-island-collapsed");
   }
-  // The collapsible sidebar rail (same contract one layout level out: the
-  // rail's width is a grid column, so the stored compact state must land
-  // before first paint or the wide rail flashes and snaps).
+  // The sidebar rail (same contract one layout level out: the rail's
+  // width is a grid column, so its state must land before first paint or
+  // the other rail flashes and snaps). "wp-rail-collapsed" is the icon
+  // rail: glyph over caption, the default shape.
   if (railCollapsed) {
     document.documentElement.classList.add("wp-rail-collapsed");
   }

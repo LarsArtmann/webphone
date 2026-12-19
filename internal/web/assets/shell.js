@@ -2833,8 +2833,8 @@
         openPhoneFromRail();
         return;
       }
-      var link = document.querySelector(
-        '.wp-nav-link[data-tab="messages"]',
+      var link = /** @type {HTMLElement | null} */ (
+        document.querySelector('.wp-nav-link[data-tab="messages"]')
       );
       if (!link) return;
       document.addEventListener(
