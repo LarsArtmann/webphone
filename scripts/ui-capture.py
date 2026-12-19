@@ -402,7 +402,9 @@ return (() => {
         e.tagName.toLowerCase() +
         (e.id ? "#" + e.id : "") +
         "." + String(e.className).slice(0, 48);
-      return `${name} right=${Math.round(r.right)}`;
+      return `${name} right=${Math.round(r.right)} text=${JSON.stringify(
+        (e.textContent || "").trim().slice(0, 60)
+      )}`;
     });
   return [
     `page overflows horizontally: scrollWidth ${d.scrollWidth} > clientWidth ${vw}`,
