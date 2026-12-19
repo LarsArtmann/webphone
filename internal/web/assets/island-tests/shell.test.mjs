@@ -1248,7 +1248,7 @@ test("errorMessage quotes every throw shape the shell can see", () => {
 });
 
 test("the play button drives the audio and falls back honestly", async () => {
-  const { row, audio, play } = makePlayerRow("u1");
+  const { audio, play } = makePlayerRow("u1");
   // No fetch in node: the waveform build must fail → native controls.
   doc.dispatch("click", { target: play });
   assert.deepEqual(audio.playCalls, ["play"], "the click starts the audio");
@@ -1858,7 +1858,7 @@ test("auto-start transcribes rendered audio once per src+target, only with the s
 test("auto-runs serialize: the next clip starts only after the previous run settles", async () => {
   const calls = [];
   let releaseFirst;
-  globalThis.fetch = async (url, options = {}) => {
+  globalThis.fetch = async (url, _options = {}) => {
     calls.push(String(url));
     if (String(url).startsWith("/vm-audio/2001/ser-a")) {
       return {
@@ -2959,7 +2959,7 @@ test("wp:drafts-changed refreshes the pill from the live identity", async () => 
 });
 
 test("D cycles the AI drafts mode; typing in a field is inert", async () => {
-  const { actions, restore } = pillHeader();
+  const { restore } = pillHeader();
   const posts = [];
   const realFetch = globalThis.fetch;
   globalThis.fetch = async (url, options = {}) => {
