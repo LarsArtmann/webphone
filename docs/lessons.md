@@ -1905,3 +1905,22 @@ they are behaviour rules, not chronology:
   `go test ./internal/arch/ -run
   'TestErrorCodeRegistryIsFresh|TestPackageDepthBudget|TestAgentsMdStaysReadable'`.
   That is the pre-push battery's first gate since 2026-12-19.
+
+## A layer named first is the weakest layer (2026-12-19, rail train repair)
+
+- **What happened.** The rail train moved every hand-written `app.css`
+  rule into `@layer components` so Tailwind utilities could win over
+  legacy CSS, and pushed. Browser journey J11 (the island's generic
+  classes stay styled) went red: the island card computed a 0px border
+  while the one rule that matched it declared `1px solid`. `app.css`
+  loads before `tw.css`, so its `@layer components {` was the document's
+  first naming of that layer, which made it the weakest layer: Tailwind's
+  preflight (`@layer base`, `border: 0 solid` on every element) outranked
+  it. The textual pins and the format gate were green throughout.
+- **The rule.** A stylesheet that joins a cascade layer declares the
+  layer ORDER itself, ahead of its first rule, whenever it loads before
+  the stylesheet that usually declares it: `@layer theme, base,
+  components, utilities;`. Probe the real page before designing a fix: a
+  headless read of the computed style and the matching rules named the
+  winning layer in one run, where reading the stylesheet found nothing
+  wrong.
