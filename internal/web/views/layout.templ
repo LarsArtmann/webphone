@@ -309,7 +309,7 @@ templ collapseToggle(lang Lang, id, buttonClass, hideClass, showClass, labelClas
 
 // navIconSpan is the nav's icon slot: the one home for the slot's class.
 templ navIconSpan(name icons.Name, class string) {
-	<span class="wp-nav-ic">@icons.Icon(name, class)</span>
+	<span class="wp-nav-ic" aria-hidden="true">@icons.Icon(name, class)</span>
 }
 
 // navIconLabel is a nav entry's glyph and its label.
