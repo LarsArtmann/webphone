@@ -88,7 +88,7 @@ func PhoneIsland() templ.Component {
 		}
 		ctx = templ.InitializeContext(ctx)
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 1, "<div class=\"island\"><main class=\"app\"><header class=\"topbar\"><span class=\"brand\"></span> <select id=\"lang\" title=\"Language / Sprache\" data-i18n-arialabel=\"langLabel\" aria-label=\"Language\"><option value=\"en\">EN</option> <option value=\"de\">DE</option></select> <span id=\"reg-status\" class=\"status status-offline\" data-i18n-title=\"regState\">offline</span></header><section id=\"phone-view\" class=\"card\" hidden><div id=\"offline-banner\" class=\"offline-banner\" role=\"status\" hidden data-i18n=\"offlineBanner\">You are offline — calls cannot be made or received.</div><div class=\"whoami\"><span data-i18n=\"signedInAs\">signed in as</span> <strong id=\"whoami-ext\"></strong> <button id=\"logout\" class=\"ghost small\" data-i18n=\"signOut\" data-i18n-title=\"signOutTitle\">sign out</button></div><form id=\"dial-form\" autocomplete=\"off\" novalidate aria-describedby=\"dial-error\"><input id=\"dest\" inputmode=\"tel\" data-i18n-placeholder=\"dialPlaceholder\" data-i18n-arialabel=\"dialDestLabel\" aria-label=\"Number to call\" required> <button type=\"submit\" class=\"primary\" id=\"call-btn\" data-i18n=\"call\">Call</button></form><p id=\"dial-error\" class=\"hint dial-error\" role=\"status\" hidden></p><p id=\"wp-dial-hint\" class=\"hint wp-dial-hint\" hidden aria-hidden=\"true\"></p><div id=\"calls\"></div><div id=\"keypad\" hidden><button data-tone=\"1\">1</button> <button data-tone=\"2\">2<span>ABC</span></button> <button data-tone=\"3\">3<span>DEF</span></button> <button data-tone=\"4\">4<span>GHI</span></button> <button data-tone=\"5\">5<span>JKL</span></button> <button data-tone=\"6\">6<span>MNO</span></button> <button data-tone=\"7\">7<span>PQRS</span></button> <button data-tone=\"8\">8<span>TUV</span></button> <button data-tone=\"9\">9<span>WXYZ</span></button> <button data-tone=\"*\" aria-label=\"Star\">✱</button> <button data-tone=\"0\">0<span>+</span></button> <button data-tone=\"#\" aria-label=\"Hash\">#</button></div><div id=\"incoming-call\" class=\"wp-incoming\" hidden><div class=\"wp-incoming-who\"><span class=\"wp-avatar wp-incoming-avatar\" aria-hidden=\"true\">?</span> <span class=\"wp-incoming-text\"><span data-i18n=\"incoming\">Incoming call from</span> <strong id=\"incoming-from\"></strong></span></div><div class=\"wp-call-controls\">")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 1, "<div class=\"island\"><main class=\"app\"><header class=\"topbar\"><span class=\"brand\"></span> <select id=\"lang\" title=\"Language / Sprache\" data-i18n-arialabel=\"langLabel\" aria-label=\"Language\"><option value=\"en\">EN</option> <option value=\"de\">DE</option></select> <span id=\"reg-status\" class=\"status status-offline\" data-i18n-title=\"regState\">offline</span></header><section id=\"phone-view\" class=\"card\" hidden><div id=\"offline-banner\" class=\"offline-banner\" role=\"status\" hidden data-i18n=\"offlineBanner\">You are offline — calls cannot be made or received.</div><div class=\"whoami\"><span data-i18n=\"signedInAs\">signed in as</span> <strong id=\"whoami-ext\"></strong> <button id=\"logout\" class=\"ghost small\" data-i18n=\"signOut\" data-i18n-title=\"signOutTitle\">sign out</button></div><form id=\"dial-form\" autocomplete=\"off\" novalidate aria-describedby=\"dial-error\"><input id=\"dest\" inputmode=\"tel\" data-i18n-placeholder=\"dialPlaceholder\" data-i18n-arialabel=\"dialDestLabel\" aria-label=\"Number to call\" required> <button type=\"button\" class=\"ghost small wp-dial-back\" data-i18n-arialabel=\"dialBackspace\" aria-label=\"Delete last digit\"><svg class=\"wp-icon\" fill=\"none\" viewBox=\"0 0 24 24\" stroke-width=\"1.5\" stroke=\"currentColor\" aria-hidden=\"true\"><path stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M21 4H8l-7 8 7 8h13a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2z\"></path><path stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M18 9 12 15M12 9 18 15\"></path></svg></button> <button type=\"submit\" class=\"primary\" id=\"call-btn\" data-i18n=\"call\">Call</button></form><p id=\"dial-error\" class=\"hint dial-error\" role=\"status\" hidden></p><p id=\"wp-dial-hint\" class=\"hint wp-dial-hint\" hidden aria-hidden=\"true\"></p><div id=\"calls\"></div><div id=\"keypad\"><button data-tone=\"1\">1</button> <button data-tone=\"2\">2<span>ABC</span></button> <button data-tone=\"3\">3<span>DEF</span></button> <button data-tone=\"4\">4<span>GHI</span></button> <button data-tone=\"5\">5<span>JKL</span></button> <button data-tone=\"6\">6<span>MNO</span></button> <button data-tone=\"7\">7<span>PQRS</span></button> <button data-tone=\"8\">8<span>TUV</span></button> <button data-tone=\"9\">9<span>WXYZ</span></button> <button data-tone=\"*\" aria-label=\"Star\">✱</button> <button data-tone=\"0\">0<span>+</span></button> <button data-tone=\"#\" aria-label=\"Hash\">#</button></div><div id=\"incoming-call\" class=\"wp-incoming\" hidden><div class=\"wp-incoming-who\"><span class=\"wp-avatar wp-incoming-avatar\" aria-hidden=\"true\">?</span> <span class=\"wp-incoming-text\"><span data-i18n=\"incoming\">Incoming call from</span> <strong id=\"incoming-from\"></strong></span></div><div class=\"wp-call-controls\">")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -104,7 +104,7 @@ func PhoneIsland() templ.Component {
 				var templ_7745c5c3_Var2 string
 				templ_7745c5c3_Var2, templ_7745c5c3_Err = templruntime.NewAttributeExpression(key.id).Resolve(ctx)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/views/phone.templ`, Line: 111, Col: 40}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/views/phone.templ`, Line: 112, Col: 40}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var2)
 				if templ_7745c5c3_Err != nil {
@@ -135,7 +135,7 @@ func PhoneIsland() templ.Component {
 				var templ_7745c5c3_Var5 string
 				templ_7745c5c3_Var5, templ_7745c5c3_Err = templruntime.NewAttributeExpression(key.i18n).Resolve(ctx)
 				if templ_7745c5c3_Err != nil {
-					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/views/phone.templ`, Line: 111, Col: 108}
+					return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/views/phone.templ`, Line: 112, Col: 108}
 				}
 				_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var5)
 				if templ_7745c5c3_Err != nil {
@@ -170,7 +170,7 @@ func PhoneIsland() templ.Component {
 			var templ_7745c5c3_Var6 string
 			templ_7745c5c3_Var6, templ_7745c5c3_Err = templruntime.NewAttributeExpression(key.i18n).Resolve(ctx)
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/views/phone.templ`, Line: 113, Col: 60}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/views/phone.templ`, Line: 114, Col: 60}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var6)
 			if templ_7745c5c3_Err != nil {
@@ -183,7 +183,7 @@ func PhoneIsland() templ.Component {
 			var templ_7745c5c3_Var7 string
 			templ_7745c5c3_Var7, templ_7745c5c3_Err = templ.JoinStringErrs(key.label)
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/views/phone.templ`, Line: 113, Col: 74}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/views/phone.templ`, Line: 114, Col: 74}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var7))
 			if templ_7745c5c3_Err != nil {
@@ -214,7 +214,7 @@ func PhoneIsland() templ.Component {
 			var templ_7745c5c3_Var8 string
 			templ_7745c5c3_Var8, templ_7745c5c3_Err = templruntime.NewAttributeExpression(pick.wrapID).Resolve(ctx)
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/views/phone.templ`, Line: 155, Col: 29}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/views/phone.templ`, Line: 156, Col: 29}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var8)
 			if templ_7745c5c3_Err != nil {
@@ -227,7 +227,7 @@ func PhoneIsland() templ.Component {
 			var templ_7745c5c3_Var9 string
 			templ_7745c5c3_Var9, templ_7745c5c3_Err = templruntime.NewAttributeExpression(pick.selectID).Resolve(ctx)
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/views/phone.templ`, Line: 156, Col: 35}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/views/phone.templ`, Line: 157, Col: 35}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var9)
 			if templ_7745c5c3_Err != nil {
@@ -240,7 +240,7 @@ func PhoneIsland() templ.Component {
 			var templ_7745c5c3_Var10 string
 			templ_7745c5c3_Var10, templ_7745c5c3_Err = templruntime.NewAttributeExpression(pick.i18n).Resolve(ctx)
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/views/phone.templ`, Line: 156, Col: 59}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/views/phone.templ`, Line: 157, Col: 59}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var10)
 			if templ_7745c5c3_Err != nil {
@@ -253,7 +253,7 @@ func PhoneIsland() templ.Component {
 			var templ_7745c5c3_Var11 string
 			templ_7745c5c3_Var11, templ_7745c5c3_Err = templ.JoinStringErrs(pick.label)
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/views/phone.templ`, Line: 156, Col: 74}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/views/phone.templ`, Line: 157, Col: 74}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var11))
 			if templ_7745c5c3_Err != nil {
@@ -266,7 +266,7 @@ func PhoneIsland() templ.Component {
 			var templ_7745c5c3_Var12 string
 			templ_7745c5c3_Var12, templ_7745c5c3_Err = templruntime.NewAttributeExpression(pick.selectID).Resolve(ctx)
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/views/phone.templ`, Line: 157, Col: 35}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/views/phone.templ`, Line: 158, Col: 35}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var12)
 			if templ_7745c5c3_Err != nil {
@@ -279,7 +279,7 @@ func PhoneIsland() templ.Component {
 			var templ_7745c5c3_Var13 string
 			templ_7745c5c3_Var13, templ_7745c5c3_Err = templruntime.NewAttributeExpression(pick.i18n).Resolve(ctx)
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/views/phone.templ`, Line: 157, Col: 69}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/views/phone.templ`, Line: 158, Col: 69}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var13)
 			if templ_7745c5c3_Err != nil {
@@ -292,7 +292,7 @@ func PhoneIsland() templ.Component {
 			var templ_7745c5c3_Var14 string
 			templ_7745c5c3_Var14, templ_7745c5c3_Err = templruntime.NewAttributeExpression(pick.label).Resolve(ctx)
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/views/phone.templ`, Line: 157, Col: 95}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/views/phone.templ`, Line: 158, Col: 95}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var14)
 			if templ_7745c5c3_Err != nil {
@@ -323,7 +323,7 @@ func PhoneIsland() templ.Component {
 			var templ_7745c5c3_Var15 string
 			templ_7745c5c3_Var15, templ_7745c5c3_Err = templruntime.NewAttributeExpression(sheetIcon.name).ResolveURL(ctx)
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/views/phone.templ`, Line: 192, Col: 36}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/views/phone.templ`, Line: 193, Col: 36}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var15)
 			if templ_7745c5c3_Err != nil {
@@ -350,7 +350,7 @@ func PhoneIsland() templ.Component {
 			var templ_7745c5c3_Var16 string
 			templ_7745c5c3_Var16, templ_7745c5c3_Err = templruntime.NewAttributeExpression(glyph.name).ResolveURL(ctx)
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/views/phone.templ`, Line: 195, Col: 32}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/views/phone.templ`, Line: 196, Col: 32}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var16)
 			if templ_7745c5c3_Err != nil {
@@ -363,7 +363,7 @@ func PhoneIsland() templ.Component {
 			var templ_7745c5c3_Var17 string
 			templ_7745c5c3_Var17, templ_7745c5c3_Err = templruntime.NewAttributeExpression(glyph.d).Resolve(ctx)
 			if templ_7745c5c3_Err != nil {
-				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/views/phone.templ`, Line: 195, Col: 212}
+				return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/web/views/phone.templ`, Line: 196, Col: 212}
 			}
 			_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ_7745c5c3_Var17)
 			if templ_7745c5c3_Err != nil {
