@@ -8,9 +8,9 @@ _Produced by E (subagents 14-17) of the 2026-11-22 full-fleet re-audit's fan-out
 
 ## Status
 
-|             |                                                                                                                                                                   |
-| ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Module      | `github.com/larsartmann/go-idempotency`                                                                                                                           |
+|             |                                                                                                                                                                                                                                                                                        |
+| ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Module      | `github.com/larsartmann/go-idempotency`                                                                                                                                                                                                                                                |
 | In webphone | direct require; the test-side contract pin since T18, plus TWO production imports (`internal/app/dispatchresilience.go` since 2026-12-02, `internal/calllog/ingest.go` since 2026-12-18: the `Store` interface type and sentinels only, see the 2026-12-03 and 2026-12-19 re-verifies) |
 
 ## What the library offers
