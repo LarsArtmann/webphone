@@ -91,8 +91,8 @@ const (
 	// wide rail (a row). The active state rides aria-current, which
 	// shell.js already mirrors at swap time, so no class toggle is needed
 	// for the look.
-	navItemClass  = "relative flex w-full min-w-0 cursor-pointer flex-col items-center justify-center gap-1 rounded-full border-0 bg-transparent no-underline transition-colors duration-(--dur-fast) max-desk:flex-1 max-desk:min-h-[52px] max-desk:px-0.5 max-desk:py-1.5 max-desk:text-micro max-desk:font-semibold max-desk:leading-tight desk:px-1 desk:py-2 desk:text-xs desk:font-medium desk:rail-icon:h-14 desk:max-wide:h-14 wide:rail-wide:h-10 wide:rail-wide:flex-row wide:rail-wide:justify-start wide:rail-wide:gap-2.5 wide:rail-wide:px-3 wide:rail-wide:text-sm text-muted hover:bg-ink/6 hover:text-ink aria-[current=page]:bg-accent-soft aria-[current=page]:text-accent-strong active:scale-[0.97]"
-	navIconClass  = "wp-icon max-desk:size-5 desk:rail-icon:size-6 desk:max-wide:size-6 wide:rail-wide:size-4"
+	navItemClass = "relative flex w-full min-w-0 cursor-pointer flex-col items-center justify-center gap-1 rounded-full border-0 bg-transparent no-underline transition-colors duration-(--dur-fast) max-desk:flex-1 max-desk:min-h-[52px] max-desk:px-0.5 max-desk:py-1.5 max-desk:text-micro max-desk:font-semibold max-desk:leading-tight desk:px-1 desk:py-2 desk:text-xs desk:font-medium desk:rail-icon:h-14 desk:max-wide:h-14 wide:rail-wide:h-10 wide:rail-wide:flex-row wide:rail-wide:justify-start wide:rail-wide:gap-2.5 wide:rail-wide:px-3 wide:rail-wide:text-sm text-muted hover:bg-ink/6 hover:text-ink aria-[current=page]:bg-accent-soft aria-[current=page]:text-accent-strong active:scale-[0.97]"
+	navIconClass = "wp-icon max-desk:size-5 desk:rail-icon:size-6 desk:max-wide:size-6 wide:rail-wide:size-4"
 	// navLabelClass: a centered caption is sized by fit-content, which never
 	// drops below its min-content (a nowrap caption's full width), so only
 	// max-w-full lets a long label ellipsize inside a narrow slot.
