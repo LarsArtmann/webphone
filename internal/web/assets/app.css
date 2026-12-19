@@ -127,11 +127,9 @@
    * frame's column template composes them in the app-frame-state block. */
   --rail-w: 216px;
   --rail-w-icon: 88px;
-  /* The sticky header's height: the docked rail pins its top edge to this,
-   * so the sidebar starts exactly at the header's bottom border. The header
-   * enforces the same number as min-height, so the two cannot drift apart
-   * by more than a hair (content growth slides the rail a px UNDER the
-   * translucent header, which the blur hides). */
+  /* The top bar's height: the bar enforces it as a minimum and the panes
+   * subtract it from the viewport (a sheet fills the height that is left).
+   * The rail is NOT offset by it — the icon rail runs from the very top. */
   --header-h: 52px;
   /* The workspace column's cap: full-bleed body, centred work area — the
    * rail and the phone dock own the screen edges, the reading column stays
@@ -425,26 +423,15 @@ a.sr-only[href="#main-content"] {
   top: 8px;
 }
 
-/* --- sidebar rail (Google-Voice / contact-centre IA) --------------------- */
+/* --- the rail and the phone dock ----------------------------------------- */
 
-/* The rail is chrome, not a document: navigating swaps #tab-content and
- * pushes a URL; the document — and the SIP island living in it — never
- * reloads. Grouped sections, one glyph per destination, the active row a
- * filled accent pill with a leading bar: the shape every GV / CCaaS
- * workspace uses. On phones the SAME markup becomes the fixed bottom bar
- * (responsive block), so there is exactly one nav tree to keep correct.
- *
- * DOCKED, not floating (2026-11-18): the rail is a real sidebar — flush
- * with the viewport's left edge, running the full height under the sticky
- * header, its own surface and hairline separating it from the work area.
- * Inside the old centred body box it rendered as a stray column marooned
- * in whitespace on any wide monitor; a sidebar that does not sit AT the
- * side is decoration, not navigation. */
-
-/* The column sizes to its parent, never to its content: a wide chip
- * row or a long caller name must wrap inside the island instead of
- * pushing it past the viewport (the mobile 390px pass caught a dock
- * that stretched the island to 470px). */
+/* Both are styled by Tailwind utilities in layout.templ (class constants
+ * in views/shell_classes.go) since the 2026-12-19 Google-Voice frame: the
+ * rail is an icon-over-caption column flush with the viewport's left edge
+ * and running its full height, the phone dock sits at the bottom of its
+ * column like a call panel. Nothing of theirs lives here any more except
+ * the state-keyed column template above and the two rules below (the
+ * signed-out door and the phone-width stacking order). */
 
 /* F19: signed out, the column is a door — the welcome + login stack
  * centers instead of filling a desk built for a session that does not
