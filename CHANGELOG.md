@@ -44,7 +44,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   error-code registry, the package depth budget, the AGENTS.md size
   ceiling) instead of the registry test alone. A train that adds codes,
   grows a pinned package or adds rules had gone green through the battery
-  and red on CI.
+  and red on CI. Its docs gate judges through `nix develop` whenever nix
+  is on PATH, because the host binary on PATH can disagree with the
+  flake's pin.
 - **`scripts/bump-preflight.sh` reads a bare version and names a 404**
   (2026-12-19): a version with or without the leading `v` both resolve
   now, and a version the proxy does not carry is reported as that instead
