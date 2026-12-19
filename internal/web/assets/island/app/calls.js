@@ -588,19 +588,22 @@ export function renderCalls() {
     focused && focused.dom.querySelector(".keypad-btn")
   );
   if (keypadBtn) setPressed(keypadBtn, keypadOpen);
-  // The keypad is a sheet in the focused card: shown only while a call
-  // carries media AND the owner opened it. The MOVE (not a copy) keeps
-  // the served node's pinned ids and its listeners; with no card wanting
-  // it, it goes back to the calls column hidden (never orphaned inside a
-  // torn-down card).
+  // The keypad is a sheet in the focused card while a call carries media
+  // AND the owner opened it; everywhere else it lives at home, visible,
+  // where its keys compose the destination field (the pre-call pad —
+  // keypad.js branches the key clicks by this DOM position). The MOVE
+  // (not a copy) keeps the served node's pinned ids and its listeners;
+  // with no card wanting it, it goes back home (never orphaned inside a
+  // torn-down card), and the DTMF trail it may carry fades there.
   if (mediaUp && keypadOpen && focused) {
     sheetOf(focused.dom).append(els.keypad);
-    els.keypad.hidden = false;
   } else {
     if (!mediaUp) keypadOpen = false;
-    els.keypad.hidden = true;
     if (els.keypad.parentElement !== els.calls) els.calls.append(els.keypad);
+    const trail = document.getElementById("wp-tones");
+    if (trail) trail.hidden = true;
   }
+  els.keypad.hidden = false;
   // ice.js listens for this (calls and ice never import each other —
   // the module-graph invariant the arch test enforces).
   document.dispatchEvent(new CustomEvent("wp:calls-changed"));
