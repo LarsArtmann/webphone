@@ -21,8 +21,7 @@ globalThis.SIP = {
 };
 
 const { sessions, state } = await import("../island/app/state.js");
-const { bindSession, cycleFocus, renderCalls } =
-  await import("../island/app/calls.js");
+const { bindSession, cycleFocus, renderCalls } = await import("../island/app/calls.js");
 const { t } = await import("../island/app/i18n.js");
 
 let seq = 0;
