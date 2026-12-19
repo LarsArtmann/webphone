@@ -87,12 +87,16 @@ const (
 	navGroupLabelClass = "wp-nav-group-label hidden m-0 mb-1 ps-3 text-micro font-bold uppercase tracking-[0.09em] text-muted/85 wide:rail-wide:block"
 
 	// navItemClass is the rail item in all three shapes: bottom-bar slot
-	// (flex-1, micro caption), icon rail (64px square pill) and wide rail
-	// (a row). The active state rides aria-current, which shell.js already
-	// mirrors at swap time, so no class toggle is needed for the look.
+	// (flex-1, micro caption), icon rail (a pill the width of the rail) and
+	// wide rail (a row). The active state rides aria-current, which
+	// shell.js already mirrors at swap time, so no class toggle is needed
+	// for the look.
 	navItemClass  = "relative flex w-full min-w-0 cursor-pointer flex-col items-center justify-center gap-1 rounded-full border-0 bg-transparent no-underline transition-colors duration-(--dur-fast) max-desk:flex-1 max-desk:min-h-[52px] max-desk:px-0.5 max-desk:py-1.5 max-desk:text-micro max-desk:font-semibold max-desk:leading-tight desk:px-1 desk:py-2 desk:text-xs desk:font-medium desk:rail-icon:h-14 desk:max-wide:h-14 wide:rail-wide:h-10 wide:rail-wide:flex-row wide:rail-wide:justify-start wide:rail-wide:gap-2.5 wide:rail-wide:px-3 wide:rail-wide:text-sm text-muted hover:bg-ink/6 hover:text-ink aria-[current=page]:bg-accent-soft aria-[current=page]:text-accent-strong active:scale-[0.97]"
 	navIconClass  = "wp-icon max-desk:size-5 desk:rail-icon:size-6 desk:max-wide:size-6 wide:rail-wide:size-4"
-	navLabelClass = "wp-nav-label min-w-0 overflow-hidden text-ellipsis whitespace-nowrap"
+	// navLabelClass: a centered caption is sized by fit-content, which never
+	// drops below its min-content (a nowrap caption's full width), so only
+	// max-w-full lets a long label ellipsize inside a narrow slot.
+	navLabelClass = "wp-nav-label max-w-full min-w-0 overflow-hidden text-ellipsis whitespace-nowrap"
 	navBadgeClass = "wp-nav-badge ms-auto inline-flex items-center justify-center rounded-full bg-accent px-1.5 text-[0.68em] leading-none font-bold text-on-accent tabular-nums max-desk:absolute max-desk:top-0.5 max-desk:end-[12%] max-desk:ms-0 max-desk:h-4 max-desk:min-w-4 max-desk:px-1 desk:rail-icon:absolute desk:rail-icon:top-0.5 desk:rail-icon:end-2 desk:rail-icon:ms-0 desk:rail-icon:h-4 desk:rail-icon:min-w-4 desk:rail-icon:px-1 desk:max-wide:absolute desk:max-wide:top-0.5 desk:max-wide:end-2 desk:max-wide:ms-0 desk:max-wide:h-4 desk:max-wide:min-w-4 desk:max-wide:px-1"
 
 	// mainColClass: the workspace column, capped and centred, a query
