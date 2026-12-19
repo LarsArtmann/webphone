@@ -2843,8 +2843,8 @@
           if (eventDetail(swapped).target !== document.getElementById("tab-content")) {
             return;
           }
-          var to = document.querySelector(
-            '.wp-compose-new input[name="to"]',
+          var to = /** @type {HTMLElement | null} */ (
+            document.querySelector('.wp-compose-new input[name="to"]')
           );
           if (to && hasMethod(to, "focus")) to.focus();
         },
