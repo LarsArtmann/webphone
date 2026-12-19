@@ -9,7 +9,7 @@ import assert from "node:assert/strict";
 
 import { installBrowserGlobals } from "./helpers.mjs";
 
-const doc = installBrowserGlobals();
+installBrowserGlobals();
 globalThis.window.PBX_CONFIG = { agent: true, sipDomain: "sip.test" };
 
 globalThis.SIP = {
