@@ -132,7 +132,7 @@ rows are struck with evidence in `docs/status/archived/`.
 | 15 | `README.md` troubleshooting: add the `chat-loops` 503 row beside the dead-letter paragraph (the runbook names README as the mirrored home)                         |       |      |
 | 16 | `docs/error-contract.md`: add the `chat-loops` readiness check to the probe table and regenerate if the registry test demands it                                   |       |      |
 | 17 | Stack runbook: the health-timer bullet says "pages on a messaging outage" — confirm the stack's `telephony-health` reads `/healthz` body status `degraded`         |       |      |
-| 18 | Fold "every pinned package you touch" into the AGENTS depth rule (in place, 0 lines)                                                                               |       |      |
+| 18 | ~~Fold "every pinned package you touch" into the AGENTS depth rule (in place, 0 lines)~~ done at `7896dc23`                                                        |       |      |
 | 19 | `TestChatLoopsAreOneHealthLeg` still uses a lambda lane; keep it (probe shape) but name the real-path pin in its comment                                           |       |      |
 | 20 | The `Ladder` refactor (`a78a014d`, another session) changed `Backoff`'s signature after my pin: re-verify `TestRejectedMatrixLaneFailsTheChatLoopsLeg` on that tip |       |      |
 | 21 | CI after the push: `bash scripts/ci-verdict.sh <sha>`; expect docs red until row 3 lands                                                                           | 1     |      |
