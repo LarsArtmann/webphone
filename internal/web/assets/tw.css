@@ -1514,6 +1514,12 @@
     .max-desk\:fixed {
       position: fixed;
     }
+    .max-desk\:start-0 {
+      inset-inline-start: calc(var(--spacing) * 0);
+    }
+    .max-desk\:end-0 {
+      inset-inline-end: calc(var(--spacing) * 0);
+    }
     .max-desk\:end-\[12\%\] {
       inset-inline-end: 12%;
     }
