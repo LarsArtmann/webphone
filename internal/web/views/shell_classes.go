@@ -74,7 +74,7 @@ const (
 
 	// railNavClass is one nav, two shapes: the phone-width fixed bottom bar
 	// (icon over caption, the home-indicator-safe inset) and the desk rail.
-	railNavClass = "wp-nav z-90 flex flex-col gap-5 max-desk:fixed max-desk:inset-inline-0 max-desk:bottom-0 max-desk:flex-row max-desk:justify-around max-desk:gap-0.5 max-desk:border-t max-desk:border-line max-desk:bg-surface/94 max-desk:px-2 max-desk:pt-1.5 max-desk:pb-[calc(0.375rem+env(safe-area-inset-bottom,0px))] max-desk:shadow-[0_-6px_24px_rgb(3_10_12/30%)] max-desk:backdrop-blur-xl desk:flex-1 desk:overflow-y-auto desk:px-2"
+	railNavClass = "wp-nav z-90 flex flex-col gap-5 max-desk:fixed max-desk:start-0 max-desk:end-0 max-desk:bottom-0 max-desk:flex-row max-desk:justify-around max-desk:gap-0.5 max-desk:border-t max-desk:border-line max-desk:bg-surface/94 max-desk:px-2 max-desk:pt-1.5 max-desk:pb-[calc(0.375rem+env(safe-area-inset-bottom,0px))] max-desk:shadow-[0_-6px_24px_rgb(3_10_12/30%)] max-desk:backdrop-blur-xl desk:flex-1 desk:overflow-y-auto desk:px-2"
 
 	navGroupClass      = "wp-nav-group flex flex-col gap-0.5 max-desk:contents"
 	navSystemClass     = "desk:mt-auto"
