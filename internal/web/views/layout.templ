@@ -307,13 +307,19 @@ templ collapseToggle(lang Lang, id, buttonClass, hideClass, showClass, labelClas
 	</button>
 }
 
-// navGroupLabel is the one home for the group label line; the group's
-// accessible name rides the wrapping div's aria-label.
 // navIconSpan is the nav's icon slot: the one home for the slot's class.
 templ navIconSpan(name icons.Name, class string) {
 	<span class="wp-nav-ic">@icons.Icon(name, class)</span>
 }
 
+// navIconLabel is a nav entry's glyph and its label.
+templ navIconLabel(name icons.Name, label string) {
+	@navIconSpan(name, navIconClass)
+	<span class={ navLabelClass }>{ label }</span>
+}
+
+// navGroupLabel is the one home for the group label line; the group's
+// accessible name rides the wrapping div's aria-label.
 templ navGroupLabel(lang Lang, key string) {
 	<p class={ navGroupLabelClass } aria-hidden="true">{ T(lang, key) }</p>
 }
@@ -326,7 +332,7 @@ templ NavLinks(props ShellProps) {
 	if props.SignedIn != "" {
 		<div class={ navPhoneGroupClass } role="group" aria-label={ T(props.Lang, "nav.group.phone") }>
 			@navGroupLabel(props.Lang, "nav.group.phone")
-			<button type="button" id="wp-nav-phone-open" class={ "wp-nav-link wp-nav-phone-open", navItemClass } aria-controls="wp-island" title={ T(props.Lang, "nav.phone.open") }>@navIconSpan(icons.Phone, navIconClass)<span class={ navLabelClass }>{ T(props.Lang, "nav.phone.open") }</span></button>
+			<button type="button" id="wp-nav-phone-open" class={ "wp-nav-link wp-nav-phone-open", navItemClass } aria-controls="wp-island" title={ T(props.Lang, "nav.phone.open") }>@navIconLabel(icons.Phone, T(props.Lang, "nav.phone.open"))</button>
 		</div>
 		for _, group := range navGroups {
 			// The System group docks at the rail's foot on desk (where Google
@@ -349,8 +355,7 @@ templ NavLinks(props ShellProps) {
 							hx-push-url={ tab.Path() }
 							data-tab={ string(tab) }
 						>
-							@navIconSpan(tabIcon(tab), navIconClass)
-							<span class={ navLabelClass }>{ T(props.Lang, "tab."+string(tab)) }</span>
+							@navIconLabel(tabIcon(tab), T(props.Lang, "tab."+string(tab)))
 							if tab == TabMessages && props.Unread > 0 {
 								<span class={ navBadgeClass } aria-label={ badgeCount(props.Lang, props.Unread, "nav.unread") }>{ fmtInt(props.Unread) }</span>
 							}
