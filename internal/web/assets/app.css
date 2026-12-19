@@ -978,6 +978,20 @@ a.sr-only[href="#main-content"] {
   display: none;
 }
 
+/* The count chip: thread rows, the draft count and the JS-created call
+ * badge on the Phone slot all wear it. The rail's own badge adds its
+ * placement utilities in markup on top of this one look. */
+.wp-nav-badge {
+  margin-inline-start: auto;
+  background: var(--accent);
+  color: var(--on-accent);
+  border-radius: 999px;
+  font-size: 0.68em;
+  padding: 1px 7px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
 .wp-chip {
   display: inline-flex;
   align-items: center;

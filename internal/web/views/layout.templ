@@ -152,9 +152,8 @@ templ Shell(props ShellProps) {
 		BodyDataAttrs: bodyAttrs(props),
 	}) {
 		// The app frame (2026-12-19, the Google-Voice shape): one grid owns
-		// rail | workspace | phone column, styled by the Tailwind class
-		// constants in shell_classes.go. The column template is keyed on the
-		// root-state classes and lives in app.css (app frame state).
+		// rail | workspace | phone column (classes: shell_classes.go; the
+		// root-state-keyed column template: app.css "app frame state").
 		if props.SignedIn != "" {
 			// morph must be named in hx-ext: htmx applies a morph:* swap style only when the extension is enabled on the element or an ancestor, otherwise it falls back to a plain innerHTML swap.
 			<div class={ frameClass } hx-ext="sse, morph" sse-connect="/events">
@@ -171,10 +170,9 @@ templ Shell(props ShellProps) {
 
 templ ShellBody(props ShellProps) {
 	<a class="wp-skip" href="#tab-content">{ T(props.Lang, "skip.content") }</a>
-	// The top bar leads with the brand, carries search as a FIELD (the
-	// Google-apps shape) and ends with the session's pills and controls. It
-	// spans the workspace and the phone column only: the rail rises past it
-	// to the viewport's top, so no strip crosses the navigation.
+	// The top bar: brand, search as a FIELD (the Google-apps shape), the
+	// session's pills and controls. It spans the workspace and the phone
+	// column only — the rail rises past it to the viewport's top.
 	<header class={ headerClass }>
 		<h1 class="wp-brand-h1">
 			<a class={ brandClass } href="/" aria-label="WebPhone home">
@@ -190,10 +188,8 @@ templ ShellBody(props ShellProps) {
 		</h1>
 		// The command palette behind a search field: the one search surface
 		// on every pointer (Ctrl/Cmd+K and "?" stay the keyboard doors).
-		// aria-expanded is the state channel for the dialog it opens: the
-		// button is a disclosure, so a screen reader must be able to tell
-		// whether the palette is showing (it stays false when the overlay is
-		// opened from the keyboard, which is correct — the button is not the
+		// aria-expanded is the disclosure's state channel; it stays false
+		// when the keyboard opened the overlay (the button is not the
 		// control in that path, and the dialog announces itself).
 		<button id="wp-palette-open" class={ searchClass } type="button" aria-label={ T(props.Lang, "shell.search") } aria-controls="wp-palette" aria-expanded="false" title={ T(props.Lang, "shortcuts.palette") }>
 			@icons.Icon(icons.Search, "wp-icon size-4 shrink-0")
@@ -210,25 +206,17 @@ templ ShellBody(props ShellProps) {
 					}
 				</span>
 			}
-			// The phone column collapses on desktop (P2) so a wide tab — a
-			// master-detail Messages view, a long fax list, settings — gets
-			// the full width. Rendered only when signed in: signed out the
-			// island IS the login card, and hiding it would hide the only
-			// actionable thing on the page. shell.js §4b owns the toggle;
-			// theme-preload.js applies the stored state before first paint.
-			//
-			// A LABELLED control, not a bare glyph: a 30px chevron wedged
-			// between the identity pill and the theme toggle is a feature
-			// nobody finds, and an unfound feature delivers nothing. The
-			// chevron pair still carries the direction (both rendered, swapped
-			// per state by the island-collapsed variant) and aria-expanded
-			// carries the state.
+			// The phone column collapses on desktop (P2) so a wide tab gets
+			// the full width; signed in only (signed out the island IS the
+			// login card). shell.js §4b owns the toggle, theme-preload.js the
+			// pre-paint state. A LABELLED control, not a bare glyph: an
+			// unfound feature delivers nothing. The chevron pair carries the
+			// direction (swapped by the island-collapsed variant).
 			if props.SignedIn != "" {
 				@collapseToggle(props.Lang, "wp-island-toggle", islandToggleClass, islandHideClass, islandShowClass, islandLabelClass, "wp-island", "shell.island.toggle")
 			}
 			// The bar's primary action (the Google-apps create button): the
-			// round "+" opens the new-call / new-message menu below. shell.js
-			// owns the two actions (delegated, like the rail's Phone entry).
+			// round "+" opens the menu below; shell.js owns its two actions.
 			if props.SignedIn != "" {
 				<button id="wp-new" class={ newButtonClass } type="button" popovertarget="wp-new-menu" aria-label={ T(props.Lang, "shell.new") } title={ T(props.Lang, "shell.new") }>
 					@icons.Icon(icons.Plus, "wp-icon size-5")
@@ -237,9 +225,8 @@ templ ShellBody(props ShellProps) {
 			<button id="theme-toggle" class={ themeToggleClass } type="button" title="Color theme (auto, light, dark)">Theme: auto</button>
 		</div>
 	</header>
-	// The new-call / new-message menu: a native popover (top layer, light
-	// dismiss, Escape), placed under the bar's trailing edge by
-	// newMenuClass. role=menu with two menuitems; shell.js closes it.
+	// A native popover (top layer, light dismiss, Escape) placed under the
+	// bar's trailing edge; shell.js closes it after a choice.
 	if props.SignedIn != "" {
 		<div id="wp-new-menu" popover="auto" class={ newMenuClass } role="menu" aria-labelledby="wp-new">
 			<button type="button" class={ newItemClass } role="menuitem" data-new="call">
@@ -252,28 +239,24 @@ templ ShellBody(props ShellProps) {
 			</button>
 		</div>
 	}
-	// .wp-body is display: contents: a named wrapper (the signed-out door
-	// state keys the frame's column template on it) whose children join
-	// the frame grid directly, so the rail can span both rows.
+	// display: contents: the wrapper names the signed-out door state and
+	// lets its children join the frame grid directly (the rail spans both).
 	<div class={ "wp-body contents", templ.KV("wp-body-signed-out", props.SignedIn == "") }>
 		<aside class={ railClass, templ.KV("desk:hidden", props.SignedIn == "") } id="wp-rail" aria-label="Workspace">
 			<nav class={ railNavClass } id="wp-nav" aria-label="Sections">
 				@NavLinks(props)
 			</nav>
-			// The icon rail expands to labels from 1200px up: the preference
-			// is applied to <html> before first paint by theme-preload.js and
-			// shell.js owns the toggle. Signed out the door has no navigation,
-			// so the control is not rendered at all.
+			// Widens the icon rail to labels from 1200px up (theme-preload.js
+			// applies the preference pre-paint, shell.js owns the toggle);
+			// signed out the door has no navigation, so no control either.
 			if props.SignedIn != "" {
 				@collapseToggle(props.Lang, "wp-rail-toggle", railToggleClass, railHideClass, railShowClass, railLabelClass, "wp-rail", "shell.rail.toggle")
 			}
 		</aside>
 		<div class={ mainColClass, templ.KV("wp-signed-out", props.SignedIn == "") }>
-			// M26: the error slot renders ABOVE the panel — at panel height
-			// an error swapped in below the main never scrolled into view,
-			// and a slot the eye never meets is a slot that does not exist.
-			// Still outside #tab-content, so tab swaps cannot remove the
-			// retarget anchor.
+			// M26: the error slot renders ABOVE the panel (an error swapped
+			// in below a viewport-tall main never scrolled into view) and
+			// outside #tab-content (tab swaps cannot remove the anchor).
 			<div id="wp-tab-error"></div>
 			<main class="wp-content" id="tab-content" tabindex="-1">
 				if props.TabContent != nil {
@@ -282,23 +265,19 @@ templ ShellBody(props ShellProps) {
 					@SignInHint(props.Lang)
 				}
 			</main>
-			// Skeleton placeholder (F1): the shell reveals this while a
-			// navigation partial is in flight, so a slow tab reads as
-			// loading instead of dead air.
+			// Skeleton placeholder (F1): revealed while a navigation partial
+			// is in flight, so a slow tab reads as loading, not dead air.
 			<div id="wp-tab-skeleton" class="wp-skeleton" hidden aria-hidden="true">
 				<span></span>
 				<span></span>
 				<span></span>
 			</div>
 		</div>
-		// The phone dock: on desk it sits at the END of its track like a call
-		// panel (islandClass) and stays in view while the workspace scrolls.
+		// The phone dock sits at the END of its track like a call panel.
 		<aside class={ islandClass } id="wp-island" aria-label="Phone">
 			@PhoneIsland()
-			// The live call's CRM context (issue #10). One fixed slot, filled
-			// by the shell from /partials/live-context when a call starts and
-			// emptied when the last one ends: an empty answer renders nothing
-			// inside it, so the slot costs no layout shift.
+			// The live call's CRM context (issue #10): one fixed slot the
+			// shell fills from /partials/live-context and empties at call end.
 			if props.LiveContext {
 				<div id="wp-live-context" class="wp-live-context"></div>
 			}
@@ -350,9 +329,8 @@ templ NavLinks(props ShellProps) {
 			</button>
 		</div>
 		for _, group := range navGroups {
-			// The System group (Settings, Admin) docks at the rail's foot on
-			// desk, where Google apps keep the gear; on the bottom bar it is
-			// a plain slot like every other group.
+			// The System group docks at the rail's foot on desk (where Google
+			// apps keep the gear); on the bottom bar it is a plain slot.
 			<div class={ navGroupClass, templ.KV(navSystemClass, group.Key == "nav.group.system") } role="group" aria-label={ T(props.Lang, group.Key) }>
 				@navGroupLabel(props.Lang, group.Key)
 				for _, tab := range group.Tabs {
