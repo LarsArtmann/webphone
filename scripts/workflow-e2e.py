@@ -668,7 +668,16 @@ def playback_verdict(state: dict) -> tuple[bool, str]:
     as a second load and a jump back toward zero."""
     counts = {
         key: int(state.get(key) or 0)
-        for key in ("played", "ended", "pauses", "jumps", "error", "emptied", "loads", "swaps")
+        for key in (
+            "played",
+            "ended",
+            "pauses",
+            "jumps",
+            "error",
+            "emptied",
+            "loads",
+            "swaps",
+        )
     }
     samples = state.get("samples") or []
     ok = (
@@ -1450,7 +1459,9 @@ def journey_voicemail(
     nudge_label = "J-vm panel nudges mid-playback leave the clip playing"
 
     def nudge_panel() -> None:
-        driver.execute_script("window.htmx.trigger('#voicemail-panel', 'sse:voicemail');")
+        driver.execute_script(
+            "window.htmx.trigger('#voicemail-panel', 'sse:voicemail');"
+        )
 
     def nudge_state() -> dict:
         try:
@@ -1514,8 +1525,10 @@ def journey_voicemail(
             )
             wait(
                 driver,
-                lambda d: not d.find_elements(
-                    "css selector", f"[data-vm-play='{nudge_uuid}']"
+                lambda d: (
+                    not d.find_elements(
+                        "css selector", f"[data-vm-play='{nudge_uuid}']"
+                    )
                 ),
                 timeout=15,
             )
@@ -1877,13 +1890,18 @@ def self_test() -> int:
             {"id": "vm-b", "clipped": 0, "lines": 1, "callerClipped": False},
         ],
     }
-    check("actions verdict accepts two in-panel lines", actions_verdict(clean_actions)[0])
+    check(
+        "actions verdict accepts two in-panel lines", actions_verdict(clean_actions)[0]
+    )
     three_lines = {
         "vw": 1280,
         "docW": 1280,
         "rows": [{"id": "vm-a", "clipped": 0, "lines": 3, "callerClipped": False}],
     }
-    check("actions verdict rejects a third action line", not actions_verdict(three_lines)[0])
+    check(
+        "actions verdict rejects a third action line",
+        not actions_verdict(three_lines)[0],
+    )
     cut_caller = {
         "vw": 1280,
         "docW": 1280,
