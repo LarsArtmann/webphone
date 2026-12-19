@@ -18,29 +18,29 @@ Verified from its source at `HEAD` on 2026-12-18 (`Sync.java`,
 `SyncWorker.java`, `Config.java`, `SettingsFragment.java`,
 `RandomString.java`, `AndroidManifest.xml`):
 
-| Fact                                                                                                                                              | Source                  |
-| ------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------- |
-| It POSTs a JSON array of `CallLog.Calls` rows: `ID`, `NUMBER`, `TYPE`, `DATE` (epoch milliseconds), `DURATION` (seconds), integers written bare. | `Sync.java`             |
-| A `+` in a number becomes `00`; only digits, `#` and `*` survive; a number that ends up empty is skipped on the phone.                            | `Sync.java`             |
-| Headers: `Device-Name`, `Device-Token`, `Device-Number`, plus `Test-Run: 1` on a test.                                                            | `Sync.java`             |
-| The token is generated on the phone at first run: 32 characters from `0-9a-z`. The settings screen's `token` entry copies it. An app reset mints a new one. | `Config.java`, `RandomString.java` |
-| The worker runs every 15 minutes while the network is up, and at once on a manual sync.                                                           | `SyncWorker.java`       |
-| A real run sends the rows with `_id > <cursor>`. The cursor starts at -1, which the first run reads as "the newest row only": history from before the install is never sent. | `Sync.java`             |
-| Only HTTP 200 advances the cursor. Any other answer, and any exception, leaves it. The worker reports success to WorkManager either way, so the retry is the next period or the button. | `Sync.java`, `SyncWorker.java` |
-| Changing the endpoint field sends the WHOLE call log (`_id > 0`) as a dry run at once; the endpoint is saved only when that answers 200, and the response body is shown in a dialog. The `test` entry sends the same whole-log dry run. Neither saves the cursor. | `SettingsFragment.java` |
-| Settings entries, by key: `endpoint`, `sync` (on/off), `name`, `number`, `test`, `token` (copy), `last_id` (read-only), `reset`, `setup`, `lock` (freezes endpoint, name and number). | `SettingsFragment.java` |
-| It trusts the system CAs only: the endpoint needs a publicly trusted certificate.                                                                 | `AndroidManifest.xml`   |
+| Fact                                                                                                                                                                                                                                                              | Source                             |
+| ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------- |
+| It POSTs a JSON array of `CallLog.Calls` rows: `ID`, `NUMBER`, `TYPE`, `DATE` (epoch milliseconds), `DURATION` (seconds), integers written bare.                                                                                                                  | `Sync.java`                        |
+| A `+` in a number becomes `00`; only digits, `#` and `*` survive; a number that ends up empty is skipped on the phone.                                                                                                                                            | `Sync.java`                        |
+| Headers: `Device-Name`, `Device-Token`, `Device-Number`, plus `Test-Run: 1` on a test.                                                                                                                                                                            | `Sync.java`                        |
+| The token is generated on the phone at first run: 32 characters from `0-9a-z`. The settings screen's `token` entry copies it. An app reset mints a new one.                                                                                                       | `Config.java`, `RandomString.java` |
+| The worker runs every 15 minutes while the network is up, and at once on a manual sync.                                                                                                                                                                           | `SyncWorker.java`                  |
+| A real run sends the rows with `_id > <cursor>`. The cursor starts at -1, which the first run reads as "the newest row only": history from before the install is never sent.                                                                                      | `Sync.java`                        |
+| Only HTTP 200 advances the cursor. Any other answer, and any exception, leaves it. The worker reports success to WorkManager either way, so the retry is the next period or the button.                                                                           | `Sync.java`, `SyncWorker.java`     |
+| Changing the endpoint field sends the WHOLE call log (`_id > 0`) as a dry run at once; the endpoint is saved only when that answers 200, and the response body is shown in a dialog. The `test` entry sends the same whole-log dry run. Neither saves the cursor. | `SettingsFragment.java`            |
+| Settings entries, by key: `endpoint`, `sync` (on/off), `name`, `number`, `test`, `token` (copy), `last_id` (read-only), `reset`, `setup`, `lock` (freezes endpoint, name and number).                                                                             | `SettingsFragment.java`            |
+| It trusts the system CAs only: the endpoint needs a publicly trusted certificate.                                                                                                                                                                                 | `AndroidManifest.xml`              |
 
 ## What the ingest answers
 
-| Status | Meaning for the app                                                                                     |
-| ------ | ------------------------------------------------------------------------------------------------------- |
-| 200    | Every row of the batch is settled; the cursor advances. A dry run answers 200 too, with `"dry_run":true` in the body (the app saves a new endpoint only on 200, and its worker never sends a dry run). |
-| 400    | The batch is not a JSON array of rows, or `Device-Name` is not the configured device: the token belongs to another phone's name. |
-| 401    | `Device-Token` is missing or wrong.                                                                      |
-| 404    | No device is configured on the server.                                                                  |
-| 502    | The CRM failed mid-batch (down, 5xx). The rows it did not reach stay unsettled.                          |
-| 500    | The claims store failed. The rows it did not settle stay unsettled.                                     |
+| Status | Meaning for the app                                                                                                                                                                                                                                           |
+| ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 200    | Every row of the batch is settled; the cursor advances. A dry run answers 200 too, with `"dry_run":true` in the body (the app saves a new endpoint only on 200, and its worker never sends a dry run).                                                        |
+| 400    | The batch is not a JSON array of rows, or `Device-Name` is not the configured device: the token belongs to another phone's name.                                                                                                                              |
+| 401    | `Device-Token` is missing or wrong.                                                                                                                                                                                                                           |
+| 404    | No device is configured on the server.                                                                                                                                                                                                                        |
+| 502    | The CRM failed mid-batch (down, 5xx). The rows it did not reach stay unsettled.                                                                                                                                                                               |
+| 500    | The claims store failed. The rows it did not settle stay unsettled.                                                                                                                                                                                           |
 | 503    | The batch exceeded one request's work bound (500 rows asked of the CRM, or 12 seconds), or holds a call dated more than 5 minutes ahead of the server's clock (a phone clock running fast). `Retry-After: 900`. The next request skips what this one settled. |
 
 A settled row is one of four things, and only the first writes to the
@@ -86,7 +86,15 @@ are production changes and stay the owner's call.
 The body is one JSON object (the app shows it verbatim):
 
 ```json
-{"logged":12,"skipped":0,"unmatched":140,"refused":0,"unsupported":3,"remaining":0,"dry_run":true}
+{
+  "logged": 12,
+  "skipped": 0,
+  "unmatched": 140,
+  "refused": 0,
+  "unsupported": 3,
+  "remaining": 0,
+  "dry_run": true
+}
 ```
 
 - `logged`: rows this request journaled. In a dry run: the rows a real
