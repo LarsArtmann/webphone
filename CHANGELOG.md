@@ -68,6 +68,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   navigation entry's glyph and label are one component pair
   (`navIconSpan`, `navIconLabel`). The two glyph idioms that remain are
   ruled twins in the dedup registry.
+- **Every navigation entry carries its name as a tooltip**
+  (2026-12-19): the icon rail hides its labels, so each tab link's
+  `title` names it for a pointer hover. The template change had been
+  committed without regenerating the views, so the served page gained
+  the tooltip only with the regeneration.
 - **The pre-push battery refuses a tree that outgrew a ceiling**
   (2026-12-19): its first gate runs the three `internal/arch` pins (the
   error-code registry, the package depth budget, the AGENTS.md size
