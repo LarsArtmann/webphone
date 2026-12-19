@@ -45,6 +45,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   ceiling) instead of the registry test alone. A train that adds codes,
   grows a pinned package or adds rules had gone green through the battery
   and red on CI.
+- **`scripts/bump-preflight.sh` reads a bare version and names a 404**
+  (2026-12-19): a version with or without the leading `v` both resolve
+  now, and a version the proxy does not carry is reported as that instead
+  of "proxy unreachable". Before, a bump pre-read called with go.mod-style
+  short versions answered the offline warning and no train got a verdict.
 - **Island call reports carry their provenance to the CRM**
   (2026-12-18): `POST /api/calls` sends `source: webphone` and
   `source_ref` (the island's key; a disposition correction uses
