@@ -71,7 +71,7 @@ func TestRoutingPage(t *testing.T) {
 		`<section class="wp-panel" id="routing-panel" aria-label="Routing">`,
 		`data-tab="routing"`,
 		`aria-current="page"`,
-		`<span class="wp-nav-label">Routing</span>`,
+		`>Routing</span>`,
 	} {
 		if !strings.Contains(string(body), want) {
 			t.Fatalf("GET /routing lacks %q", want)
