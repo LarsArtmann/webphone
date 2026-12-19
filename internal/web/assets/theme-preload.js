@@ -1,24 +1,27 @@
-// Pre-paint shell state: applies the stored theme AND the collapsed phone
-// island to <html> BEFORE first paint, so a forced layout never flashes the
-// default one. Same-origin file — the strict CSP allows no inline scripts at
+// Pre-paint shell state: applies the stored theme, the collapsed phone
+// island and the rail's shape to <html> BEFORE first paint, so a forced
+// layout never flashes the default one. Same-origin file — the strict CSP allows no inline scripts at
 // all. shell.js §4 owns the theme toggle cycle and re-applies after load;
 // "auto" needs nothing here (the stylesheets' prefers-color-scheme blocks
 // apply while no data-theme attribute is set).
 (function () {
-  var theme = null;
-  var welcomeDismissed = false;
-  var islandCollapsed = false;
-  var railCollapsed = false;
-  try {
-    theme = localStorage.getItem("wp-theme");
-    welcomeDismissed = localStorage.getItem("wp-welcome-dismissed") === "1";
-    islandCollapsed = localStorage.getItem("wp-island-collapsed") === "1";
-    // The icon rail is the default: only an explicit "0" (the owner
-    // widened the rail and that was stored) keeps the labelled one.
-    railCollapsed = localStorage.getItem("wp-rail-collapsed") !== "0";
-  } catch {
-    return; // storage unavailable (private mode) — ride the OS theme
-  }
+  // Storage may be denied (private mode): every read then answers null,
+  // which is the same as "nothing stored" — the OS theme, and the DEFAULT
+  // rail. The default must still land before first paint in that mode, so
+  // a denial never skips the rest.
+  var read = function (key) {
+    try {
+      return localStorage.getItem(key);
+    } catch {
+      return null;
+    }
+  };
+  var theme = read("wp-theme");
+  var welcomeDismissed = read("wp-welcome-dismissed") === "1";
+  var islandCollapsed = read("wp-island-collapsed") === "1";
+  // The icon rail is the default: only an explicit "0" (the owner widened
+  // the rail and that was stored) keeps the labelled one.
+  var railCollapsed = read("wp-rail-collapsed") !== "0";
   if (theme === "light" || theme === "dark") {
     document.documentElement.setAttribute("data-theme", theme);
   }
