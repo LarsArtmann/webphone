@@ -55,7 +55,12 @@ func (c *hookCRM) LogCall(_ context.Context, _ crm.ContactRef, _ crm.CallFact) e
 func newCallLogHandlers(t *testing.T, seam calllog.CRM, claims idempotency.Store) *Handlers {
 	t.Helper()
 
-	return &Handlers{calllog: calllog.New(callLogDevice, callLogSecret, seam, claims, nil)}
+	return &Handlers{calllog: calllog.New(calllog.Options{
+		Device: callLogDevice,
+		Token:  callLogSecret,
+		CRM:    seam,
+		Claims: claims,
+	})}
 }
 
 // postCallLog drives one sync request the way the app sends it.

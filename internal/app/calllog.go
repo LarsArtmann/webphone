@@ -30,5 +30,11 @@ func newCallLog(cfg config.Config, seam *crm.Resolver, dedup metaengine.DedupSto
 
 	claims := dedupIdempotencyStore{store: dedup, collection: calllogClaimsCollection}
 
-	return calllog.New(cfg.CallLog.Device, cfg.CallLog.Token, seam, claims, log)
+	return calllog.New(calllog.Options{
+		Device: cfg.CallLog.Device,
+		Token:  cfg.CallLog.Token,
+		CRM:    seam,
+		Claims: claims,
+		Log:    log,
+	})
 }

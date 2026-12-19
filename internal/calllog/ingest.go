@@ -66,21 +66,38 @@ type Service struct {
 	gate sync.Mutex
 }
 
-// New builds the ingest for one device: its name (the first half of
-// every settled ref) and the credential the phone presents (compared by
-// the hook, never logged). claims is the journal's dedup store bound to
-// the ingest's own collection (the composition root adapts it): every
-// settled row's ref is recorded there for good.
-func New(device, token string, seam CRM, claims idempotency.Store, log *slog.Logger) *Service {
+// Options is what New builds the ingest from. A struct, not a parameter
+// list: the device name and the token are both strings, and two
+// neighbouring string parameters swap without a compiler complaint.
+type Options struct {
+	// Device is the configured device's name: the first half of every
+	// settled ref.
+	Device string
+	// Token is the credential the phone presents (compared by the
+	// hook, never logged).
+	Token string
+	// CRM is the seam the calls journal through.
+	CRM CRM
+	// Claims is the journal's dedup store bound to the ingest's own
+	// collection (the composition root adapts it): every settled row's
+	// ref is recorded there for good.
+	Claims idempotency.Store
+	// Log is the ingest's logger; nil means the process default.
+	Log *slog.Logger
+}
+
+// New builds the ingest for one device.
+func New(opts Options) *Service {
+	log := opts.Log
 	if log == nil {
 		log = slog.Default()
 	}
 
 	return &Service{
-		device:  device,
-		token:   token,
-		crm:     seam,
-		claims:  claims,
+		device:  opts.Device,
+		token:   opts.Token,
+		crm:     opts.CRM,
+		claims:  opts.Claims,
 		log:     log,
 		maxRows: MaxWorkRows,
 		window:  workWindow,
