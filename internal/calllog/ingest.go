@@ -70,17 +70,14 @@ type Service struct {
 // list: the device name and the token are both strings, and two
 // neighbouring string parameters swap without a compiler complaint.
 type Options struct {
-	// Device is the configured device's name: the first half of every
-	// settled ref.
 	Device string
-	// Token is the credential the phone presents (compared by the
-	// hook, never logged).
+	// Token is the credential the phone presents: compared by the
+	// hook, never logged.
 	Token string
-	// CRM is the seam the calls journal through.
-	CRM CRM
-	// Claims is the journal's dedup store bound to the ingest's own
-	// collection (the composition root adapts it): every settled row's
-	// ref is recorded there for good.
+	CRM   CRM
+	// Claims is the journal's dedup store, bound to the ingest's own
+	// collection by the composition root: a settled row's ref is
+	// recorded there for good.
 	Claims idempotency.Store
 	// Log is the ingest's logger; nil means the process default.
 	Log *slog.Logger
