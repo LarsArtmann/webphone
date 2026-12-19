@@ -1,6 +1,7 @@
 package config
 
 import (
+	"maps"
 	"os"
 	"path/filepath"
 	"strings"
@@ -727,12 +728,8 @@ func TestLoadValidatesCallLogConfig(t *testing.T) {
 	}
 	withCRM := func(device string) map[string]string {
 		env := make(map[string]string, len(crmEnv)+len(both(device)))
-		for key, value := range crmEnv {
-			env[key] = value
-		}
-		for key, value := range both(device) {
-			env[key] = value
-		}
+		maps.Copy(env, crmEnv)
+		maps.Copy(env, both(device))
 		return env
 	}
 

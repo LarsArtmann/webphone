@@ -84,12 +84,14 @@ test("an expanded or garbage island flag never sets the class", () => {
 // The icon rail is the default shape (the Google-Voice rail): only the
 // owner's stored "I widened it" keeps the labelled rail before first paint.
 test("the icon rail lands before first paint unless the owner widened it", () => {
-  assert.deepEqual(preloadWith({ getItem: (key) => (key === ICON_RAIL ? "1" : null) }).classes, [ICON_RAIL]);
-  assert.deepEqual(preloadWith({ getItem: (key) => (key === ICON_RAIL ? "garbage" : null) }).classes, [ICON_RAIL]);
+  assert.deepEqual(preloadWith({ getItem: (key) => (key === ICON_RAIL ? "1" : null) }).classes, [
+    ICON_RAIL,
+  ]);
   assert.deepEqual(
-    preloadWith({ getItem: (key) => (key === ICON_RAIL ? "0" : null) }).classes,
-    [],
+    preloadWith({ getItem: (key) => (key === ICON_RAIL ? "garbage" : null) }).classes,
+    [ICON_RAIL],
   );
+  assert.deepEqual(preloadWith({ getItem: (key) => (key === ICON_RAIL ? "0" : null) }).classes, []);
 });
 
 test("theme, welcome and island preferences survive together", () => {

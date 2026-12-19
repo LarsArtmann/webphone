@@ -21,11 +21,11 @@ func TestShortcutRowsRenderTheCheatSheet(t *testing.T) {
 		t.Fatal("the shortcuts dl renders nowhere")
 	}
 	rest := html[start:]
-	closeIdx := strings.Index(rest, "</dl>")
-	if closeIdx < 0 {
+	before, _, ok := strings.Cut(rest, "</dl>")
+	if !ok {
 		t.Fatal("the shortcuts dl never closes")
 	}
-	dl := rest[:closeIdx]
+	dl := before
 
 	if rows := strings.Count(dl, "<dt>"); rows != len(shortcutRows) {
 		t.Fatalf("dl holds %d <dt>, the table carries %d rows", rows, len(shortcutRows))
