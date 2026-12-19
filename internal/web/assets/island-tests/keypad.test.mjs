@@ -192,10 +192,11 @@ test("renderCalls returns the pad home, visible, with the DTMF trail faded", () 
   const sheet = doc.createElement();
   sheet.className = "wp-call-sheet";
   sheet.append(keypadEl);
-  const trail = doc.createElement();
-  trail.id = "wp-tones";
+  // The stub's getElementById auto-registers: the trail obtained here is
+  // the same element renderCalls' fade will resolve (the registry IS the
+  // document).
+  const trail = doc.getElementById("wp-tones");
   trail.hidden = false;
-  keypadEl.append(trail);
 
   doc.getElementById("calls").append(keypadEl);
   renderCalls();
