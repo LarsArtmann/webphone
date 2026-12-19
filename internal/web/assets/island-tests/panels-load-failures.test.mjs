@@ -25,7 +25,7 @@ const toasts = () => [...doc.getElementById("toasts").children].map((el) => el.t
 // A failing response stub: every panel fetch answers 500 unless the test
 // overrides. ok=false without ok being consulted is fine — panels branch
 // on res.ok / status only.
-const failFetch = (status) => async (url) => ({
+const failFetch = (status) => async (_url) => ({
   ok: false,
   status,
   headers: new Headers(),
