@@ -210,6 +210,19 @@ above stays complete without them, and the E2E must not assume them:
 
 ## Notes
 
+### The dial pad is ONE node with two modes (2026-12-19)
+
+`#keypad` is served VISIBLE (no `hidden` attribute) and lives in the
+island between `#calls` and `#incoming-call`. At home its
+`button[data-tone]` keys COMPOSE `#dest` (long-press `0` inserts `+`;
+`.wp-dial-back` in the dial row deletes one digit — a class hook, not an
+id). When `calls.js` moves the node into a focused card's
+`.wp-call-sheet` (the keypad tool), the SAME keys send DTMF and the
+`+` sublabel is display:none there. The mode is read from the DOM
+position (`keypad.js` `keypadMode()`), so an E2E must place the node,
+not set a flag: pad at home ⇒ tap composes the field; pad inside a
+`.wp-call-sheet` ⇒ tap sends the tone.
+
 ### Routing page (served only with `routing.page_dir` — 2026-12-17)
 
 With a page configured the shell carries one more nav link
