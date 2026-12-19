@@ -108,6 +108,9 @@ var depthBudgetNames = map[string]depthCeiling{
 	// 1664; the validators now live in validate.go as the table's own
 	// seam (the budget counts the DIRECTORY, so a file seam cannot
 	// lower it — the next downward step is a types subpackage).
+	// 2026-12-18: that step was taken for the native phone API block,
+	// whose type and validator live in the types subpackage
+	// internal/config/phoneapi (inline it would have measured 1832).
 	"config": {loc: 1700, exports: 60},
 }
 

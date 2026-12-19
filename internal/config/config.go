@@ -12,6 +12,7 @@ import (
 	"time"
 
 	"github.com/larsartmann/go-error-family"
+	"github.com/larsartmann/webphone/internal/config/phoneapi"
 	"github.com/larsartmann/webphone/internal/domain"
 
 	"github.com/knadh/koanf/parsers/json"
@@ -42,6 +43,14 @@ type Config struct {
 	SIPDomain     string `json:"sip_domain" koanf:"sip_domain"`
 	WebsocketPath string `json:"websocket_path" koanf:"websocket_path"`
 	PhoneAPIURL   string `json:"phone_api_url" koanf:"phone_api_url"`
+	// PhoneAPI is the OPTIONAL native phone-API seam: voicemail, own
+	// call history and the login password proof read FreeSWITCH directly
+	// (event socket, its voicemail DB, its CDR CSV) instead of riding the
+	// phone_api_url proxy. All-or-nothing: the zero value leaves the
+	// proxy path byte-identical; ANY phone_api key set turns the block on
+	// and validation then demands every required key, or the boot fails
+	// naming every gap at once.
+	PhoneAPI phoneapi.Config `json:"phone_api" koanf:"phone_api"`
 	// SessionTTL is the SLIDING idle window: activity past its halfway
 	// point extends the session back to the full window, so a device in
 	// regular use never re-signs-in (the island resumes from the cookie).
@@ -818,6 +827,14 @@ func Load() (Config, error) {
 		return Config{}, errorfamily.WrapRejectionf(err, "config.unmarshal", "config unmarshal")
 	}
 
+	// phone_api is all-or-nothing: the stock defaults land only when the
+	// operator touched the block at all, so an absent block stays the
+	// zero value (the phone_api_url proxy keeps serving) and a touched
+	// block is validated whole (phoneapi.Validate).
+	if cfg.PhoneAPI.AnySet() {
+		cfg.PhoneAPI = phoneapi.WithDefaults(cfg.PhoneAPI)
+	}
+
 	if cfg.Gateway.WebhookSecretFile != "" && cfg.Gateway.WebhookSecret != "" {
 		// Shape check BEFORE the file read: both sources set is a config
 		// drift bug regardless of whether the file is readable.
@@ -1087,6 +1104,9 @@ func validate(cfg Config) error {
 		return err
 	}
 	if err := validateSignal(cfg.Signal); err != nil {
+		return err
+	}
+	if err := phoneapi.Validate(cfg.PhoneAPI); err != nil {
 		return err
 	}
 	switch {
