@@ -63,12 +63,10 @@
   --color-accent-800: var(--accent);
   --color-accent-900: var(--accent);
 
-  /* Neutral family: deliberately NOT remapped — see the header comment.
-     Tailwind's default gray palette renders the library's light/dark
-     design correctly; the shell's token remap would invert dark mode. */
+  /* neutral family (graphite desk) */
+
   /* white is the on-accent ink for filled buttons; bg-white (secondary
      button in light) resolves to the same #ffffff the light surface
-     uses, and dark:bg-gray-800 (stock palette) overrides it in dark. */
   --color-white: var(--on-accent);
 
   /* danger family */
