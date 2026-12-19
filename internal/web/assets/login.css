@@ -2443,6 +2443,11 @@
     --rail-track: var(--rail-w-icon);
     grid-template-columns: var(--rail-track) minmax(0, 1fr) var(--island-col);
   }
+  @media (min-width: 901px) and (max-width: 1199px) {
+    .wp-root {
+      --island-col: minmax(var(--island-w-min), 360px);
+    }
+  }
   @media (min-width: 1200px) {
     :root:not(.wp-rail-collapsed) .wp-root {
       --rail-track: var(--rail-w);

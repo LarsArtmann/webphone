@@ -328,6 +328,14 @@
     grid-template-columns: var(--rail-track) minmax(0, 1fr) var(--island-col);
   }
 
+  /* Three columns below 1200px are tight: the phone track gives up part of
+   * its ceiling there so the workspace keeps a usable sheet. */
+  @media (min-width: 901px) and (max-width: 1199px) {
+    .wp-root {
+      --island-col: minmax(var(--island-w-min), 360px);
+    }
+  }
+
   /* Three labelled columns fit from 1200px up (the shell's wide breakpoint,
  * --breakpoint-wide in tw.css.input); below that the icon rail is forced
  * even when the stored preference asks for labels. */
