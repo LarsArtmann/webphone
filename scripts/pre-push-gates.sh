@@ -15,7 +15,8 @@
 #   3. changelog-guard (code-path deltas carry an [Unreleased] line)
 #   4. templ-generate --check (views match the pinned compiler)
 #   5. build-tw-css --check  (tw.css/login.css are fresh rebuilds)
-#   6. docs-gates --check    (the docs battery, non-mutating mode)
+#   6. docs-gates --check    (the docs battery, non-mutating mode, judged
+#      through nix develop when nix is on PATH)
 #
 # Skippable per gate with --only a,b,c / --skip a,b,c. Exit 1 on the
 # first red (fail fast — a red gate names its own fix).
@@ -127,7 +128,14 @@ run_gate dup bash -c 'command -v art-dupl >/dev/null 2>&1 || go install github.c
 run_gate changelog scripts/changelog-guard.sh
 run_gate templ scripts/templ-generate.sh --check
 run_gate twcss bash scripts/build-tw-css.sh --check
-run_gate docs bash scripts/docs-gates.sh --check
+# The docs battery always judges through the devshell: PATH's host docs-gates
+# can disagree with the flake's pin (the 2026-12-09 sighting, three hook reds
+# against three devshell greens on one tree).
+if command -v nix >/dev/null 2>&1; then
+	run_gate docs nix develop -c bash scripts/docs-gates.sh --check
+else
+	run_gate docs bash scripts/docs-gates.sh --check
+fi
 
 if [ "$fail" -ne 0 ]; then
 	echo "pre-push-gates: RED — the battery found drift before CI did"
