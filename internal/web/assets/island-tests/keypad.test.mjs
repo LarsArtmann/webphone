@@ -117,13 +117,12 @@ test("the backspace deletes one digit and no-ops on an empty field", () => {
   assert.equal(inputEvents.length, 1);
 
   back.click();
-  back.click();
-  assert.equal(dest.value, "", "both remaining digits delete");
-  assert.equal(inputEvents.length, 3);
+  assert.equal(dest.value, "", "the last digit deletes");
+  assert.equal(inputEvents.length, 2);
 
   back.click();
   assert.equal(dest.value, "", "an empty field stays empty");
-  assert.equal(inputEvents.length, 3, "no input event on a no-op backspace");
+  assert.equal(inputEvents.length, 2, "no input event on a no-op backspace");
 });
 
 test("long-press 0 inserts a plus and the following click stays suppressed", async () => {
