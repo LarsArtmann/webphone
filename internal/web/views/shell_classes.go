@@ -37,8 +37,8 @@ const (
 	// field: the Google-apps shape, and the one search surface on every
 	// pointer (the coarse-pointer icon button it used to be).
 	searchClass = "wp-palette-open flex h-10 min-w-0 flex-1 cursor-pointer items-center gap-2 rounded-full border border-line bg-surface-2 px-3.5 text-start text-muted transition-colors duration-(--dur-fast) hover:border-line-strong hover:text-ink desk:max-w-2xl"
-	searchLabel  = "max-[480px]:hidden truncate text-sm"
-	searchHint   = "ms-auto hidden rounded-full border border-line bg-surface px-2 py-0.5 text-xs text-muted desk:inline"
+	searchLabel = "max-[480px]:hidden truncate text-sm"
+	searchHint  = "ms-auto hidden rounded-full border border-line bg-surface px-2 py-0.5 text-xs text-muted desk:inline"
 
 	// headerActionsClass hosts the shell's JS-created pills (call badge,
 	// missed count, agent mode) and the bar's controls.
@@ -53,7 +53,7 @@ const (
 	// newMenuClass places the native popover (position: fixed in the UA
 	// sheet, centred by inset + auto margins) under the bar's trailing edge.
 	newMenuClass = "wp-new-menu m-0 flex w-60 flex-col gap-1 rounded-2xl border border-line bg-surface p-2 text-ink shadow-overlay [inset:auto] [inset-block-start:calc(var(--header-h)+0.25rem)] [inset-inline-end:1.5rem]"
-	newItemClass  = "flex w-full cursor-pointer items-center gap-3 rounded-full border-0 bg-transparent px-4 py-2.5 text-start text-sm text-ink transition-colors duration-(--dur-fast) hover:bg-ink/6 focus-visible:bg-ink/6"
+	newItemClass = "flex w-full cursor-pointer items-center gap-3 rounded-full border-0 bg-transparent px-4 py-2.5 text-start text-sm text-ink transition-colors duration-(--dur-fast) hover:bg-ink/6 focus-visible:bg-ink/6"
 
 	// islandToggleClass collapses the phone column (desk only).
 	islandToggleClass = "wp-icon-toggle hidden h-8 cursor-pointer items-center justify-center gap-1 rounded-full border border-transparent bg-transparent px-2 text-sm text-muted transition-colors duration-(--dur-fast) hover:border-line-strong hover:bg-surface-2 hover:text-ink desk:inline-flex"
@@ -87,10 +87,10 @@ const (
 	// (flex-1, micro caption), icon rail (64px square pill) and wide rail
 	// (a row). The active state rides aria-current, which shell.js already
 	// mirrors at swap time, so no class toggle is needed for the look.
-	navItemClass   = "wp-nav-link relative flex min-w-0 cursor-pointer flex-col items-center justify-center gap-1 rounded-full border-0 bg-transparent no-underline transition-colors duration-(--dur-fast) max-desk:flex-1 max-desk:min-h-[52px] max-desk:px-0.5 max-desk:py-1.5 max-desk:text-micro max-desk:font-semibold max-desk:leading-tight desk:px-1 desk:py-2 desk:text-xs desk:font-medium desk:rail-icon:h-14 desk:max-wide:h-14 wide:rail-wide:h-10 wide:rail-wide:flex-row wide:rail-wide:justify-start wide:rail-wide:gap-2.5 wide:rail-wide:px-3 wide:rail-wide:text-sm text-muted hover:bg-ink/6 hover:text-ink aria-[current=page]:bg-accent-soft aria-[current=page]:text-accent-strong active:scale-[0.97]"
-	navIconClass   = "wp-icon max-desk:size-5 desk:rail-icon:size-6 desk:max-wide:size-6 wide:rail-wide:size-4"
-	navLabelClass  = "wp-nav-label min-w-0 overflow-hidden text-ellipsis whitespace-nowrap"
-	navBadgeClass  = "wp-nav-badge ms-auto inline-flex items-center justify-center rounded-full bg-accent px-1.5 text-[0.68em] leading-none font-bold text-on-accent tabular-nums max-desk:absolute max-desk:top-0.5 max-desk:end-[12%] max-desk:ms-0 max-desk:h-4 max-desk:min-w-4 max-desk:px-1 desk:rail-icon:absolute desk:rail-icon:top-0.5 desk:rail-icon:end-2 desk:rail-icon:ms-0 desk:rail-icon:h-4 desk:rail-icon:min-w-4 desk:rail-icon:px-1 desk:max-wide:absolute desk:max-wide:top-0.5 desk:max-wide:end-2 desk:max-wide:ms-0 desk:max-wide:h-4 desk:max-wide:min-w-4 desk:max-wide:px-1"
+	navItemClass  = "wp-nav-link relative flex min-w-0 cursor-pointer flex-col items-center justify-center gap-1 rounded-full border-0 bg-transparent no-underline transition-colors duration-(--dur-fast) max-desk:flex-1 max-desk:min-h-[52px] max-desk:px-0.5 max-desk:py-1.5 max-desk:text-micro max-desk:font-semibold max-desk:leading-tight desk:px-1 desk:py-2 desk:text-xs desk:font-medium desk:rail-icon:h-14 desk:max-wide:h-14 wide:rail-wide:h-10 wide:rail-wide:flex-row wide:rail-wide:justify-start wide:rail-wide:gap-2.5 wide:rail-wide:px-3 wide:rail-wide:text-sm text-muted hover:bg-ink/6 hover:text-ink aria-[current=page]:bg-accent-soft aria-[current=page]:text-accent-strong active:scale-[0.97]"
+	navIconClass  = "wp-icon max-desk:size-5 desk:rail-icon:size-6 desk:max-wide:size-6 wide:rail-wide:size-4"
+	navLabelClass = "wp-nav-label min-w-0 overflow-hidden text-ellipsis whitespace-nowrap"
+	navBadgeClass = "wp-nav-badge ms-auto inline-flex items-center justify-center rounded-full bg-accent px-1.5 text-[0.68em] leading-none font-bold text-on-accent tabular-nums max-desk:absolute max-desk:top-0.5 max-desk:end-[12%] max-desk:ms-0 max-desk:h-4 max-desk:min-w-4 max-desk:px-1 desk:rail-icon:absolute desk:rail-icon:top-0.5 desk:rail-icon:end-2 desk:rail-icon:ms-0 desk:rail-icon:h-4 desk:rail-icon:min-w-4 desk:rail-icon:px-1 desk:max-wide:absolute desk:max-wide:top-0.5 desk:max-wide:end-2 desk:max-wide:ms-0 desk:max-wide:h-4 desk:max-wide:min-w-4 desk:max-wide:px-1"
 
 	// mainColClass: the workspace column, capped and centred, a query
 	// container for everything inside the tabs.
