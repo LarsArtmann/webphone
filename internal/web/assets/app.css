@@ -222,6 +222,15 @@
  * utilities and losing its legacy rules in the same change. The token
  * blocks above stay unlayered on purpose: they are values, not rules,
  * and must not be shadowed by a theme variable of the same name. */
+
+/* The layer order is declared HERE, ahead of the first component rule:
+ * app.css loads before tw.css, so without this statement the components
+ * layer would be the first layer the document names, hence the weakest,
+ * and Tailwind's preflight (base) would strip every border, margin and
+ * padding these rules set (the 2026-12-19 J11 red: the island card lost
+ * its border). */
+@layer theme, base, components, utilities;
+
 @layer components {
   * {
     box-sizing: border-box;

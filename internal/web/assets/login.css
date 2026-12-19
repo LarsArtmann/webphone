@@ -2372,6 +2372,7 @@
     0 4px 10px rgb(16 24 32 / 8%), 0 24px 52px -14px rgb(16 24 32 / 22%);
   --shadow: var(--shadow-1);
 }
+@layer theme, base, components, utilities;
 @layer components {
   * {
     box-sizing: border-box;
@@ -2923,6 +2924,16 @@
   }
   .wp-attach[hidden] {
     display: none;
+  }
+  .wp-nav-badge {
+    margin-inline-start: auto;
+    background: var(--accent);
+    color: var(--on-accent);
+    border-radius: 999px;
+    font-size: 0.68em;
+    padding: 1px 7px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
   }
   .wp-chip {
     display: inline-flex;
