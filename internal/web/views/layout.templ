@@ -156,11 +156,11 @@ templ Shell(props ShellProps) {
 		// root-state-keyed column template: app.css "app frame state").
 		if props.SignedIn != "" {
 			// morph must be named in hx-ext: htmx applies a morph:* swap style only when the extension is enabled on the element or an ancestor, otherwise it falls back to a plain innerHTML swap.
-			<div class={ frameClass } hx-ext="sse, morph" sse-connect="/events">
+			<div class={ "wp-root", frameClass } hx-ext="sse, morph" sse-connect="/events">
 				@ShellBody(props)
 			</div>
 		} else {
-			<div class={ frameClass }>
+			<div class={ "wp-root", frameClass }>
 				@ShellBody(props)
 			</div>
 		}
