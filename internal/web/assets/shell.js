@@ -2840,7 +2840,10 @@
       document.addEventListener(
         "htmx:afterSwap",
         function (swapped) {
-          if (eventDetail(swapped).target !== document.getElementById("tab-content")) {
+          if (
+            eventDetail(swapped).target !==
+            document.getElementById("tab-content")
+          ) {
             return;
           }
           var to = /** @type {HTMLElement | null} */ (
@@ -3442,8 +3445,7 @@
         nav.querySelector(".wp-nav-link[data-tab]")
       );
       tab.className = model
-        ? model.className.replace(/\bwp-active\b/g, "").trim() +
-          " wp-nav-phone"
+        ? model.className.replace(/\bwp-active\b/g, "").trim() + " wp-nav-phone"
         : "wp-nav-link wp-nav-phone";
       tab.setAttribute("aria-pressed", "false");
       var modelLabel =
