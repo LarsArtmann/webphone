@@ -126,7 +126,7 @@
    * glyphs, from 1200px up when the stored preference asks for it). The
    * frame's column template composes them in the app-frame-state block. */
   --rail-w: 216px;
-  --rail-w-icon: 88px;
+  --rail-w-icon: 104px;
   /* The top bar's height: the bar enforces it as a minimum and the panes
    * subtract it from the viewport (a sheet fills the height that is left).
    * The rail is NOT offset by it — the icon rail runs from the very top. */
@@ -460,18 +460,12 @@
 
   /* Train 3 (mobile dialer): the Phone tab is JS-created (shell.js) and
  * exists ONLY on the mobile bottom bar — desktop's island already has
- * its own column. The focus state makes the island the one body column:
+ * its own column (its show/hide rules sit OUTSIDE this layer, at the
+ * file's end, because the slot copies a route link's utilities). The
+ * focus state makes the island the one body column:
  * the dialer reads like an app tab (ring/dial reachable, content
  * returns on the next real tab tap). */
-  .wp-nav-phone {
-    display: none;
-  }
-
   @media (max-width: 900px) {
-    .wp-nav-phone {
-      display: inline-flex;
-    }
-
     /* Dialer focus hides the CONTENT region only: the nav stays — it IS the
    * return affordance (tapping a real tab, or Phone again, leaves focus;
    * shell.js §Train-3). Hiding .wp-main-col wholesale would hide the nav
@@ -4934,5 +4928,20 @@
     margin-inline-start: 0.5rem;
     font-size: 0.85rem;
     white-space: pre-wrap;
+  }
+}
+
+/* Outside the components layer ON PURPOSE — the only such rules. The
+ * bottom bar's Phone slot is JS-created and copies a route link's
+ * Tailwind utilities (shell.js installPhoneTab), among them `flex`: a
+ * layered hide rule would lose to that utility, so the slot's own
+ * show/hide stays unlayered, where it beats every layer. */
+.wp-nav-phone {
+  display: none;
+}
+
+@media (max-width: 900px) {
+  .wp-nav-phone {
+    display: inline-flex;
   }
 }
