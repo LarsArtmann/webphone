@@ -130,7 +130,7 @@ typeahead; RFC 2833 investigation; Track A1-A4; go-appkit re-rule.
 16. ~~Kill the dev binary on :18102 (background shell `692`).~~ → done
     2026-12-02 — killed after the last shot.
 17. TODO_LIST rows for B7/B8/Track A with `docs-gates --pre-flight`.
-18. Docs: mark plan §5 answers once the owner rules.
+18. Docs: mark plan §5 answers once the owner rules. **→ routed — TODO_LIST row "Plan §5 owner answers" (number-first plan), harvested 2026-12-19**
 19. ~~Track A1: `numbers` config, `authmap.LineByDID`, refusals, deprecation WARN.~~ → done 2026-12-03 — `domain.NumberIndex` + `config.resolveUserNumbers` (commits 2a05921c and later); the reverse index lives in domain because the classic login lane runs with the identity layer off.
 20. ~~Track A1: NixOS typed fronts (`passkey.nix`, `oauth2.nix`) iterate numbers.~~ → done 2026-12-03 — `package/lib.nix` `lineExtensions`; the module check case `passkey-numbers-resolve` pins it (mutation-proven).
 21. ~~Track A2: whoami/Settings/switcher/admin/login label/dial placeholder/i18n.~~ → done 2026-12-03 — commits dcc4add6 and bc5515a1; `TestLoginAcceptsTheLineNumber` and `TestSettingsAccount…` pin it.
