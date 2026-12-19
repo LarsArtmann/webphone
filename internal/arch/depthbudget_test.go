@@ -267,12 +267,12 @@ var templBudgetPins = map[string]int{
 	// the two sections' shared head/subtitle/seam became one SettingsSection
 	// component with divergent body components (audit rows, credential rows
 	// + revoke); the net +5 is the scaffold's own lines. Measured 3340.
-	// 3350 -> 3370 on 2026-12-19: the rail train's layout growth (the new
-	// popover, the icon-rail nav) landed at 3346, and its two art-dupl
-	// clone groups (the new-item buttons, the nav icon slot) became a
-	// data-driven loop + navIconSpan; the net +14 IS the extraction.
-	// Measured 3360.
-	"web/views": 3370,
+	// 3350 -> 3375 on 2026-12-19: the rail train's layout growth (the new
+	// popover, the icon-rail nav) landed at 3346, and its art-dupl clone
+	// groups (the new-item buttons, the nav icon slot, the nav entry's
+	// glyph + label) became a data-driven loop + navIconSpan +
+	// navIconLabel; the net +17 IS the extraction. Measured 3363.
+	"web/views": 3375,
 }
 
 // TestTemplDepthBudget walks every internal/ .templ tree and asserts
