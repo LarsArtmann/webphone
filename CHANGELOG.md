@@ -24,7 +24,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   malformed batch, 200 only for a fully settled batch, 503 +
   Retry-After past one request's work bound, 200 for a dry run too
   (`Test-Run`, `dry_run` in the body), 502 on a CRM outage, 500 on a
-  claims-store outage.
+  claims-store outage. The history before the app's install needs no
+  fork of the app and no paging: the CRM repo's
+  `scripts/calllog-backfill.py` reads the phone's call log over ADB and
+  posts it through this hook as the app would send it (checked against
+  the real hook, ingest and claims on 2026-12-19 with a stub CRM).
 - **Routing tab for a deployment-rendered call-routing page**
   (2026-12-17): `routing.page_dir` (env `WEBPHONE_ROUTING__PAGE_DIR`)
   names a read-only directory holding `routing.html` (an HTML fragment)
