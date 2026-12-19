@@ -31,7 +31,7 @@ front matter does not carry their history (one home per fact, per the rule above
 - [ ] **Firefox HD-voice probe**: the 64 kbps proof is Chromium 159 only; repeat the pair measurement on Firefox before calling HD voice engine-independent.
 - [ ] **HD voice across hold and transfer**: the re-INVITE path re-applies the Opus modifier (unit-pinned only); one stack browser E2E run with hold and transfer is owed.
 - ~~[ ] **Stray status entry and result links**: a tracked zero-byte `docs/status/r` (since 2026-11-21) and eight `result*` symlinks in the repo root (the vulnix-poison class); trash both.~~ → done 2026-12-19 — both trashed 2026-12-19 (the tracked file through the daemon's commit; the eight symlinks were untracked)
-- [ ] **Island test lint warnings**: about 20 unused-variable and useless-spread warnings in untouched `island-tests` specs; one sweep so the island lint output means something again.
+- ~~[ ] **Island test lint warnings**: about 20 unused-variable and useless-spread warnings in untouched `island-tests` specs; one sweep so the island lint output means something again.~~ → done 2026-12-19 — the 18 `no-unused-vars` findings across 10 specs are gone (one subagent per file, each spec green alone); `oxlint -c internal/web/assets/island/oxlint.json internal/web/assets/island-tests/` reports 0
 
 ### 2026-12-10 harness-honesty + docs-gate residue (from the 17-45 status report §f)
 
