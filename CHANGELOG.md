@@ -39,6 +39,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **The pre-push battery refuses a tree that outgrew a ceiling**
+  (2026-12-19): its first gate runs the three `internal/arch` pins (the
+  error-code registry, the package depth budget, the AGENTS.md size
+  ceiling) instead of the registry test alone. A train that adds codes,
+  grows a pinned package or adds rules had gone green through the battery
+  and red on CI.
 - **Island call reports carry their provenance to the CRM**
   (2026-12-18): `POST /api/calls` sends `source: webphone` and
   `source_ref` (the island's key; a disposition correction uses
