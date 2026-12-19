@@ -8,7 +8,7 @@ import assert from "node:assert/strict";
 
 import { installBrowserGlobals } from "./helpers.mjs";
 
-const doc = installBrowserGlobals();
+installBrowserGlobals();
 globalThis.window.PBX_CONFIG = { crm: true };
 globalThis.SIP = {
   SessionState: {
@@ -30,7 +30,7 @@ globalThis.fetch = async (input, init) => {
 };
 
 const { dispositionRow } = await import("../island/app/postcall.js?test=disposition");
-const { t } = await import("../island/app/i18n.js?test=disposition");
+await import("../island/app/i18n.js?test=disposition");
 
 const endedEntry = () => ({
   session: new globalThis.SIP.Inviter(),
