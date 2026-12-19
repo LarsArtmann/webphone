@@ -53,7 +53,8 @@ func TestZZCallLogBackfillScriptE2E(t *testing.T) {
 		switch {
 		case r.URL.Path == "/api/contacts/by-phone":
 			w.Header().Set("Content-Type", "application/json")
-			if strings.HasPrefix(r.URL.Query().Get("number"), "0049") {
+			t.Logf("stub CRM lookup number=%q", r.URL.Query().Get("number"))
+			if strings.Contains(r.URL.Query().Get("number"), "151") {
 				_, _ = w.Write([]byte(`{"results":[{"id":"01M","first_name":"Ada","last_name":"Lovelace","email":"ada@example.com"}]}`))
 			} else {
 				_, _ = w.Write([]byte(`{"results":[]}`))
