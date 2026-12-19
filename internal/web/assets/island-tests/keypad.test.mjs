@@ -32,12 +32,14 @@ const dest = doc.getElementById("dest");
 
 // The stub keeps one element tree per process: every test plants fresh
 // keys on a cleaned pad (wireKeypad attaches at wire time, so keys go in
-// FIRST), clears the field and resets the input-event counter.
+// FIRST), clears the field and resets the input-event counter. Element
+// stubs carry no dispatchEvent (the shared helper ships it on document
+// only) — this module defines it on #dest, the one node keypad.js
+// dispatches on, as a counting stand-in.
 const inputEvents = [];
-const originalDispatch = dest.dispatchEvent.bind(dest);
 dest.dispatchEvent = (event) => {
   if (event.type === "input") inputEvents.push(event.type);
-  return originalDispatch(event);
+  return event;
 };
 
 const freshPad = (atSheet = false) => {
