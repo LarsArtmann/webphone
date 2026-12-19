@@ -262,7 +262,7 @@ func TestThreadRowFlagControlsBothLanguages(t *testing.T) {
 	if !strings.Contains(en, `aria-label="Archive"`) || !strings.Contains(en, plain.Thread.ID.String()+`/archive?on=1`) {
 		t.Errorf("plain row must offer Archive posting on=1: %s", en)
 	}
-	if !strings.Contains(en, `class="wp-nav-badge"`) {
+	if !strings.Contains(en, `class="wp-nav-badge `) {
 		t.Errorf("unmuted unread row must show the badge: %s", en)
 	}
 
@@ -272,7 +272,7 @@ func TestThreadRowFlagControlsBothLanguages(t *testing.T) {
 	}
 
 	mutedEN := renderComponent(t, ThreadRow(muted, nil, LangEN))
-	if strings.Contains(mutedEN, `class="wp-nav-badge"`) {
+	if strings.Contains(mutedEN, `class="wp-nav-badge `) {
 		t.Errorf("muted row must suppress the badge (D8): %s", mutedEN)
 	}
 	if !strings.Contains(mutedEN, `aria-label="Unmute"`) || !strings.Contains(mutedEN, `class="wp-icon"`) {
