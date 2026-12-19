@@ -334,7 +334,6 @@ test("the card's copy button copies the accumulated transcript honestly", async 
   entry.session.state = globalThis.SIP.SessionState.Established;
   entry.session.stateChange.listeners.forEach((fn) => fn("Established"));
   await flush();
-  entry.dom.querySelector(".call-transcript");
   const copyBtn = entry.dom.querySelector(".copy-transcript-btn");
   assert.ok(copyBtn, "the ASR-gated card carries the copy affordance");
   const click = () => (copyBtn.listeners.click ?? []).forEach((fn) => fn({}));
