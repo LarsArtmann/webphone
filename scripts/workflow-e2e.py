@@ -1516,7 +1516,7 @@ def journey_voicemail(
         # follow see exactly the two rows they were written against.
         try:
             driver.execute_script(NUDGE_PROBE_STOP)
-        except Exception:  # noqa: BLE001 - a dead page has no probe to stop
+        except Exception:  # noqa: BLE001, S110 - a dead page has no probe to stop
             pass
         try:
             confirm_dialogs()
@@ -1532,7 +1532,7 @@ def journey_voicemail(
                 ),
                 timeout=15,
             )
-        except Exception:  # noqa: BLE001 - cleanup is best effort, the resync below owns it
+        except Exception:  # noqa: BLE001, S110 - cleanup is best effort, the resync below owns it
             pass
         fake.messages[:] = [m for m in fake.messages if m["uuid"] != nudge_uuid]
         nudge_panel()
