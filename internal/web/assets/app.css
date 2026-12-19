@@ -3730,12 +3730,25 @@
 
   #dial-form input {
     margin-top: 0;
+    flex: 1 1 auto;
+    min-width: 0;
     font-variant-numeric: tabular-nums;
   }
 
   .island #dial-form .primary {
     width: auto;
     white-space: nowrap;
+  }
+
+  /* The dial row's backspace: one digit per press, icon-only, seated
+   * between the field and Call (the pad composes, this edits). */
+  .island #dial-form .wp-dial-back {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-inline-start: 0;
+    padding: 8px 10px;
   }
 
   /* Dial typeahead (typeahead.js): the suggestions listbox is created by
@@ -4328,6 +4341,8 @@
     flex-direction: column;
     align-items: center;
     gap: 1px;
+    user-select: none;
+    touch-action: manipulation;
     /* Keys stay KEYCAPS: the island's pill-button idiom must not round
    * the dial pad into lozenges — a keypad reads hardware, not chips. */
     border-radius: var(--radius-sm);
@@ -4343,10 +4358,17 @@
   }
 
   #keypad button span {
-    font-size: 0.55rem;
+    font-size: 0.65rem;
     font-weight: 400;
     color: var(--muted);
-    letter-spacing: 0.15em;
+    letter-spacing: 0.12em;
+  }
+
+  /* In a call the pad sends DTMF: the 0 key's "+" hint promises a
+   * compose gesture that does not exist there. The hardware letters
+   * stay — they map spoken letters to digits during IVR menus. */
+  .island .wp-call-sheet #keypad button[data-tone="0"] > span {
+    display: none;
   }
 
   /* Sent-tone pulse: fires on INVOCATION (keypad click or keyboard
