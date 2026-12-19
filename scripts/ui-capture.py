@@ -387,9 +387,27 @@ SURFACE_MARKERS.update(
 JS_NO_HORIZ_OVERFLOW = """
 return (() => {
   const d = document.documentElement;
-  return d.scrollWidth > d.clientWidth
-    ? [`page overflows horizontally: scrollWidth ${d.scrollWidth} > clientWidth ${d.clientWidth}`]
-    : [];
+  if (d.scrollWidth <= d.clientWidth) return [];
+  // Name the culprits: the five elements whose right edge reaches furthest
+  // past the viewport (2026-12-19 — a bare width pair sent the reader
+  // hunting through the page for the one wide node).
+  const vw = d.clientWidth;
+  const offenders = [...document.querySelectorAll("body *")]
+    .map((e) => [e, e.getBoundingClientRect()])
+    .filter(([, r]) => r.width > 0 && r.right > vw + 1)
+    .sort((a, b) => b[1].right - a[1].right)
+    .slice(0, 5)
+    .map(([e, r]) => {
+      const name =
+        e.tagName.toLowerCase() +
+        (e.id ? "#" + e.id : "") +
+        "." + String(e.className).slice(0, 48);
+      return `${name} right=${Math.round(r.right)}`;
+    });
+  return [
+    `page overflows horizontally: scrollWidth ${d.scrollWidth} > clientWidth ${vw}`,
+    ...offenders,
+  ];
 })()
 """
 JS_CALLOUT_KEYS_VISIBLE = """
