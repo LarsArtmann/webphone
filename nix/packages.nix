@@ -36,9 +36,9 @@
             owner = "a-h";
             repo = "templ";
             rev = "v0.3.1118";
-            hash = "sha256-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=";
+            hash = "sha256-4ARBfwLD37FSCC3pgYWomsXRThl8NkHLte8awD0/Ddo=";
           };
-          vendorHash = "sha256-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=";
+          vendorHash = "sha256-Yu9vcVNnJ9IrLRw1MCDzOOq83Va81BgtRZPyJHAOGjQ=";
           subPackages = [ "cmd/templ" ];
           meta = {
             description = "Templ compiler pinned to go.mod's library version (the committed codegen must match the library)";
@@ -187,7 +187,7 @@
                 ];
               };
 
-              vendorHash = "sha256-AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=";
+              vendorHash = "sha256-Yu9vcVNnJ9IrLRw1MCDzOOq83Va81BgtRZPyJHAOGjQ=";
 
               proxyVendor = true;
 
