@@ -99,6 +99,7 @@ front matter does not carry their history (one home per fact, per the rule above
 - [ ] **Stack browser E2E** on the number-first markup (served-markup obligation).
 - [ ] **Deprecation clock for `auth.users.extensions`**: owner names the release that starts rejecting it and whether the boot WARN names that version.
 - [ ] **Track B leftovers**: transfer typeahead, RFC 2833 investigation, dock chip contrast measure.
+- [ ] **Plan §5 owner answers**: the number-first plan (`docs/planning/2026-12-02_05-13_number-first-lines-and-call-surface-rebuild.md`) asks three owner questions (log in by number without a DID, mobile incoming takeover sheet or banner, admin FreeSWITCH visibility); mark the answers in the plan once the owner rules.
 
 ### 2026-12-02 leverage train owner rulings (harvested from the 19-09 execution status §f)
 
