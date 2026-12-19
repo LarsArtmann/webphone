@@ -43,6 +43,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **The Google-Voice frame, built on Tailwind** (2026-12-19, owner
+  ruling: "leverage templ-components and Tailwind to the max, write less
+  of our own CSS"): the desktop shell is now an icon-over-caption rail
+  that runs from the viewport's top, a top bar that carries search as a
+  field and a round "+" (new call / new message, a native popover), and
+  the phone column docked at the bottom of its track like a call panel.
+  The icon rail is the default; the rail toggle widens it to labels from
+  1200px up. Method: `tw.css.input` gained semantic `@theme` tokens
+  (aliases of the app.css runtime tokens), the `desk` (901px) and `wide`
+  (1200px) breakpoints and the shell-state variants `island-collapsed`,
+  `rail-icon`, `rail-wide`; webphone's own markup rides Tailwind
+  utilities now (class constants in `internal/web/views/shell_classes.go`),
+  and every hand-written `app.css` rule moved into the CSS components
+  layer, so a utility always wins over legacy CSS. The shell's legacy
+  header, rail and navigation rules are gone (about 700 lines); what
+  stays in `app.css` is the root-state-keyed column template. The
+  palette's coarse-pointer icon button became the search field on every
+  pointer. Visual proof: `scripts/ui-capture.py` desktop + mobile runs.
 - **The pre-push battery refuses a tree that outgrew a ceiling**
   (2026-12-19): its first gate runs the three `internal/arch` pins (the
   error-code registry, the package depth budget, the AGENTS.md size
