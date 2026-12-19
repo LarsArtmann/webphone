@@ -287,24 +287,6 @@
     border: 0;
   }
 
-  .sr-only:focus {
-    position: fixed;
-    top: 8px;
-    left: 8px;
-    z-index: 100;
-    width: auto;
-    height: auto;
-    margin: 0;
-    overflow: visible;
-    clip: auto;
-    white-space: normal;
-    padding: 8px 14px;
-    border-radius: var(--radius-sm);
-    background: var(--surface);
-    border: 1px solid var(--border-strong);
-    color: var(--text);
-  }
-
   h1,
   h2,
   h3 {
@@ -705,39 +687,6 @@
     background: var(--surface-2);
     margin: 0;
     font-size: var(--text-md);
-  }
-
-  /* The library EmptyState (templ-components) inside shell panels: the
- * stock gray tile takes the accent tonal fill and becomes a circle, the
- * icon inks accent, and the block left-aligns into the list's own
- * rhythm (destination §6). Scoped via the component's Class prop —
- * the library markup itself stays stock. */
-  .wp-empty-state {
-    text-align: start;
-  }
-
-  .wp-empty-state > div {
-    margin: 0;
-    max-width: none;
-  }
-
-  .wp-empty-state > div > div:first-child {
-    margin-inline: 0;
-    border-radius: 999px;
-    background: var(--accent-soft);
-  }
-
-  .wp-empty-state svg {
-    color: var(--accent-strong);
-  }
-
-  .wp-empty-state h3 {
-    color: var(--text);
-    font-size: var(--text-lg);
-  }
-
-  .wp-empty-state p {
-    color: var(--muted);
   }
 
   .wp-error {
@@ -1262,39 +1211,12 @@
     background: var(--surface-3);
   }
 
-  input,
-  textarea,
-  select {
-    background: var(--surface-2);
-    border: 1px solid var(--border);
-    color: var(--text);
-    border-radius: var(--radius-sm);
-    padding: 9px 12px;
-    font: inherit;
-    transition: border-color var(--dur-fast) var(--ease);
-  }
-
-  input::placeholder,
-  textarea::placeholder {
-    color: color-mix(in srgb, var(--muted) 75%, transparent);
-  }
-
   /* The adopted forms.Textarea tags auto-grow with the library's
  * tc-auto-grow class but ships NO CSS for it (consumer-owned, like
  * sr-only above) — without this rule the class renders and does
  * nothing. */
   .tc-auto-grow {
     field-sizing: content;
-  }
-
-  input:focus-visible,
-  textarea:focus-visible,
-  select:focus-visible,
-  summary:focus-visible,
-  button:focus-visible,
-  a:focus-visible {
-    outline: var(--focus-ring);
-    outline-offset: var(--focus-ring-offset);
   }
 
   /* Thread search (Messages tab): full-width box above the list. The form
@@ -2422,23 +2344,6 @@
 
   /* --- settings -------------------------------------------------------------- */
 
-  .wp-settings {
-    display: grid;
-    grid-template-columns: auto 1fr;
-    gap: 8px 24px;
-    margin: 0;
-  }
-
-  .wp-settings dt {
-    color: var(--muted);
-  }
-
-  .wp-settings dd {
-    margin: 0;
-    overflow-wrap: anywhere;
-    font-variant-numeric: tabular-nums;
-  }
-
   .wp-export-link {
     align-self: center;
     color: var(--accent-strong);
@@ -2546,21 +2451,6 @@
    * its own placeholder at 390px. */
     .wp-compose > input {
       flex-basis: 100%;
-    }
-
-    /* The settings definition grid collapses to one column: the desktop
-   * `auto 1fr` pair sizes the label column to its content, and a long
-   * German label ("Anrufe werden auf diesem Server transkribiert") is
-   * wider than a 390px viewport — the page overflowed horizontally by
-   * ~50px (caught by the 2026-11-11 mobile capture pass; label-above-
-   * value is also the denser mobile reading order). */
-    .wp-settings {
-      grid-template-columns: 1fr;
-      gap: 2px 0;
-    }
-
-    .wp-settings dd {
-      margin: 0 0 12px;
     }
   }
 
@@ -4975,5 +4865,125 @@
 @media (max-width: 900px) {
   .wp-nav-phone {
     display: inline-flex;
+  }
+}
+
+/* ---- component overrides (utilities layer) --------------------------------
+ * The adopted templ-components carry their own Tailwind utilities, and a
+ * utility outranks EVERY rule in the components layer above. A restyle of
+ * such a component — and of the plain form controls, which the library's
+ * inputs also are — therefore lives HERE, in the utilities layer, one
+ * specificity step above the library's single-class utilities. tw.css loads
+ * after this file, so source order never helps: the selector must win on
+ * specificity alone (`:root`, an element, a second class).
+ *
+ * scripts/ui-capture.py's lost-declaration pin fails on any components-layer
+ * declaration that a utility silently outranks: a new restyle of an adopted
+ * component belongs in this block and nowhere else. Before 2026-12-19 these
+ * rules were unlayered and won by origin; their declarations are unchanged. */
+@layer utilities {
+  :root :is(input, textarea, select) {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-radius: var(--radius-sm);
+    padding: 9px 12px;
+    font: inherit;
+    transition: border-color var(--dur-fast) var(--ease);
+  }
+
+  :root :is(input, textarea)::placeholder {
+    color: color-mix(in srgb, var(--muted) 75%, transparent);
+  }
+
+  :root :is(input, textarea, select, summary, button, a):focus-visible {
+    outline: var(--focus-ring);
+    outline-offset: var(--focus-ring-offset);
+  }
+
+  a.wp-skip:focus {
+    position: fixed;
+    top: 8px;
+    left: 8px;
+    z-index: 100;
+    width: auto;
+    height: auto;
+    margin: 0;
+    overflow: visible;
+    clip: auto;
+    white-space: normal;
+    padding: 8px 14px;
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    color: var(--text);
+  }
+
+  /* The library EmptyState (templ-components) inside shell panels: the
+ * stock gray tile takes the accent tonal fill and becomes a circle, the
+ * icon inks accent, and the block left-aligns into the list's own
+ * rhythm (destination §6). Scoped via the component's Class prop —
+ * the library markup itself stays stock. */
+  div.wp-empty-state {
+    text-align: start;
+  }
+
+  .wp-empty-state > div {
+    margin: 0;
+    max-width: none;
+  }
+
+  .wp-empty-state > div > div:first-child {
+    margin-inline: 0;
+    border-radius: 999px;
+    background: var(--accent-soft);
+  }
+
+  .wp-empty-state svg {
+    color: var(--accent-strong);
+  }
+
+  .wp-empty-state h3 {
+    color: var(--text);
+    font-size: var(--text-lg);
+    line-height: 1.25;
+  }
+
+  .wp-empty-state p {
+    color: var(--muted);
+  }
+
+  dl.wp-settings {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 8px 24px;
+    margin: 0;
+  }
+
+  .wp-settings dt {
+    color: var(--muted);
+  }
+
+  .wp-settings dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+    font-variant-numeric: tabular-nums;
+  }
+
+  @media (max-width: 900px) {
+    /* The settings definition grid collapses to one column: the desktop
+   * `auto 1fr` pair sizes the label column to its content, and a long
+   * German label ("Anrufe werden auf diesem Server transkribiert") is
+   * wider than a 390px viewport — the page overflowed horizontally by
+   * ~50px (caught by the 2026-11-11 mobile capture pass; label-above-
+   * value is also the denser mobile reading order). */
+    dl.wp-settings {
+      grid-template-columns: 1fr;
+      gap: 2px 0;
+    }
+
+    .wp-settings dd {
+      margin: 0 0 12px;
+    }
   }
 }

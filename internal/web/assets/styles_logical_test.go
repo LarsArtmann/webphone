@@ -58,8 +58,10 @@ const islandSectionMarker = " * PHONE ISLAND ("
 //
 // The section physically ends at @layer components' closing brace: the
 // island rules live inside that layer. What follows is the file's
-// unlayered shell tail — rules that must beat the utilities a
-// JS-created slot copies and therefore can never sit under .island —
+// post-layer tail — the unlayered rules that must beat the utilities a
+// JS-created slot copies, and the component overrides block (an
+// `@layer utilities` block holding the restyles of adopted
+// templ-components, which a components-layer rule can no longer win) —
 // and it carries its own, weaker guard: wp-namespaced classes only, so
 // a generic name can never leak out of or into the island's vocabulary.
 func TestIslandGenericSelectorsAreScoped(t *testing.T) {
