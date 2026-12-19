@@ -23,7 +23,7 @@ const (
 
 	// headerClass is the top bar over the workspace and the phone column;
 	// the rail rises past it (row 1 to 2), so no strip crosses the rail.
-	headerClass = "wp-header sticky top-0 z-10 flex min-h-(--header-h) items-center gap-2 bg-page/85 px-3.5 backdrop-blur-md desk:col-start-2 desk:col-end-[-1] desk:row-start-1 desk:gap-3 desk:px-6"
+	headerClass = "wp-header sticky top-0 z-10 flex min-h-(--header-h) items-center gap-2 bg-page/85 px-3.5 backdrop-blur-md max-desk:-order-4 desk:col-start-2 desk:col-end-[-1] desk:row-start-1 desk:gap-3 desk:px-6"
 
 	// brandClass is the mark + wordmark lockup that leads the top bar (the
 	// wordmark drops below 480px; the mark stays).
@@ -81,7 +81,7 @@ const (
 	navPhoneGroupClass = "wp-nav-group wp-nav-phone-group flex flex-col gap-0.5 max-desk:contents desk:mb-4 desk:border-b desk:border-line desk:pb-3"
 	// navGroupLabelClass: the section captions show on the wide rail only
 	// (the icon rail and the bottom bar have no room for them).
-	navGroupLabelClass = "wp-nav-group-label m-0 mb-1 ps-3 text-micro font-bold uppercase tracking-[0.09em] text-muted/85 desk:hidden wide:rail-wide:block"
+	navGroupLabelClass = "wp-nav-group-label hidden m-0 mb-1 ps-3 text-micro font-bold uppercase tracking-[0.09em] text-muted/85 wide:rail-wide:block"
 
 	// navItemClass is the rail item in all three shapes: bottom-bar slot
 	// (flex-1, micro caption), icon rail (64px square pill) and wide rail
