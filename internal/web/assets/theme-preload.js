@@ -9,7 +9,7 @@
   // which is the same as "nothing stored" — the OS theme, and the DEFAULT
   // rail. The default must still land before first paint in that mode, so
   // a denial never skips the rest.
-  var read = function (key) {
+  var read = function (/** @type {string} */ key) {
     try {
       return localStorage.getItem(key);
     } catch {
