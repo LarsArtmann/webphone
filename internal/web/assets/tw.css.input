@@ -35,7 +35,7 @@
 
 @custom-variant dark (&:where(:root[data-theme="dark"], :root[data-theme="dark"] *));
 
-/* Shell-state variants. The three state classes live on <html>:
+/* Shell-state variants. The state classes live on <html>:
    theme-preload.js applies them before first paint, shell.js flips them.
    A variant is the utility-first way to style a state the page carries on
    its root — no hand-written state selector in app.css. */
@@ -49,10 +49,6 @@
 
 /* The rail is WIDE (labels beside icons): no compact class on the root. */
 @custom-variant rail-wide (&:where(:root:not(.wp-rail-collapsed) *));
-
-/* The phone-width dialer focus (the mobile Phone tab): the content region
-   yields the screen to the island. */
-@custom-variant phone-focus (&:where(.wp-phone-focus, .wp-phone-focus *));
 
 /* Viewport breakpoints of the shell. They are tokens because the shell's
    own edges are the contract: desk is where the rail becomes a sidebar and

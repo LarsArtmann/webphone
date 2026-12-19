@@ -2461,7 +2461,7 @@
     /* Descendant, not child: #tab-content (main.wp-content) sits between
    * the column and the panel. */
     .wp-main-col .wp-panel:not(.wp-welcome) {
-      min-height: clamp(430px, calc(100dvh - 190px), 1020px);
+      min-height: clamp(430px, calc(100dvh - var(--header-h) - 2.5rem), 1020px);
     }
 
     /* The detail column owns the conversation's vertical rhythm: the panel
