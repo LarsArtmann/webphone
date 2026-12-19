@@ -1955,8 +1955,13 @@ def check_thread_layout(driver, base: str, thread_path: str, out_dir: str) -> No
         direction, col_width = driver.execute_script(
             "const s=document.querySelector('.wp-msg-split');"
             "const c=document.querySelector('.wp-main-col');"
+            # The query measures the container's CONTENT box (2026-12-19:
+            # the phone-width padding sits on the column itself now, so its
+            # border box overstates the width the query sees).
+            "const cs=getComputedStyle(c);"
             "return [s?getComputedStyle(s).flexDirection:null,"
-            "Math.round(c.getBoundingClientRect().width)];"
+            "Math.round(c.clientWidth"
+            "-parseFloat(cs.paddingInlineStart)-parseFloat(cs.paddingInlineEnd))];"
         )
         want = "row" if col_width >= 704 else "column"
         print(
