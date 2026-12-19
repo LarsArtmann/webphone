@@ -73,7 +73,7 @@ func TestCallLogClaimsDrills(t *testing.T) {
 	dedup := drillDedup(t)
 	claims := dedupIdempotencyStore{store: dedup, collection: calllogClaimsCollection}
 	recorder := idemtest.NewRecorder(claims)
-	ingest := calllog.New("drill", "token", seam, recorder, nil)
+	ingest := calllog.New(calllog.Options{Device: "drill", Token: "token", CRM: seam, Claims: recorder})
 
 	// dispatchOf arms the seam's counted execution and answers the
 	// drill's dispatch: one request per attempt, carrying the drilled row.
@@ -111,7 +111,7 @@ func TestCallLogClaimsDrills(t *testing.T) {
 	}
 	failed := idemtest.NewExecutions()
 	seam.exec = failed
-	failing := calllog.New("drill", "token", seam, broken, nil)
+	failing := calllog.New(calllog.Options{Device: "drill", Token: "token", CRM: seam, Claims: broken})
 	if _, err := failing.Ingest(t.Context(), []calllog.Row{drillCallLogRow("3")}, false); err == nil {
 		t.Fatal("a failing claims window must stop the ingest")
 	}

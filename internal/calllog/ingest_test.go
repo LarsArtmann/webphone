@@ -128,7 +128,7 @@ func callRow(id int, number string) Row {
 
 // newIngest builds the ingest under test with no pause between writes.
 func newIngest(seam CRM, claims idempotency.Store) *Service {
-	ingest := New("edge60", "token", seam, claims, nil)
+	ingest := New(Options{Device: "edge60", Token: "token", CRM: seam, Claims: claims})
 	ingest.pace = 0
 
 	return ingest
