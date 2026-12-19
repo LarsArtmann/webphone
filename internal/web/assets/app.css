@@ -228,8 +228,10 @@
  * layer would be the first layer the document names, hence the weakest,
  * and Tailwind's preflight (base) would strip every border, margin and
  * padding these rules set (the 2026-12-19 J11 red: the island card lost
- * its border). */
-@layer theme, base, components, utilities;
+ * its border). The list is Tailwind's OWN order, `properties` first: a
+ * name left out here would be appended LAST by tw.css, the strongest
+ * layer instead of the weakest. */
+@layer properties, theme, base, components, utilities;
 
 @layer components {
   * {
