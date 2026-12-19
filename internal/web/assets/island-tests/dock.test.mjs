@@ -21,7 +21,7 @@ globalThis.SIP = {
 };
 
 const { sessions, state } = await import("../island/app/state.js");
-const { bindSession, cycleFocus, focusSession, renderCalls } =
+const { bindSession, cycleFocus, renderCalls } =
   await import("../island/app/calls.js");
 const { t } = await import("../island/app/i18n.js");
 
@@ -141,7 +141,7 @@ test("the chip pill mirrors the live state line", () => {
 test("per-call volume rides the shared audio element and persists", () => {
   reset();
   const a = addRealEstablished("+493011111111");
-  const b = addEstablished("+493022222222");
+  addEstablished("+493022222222");
   state.focusedId = a;
   renderCalls();
   const audio = doc.getElementById("remote-audio");
