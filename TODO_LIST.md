@@ -77,7 +77,7 @@ front matter does not carry their history (one home per fact, per the rule above
 
 ### 2026-12-03 fix-all-errors residue (status: docs/status/archived/2026-12-03_17-45_fix-all-errors-red-main-healed-to-one-red-job-status.md)
 
-- [ ] **File the BuildFlow nix-hash-fix placeholder-hash defect upstream**: `1cda9405` wrote `sha256-AAAA…` into `nix/packages.nix`, its repair pasted a foreign hash. Recurred 2026-12-19 (`bb77aa7c` to `39a256c7`): three FOD hashes blanked, all three repaired with webphone's own module hash, so templ's vendorHash was wrong and every devshell job went red (runs 50494790974, 50498831676) until `a9c4e261` restored it.
+- [ ] **File the BuildFlow nix-hash-fix placeholder-hash defect upstream**: `1cda9405` wrote `sha256-AAAA…` into `nix/packages.nix`, its repair pasted a foreign hash. Recurred 2026-12-19 (`bb77aa7c` to `39a256c7`): three FOD hashes blanked, all three repaired with webphone's own module hash, so templ's module hash was wrong and every devshell job went red (runs 50494790974, 50498831676) until `a9c4e261` restored it.
 - [ ] **Find the formatter that re-indents `docs/contracts/**`** (13 files; dprint excludes the dir) and pin or exclude it.
 - [ ] **Owner: go-appkit re-rule** once a tag contains `7adc8f3` (asks #59/#60/#61 closed 2026-11-29, untagged). Gate met: tag cqrs/v0.11.0 contains `7adc8f3` (checked 2026-12-04) — the re-rule is due; the ruling itself is not recorded.
 
