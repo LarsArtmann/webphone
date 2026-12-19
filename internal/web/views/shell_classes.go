@@ -87,7 +87,7 @@ const (
 	// (flex-1, micro caption), icon rail (64px square pill) and wide rail
 	// (a row). The active state rides aria-current, which shell.js already
 	// mirrors at swap time, so no class toggle is needed for the look.
-	navItemClass  = "wp-nav-link relative flex min-w-0 cursor-pointer flex-col items-center justify-center gap-1 rounded-full border-0 bg-transparent no-underline transition-colors duration-(--dur-fast) max-desk:flex-1 max-desk:min-h-[52px] max-desk:px-0.5 max-desk:py-1.5 max-desk:text-micro max-desk:font-semibold max-desk:leading-tight desk:px-1 desk:py-2 desk:text-xs desk:font-medium desk:rail-icon:h-14 desk:max-wide:h-14 wide:rail-wide:h-10 wide:rail-wide:flex-row wide:rail-wide:justify-start wide:rail-wide:gap-2.5 wide:rail-wide:px-3 wide:rail-wide:text-sm text-muted hover:bg-ink/6 hover:text-ink aria-[current=page]:bg-accent-soft aria-[current=page]:text-accent-strong active:scale-[0.97]"
+	navItemClass  = "relative flex w-full min-w-0 cursor-pointer flex-col items-center justify-center gap-1 rounded-full border-0 bg-transparent no-underline transition-colors duration-(--dur-fast) max-desk:flex-1 max-desk:min-h-[52px] max-desk:px-0.5 max-desk:py-1.5 max-desk:text-micro max-desk:font-semibold max-desk:leading-tight desk:px-1 desk:py-2 desk:text-xs desk:font-medium desk:rail-icon:h-14 desk:max-wide:h-14 wide:rail-wide:h-10 wide:rail-wide:flex-row wide:rail-wide:justify-start wide:rail-wide:gap-2.5 wide:rail-wide:px-3 wide:rail-wide:text-sm text-muted hover:bg-ink/6 hover:text-ink aria-[current=page]:bg-accent-soft aria-[current=page]:text-accent-strong active:scale-[0.97]"
 	navIconClass  = "wp-icon max-desk:size-5 desk:rail-icon:size-6 desk:max-wide:size-6 wide:rail-wide:size-4"
 	navLabelClass = "wp-nav-label min-w-0 overflow-hidden text-ellipsis whitespace-nowrap"
 	navBadgeClass = "wp-nav-badge ms-auto inline-flex items-center justify-center rounded-full bg-accent px-1.5 text-[0.68em] leading-none font-bold text-on-accent tabular-nums max-desk:absolute max-desk:top-0.5 max-desk:end-[12%] max-desk:ms-0 max-desk:h-4 max-desk:min-w-4 max-desk:px-1 desk:rail-icon:absolute desk:rail-icon:top-0.5 desk:rail-icon:end-2 desk:rail-icon:ms-0 desk:rail-icon:h-4 desk:rail-icon:min-w-4 desk:rail-icon:px-1 desk:max-wide:absolute desk:max-wide:top-0.5 desk:max-wide:end-2 desk:max-wide:ms-0 desk:max-wide:h-4 desk:max-wide:min-w-4 desk:max-wide:px-1"
@@ -100,5 +100,5 @@ const (
 	// track like a call panel and stays in view while the workspace scrolls;
 	// its height is capped to the space under the bar so a live call's tall
 	// card never runs its own head off-screen.
-	islandClass = "wp-island min-w-0 [contain:inline-size] max-desk:mx-3.5 max-desk:mb-22 desk:col-start-3 desk:row-start-2 desk:sticky desk:bottom-6 desk:max-h-[calc(100dvh-5.5rem)] desk:self-end desk:overflow-y-auto"
+	islandClass = "wp-island min-w-0 [contain:inline-size] max-desk:mx-3.5 max-desk:mb-22 desk:col-start-3 desk:row-start-2 desk:sticky desk:bottom-6 desk:max-h-[calc(100dvh-5.5rem)] desk:self-end desk:overflow-y-auto desk:[scrollbar-width:thin]"
 )

@@ -348,6 +348,7 @@ templ NavLinks(props ShellProps) {
 						<a
 							class={ "wp-nav-link", navItemClass, templ.KV("wp-active", props.ActiveTab == tab) }
 							href={ tab.Path() }
+							title={ T(props.Lang, "tab."+string(tab)) }
 							aria-current={ currentAttr(props.ActiveTab == tab) }
 							hx-get={ "/partials" + tab.Path() }
 							hx-target="#tab-content"
