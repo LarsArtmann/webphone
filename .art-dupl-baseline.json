@@ -1,7 +1,7 @@
 {
   "version": "1.0",
   "threshold": 1,
-  "recordedAt": "2026-12-17T22:44:41.80649657Z",
+  "recordedAt": "2026-12-19T07:54:25.121442854Z",
   "entries": [
     {
       "hash": "0074763f10c77d08",
@@ -59,6 +59,14 @@
         "internal/web/views/admin.templ"
       ],
       "tokens": 6
+    },
+    {
+      "hash": "0ce5d29f1fe50111",
+      "files": [
+        "internal/server/api/push_api.go",
+        "internal/server/hooks/calllog.go"
+      ],
+      "tokens": 2
     },
     {
       "hash": "0e31d5301362f440",
@@ -284,6 +292,14 @@
         "internal/sso/sso.go"
       ],
       "tokens": 4
+    },
+    {
+      "hash": "471c2765019b3379",
+      "files": [
+        "internal/crm/callfact.go",
+        "internal/domain/message.go"
+      ],
+      "tokens": 2
     },
     {
       "hash": "4b666670c30bf96c",
@@ -611,6 +627,14 @@
       "tokens": 4
     },
     {
+      "hash": "996e9cec54ab2d6e",
+      "files": [
+        "internal/calllog/ingest.go",
+        "internal/chatloop/chatloop.go"
+      ],
+      "tokens": 4
+    },
+    {
       "hash": "9a43bfa47b39295c",
       "files": [
         "internal/web/views/messages.templ",
@@ -721,6 +745,14 @@
       "files": [
         "internal/web/views/history.templ",
         "internal/web/views/history.templ"
+      ],
+      "tokens": 6
+    },
+    {
+      "hash": "b66237f459bdcfd2",
+      "files": [
+        "internal/app/dispatchresilience.go",
+        "internal/server/hooks/idempotency_contract_test.go"
       ],
       "tokens": 6
     },
@@ -948,6 +980,14 @@
       "files": [
         "internal/web/views/admin.templ",
         "internal/web/views/admin.templ"
+      ],
+      "tokens": 2
+    },
+    {
+      "hash": "ee5eb0bd23b56c79",
+      "files": [
+        "internal/userauth/userauth.go",
+        "internal/calllog/ingest.go"
       ],
       "tokens": 2
     },
