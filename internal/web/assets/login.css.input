@@ -105,6 +105,47 @@
   --radius-lg: 16px;
 }
 
+/* Semantic tokens: each one is an alias for an app.css runtime token, so
+   the utility follows the theme (data-theme AND the OS-following auto
+   path) with no dark: variant. "inline" embeds the var() reference into
+   the utility and emits nothing to :root — app.css stays the single home
+   of every value. Names are roles, not hues: a redesign changes the
+   token, never the markup. */
+@theme inline {
+  /* surfaces + ink */
+  --color-page: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-surface-3: var(--surface-3);
+  --color-ink: var(--text);
+  --color-muted: var(--muted);
+  --color-line: var(--border);
+  --color-line-strong: var(--border-strong);
+
+  /* the one accent */
+  --color-accent: var(--accent);
+  --color-accent-strong: var(--accent-strong);
+  --color-accent-soft: var(--accent-soft);
+  --color-on-accent: var(--on-accent);
+
+  /* state colors */
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-danger-strong: var(--danger-strong);
+  --color-warn: var(--warn);
+  --color-ok: var(--ok);
+  --color-scrim: var(--scrim);
+
+  /* elevation ladder: one meaning per level (1 resting, 2 raised chrome,
+     3 overlays) */
+  --shadow-resting: var(--shadow-1);
+  --shadow-raised: var(--shadow-2);
+  --shadow-overlay: var(--shadow-3);
+
+  /* the micro label size (bottom-bar and rail captions) */
+  --text-micro: var(--text-3xs);
+}
+
 /* Scan set, relative to this file (internal/web/assets/): the webphone
    views (same rationale as tw.css.input), the adopted templ-components
    sources (button/input/label/base/icon — the page renders
