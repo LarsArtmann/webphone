@@ -51,6 +51,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **Shared row and filter markup render from one home each** (2026-12-21):
+  the dedup sweep completed the settings-group headings (`sectionHead`
+  now also renders the account, push and snippets heads), moved the
+  History filter selects onto `filterSelect`/`filterOptions` builders and
+  both panels' search input onto `filterSearch`, and shared the thread
+  row/rail avatar, timestamp and remote-name pieces, the contact
+  identity block, the archived back link, the transcribe button, the fax
+  status line and PDF download anchor (with the export link), and the
+  select/options/input components in `filters.templ`. On the Go side
+  `cqrs.listByArchived` and `cqrs.decodeThreadFact` became the one homes
+  for the thread-list scan and the fold's decode-and-wrap. Rendered
+  output is unchanged apart from whitespace-only text nodes; the dedup
+  baseline dropped from 109 to 101 accepted groups.
 - **The keypad, section headings, table heads and composer controls
   render from one home each** (2026-12-20): the dedup sweep replaced the
   dial pad's twelve literal buttons with a data table and one loop, the
