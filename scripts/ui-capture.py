@@ -2455,7 +2455,8 @@ def self_test() -> int:
     )
     check(
         "geometry pins: a tab owes the every-surface probes only",
-        geometry_scripts("messages") == [JS_NO_HORIZ_OVERFLOW, JS_LOST_LEGACY_DECLARATIONS],
+        geometry_scripts("messages")
+        == [JS_NO_HORIZ_OVERFLOW, JS_LOST_LEGACY_DECLARATIONS],
     )
     check(
         "geometry pins: every probe is a returning script",
