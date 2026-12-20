@@ -100,18 +100,18 @@ func TestAdminHeadsRenderInOrder(t *testing.T) {
 // alignment/sr-only class emitted only when the cell sets one.
 func TestTableHeadRendersClassedColumns(t *testing.T) {
 	history := renderComponent(t, tableHead(LangEN, historyHeadCells...))
-	const wantHistory = `<tr><th scope="col" class="wp-sr-only">Direction</th><th scope="col">Contact</th><th scope="col" class="wp-table-num">When</th><th scope="col" class="wp-table-num">Duration</th><th scope="col" class="wp-sr-only">Actions</th></tr>`
+	const wantHistory = `<thead><tr><th scope="col" class="wp-sr-only">Direction</th><th scope="col">Contact</th><th scope="col" class="wp-table-num">When</th><th scope="col" class="wp-table-num">Duration</th><th scope="col" class="wp-sr-only">Actions</th></tr></thead>`
 	if history != wantHistory {
 		t.Errorf("history table head drifted:\n got %s\nwant %s", history, wantHistory)
 	}
 
 	fs := renderComponent(t, tableHead(LangEN, fsHeadCells...))
-	wantFS := "<tr>" +
+	wantFS := "<thead><tr>" +
 		"<th scope=\"col\">" + T(LangEN, "admin.fs.number") + "</th>" +
 		"<th scope=\"col\">" + T(LangEN, "admin.fs.extension") + "</th>" +
 		"<th scope=\"col\">" + T(LangEN, "admin.fs.owner") + "</th>" +
 		"<th scope=\"col\">" + T(LangEN, "admin.fs.password") + "</th>" +
-		"</tr>"
+		"</tr></thead>"
 	if fs != wantFS {
 		t.Errorf("FreeSWITCH table head drifted:\n got %s\nwant %s", fs, wantFS)
 	}

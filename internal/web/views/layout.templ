@@ -400,6 +400,14 @@ templ panelHead(lang Lang, titleKey, subtitleKey string) {
 	</header>
 }
 
+// sectionHead is the one home of a settings-group heading line: the
+// shared class, the optional DOM-contract id, and the translated title.
+// Admin's sections, the settings groups and the rows-or-seam scaffold
+// all open through it.
+templ sectionHead(id, title string) {
+	<h3 class="wp-settings-head" if id != "" { id={ id } }>{ title }</h3>
+}
+
 // errorBanner is the one home of the error node itself: the .wp-error
 // p that htmx's responseHandling config selects on 4xx/5xx swaps, so
 // its bytes are a wire contract. ErrorPanel renders it unconditionally

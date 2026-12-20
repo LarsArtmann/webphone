@@ -139,9 +139,7 @@ templ HistoryPanel(props HistoryPanelProps) {
 		if len(props.Entries) > 0 {
 			<div class="wp-table-wrap" role="region" tabindex="0" aria-label={ T(props.Lang, "history.table.label") }>
 				<table class="wp-table">
-					<thead>
-						@tableHead(props.Lang, historyHeadCells...)
-					</thead>
+					@tableHead(props.Lang, historyHeadCells...)
 					for _, group := range groupCDRsByDay(props.Entries) {
 						<tbody>
 							if group.Key != "" {

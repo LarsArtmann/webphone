@@ -149,7 +149,7 @@ templ SettingsPanel(props SettingsPanelProps) {
 				}
 			</ul>
 		</div>
-		<h3 class="wp-settings-head">{ T(props.Lang, "settings.group.prefs") }</h3>
+		@sectionHead("", T(props.Lang, "settings.group.prefs"))
 		@SnippetsSection(props.Snippets, props.Lang)
 		if props.Passkeys.Available {
 			@PasskeysSection(props.Passkeys)
@@ -160,7 +160,7 @@ templ SettingsPanel(props SettingsPanelProps) {
 		if len(props.AgentAuditRows) > 0 || props.Agent {
 			@AgentAuditSection(props.AgentAuditRows, props.Lang)
 		}
-		<h3 class="wp-settings-head">{ T(props.Lang, "settings.group.data") }</h3>
+		@sectionHead("", T(props.Lang, "settings.group.data"))
 		@display.DefinitionList(display.DefinitionListProps{
 			Class: "wp-settings wp-settings-mine",
 			Items: myDataItems(props),
@@ -172,7 +172,7 @@ templ SettingsPanel(props SettingsPanelProps) {
 				Items: serverItems(props),
 			})
 		</details>
-		<h3 class="wp-settings-head">{ T(props.Lang, "shortcuts.title") }</h3>
+		@sectionHead("", T(props.Lang, "shortcuts.title"))
 		<dl class="wp-settings wp-shortcuts">
 			for _, row := range shortcutRows {
 				{{ keys := templ.Raw(shortcutKeysHTML(row)) }}
@@ -222,7 +222,7 @@ type AgentAuditRow struct {
 // as a component because the sections' rows diverge (audit lines vs
 // credential rows + revoke).
 templ SettingsSection(prefix, title, subtitle string, empty bool, emptyText string, items templ.Component) {
-	<h3 class="wp-settings-head" id={ prefix + "-head" }>{ title }</h3>
+	@sectionHead(prefix+"-head", title)
 	<p class="wp-empty">{ subtitle }</p>
 	if empty {
 		<p class="wp-empty" id={ prefix + "-empty" }>{ emptyText }</p>

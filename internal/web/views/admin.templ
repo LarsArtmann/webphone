@@ -159,7 +159,7 @@ templ AdminPanel(props AdminPanelProps) {
 			/>
 			<button type="submit" class="wp-mini">{ T(props.Lang, "admin.filter") }</button>
 		</form>
-		@adminHead(props.Lang, "wp-admin-users", "admin.users.title")
+		@sectionHead("wp-admin-users", T(props.Lang, "admin.users.title"))
 		if len(props.Users) == 0 {
 			<p class="wp-empty">{ T(props.Lang, "admin.users.empty") }</p>
 		}
@@ -182,7 +182,7 @@ templ AdminPanel(props AdminPanelProps) {
 				</span>
 			</div>
 		}
-		@adminHead(props.Lang, "wp-admin-numbers", "admin.numbers.title")
+		@sectionHead("wp-admin-numbers", T(props.Lang, "admin.numbers.title"))
 		if len(props.Numbers) == 0 {
 			<p class="wp-empty">{ T(props.Lang, "admin.numbers.empty") }</p>
 		}
@@ -194,16 +194,14 @@ templ AdminPanel(props AdminPanelProps) {
 				}
 			</div>
 		}
-		@adminHead(props.Lang, "wp-admin-fs-lines", "admin.fs.title")
+		@sectionHead("wp-admin-fs-lines", T(props.Lang, "admin.fs.title"))
 		<p class="wp-muted">{ T(props.Lang, "admin.fs.subtitle") }</p>
 		if len(props.FSLines) == 0 {
 			<p class="wp-empty">{ T(props.Lang, "admin.numbers.empty") }</p>
 		} else {
 			<div class="wp-table-wrap">
 				<table class="wp-table wp-admin-fs-table">
-					<thead>
-						@tableHead(props.Lang, fsHeadCells...)
-					</thead>
+					@tableHead(props.Lang, fsHeadCells...)
 					<tbody>
 						for _, row := range props.FSLines {
 							<tr class="wp-admin-fs-line" id={ "wp-admin-fs-" + row.Extension }>
@@ -216,11 +214,7 @@ templ AdminPanel(props AdminPanelProps) {
 				</table>
 			</div>
 		}
-		@adminHead(props.Lang, "wp-admin-threads", "admin.threads.title")
-		@panelError(props.ThreadsError)
-		if props.ThreadsError == "" && len(props.Threads) == 0 {
-			<p class="wp-empty">{ T(props.Lang, "admin.threads.empty") }</p>
-		}
+		@adminSectionHead(props.Lang, "wp-admin-threads", "admin.threads.title", props.ThreadsError, "admin.threads.empty", len(props.Threads) == 0)
 		for _, summary := range props.Threads {
 			<a
 				class="wp-row wp-admin-thread-row"
@@ -248,11 +242,7 @@ templ AdminPanel(props AdminPanelProps) {
 				</span>
 			</a>
 		}
-		@adminHead(props.Lang, "wp-admin-faxes", "admin.faxes.title")
-		@panelError(props.FaxesError)
-		if props.FaxesError == "" && len(props.Faxes) == 0 {
-			<p class="wp-empty">{ T(props.Lang, "admin.faxes.empty") }</p>
-		}
+		@adminSectionHead(props.Lang, "wp-admin-faxes", "admin.faxes.title", props.FaxesError, "admin.faxes.empty", len(props.Faxes) == 0)
 		for _, job := range props.Faxes {
 			<div class={ "wp-row wp-admin-fax-row", templ.KV("wp-fax-in", job.Direction == domain.FaxInbound) }>
 				@dirChip(faxDirGlyph(job), faxDirLabel(job, props.Lang), job.Direction == domain.FaxInbound, false, "")
@@ -275,7 +265,7 @@ templ AdminPanel(props AdminPanelProps) {
 				</span>
 			</div>
 		}
-		@adminHead(props.Lang, "wp-admin-calls", "admin.calls.title")
+		@sectionHead("wp-admin-calls", T(props.Lang, "admin.calls.title"))
 		if props.CDROff {
 			<p class="wp-empty">{ T(props.Lang, "admin.calls.cdrOff") }</p>
 		} else {
@@ -289,11 +279,7 @@ templ AdminPanel(props AdminPanelProps) {
 				@AdminCDRRowView(row, props.Lang)
 			}
 		}
-		@adminHead(props.Lang, "wp-admin-transcripts", "admin.calls.transcripts")
-		@panelError(props.TranscriptsError)
-		if props.TranscriptsError == "" && len(props.Transcripts) == 0 {
-			<p class="wp-empty">{ T(props.Lang, "admin.calls.transcriptsNone") }</p>
-		}
+		@adminSectionHead(props.Lang, "wp-admin-transcripts", "admin.calls.transcripts", props.TranscriptsError, "admin.calls.transcriptsNone", len(props.Transcripts) == 0)
 		for _, call := range props.Transcripts {
 			<details class="wp-row wp-admin-call-row">
 				<summary>
@@ -379,10 +365,15 @@ func previewText(body string) string {
 	return flat
 }
 
-// adminHead renders one Admin section heading: the shared settings-head
-// class plus the section's DOM-contract id.
-templ adminHead(lang Lang, id, titleKey string) {
-	<h3 class="wp-settings-head" id={ id }>{ T(lang, titleKey) }</h3>
+// adminSectionHead is the shared opener of the three error-degradable
+// Admin inventories: the section head, the error banner and the honest
+// empty notice; the row list follows.
+templ adminSectionHead(lang Lang, id, titleKey, err, emptyKey string, empty bool) {
+	@sectionHead(id, T(lang, titleKey))
+	@panelError(err)
+	if err == "" && empty {
+		<p class="wp-empty">{ T(lang, emptyKey) }</p>
+	}
 }
 
 // colHead is one table column head: its dictionary key and the optional
@@ -391,13 +382,15 @@ type colHead struct {
 	key, class string
 }
 
-// tableHead renders a table's header row from its column cells.
+// tableHead renders a table's header section from its column cells.
 templ tableHead(lang Lang, cells ...colHead) {
-	<tr>
-		for _, cell := range cells {
-			<th scope="col" if cell.class != "" { class={ cell.class } }>{ T(lang, cell.key) }</th>
-		}
-	</tr>
+	<thead>
+		<tr>
+			for _, cell := range cells {
+				<th scope="col" if cell.class != "" { class={ cell.class } }>{ T(lang, cell.key) }</th>
+			}
+		</tr>
+	</thead>
 }
 
 // fsHeadCells: the FreeSWITCH mapping table's columns in order.
