@@ -482,7 +482,7 @@ templ serviceDetailExtra(on bool, extra, connected, unset string) {
 }
 
 templ exportLink(label string) {
-	<a class="wp-mini" href="/api/export" download>{ label }</a>
+	@downloadLink("/api/export", label)
 }
 
 // asrDetailWithLocality appends the config-honest processing-location

@@ -33,7 +33,11 @@ var depthBudgetNames = map[string]depthCeiling{
 	// on 2026-12-02: the journal event schema declarations (30 event
 	// types across 11 aggregates, the leverage train's T02+T03) are
 	// composition-owned metadata and ride with their aggregates.
-	"cqrs": {loc: 6010, exports: 100},
+	// 6010 -> 6032 on 2026-12-21: the dedup sweep added the two shared
+	// bodies decodeThreadFact (the five applyThreadState decode+wraps)
+	// and listByArchived (the ListThreads/ListArchivedThreads scan);
+	// the helper comments bring the package to 6022, pinned +10.
+	"cqrs": {loc: 6032, exports: 100},
 	// The domain vocabulary: exported types ARE the product here (every
 	// branded id, event and machine table lives in this package).
 	"domain": {loc: 2500, exports: 180},

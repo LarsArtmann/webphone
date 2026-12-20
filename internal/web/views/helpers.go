@@ -67,6 +67,24 @@ func outcomeFilterOptions(lang Lang, current string) []filterOption {
 	}
 }
 
+// filterSelectSpec is one History filter select: the field name, the
+// aria-label key and the already-built option rows.
+type filterSelectSpec struct {
+	name     string
+	labelKey string
+	options  []filterOption
+}
+
+// historyFilterSelects builds the History filter form's three selects
+// in presentation order (direction, outcome, operator verdict).
+func historyFilterSelects(props HistoryPanelProps) []filterSelectSpec {
+	return []filterSelectSpec{
+		{"dir", "history.dir.label", dirFilterOptions(props.Lang, props.Dir)},
+		{"outcome", "history.outcome.label", outcomeFilterOptions(props.Lang, props.Outcome)},
+		{"disposition", "history.disposition.label", dispositionFilterOptions(props.Lang, props.Disposition)},
+	}
+}
+
 // dispositionFilterLabel pairs a verdict with its dictionary key.
 type dispositionFilterLabel struct {
 	value    domain.Disposition

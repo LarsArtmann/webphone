@@ -86,15 +86,9 @@ templ HistoryPanel(props HistoryPanelProps) {
 				hx-push-url="true"
 			>
 				@filterSearch(props.Lang, props.Query, "history.filter.ph", "history.filter.label")
-				<select name="dir" aria-label={ T(props.Lang, "history.dir.label") }>
-					@filterOptions(dirFilterOptions(props.Lang, props.Dir))
-				</select>
-				<select name="outcome" aria-label={ T(props.Lang, "history.outcome.label") }>
-					@filterOptions(outcomeFilterOptions(props.Lang, props.Outcome))
-				</select>
-				<select name="disposition" aria-label={ T(props.Lang, "history.disposition.label") }>
-					@filterOptions(dispositionFilterOptions(props.Lang, props.Disposition))
-				</select>
+				for _, sel := range historyFilterSelects(props) {
+					@filterSelect(props.Lang, sel.name, sel.labelKey, sel.options)
+				}
 				<button type="submit" class="wp-mini">{ T(props.Lang, "history.filter") }</button>
 			</form>
 		}

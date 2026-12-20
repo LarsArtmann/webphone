@@ -157,7 +157,7 @@ templ faxStatusMeta(job domain.FaxJob, lang Lang) {
 // anchor: it exists only when the job carries a document path.
 templ faxDocumentLink(job domain.FaxJob, lang Lang) {
 	if !job.DocumentPath.Empty() {
-		<a class="wp-mini" href={ "/fax/" + job.ID.String() + "/document" } download>{ T(lang, "fax.pdf") }</a>
+		@downloadLink("/fax/"+job.ID.String()+"/document", T(lang, "fax.pdf"))
 	}
 }
 

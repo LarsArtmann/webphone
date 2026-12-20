@@ -3,8 +3,10 @@ package views
 import (
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/larsartmann/webphone/internal/domain"
+	"github.com/larsartmann/webphone/internal/readmodels"
 )
 
 // TestKeypadRendersTheTwelveKeysFromTheTable pins the 2026-12-20 keypad
@@ -180,5 +182,201 @@ func TestComposerFooterRendersSegcountAIGateAndSubmit(t *testing.T) {
 		if !strings.Contains(newOn, want) {
 			t.Errorf("new-message AI-draft button missing %q: %s", want, newOn)
 		}
+	}
+}
+
+// TestHistoryFilterBuildersRenderEveryOption pins the 2026-12-21
+// extraction: the dir/outcome selects render through filterOptions
+// from Go builders, keeping each option's value, label and selected
+// state.
+func TestHistoryFilterBuildersRenderEveryOption(t *testing.T) {
+	dir := renderComponent(t, filterOptions(dirFilterOptions(LangEN, "in")))
+	for _, want := range []string{
+		`<option value="">` + T(LangEN, "history.dir.any") + `</option>`,
+		`<option value="in" selected>` + T(LangEN, "history.dir.in") + `</option>`,
+		`<option value="out">` + T(LangEN, "history.dir.out") + `</option>`,
+	} {
+		if !strings.Contains(dir, want) {
+			t.Errorf("dir filter missing %q: %s", want, dir)
+		}
+	}
+
+	outcome := renderComponent(t, filterOptions(outcomeFilterOptions(LangEN, "")))
+	for _, want := range []string{
+		`<option value="" selected>` + T(LangEN, "history.outcome.any") + `</option>`,
+		`<option value="answered">` + T(LangEN, "history.outcome.answered") + `</option>`,
+		`<option value="missed">` + T(LangEN, "history.outcome.missed") + `</option>`,
+	} {
+		if !strings.Contains(outcome, want) {
+			t.Errorf("outcome filter missing %q: %s", want, outcome)
+		}
+	}
+
+	sel := renderComponent(t, filterSelect(LangEN, "dir", "history.dir.label", dirFilterOptions(LangEN, "in")))
+	for _, want := range []string{
+		`<select name="dir" aria-label="` + T(LangEN, "history.dir.label") + `">`,
+		`<option value="in" selected>` + T(LangEN, "history.dir.in") + `</option>`,
+	} {
+		if !strings.Contains(sel, want) {
+			t.Errorf("filter select missing %q: %s", want, sel)
+		}
+	}
+}
+
+// TestDownloadLinkRendersTheSharedAnchor pins the compact download
+// anchor the settings export link and the fax PDF link share.
+func TestDownloadLinkRendersTheSharedAnchor(t *testing.T) {
+	got := renderComponent(t, downloadLink("/api/export", "Export"))
+	want := `<a class="wp-mini" href="/api/export" download>Export</a>`
+	if got != want {
+		t.Errorf("download link drifted:\n got %s\nwant %s", got, want)
+	}
+}
+
+// TestFilterSearchRendersTheSharedQueryInput pins the Admin/History
+// filter search one home: every attribute the forms post and the
+// echoed query survive.
+func TestFilterSearchRendersTheSharedQueryInput(t *testing.T) {
+	html := renderComponent(t, filterSearch(LangEN, "bob", "history.filter.ph", "history.filter.label"))
+	for _, want := range []string{
+		`type="search"`,
+		`name="q"`,
+		`placeholder="` + T(LangEN, "history.filter.ph") + `"`,
+		`value="bob"`,
+		`aria-label="` + T(LangEN, "history.filter.label") + `"`,
+	} {
+		if !strings.Contains(html, want) {
+			t.Errorf("filter search missing %q: %s", want, html)
+		}
+	}
+}
+
+// TestArchivedBackLinkRendersHtmxContract pins the shared back-link
+// anchor: the class is the shell's CSS hook, the htmx attributes swap
+// #tab-content, and the arrow precedes the translated label.
+func TestArchivedBackLinkRendersHtmxContract(t *testing.T) {
+	html := renderComponent(t, archivedBackLink(LangEN, "/admin", "/partials/admin", "innerHTML show:window:top", "admin.thread.back"))
+	for _, want := range []string{
+		`class="wp-archived-toggle"`,
+		`href="/admin"`,
+		`hx-get="/partials/admin"`,
+		`hx-target="#tab-content"`,
+		`hx-swap="innerHTML show:window:top"`,
+		`hx-push-url="/admin"`,
+		"← " + T(LangEN, "admin.thread.back"),
+	} {
+		if !strings.Contains(html, want) {
+			t.Errorf("archived back link missing %q: %s", want, html)
+		}
+	}
+}
+
+// TestFaxStatusMetaAndDocumentLinkShareTheRowFacts pins the admin/fax
+// row one-homes: the status line carries stamp, badge and page count,
+// and the PDF anchor exists only when the job has a document path.
+func TestFaxStatusMetaAndDocumentLinkShareTheRowFacts(t *testing.T) {
+	at := time.Date(2026, 12, 20, 10, 0, 0, 0, time.UTC)
+	job := domain.FaxJob{
+		ID:           domain.MustFaxID("ddddddddddddddddddddd"),
+		Owner:        domain.MustParseExtension("1001"),
+		Remote:       domain.MustParsePhone("+491512345678"),
+		Direction:    domain.FaxOutbound,
+		Status:       domain.FaxTransmitted,
+		Pages:        2,
+		DocumentPath: domain.MustParseRelPath("blob/fax.pdf"),
+		CreatedAt:    at,
+	}
+	meta := renderComponent(t, faxStatusMeta(job, LangEN))
+	for _, want := range []string{formatStamp(LangEN, at), T(LangEN, "fax.pages"), "2 "} {
+		if !strings.Contains(meta, want) {
+			t.Errorf("fax status meta missing %q: %s", want, meta)
+		}
+	}
+	link := renderComponent(t, faxDocumentLink(job, LangEN))
+	wantHref := `href="/fax/` + job.ID.String() + `/document"`
+	if !strings.Contains(link, wantHref) || !strings.Contains(link, `download`) || !strings.Contains(link, T(LangEN, "fax.pdf")) {
+		t.Errorf("fax document link drifted: %s", link)
+	}
+	if got := renderComponent(t, faxDocumentLink(domain.FaxJob{}, LangEN)); got != "" {
+		t.Errorf("a job without a document path must render no anchor, got: %s", got)
+	}
+}
+
+// TestTranscribeButtonPinsTheDataAttributeContract pins the shared
+// transcribe affordance: shell.js pairs data-transcribe-target with the
+// transcript div id, so the attributes, class and label are contract.
+func TestTranscribeButtonPinsTheDataAttributeContract(t *testing.T) {
+	html := renderComponent(t, transcribeButton(LangEN, "wp-mini wp-vm-transcribe", "/audio/vm-1", "vm-transcript-u1", "vm.transcribe"))
+	for _, want := range []string{
+		`class="wp-mini wp-vm-transcribe"`,
+		`type="button"`,
+		`data-transcribe-src="/audio/vm-1"`,
+		`data-transcribe-target="vm-transcript-u1"`,
+		`aria-label="` + T(LangEN, "vm.transcribe") + `"`,
+		`>` + T(LangEN, "vm.transcribe") + `</button>`,
+	} {
+		if !strings.Contains(html, want) {
+			t.Errorf("transcribe button missing %q: %s", want, html)
+		}
+	}
+}
+
+// TestContactIdentityRendersSharedAndPersonal pins the contact identity
+// one home: the shared class appears only on shared contacts while the
+// name, number and avatar label stay identical in both rows.
+func TestContactIdentityRendersSharedAndPersonal(t *testing.T) {
+	shared := renderComponent(t, contactIdentity("Alice", "+4915112345678", "Alice+4915112345678", true))
+	personal := renderComponent(t, contactIdentity("Alice", "+4915112345678", "Alice+4915112345678", false))
+	if !strings.Contains(shared, `wp-avatar-shared`) {
+		t.Errorf("shared contact identity lost its shared avatar class: %s", shared)
+	}
+	if strings.Contains(personal, `wp-avatar-shared`) {
+		t.Errorf("personal contact identity must not carry the shared avatar class: %s", personal)
+	}
+	for _, html := range []string{shared, personal} {
+		for _, want := range []string{
+			`<strong class="wp-thread-remote">Alice</strong>`,
+			`<span class="wp-muted">+4915112345678</span>`,
+			avatarFor("Alice"),
+		} {
+			if !strings.Contains(html, want) {
+				t.Errorf("contact identity missing %q: %s", want, html)
+			}
+		}
+	}
+}
+
+// TestThreadIdentityPiecesRenderForRowAndRail pins the shared thread
+// avatar, timestamp and remote-name helpers used by both list surfaces.
+func TestThreadIdentityPiecesRenderForRowAndRail(t *testing.T) {
+	at := time.Date(2026, 12, 20, 10, 0, 0, 0, time.UTC)
+	summary := readmodels.ThreadSummary{
+		Thread: domain.Thread{
+			ID:             domain.MustThreadID("aaaaaaaaaaaaaaaaaaaaa"),
+			Owner:          domain.MustParseExtension("1001"),
+			Remote:         domain.MustParseAddress(domain.NetworkMatrix, "@alice:example.org"),
+			LastActivityAt: at,
+			Unread:         1,
+		},
+		LastBody:      "hi",
+		LastDirection: domain.DirectionInbound,
+		LastChannel:   domain.ChannelSMS,
+	}
+	avatar := renderComponent(t, threadAvatar(summary, CRMContacts{}))
+	if !strings.Contains(avatar, avatarFor(summary.Thread.Remote.String())) || !strings.Contains(avatar, avatarHueClass(summary.Thread.Remote.String())) {
+		t.Errorf("thread avatar drifted: %s", avatar)
+	}
+	when := renderComponent(t, threadWhen(summary, LangEN))
+	for _, want := range []string{
+		`class="wp-thread-when"`,
+		`title="` + fullStamp(LangEN, at) + `"`,
+		`data-when="` + fmtInt(int(at.Unix())) + `"`,
+	} {
+		if !strings.Contains(when, want) {
+			t.Errorf("thread when missing %q: %s", want, when)
+		}
+	}
+	if got, want := threadRemoteName(summary.Thread, CRMContacts{}), "Matrix · "+summary.Thread.Remote.String(); got != want {
+		t.Errorf("threadRemoteName = %q, want %q", got, want)
 	}
 }

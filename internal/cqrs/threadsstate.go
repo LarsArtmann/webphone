@@ -151,12 +151,25 @@ var threadStreamEventTypes = []event.Type{
 	event.Type(metaengine.EventTypeName(domain.AttachmentRemoved{})),
 }
 
+// decodeThreadFact decodes one typed thread fact from the event stream
+// and wraps corruption with this aggregate's code. Every arm of
+// applyThreadState opens through it, so the error classification stays
+// one home.
+func decodeThreadFact[T any](evt event.Event, name string) (T, error) {
+	fact, err := event.DecodePayloadAuto[T](evt)
+	if err != nil {
+		var zero T
+		return zero, errorfamily.WrapCorruptionf(err, "cqrs.thread_fold", "decode %s", name)
+	}
+	return fact, nil
+}
+
 func applyThreadState(s threadState, evt event.Event) (threadState, error) {
 	switch evt.Type() {
 	case event.Type(metaengine.EventTypeName(domain.MessageAppended{})):
-		fact, err := event.DecodePayloadAuto[domain.MessageAppended](evt)
+		fact, err := decodeThreadFact[domain.MessageAppended](evt, "MessageAppended")
 		if err != nil {
-			return s, errorfamily.WrapCorruptionf(err, "cqrs.thread_fold", "decode MessageAppended")
+			return s, err
 		}
 		// The decision computed the row image through domain.AppendToThread
 		// (the ONE home); the apply adopts it and tracks the ids the later
@@ -169,15 +182,15 @@ func applyThreadState(s threadState, evt event.Event) (threadState, error) {
 			s.Outbound[msg.ID.String()] = msg.DeliveryOf()
 		}
 	case event.Type(metaengine.EventTypeName(domain.AttachmentStored{})):
-		attFact, err := event.DecodePayloadAuto[domain.AttachmentStored](evt)
+		attFact, err := decodeThreadFact[domain.AttachmentStored](evt, "AttachmentStored")
 		if err != nil {
-			return s, errorfamily.WrapCorruptionf(err, "cqrs.thread_fold", "decode AttachmentStored")
+			return s, err
 		}
 		s.AttachIDs = append(s.AttachIDs, attFact.ID)
 	case event.Type(metaengine.EventTypeName(domain.OutboundAdvanced{})):
-		fact, err := event.DecodePayloadAuto[domain.OutboundAdvanced](evt)
+		fact, err := decodeThreadFact[domain.OutboundAdvanced](evt, "OutboundAdvanced")
 		if err != nil {
-			return s, errorfamily.WrapCorruptionf(err, "cqrs.thread_fold", "decode OutboundAdvanced")
+			return s, err
 		}
 		if d, ok := s.Outbound[fact.MessageID]; ok {
 			d.Status = domain.MustOutboundStatus(fact.Status)
@@ -187,15 +200,15 @@ func applyThreadState(s threadState, evt event.Event) (threadState, error) {
 			s.Outbound[fact.MessageID] = d
 		}
 	case event.Type(metaengine.EventTypeName(domain.ThreadFlagSet{})):
-		fact, err := event.DecodePayloadAuto[domain.ThreadFlagSet](evt)
+		fact, err := decodeThreadFact[domain.ThreadFlagSet](evt, "ThreadFlagSet")
 		if err != nil {
-			return s, errorfamily.WrapCorruptionf(err, "cqrs.thread_fold", "decode ThreadFlagSet")
+			return s, err
 		}
 		adoptSummaryImage(&s, fact.Summary)
 	case event.Type(metaengine.EventTypeName(domain.ThreadUnreadCleared{})):
-		fact, err := event.DecodePayloadAuto[domain.ThreadUnreadCleared](evt)
+		fact, err := decodeThreadFact[domain.ThreadUnreadCleared](evt, "ThreadUnreadCleared")
 		if err != nil {
-			return s, errorfamily.WrapCorruptionf(err, "cqrs.thread_fold", "decode ThreadUnreadCleared")
+			return s, err
 		}
 		adoptSummaryImage(&s, fact.Summary)
 	case event.Type(metaengine.EventTypeName(domain.ThreadDeleted{})):

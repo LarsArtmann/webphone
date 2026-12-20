@@ -438,6 +438,13 @@ templ transcribeButton(lang Lang, class, src, target, labelKey string) {
 	>{ T(lang, labelKey) }</button>
 }
 
+// downloadLink is the ONE home of the compact wp-mini download anchor:
+// the settings export link and the fax PDF link share its class and
+// download flag; href and the already-localised label vary.
+templ downloadLink(href, label string) {
+	<a class="wp-mini" href={ href } download>{ label }</a>
+}
+
 // errorBanner is the one home of the error node itself: the .wp-error
 // p that htmx's responseHandling config selects on 4xx/5xx swaps, so
 // its bytes are a wire contract. ErrorPanel renders it unconditionally
