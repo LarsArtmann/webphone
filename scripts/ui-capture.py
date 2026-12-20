@@ -438,8 +438,274 @@ return (() => {
   return out;
 })()
 """
+# JS_LOST_LEGACY_DECLARATIONS pins the cost of the utility-first shell
+# (2026-12-19): every hand-written app.css rule sits in the CSS components
+# layer, so ANY Tailwind utility outranks it — including the utilities the
+# adopted templ-components carry on their own markup. Before the layering
+# those restyles won by origin; after it they lose silently (the settings
+# definition grid lost its phone-width single column and pushed the page
+# 68px sideways; the empty states lost their left alignment). The probe
+# recomputes the cascade for every element that carries a utility, names
+# each components-layer declaration another rule outranks (unless it loses
+# to the identical value), and judges a state rule in its own state. A
+# restyle of an adopted component belongs in app.css's component overrides
+# block (the `@layer utilities` tail) — this pin is what keeps it there.
+JS_LOST_LEGACY_DECLARATIONS = r"""return (function () {
+  try {
+  // Audit: which app.css (hand-written, components-layer) declarations LOSE
+  // the cascade on this page, and to whom.  Only elements that carry at
+  // least one compiled Tailwind utility are inspected (the others cannot be
+  // beaten by a utility).  State pseudo-classes (:hover, :focus-visible, ...)
+  // are treated as matching, so a state rule that would lose is listed too.
+  // Logical and physical names are one property in the cascade: key them together.
+  const KEY = {};
+  (function buildKey() {
+    // One cascade property per axis: the physical name, its logical names,
+    // and the shorthand that expands into it all share a key.
+    const AXES = [
+      ["top", "block-start", "inline-start"], ["bottom", "block-end", "inline-end"],
+      ["left", "inline-start"], ["right", "inline-end"],
+    ];
+    for (const fam of ["margin", "padding", "inset", "scroll-margin", "scroll-padding"]) {
+      for (const [phys, ...logi] of AXES) for (const l of logi) KEY[fam + "-" + l] = fam + "-" + phys;
+    }
+    for (const what of ["width", "color", "style"]) {
+      for (const [phys, ...logi] of AXES) for (const l of logi) KEY["border-" + l + "-" + what] = "border-" + phys + "-" + what;
+    }
+    KEY["border-start-start-radius"] = "border-top-left-radius";
+    KEY["border-start-end-radius"] = "border-top-right-radius";
+    KEY["border-end-start-radius"] = "border-bottom-left-radius";
+    KEY["border-end-end-radius"] = "border-bottom-right-radius";
+    KEY["row-gap"] = "gap"; KEY["column-gap"] = "gap";
+  })();
+  const SIDES = ["top", "right", "bottom", "left"];
+  const EXPAND = {
+    margin: SIDES.map((s) => "margin-" + s),
+    padding: SIDES.map((s) => "padding-" + s),
+    "margin-inline": ["margin-left", "margin-right"],
+    "padding-inline": ["padding-left", "padding-right"],
+    "margin-block": ["margin-top", "margin-bottom"],
+    "padding-block": ["padding-top", "padding-bottom"],
+    inset: SIDES,
+    "inset-inline": ["inset-left", "inset-right"],
+    "inset-block": ["inset-top", "inset-bottom"],
+    gap: ["row-gap", "column-gap"],
+    overflow: ["overflow-x", "overflow-y"],
+    "place-items": ["align-items", "justify-items"],
+    "place-content": ["align-content", "justify-content"],
+    "place-self": ["align-self", "justify-self"],
+    "border-width": SIDES.map((s) => "border-" + s + "-width"),
+    "border-style": SIDES.map((s) => "border-" + s + "-style"),
+    "border-color": SIDES.map((s) => "border-" + s + "-color"),
+    "border-radius": ["border-top-left-radius", "border-top-right-radius", "border-bottom-right-radius", "border-bottom-left-radius"],
+    "border-top": ["border-top-width", "border-top-style", "border-top-color"],
+    "border-bottom": ["border-bottom-width", "border-bottom-style", "border-bottom-color"],
+    "border-left": ["border-left-width", "border-left-style", "border-left-color"],
+    "border-right": ["border-right-width", "border-right-style", "border-right-color"],
+    "border-inline-start": ["border-left-width", "border-left-style", "border-left-color"],
+    "border-inline-end": ["border-right-width", "border-right-style", "border-right-color"],
+    "border-block-start": ["border-top-width", "border-top-style", "border-top-color"],
+    "border-block-end": ["border-bottom-width", "border-bottom-style", "border-bottom-color"],
+    "border-top-left-radius": ["border-top-left-radius"],
+    flex: ["flex-grow", "flex-shrink", "flex-basis"],
+    "flex-flow": ["flex-direction", "flex-wrap"],
+    "grid-template": ["grid-template-columns", "grid-template-rows"],
+    "grid-column": ["grid-column-start", "grid-column-end"],
+    "grid-row": ["grid-row-start", "grid-row-end"],
+    "block-size": ["height"], "inline-size": ["width"],
+    "min-block-size": ["min-height"], "min-inline-size": ["min-width"],
+    "max-block-size": ["max-height"], "max-inline-size": ["max-width"],
+    "overflow-wrap": ["overflow-wrap"],
+    "border-block-start-width": ["border-top-width"], "border-inline-start-width": ["border-left-width"],
+  };
+  function splitTop(value) {
+    const out = []; let depth = 0, cur = "";
+    for (const ch of value) {
+      if (ch === "(" || ch === "[") depth++;
+      if (ch === ")" || ch === "]") depth--;
+      if (ch === " " && depth === 0) { out.push(cur); cur = ""; continue; }
+      cur += ch;
+    }
+    if (cur) out.push(cur);
+    return out;
+  }
+  function longhands(prop, value) {
+    if (prop === "all" || prop.startsWith("--")) return [];
+    const list = EXPAND[prop];
+    if (!list) return [[KEY[prop] || prop, value]];
+    const parts = splitTop(value);
+    const n = parts.length;
+    if (n === 0) return []; // a shorthand whose longhands hold var(): CSSOM cannot serialize it
+    return list.map((lh, i) => {
+      const idx = n === 1 ? 0 : n === 2 ? i % 2 : n === 3 ? (i < 2 ? i : i === 2 ? 2 : 1) : i;
+      return [KEY[lh] || lh, parts[Math.min(idx, n - 1)]];
+    });
+  }
+  function splitSelectors(sel) {
+    const out = []; let depth = 0, cur = "";
+    for (const ch of sel) {
+      if (ch === "(" || ch === "[") depth++;
+      if (ch === ")" || ch === "]") depth--;
+      if (ch === "," && depth === 0) { out.push(cur.trim()); cur = ""; continue; }
+      cur += ch;
+    }
+    if (cur.trim()) out.push(cur.trim());
+    return out;
+  }
+  function stripBalanced(sel, name) {
+    let out = "", i = 0;
+    while (i < sel.length) {
+      if (sel.startsWith(name, i)) {
+        let d = 0, j = i + name.length - 1;
+        for (; j < sel.length; j++) {
+          if (sel[j] === "(") d++;
+          if (sel[j] === ")") { d--; if (d === 0) break; }
+        }
+        i = j + 1; continue;
+      }
+      out += sel[i++];
+    }
+    return out;
+  }
+  const STATE = /:(hover|focus-visible|focus-within|focus|active|disabled|enabled|checked|open|closed|popover-open|read-only|read-write|placeholder-shown|valid|invalid|in-range|out-of-range|required|optional|target|visited|link|any-link|autofill|default|indeterminate|modal|fullscreen|defined)(?=[\s):>+~\[]|$)/g;
+  function stripWhere(sel) { return stripBalanced(sel, ":where("); }
+  function specOne(sel) {
+    const s = stripWhere(sel).replace(/::[\w-]+(\([^)]*\))?/g, "");
+    const ids = (s.match(/#[\w-]+/g) || []).length;
+    const cls = (s.match(/\.[\w-]+|\[[^\]]*\]/g) || []).length;
+    const pcs = (s.match(/:(?!not\(|is\()[\w-]+/g) || []).length;
+    const re = /:(not|is)\(([^()]*)\)/g;
+    let m, inner = [0, 0, 0];
+    while ((m = re.exec(s))) { inner = specOne(m[2]); }
+    const s2 = s.replace(/:(not|is)\([^()]*\)/g, "");
+    let els = (s2.match(/(^|[\s>+~])[a-zA-Z][\w-]*/g) || []).length;
+    els += (sel.match(/::[\w-]+/g) || []).length;
+    return [ids + inner[0], cls + pcs + inner[1], els + inner[2]];
+  }
+  function partsOf(sel) {
+    const out = [];
+    for (const one of splitSelectors(sel)) {
+      const pe = one.match(/::([\w-]+)/);
+      const pseudo = pe ? pe[1] : "";
+      const bare = one.replace(/::[\w-]+(\([^)]*\))?/g, "");
+      const states = [];
+      bare.replace(STATE, (m0, name) => { if (!states.includes(name)) states.push(name); return m0; });
+      const match = bare.replace(STATE, "");
+      out.push({ match, pseudo, spec: specOne(one), states });
+    }
+    return out;
+  }
+  const layerOrder = [];
+  const rules = [];
+  const walkErrors = [];
+  function sheetName(s) { return (s.href || "inline").split("/").pop().split("?")[0]; }
+  function walk(list, sheet, layer) {
+    for (const r of list) {
+      if (r instanceof CSSLayerStatementRule) {
+        for (const n of r.nameList) if (!layerOrder.includes(n)) layerOrder.push(n);
+      } else if (r instanceof CSSLayerBlockRule) {
+        if (!layerOrder.includes(r.name)) layerOrder.push(r.name);
+        walk(r.cssRules, sheet, r.name);
+      } else if (r instanceof CSSMediaRule) {
+        let on = true;
+        try { on = r.media.matches !== undefined ? r.media.matches : matchMedia(r.media.mediaText).matches; } catch (e) { on = true; }
+        if (on) walk(r.cssRules, sheet, layer);
+      } else if (r instanceof CSSSupportsRule) {
+        let on = true;
+        try { on = CSS.supports(r.conditionText); } catch (e) { on = true; }
+        if (on) walk(r.cssRules, sheet, layer);
+      } else if (r.cssRules && !(r instanceof CSSStyleRule)) {
+        walk(r.cssRules, sheet, layer);
+      } else if (r instanceof CSSStyleRule) {
+        const decls = [];
+        for (const p of r.style) {
+          const v = r.style.getPropertyValue(p), imp = r.style.getPropertyPriority(p) === "important";
+          for (const pair of longhands(p, v)) decls.push([pair[0], pair[1].trim(), imp]);
+        }
+        rules.push({ sheet, layer, sel: r.selectorText, parts: partsOf(r.selectorText), decls, order: rules.length });
+      }
+    }
+  }
+  for (const s of document.styleSheets) {
+    try { walk(s.cssRules, sheetName(s), undefined); } catch (e) { walkErrors.push(sheetName(s) + ": " + e); }
+  }
+  const layerIdx = (l) => (l === undefined ? 99 : layerOrder.indexOf(l));
+  const utilityClasses = new Set();
+  for (const r of rules) {
+    if (r.layer === "utilities") {
+      for (const one of splitSelectors(r.sel)) {
+        const m = one.match(/^\.((?:[\w-]|\\.)+)(?=$|[^\\])/);
+        if (m && m[1]) utilityClasses.add(m[1].replace(/\\/g, ""));
+      }
+    }
+  }
+  const elements = [...document.querySelectorAll("body *")].filter((e) =>
+    typeof e.className === "string" && e.className.split(/\s+/).some((c) => utilityClasses.has(c))
+  );
+  const findings = new Map();
+  for (const el of elements) {
+    const decls = [];
+    for (const r of rules) {
+      let best = null;
+      for (const part of r.parts) {
+        let ok;
+        try { ok = el.matches(part.match); } catch (e) { ok = false; }
+        if (ok && (!best || part.spec.join() > best.spec.join())) best = part;
+      }
+      if (!best) continue;
+      decls.push({ r, part: best, li: layerIdx(r.layer) });
+    }
+    decls.sort((a, b) =>
+      a.li - b.li || a.part.spec[0] - b.part.spec[0] || a.part.spec[1] - b.part.spec[1] || a.part.spec[2] - b.part.spec[2] || a.r.order - b.r.order
+    );
+    // A rule with state pseudo-classes is judged in ITS OWN scenario: when
+    // the element is in exactly those states, against every rule whose own
+    // state set is a subset of them (a base rule always applies).
+    const scenarioCache = new Map();
+    function winnersFor(stateKey) {
+      if (scenarioCache.has(stateKey)) return scenarioCache.get(stateKey);
+      const set = stateKey ? stateKey.split("+") : [];
+      const win = new Map();
+      for (const d of decls) {
+        if (d.part.states.some((x) => !set.includes(x))) continue;
+        for (const t of d.r.decls) {
+          const key = d.part.pseudo + "|" + t[0];
+          const w = win.get(key);
+          if (w && w.imp && !t[2]) continue; // an !important declaration keeps the property over a later normal one
+          win.set(key, { d, imp: t[2], v: t[1] });
+        }
+      }
+      scenarioCache.set(stateKey, win);
+      return win;
+    }
+    const norm = (x) => x.toLowerCase().replace(/\s+/g, "").replace(/!important$/, "");
+    for (const d of decls) {
+      if (d.r.sheet !== "app.css" || d.li !== layerIdx("components")) continue;
+      const stateKey = d.part.states.slice().sort().join("+");
+      const winner = winnersFor(stateKey);
+      for (const t of d.r.decls) {
+        const w = winner.get(d.part.pseudo + "|" + t[0]);
+        if (!w || w.d === d) continue;
+        if (w.d.r.sheet === "app.css" && w.d.li === d.li) continue; // legacy loses to legacy: the designed cascade
+        if (norm(t[1]) && norm(t[1]) === norm(w.v)) continue; // loses to an identical value
+        const key = (stateKey ? ":" + stateKey + " " : "") + (d.part.pseudo ? "::" + d.part.pseudo + " " : "") + d.r.sel.replace(/\s+/g, " ").slice(0, 120) + " { " + t[0] + ": " + t[1].slice(0, 36) + (t[2] ? " !important" : "") + " }  <=  " + w.d.r.sheet + "/" + (w.d.r.layer || "unlayered") + " " + w.d.r.sel.replace(/\s+/g, " ").slice(0, 80) + " {" + t[0] + ": " + w.v.slice(0, 30) + "}";
+        const f = findings.get(key) || { n: 0, sample: "" };
+        f.n++;
+        if (!f.sample) f.sample = el.tagName.toLowerCase() + (el.id ? "#" + el.id : "") + "." + String(el.className).slice(0, 60);
+        findings.set(key, f);
+      }
+    }
+  }
+  for (const e of walkErrors) findings.set("the rule walk aborted: " + e, { n: 1, sample: "" });
+  return [...findings.entries()]
+    .sort((a, b) => b[1].n - a[1].n)
+    .map(([k, f]) => "a Tailwind utility outranks a hand-written app.css rule: " + k + "  [" + f.sample + "]");
+  } catch (e) { return ["the lost-declaration probe itself failed: " + String((e && e.stack) || e).slice(0, 300)]; }
+})()
+"""
+
 GEOMETRY_PINS: dict[str, tuple[str, ...]] = {
-    "*": (JS_NO_HORIZ_OVERFLOW,),
+    "*": (JS_NO_HORIZ_OVERFLOW, JS_LOST_LEGACY_DECLARATIONS),
     "call-ringing": (JS_CALLOUT_KEYS_VISIBLE,),
     "call-established": (JS_CALLOUT_KEYS_VISIBLE,),
     "call-transfer": (JS_CALLOUT_KEYS_VISIBLE,),
@@ -2180,16 +2446,16 @@ def self_test() -> int:
     )
     check("viewport parse", _parse_viewport("390x844") == (390, 844))
     check("viewport parse caps", _parse_viewport("1280X900") == (1280, 900))
-    # Geometry pins: every surface owes the overflow probe, the keypad
-    # owes its key sizes on top, and a tab surface owes the overflow
-    # probe alone.
+    # Geometry pins: every surface owes the overflow probe and the
+    # lost-declaration probe, and the keypad owes its key sizes on top.
     check(
-        "geometry pins: keypad owes key sizes + overflow",
-        geometry_scripts("call-keypad") == [JS_KEYPAD_KEYS_SIZED, JS_NO_HORIZ_OVERFLOW],
+        "geometry pins: keypad owes key sizes + the every-surface probes",
+        geometry_scripts("call-keypad")
+        == [JS_KEYPAD_KEYS_SIZED, JS_NO_HORIZ_OVERFLOW, JS_LOST_LEGACY_DECLARATIONS],
     )
     check(
-        "geometry pins: a tab owes the overflow probe only",
-        geometry_scripts("messages") == [JS_NO_HORIZ_OVERFLOW],
+        "geometry pins: a tab owes the every-surface probes only",
+        geometry_scripts("messages") == [JS_NO_HORIZ_OVERFLOW, JS_LOST_LEGACY_DECLARATIONS],
     )
     check(
         "geometry pins: every probe is a returning script",
