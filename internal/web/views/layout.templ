@@ -231,7 +231,7 @@ templ ShellBody(props ShellProps) {
 			if props.SignedIn != "" {
 				<button id="wp-new" class={ newButtonClass } type="button" popovertarget="wp-new-menu" aria-label={ T(props.Lang, "shell.new") } title={ T(props.Lang, "shell.new") }>@icons.Icon(icons.Plus, "wp-icon size-5")</button>
 			}
-			<button id="theme-toggle" class={ themeToggleClass } type="button" title="Color theme (auto, light, dark)"><span class={ themeTogglePrefixClass }>Theme:</span> { " " } <span id="theme-toggle-mode">auto</span></button>
+			<button id="theme-toggle" class={ themeToggleClass } type="button" title="Color theme (auto, light, dark)"><span class={ themeTogglePrefixClass }>Theme:</span>{ " " }<span id="theme-toggle-mode">auto</span></button>
 		</div>
 	</header>
 	// A native popover (top layer, light dismiss, Escape) placed under the
