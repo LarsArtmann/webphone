@@ -1,16 +1,8 @@
 {
   "version": "1.0",
   "threshold": 1,
-  "recordedAt": "2026-12-19T17:18:18.871427022Z",
+  "recordedAt": "2026-12-20T21:37:27.204071192Z",
   "entries": [
-    {
-      "hash": "0074763f10c77d08",
-      "files": [
-        "internal/web/views/phone.templ",
-        "internal/web/views/phone.templ"
-      ],
-      "tokens": 4
-    },
     {
       "hash": "085fa1e3fb658ffd",
       "files": [
@@ -74,19 +66,20 @@
         "internal/web/views/enroll.templ",
         "internal/web/views/enroll.templ",
         "internal/web/views/layout.templ",
-        "internal/web/views/history.templ"
+        "internal/web/views/history.templ",
+        "internal/web/views/phone.templ"
       ],
-      "tokens": 4
+      "tokens": 5
     },
     {
       "hash": "112322f48c9f18a1",
       "files": [
         "internal/web/views/admin.templ",
+        "internal/web/views/history.templ",
+        "internal/web/views/messages.templ",
+        "internal/web/views/messages.templ",
+        "internal/web/views/history.templ",
         "internal/web/views/admin.templ",
-        "internal/web/views/history.templ",
-        "internal/web/views/messages.templ",
-        "internal/web/views/messages.templ",
-        "internal/web/views/history.templ",
         "internal/web/views/history.templ"
       ],
       "tokens": 7
@@ -114,17 +107,10 @@
       "files": [
         "internal/web/views/messages.templ",
         "internal/web/views/messages.templ",
+        "internal/web/views/admin.templ",
         "internal/web/views/reports.templ"
       ],
-      "tokens": 3
-    },
-    {
-      "hash": "1cd20e39846e6405",
-      "files": [
-        "internal/web/views/messages.templ",
-        "internal/web/views/messages.templ"
-      ],
-      "tokens": 6
+      "tokens": 4
     },
     {
       "hash": "1f9b69d2f52c0634",
@@ -157,10 +143,11 @@
         "internal/web/views/fax.templ",
         "internal/web/views/phone.templ",
         "internal/web/views/layout.templ",
+        "internal/web/views/layout.templ",
         "internal/web/views/fax.templ",
         "internal/web/views/phone.templ"
       ],
-      "tokens": 6
+      "tokens": 7
     },
     {
       "hash": "27ab997cb72e3bcc",
@@ -210,14 +197,6 @@
         "internal/server/api/summary_api.go"
       ],
       "tokens": 6
-    },
-    {
-      "hash": "3153dddbc82ce316",
-      "files": [
-        "internal/web/views/settings.templ",
-        "internal/web/views/admin.templ"
-      ],
-      "tokens": 4
     },
     {
       "hash": "331db2045aede1c5",
@@ -369,6 +348,14 @@
       "tokens": 10
     },
     {
+      "hash": "5ce111913bdadab9",
+      "files": [
+        "internal/web/views/settings.templ",
+        "internal/web/views/admin.templ"
+      ],
+      "tokens": 4
+    },
+    {
       "hash": "5f21776347889e82",
       "files": [
         "internal/web/views/messages.templ",
@@ -392,15 +379,6 @@
         "internal/web/views/phone.templ"
       ],
       "tokens": 2
-    },
-    {
-      "hash": "62179ada15cfc7ea",
-      "files": [
-        "internal/web/views/admin.templ",
-        "internal/web/views/admin.templ",
-        "internal/web/views/admin.templ"
-      ],
-      "tokens": 6
     },
     {
       "hash": "6a8d1adf5d97b1b9",
@@ -453,16 +431,9 @@
       "tokens": 4
     },
     {
-      "hash": "772c673dc5624bab",
-      "files": [
-        "internal/web/views/settings.templ",
-        "internal/web/views/settings.templ"
-      ],
-      "tokens": 4
-    },
-    {
       "hash": "78a39dd0dc172759",
       "files": [
+        "internal/web/views/layout.templ",
         "internal/web/views/fax.templ",
         "internal/web/views/history.templ",
         "internal/web/views/voicemail.templ",
@@ -475,6 +446,8 @@
         "internal/web/views/history.templ",
         "internal/web/views/messages.templ",
         "internal/web/views/voicemail.templ",
+        "internal/web/views/phone.templ",
+        "internal/web/views/admin.templ",
         "internal/web/views/messages.templ",
         "internal/web/views/crm.templ",
         "internal/web/views/messages.templ",
@@ -485,6 +458,7 @@
         "internal/web/views/history.templ",
         "internal/web/views/history.templ",
         "internal/web/views/messages.templ",
+        "internal/web/views/settings.templ",
         "internal/web/views/settings.templ",
         "internal/web/views/messages.templ",
         "internal/web/views/settings.templ",
@@ -507,6 +481,7 @@
         "internal/web/views/messages.templ",
         "internal/web/views/messages.templ",
         "internal/web/views/messages.templ",
+        "internal/web/views/layout.templ",
         "internal/web/views/admin.templ",
         "internal/web/views/voicemail.templ",
         "internal/web/views/voicemail.templ",
@@ -518,7 +493,7 @@
         "internal/web/views/messages.templ",
         "internal/web/views/error.templ"
       ],
-      "tokens": 54
+      "tokens": 59
     },
     {
       "hash": "78dd46cd10c1b449",
@@ -668,13 +643,10 @@
         "internal/web/views/reports.templ",
         "internal/web/views/reports.templ",
         "internal/web/views/settings.templ",
-        "internal/web/views/settings.templ",
         "internal/web/views/reports.templ",
-        "internal/web/views/settings.templ",
-        "internal/web/views/reports.templ",
-        "internal/web/views/settings.templ"
+        "internal/web/views/reports.templ"
       ],
-      "tokens": 10
+      "tokens": 7
     },
     {
       "hash": "9c49bc576597ebd2",
@@ -725,29 +697,12 @@
       "tokens": 2
     },
     {
-      "hash": "ae4311d7610c682c",
-      "files": [
-        "internal/web/views/admin.templ",
-        "internal/web/views/admin.templ",
-        "internal/web/views/admin.templ"
-      ],
-      "tokens": 9
-    },
-    {
       "hash": "b2845392cec6f330",
       "files": [
         "internal/sso/sso.go",
         "internal/push/fcm.go"
       ],
       "tokens": 4
-    },
-    {
-      "hash": "b3d1a5087046a970",
-      "files": [
-        "internal/web/views/history.templ",
-        "internal/web/views/history.templ"
-      ],
-      "tokens": 6
     },
     {
       "hash": "b66237f459bdcfd2",
@@ -763,8 +718,8 @@
         "internal/web/views/history.templ",
         "internal/web/views/contacts.templ",
         "internal/web/views/settings.templ",
-        "internal/web/views/reports.templ",
         "internal/web/views/settings.templ",
+        "internal/web/views/reports.templ",
         "internal/web/views/messages.templ",
         "internal/web/views/admin.templ",
         "internal/web/views/admin.templ"
@@ -804,14 +759,6 @@
       "tokens": 4
     },
     {
-      "hash": "bef8beaf0e43f74d",
-      "files": [
-        "internal/web/views/admin.templ",
-        "internal/web/views/admin.templ"
-      ],
-      "tokens": 6
-    },
-    {
       "hash": "c37c03cd1fcaabb3",
       "files": [
         "internal/textagent/client.go",
@@ -823,14 +770,6 @@
       "hash": "c63ffa0e985337dc",
       "files": [
         "internal/web/views/history.templ",
-        "internal/web/views/history.templ"
-      ],
-      "tokens": 2
-    },
-    {
-      "hash": "c6c4a697f805b0a6",
-      "files": [
-        "internal/web/views/admin.templ",
         "internal/web/views/history.templ"
       ],
       "tokens": 2
@@ -961,10 +900,17 @@
       "tokens": 4
     },
     {
+      "hash": "e7b4a8a3a8deedd0",
+      "files": [
+        "internal/web/views/admin.templ",
+        "internal/web/views/admin.templ"
+      ],
+      "tokens": 4
+    },
+    {
       "hash": "eb80d5bf18efc724",
       "files": [
         "internal/web/views/reports.templ",
-        "internal/web/views/settings.templ",
         "internal/web/views/livecontext.templ",
         "internal/web/views/settings.templ",
         "internal/web/views/reports.templ",
@@ -973,10 +919,11 @@
         "internal/web/views/reports.templ",
         "internal/web/views/admin.templ",
         "internal/web/views/settings.templ",
+        "internal/web/views/settings.templ",
+        "internal/web/views/settings.templ",
         "internal/web/views/crm.templ",
         "internal/web/views/settings.templ",
         "internal/web/views/admin.templ",
-        "internal/web/views/settings.templ",
         "internal/web/views/messages.templ",
         "internal/web/views/crm.templ",
         "internal/web/views/crm.templ",
@@ -1059,6 +1006,14 @@
       "files": [
         "internal/cqrs/threadsregister.go",
         "internal/cqrs/dialwindows.go"
+      ],
+      "tokens": 6
+    },
+    {
+      "hash": "fa3c228e9c83428e",
+      "files": [
+        "internal/web/views/admin.templ",
+        "internal/web/views/admin.templ"
       ],
       "tokens": 6
     },
