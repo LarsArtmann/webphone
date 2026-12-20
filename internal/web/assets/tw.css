@@ -650,6 +650,9 @@
   .flex-1 {
     flex: 1;
   }
+  .flex-\[1\.9\] {
+    flex: 1.9;
+  }
   .flex-shrink-0 {
     flex-shrink: 0;
   }
@@ -1511,6 +1514,17 @@
     }
   }
   @media (width < 901px) {
+    .max-desk\:sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+      border-width: 0;
+    }
     .max-desk\:absolute {
       position: absolute;
     }
@@ -1643,6 +1657,9 @@
         var(--tw-backdrop-hue-rotate,) var(--tw-backdrop-invert,)
         var(--tw-backdrop-opacity,) var(--tw-backdrop-saturate,)
         var(--tw-backdrop-sepia,);
+    }
+    .max-desk\:aria-\[current\=page\]\:flex-\[1\.9\][aria-current="page"] {
+      flex: 1.9;
     }
   }
   @media (width < 480px) {
@@ -2410,6 +2427,19 @@
   }
   .\[\&\:popover-open\]\:flex:popover-open {
     display: flex;
+  }
+  @media (width < 901px) {
+    [aria-current="page"]
+      .max-desk\:\[\[aria-current\=page\]_\&\]\:not-sr-only {
+      position: static;
+      width: auto;
+      height: auto;
+      padding: 0;
+      margin: 0;
+      overflow: visible;
+      clip-path: none;
+      white-space: normal;
+    }
   }
 }
 @property --tw-rotate-x {
