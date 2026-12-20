@@ -272,7 +272,14 @@ var templBudgetPins = map[string]int{
 	// groups (the new-item buttons, the nav icon slot, the nav entry's
 	// glyph + label) became a data-driven loop + navIconSpan +
 	// navIconLabel; the net +17 IS the extraction. Measured 3363.
-	"web/views": 3375,
+	// 3375 -> 3400 on 2026-12-20: the dedup sweep's four one-homes —
+	// keypadKeys (12 literal buttons → table + loop), adminHead (7 literal
+	// h3 heads → component), tableHead + historyHeadCells/fsHeadCells (the
+	// two tables' header rows → one component + data), composerFooter (the
+	// two composers' segcount + AI-draft + submit tail → component) — the
+	// net +25 IS the extraction: duplication moved from markup into data
+	// and one helper. Measured 3393.
+	"web/views": 3400,
 }
 
 // TestTemplDepthBudget walks every internal/ .templ tree and asserts
