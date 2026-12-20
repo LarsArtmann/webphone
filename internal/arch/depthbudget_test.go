@@ -272,13 +272,15 @@ var templBudgetPins = map[string]int{
 	// groups (the new-item buttons, the nav icon slot, the nav entry's
 	// glyph + label) became a data-driven loop + navIconSpan +
 	// navIconLabel; the net +17 IS the extraction. Measured 3363.
-	// 3375 -> 3400 on 2026-12-20: the dedup sweep's four one-homes —
-	// keypadKeys (12 literal buttons → table + loop), adminHead (7 literal
-	// h3 heads → component), tableHead + historyHeadCells/fsHeadCells (the
-	// two tables' header rows → one component + data), composerFooter (the
-	// two composers' segcount + AI-draft + submit tail → component) — the
-	// net +25 IS the extraction: duplication moved from markup into data
-	// and one helper. Measured 3393.
+	// 3375 -> 3400 on 2026-12-20: the dedup sweep's one-homes —
+	// keypadKeys (12 literal buttons → table + loop), sectionHead (+
+	// adminSectionHead: the h3 wp-settings-head literal → one home for
+	// Admin ×7, Settings ×3, SettingsSection and the three error-degradable
+	// Admin inventories), tableHead + historyHeadCells/fsHeadCells (the two
+	// tables' header rows → one component + data), composerFooter (the two
+	// composers' segcount + AI-draft + submit tail → component) — the net
+	// +23 IS the extraction: duplication moved from markup into data and
+	// one helper. Measured 3386.
 	"web/views": 3400,
 }
 
