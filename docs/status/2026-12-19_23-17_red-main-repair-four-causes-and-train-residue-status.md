@@ -1,9 +1,9 @@
 # 2026-12-19 — Red-main repair: four causes fixed, main red on the concurrent train's residue
 
-> **Claims verified as of 23:17 CET 2026-12-19.** Repo, CI and tracker state were re-read at
-> that minute. They rot fastest: a concurrent buildflow-green/UI train commits every few
-> minutes, and its working tree carries three uncommitted files (`docs/dom-contract.md`,
-> `app.css`, `login.css`) that are not mine.
+> **Claims verified as of 23:17 CET 2026-12-19; repo, CI and tracker state re-read at 03:25 CET
+> 2026-12-20 before this report landed.** They rot fastest: a concurrent buildflow-green/UI
+> train committed until 23:25 and nothing moved in the four hours after; its working tree
+> carries an uncommitted `AGENTS.md` edit that is not mine.
 >
 > Scope: ONE session's work (2026-12-19, about 14:30 to 23:15 CET) on the red main that the
 > rail train's pushes opened, plus what that session noticed. The other session's own work is
@@ -42,6 +42,10 @@ two jobs, and no remaining failure is this session's:
 Green on that run: the race suite, the nix build, the catalog, the tw.css freshness, the
 browser workflow, the smoke.
 
+Re-read at 03:25 CET 2026-12-20: no push since 23:07, five local commits (23:17 to 23:25)
+wait on origin, and the red-window lane filed #331 for run 50545865015. One further red is
+pending in that unpushed range (§b1).
+
 This session did not push at any point today. The first unpushed commit was never mine
 (own-commits-only bar), and the 23:07 push carried this session's fixes past a battery that was
 red on the three items above.
@@ -69,7 +73,7 @@ red on the three items above.
    render from a `newItems` table; `navIconSpan` and `navIconLabel` are the one home for a nav
    entry's glyph and label. Render proof: byte-identical `/login`, 404, `/partials/messages`
    and `/partials/settings` against a dedupe-reverted reference binary; nav and popover differ
-   only in whitespace-only text nodes inside flex containers. The depth pin for `web/views` rose
+   only in whitespace-only text content inside flex containers. The depth pin for `web/views` rose
    3350 to 3375 (measured 3363 in a scratch worktree with the pin set to 1).
 6. **Dedup registry and baseline kept honest** — a standing ruling for the rail's glyph idioms,
    one extracted-table row, an extension of the island-toggle row, a sweep-log line; the
@@ -97,7 +101,12 @@ red on the three items above.
 1. **Get main green.** This session's four causes are fixed and on origin; main is still red on
    three items of the concurrent train (report format, docs cadence, one clone group in
    `phone.templ`). Each is under an hour of work; none of the files is this session's.
-2. **Close #326 to #330.** The closing comment is drafted (`/tmp/wp-vm-build/close-red.md`) and
+   A fourth red waits in the unpushed range: three lines of the dial-pad train (`AGENTS.md`
+   DTMF bullet and call-surface bullet, the CHANGELOG's unified dial pad bullet) carry the
+   token `node` over the generic bar, and the docs audit flags the archived item "Island
+   node tests" (2026-10-04). The token reads DF 27 against a bar of 27: one reworded line
+   heals it. Not patched: the files are the other session's in flight.
+2. **Close #326 to #331.** The closing comment is drafted (`/tmp/wp-vm-build/close-red.md`) and
    waits for a green run id. The draft lives in `/tmp`, which wipes nightly.
 3. **BuildFlow `nix-hash-fix` evidence.** Recorded in the TODO row with both recurrences. The
    upstream filing is not written; BuildFlow's own history reads the step at 42% failures.
@@ -107,6 +116,14 @@ red on the three items above.
    exists yet (see §e4).
 6. **The docs audit at zero.** True at 22:40; this report's own prose can flip it again (the
    same bar bit twice today), so the battery was run on this file before the session ended.
+7. **This report's own landing.** It is dprint-clean, indexed (`status-index.py`, 78 reports),
+   and its three harvest rows in `TODO_LIST.md` were pre-flighted SAFE. The docs battery on the
+   working tree at 03:45 reads: freshness, routing and status-f-section PASS; audit-all red on
+   the dial-pad token (§b1); annotate red on the other session's uncommitted `AGENTS.md` line
+   138 (rule F, space stripped around inline code); cadence 78 against 76; format red on the
+   21:25 report. The report, the TODO rows and the regenerated index were still uncommitted at
+   03:55: the commit daemon's build gates ran 10 to 12 minutes each (two `go build ./...`
+   linkers in futex wait) under a host load of 70 on 32 cores.
 
 ## c) NOT STARTED
 
@@ -161,8 +178,8 @@ red on the three items above.
 1. **BuildFlow `nix-hash-fix` must never leave a placeholder in a shared tree.** It blanked
    templ's hashes three times today: three FODs at the placeholder with templ's line refilled
    by webphone's own hash (`bb77aa7c` to `39a256c7`), then both templ lines (`7d35935b`). The
-   blank, the rebuild and the fill belong in a scratch copy, in one step. Until that ships: disable
-   the step here, or run it scratch-only (§g2).
+   blank, the rebuild and the fill belong in a scratch copy, in one step. Until that ships: switch the step
+   off here, or run it scratch-only (§g2).
 2. **The pre-push battery is unusable exactly when the tip is broken.** It needs `nix develop`
    before it can say anything, and a placeholder hash kills the devshell. A gate 0 that greps
    `nix/*.nix` for `sha256-AAAA` and names the restore recipe turns a two-hour mystery into one
@@ -175,7 +192,8 @@ red on the three items above.
 5. **Pre-flight every living-doc line, not only TODO rows.** `docs-gates freshness --pre-flight`
    judges TODO rows; a CHANGELOG, AGENTS or lessons line tips the same bar after the fact. A
    wrapper that takes a file diff and judges all its added lines would have saved one CI red
-   and forty minutes today.
+   and forty minutes today. The dial-pad train's prose hit the same bar a few hours later
+   (token `node`), which no pre-flight would have let through either.
 6. **Detector discipline for markup clones.** The registry protocol should say: run the
    CI-pinned detector before and after every step; an extraction that creates a new group is a
    stop and a ruling, not a tweak. And the local binary should be pinned to v0.7.2, because the
@@ -210,14 +228,18 @@ red on the three items above.
    85 and 196): one component for an icon path, then re-record the baseline with the pinned
    v0.7.2 and add the sweep-log line.
 4. Run `python3 scripts/status-index.py` once the reports settle.
-5. Read the CI verdict on the next tip; close #326 to #330 with the green run id.
-6. Run the docs battery before any report lands (this report did).
+5. Read the CI verdict (`scripts/ci-verdict.sh`) on the next tip; close #326 to #331 with
+   the green run id.
+6. Reword the token `node` on one of the three dial-pad lines (`AGENTS.md` DTMF bullet,
+   `AGENTS.md` call-surface bullet, the CHANGELOG's unified dial pad bullet) before the
+   next push; the docs audit flags an archived item until one line changes (§b1).
 
 **Hardening from today's lessons (each under an hour)**
 
 7. Placeholder-hash tripwire as gate 0 of `scripts/pre-push-gates.sh`, before the devshell.
 8. The same grep in the red-main watchers.
-9. Unit pin for the cascade-layer order (§e4).
+9. Unit pin for the cascade layer order: a Go test asserts `app.css` declares the layer
+   order ahead of its first rule and `layout.templ` loads `tw.css` after it (§e4).
 10. PENDING wording in `ci-verdict.sh` (its self-test pins the decision core).
 11. A docs pre-flight for every living doc, or a wrapper; pre-flight the AGENTS line that
     documents it.
@@ -231,9 +253,10 @@ red on the three items above.
 
 **BuildFlow placeholder hash (owner)**
 
-16. File upstream with today's evidence (§e1) and the 42% step failure rate from
-    `buildflow history`.
-17. Disable the step for webphone until fixed, or make it scratch-only (§g2).
+16. File the BuildFlow `nix-hash-fix` placeholder-hash defect upstream with today's
+    evidence (§e1) and the 42% step failure rate from `buildflow history`.
+17. Switch `nix-hash-fix` off for webphone until the defect is fixed, or make it
+    scratch-only (§g2).
 18. The AGENTS.md module-hash recipe clauses (`--no-link`, a fill per derivation), pre-flighted.
 
 **Push discipline (owner ruling pending)**
@@ -247,7 +270,7 @@ red on the three items above.
     the rail train, the voicemail read state, the keypad DTMF, the layer fix and the guard.
 22. Owner's-eyes check: icon rail, "new" popover, island card border on desktop and at 390x844.
 23. German labels eye check (`shell.new.*`, `nav.*`).
-24. Stack re-pin and prod check after the release.
+24. Stack relock and prod check after the release (the pbx-artmann relock ritual).
 25. PR #310: complete the tail or close it. PR #323: review or close.
 26. `views.collapseToggle`: 8 string parameters become a props struct.
 27. Nav glyph slot `aria-hidden`: decorative glyphs should be hidden once the label sits beside.
@@ -289,7 +312,7 @@ red on the three items above.
    anyone's to push, or only yours?
 2. **Should BuildFlow `nix-hash-fix` stay enabled for webphone until the placeholder defect is
    fixed upstream?** It blanked templ's hashes three times today and its step fails 42% of the
-   time in BuildFlow's own history. Disable it here, run it scratch-only, or leave it?
+   time in BuildFlow's own history. Switch it off here, run it scratch-only, or leave it?
 3. **Does 2.16.0 ship the icon rail as it stands?** It landed today without your eyes on it
    (the owner's-eyes bar), and its residue is small: the 8-parameter toggle helper and the
    glyph slot's accessibility question. Release after your check, or wait for the residue?
@@ -302,6 +325,7 @@ red on the three items above.
 - Key commits: `153ea99c` (layer order), `a9c4e261` and `05834c45` (templ hash restores),
   `060ad8ba` and `58170332` (gofmt), `ef3a44b1` and `315eef13` (layout dedupe and regen),
   `8c22d469` (TODO reword), `1f86bb06` and `1ddb79f0` (changelog guard and its selftest).
-- Tracker: #326 to #330 open; state comment on #330 (22:45).
+- Tracker: #326 to #331 open (#331 filed for run 50545865015); state comment on #330
+  (22:45).
 - Local battery logs (nightly wipe): `/tmp/wp-vm-build/tip-battery.log`,
   `/tmp/wp-vm-build/ci-50545865015.log`, `/tmp/wp-vm-build/audit-all.log`.
