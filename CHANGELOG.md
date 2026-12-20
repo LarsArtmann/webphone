@@ -79,8 +79,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   class outranks the components layer. The audit is now a permanent
   geometry pin of the capture harness (`JS_LOST_LEGACY_DECLARATIONS`,
   every surface), beside the overflow probe.
-- **One home for a drawn call icon** (2026-12-19): the icon sheet and
-  the dial row's backspace button render their hand-drawn glyphs from
+- **One home for a drawn call icon** (2026-12-19): the call icon
+  store and the dial row's backspace button render their glyphs from
   one template component (`drawnGlyph` in `phone.templ`); the clone
   detector had flagged the two inline SVG snippets as a clone group.
 - **The layout template's twins have one home each** (2026-12-19): the
