@@ -1924,3 +1924,26 @@ they are behaviour rules, not chronology:
   headless read of the computed style and the matching rules named the
   winning layer in one run, where reading the stylesheet found nothing
   wrong.
+
+## A utility outranks every components-layer rule (2026-12-19, Google-Voice frame work)
+
+- **What happened.** The layer fix above made Tailwind's classes win,
+  and the first cascade audit over the screenshot matrix found what the
+  new order had silently reversed: the settings definition list lost its
+  single phone-width column (the hand-written mobile rule against the
+  component's grid classes) and drove the page 68px sideways, and the
+  empty states lost their start alignment. The restyles of adopted
+  library components — their markup carries the library's own classes —
+  had won by source order before the layering and now lost to any
+  single class at all. No textual pin saw it; only the capture harness's
+  overflow probe did, on the phone width.
+- **The rule.** A layer order change reverses every "hand-written beats
+  library" assumption at once. After moving rules into a layer, audit
+  the REAL page per surface for declarations another rule now outranks
+  (the lost-declaration probe recomputes the cascade for every element
+  carrying a Tailwind class). A restyle of an adopted component moves to
+  the replacement block at the end of `app.css` (the strongest layer,
+  one specificity step above a single-class rule), never back to
+  source-order luck. The audit is a permanent geometry pin
+  (`JS_LOST_LEGACY_DECLARATIONS` in `scripts/ui-capture.py`, every
+  surface), so the next migration cannot reintroduce the class.
