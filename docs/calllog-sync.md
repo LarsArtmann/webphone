@@ -133,7 +133,9 @@ rule above). Two ways exist, in the order worth trying:
    start unless the CRM's projection lag is 0, and it resends a page
    after the hook's 503. Whether a given phone lets the shell read the
    call log is inferred from the platform's permissions until the first
-   phone answers rows; the script says so when it does not.
+   phone answers rows; the script says so when it does not. Without a
+   bound the whole call log goes; `--since YYYY-MM-DD` keeps the run to
+   the calls of that day and later.
 2. **Accept it**: history starts at the install. (A debug build of the
    app plus `run-as` can also reset the cursor to 0; that needs a
    build of the app from source.)
