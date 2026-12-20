@@ -62,6 +62,12 @@ var drawnIcons = []drawnIcon{
 	{"speaker", "M19.114 5.636a9 9 0 010 12.728M16.463 7.757a5.25 5.25 0 010 8.486M8.25 6.75L12.75 3v18l-4.5-3.75H4.5a.75.75 0 01-.75-.75v-9a.75.75 0 01.75-.75h3.75z"},
 }
 
+// drawnGlyph renders one hand-drawn call icon in the stroke grammar of
+// the icon sheet; the sheet and the dial row's backspace button share it.
+templ drawnGlyph(d string) {
+	<svg class="wp-icon" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d={ d }></path></svg>
+}
+
 templ PhoneIsland() {
 	<div class="island">
 		<main class="app">
@@ -82,7 +88,7 @@ templ PhoneIsland() {
 				</div>
 				<form id="dial-form" autocomplete="off" novalidate aria-describedby="dial-error">
 					<input id="dest" inputmode="tel" data-i18n-placeholder="dialPlaceholder" data-i18n-arialabel="dialDestLabel" aria-label="Number to call" required/>
-					<button type="button" class="ghost small wp-dial-back" data-i18n-arialabel="dialBackspace" aria-label="Delete last digit"><svg class="wp-icon" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M21 4H8l-7 8 7 8h13a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2z"></path><path stroke-linecap="round" stroke-linejoin="round" d="M18 9 12 15M12 9 18 15"></path></svg></button>
+					<button type="button" class="ghost small wp-dial-back" data-i18n-arialabel="dialBackspace" aria-label="Delete last digit">@drawnGlyph("M21 4H8l-7 8 7 8h13a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zM18 9 12 15M12 9 18 15")</button>
 					<button type="submit" class="primary" id="call-btn" data-i18n="call">Call</button>
 				</form>
 				<p id="dial-error" class="hint dial-error" role="status" hidden></p>
@@ -193,7 +199,7 @@ templ PhoneIsland() {
 				<span data-icon={ sheetIcon.name }>@icons.Icon(sheetIcon.icon, "wp-icon")</span>
 			}
 			for _, glyph := range drawnIcons {
-				<span data-icon={ glyph.name }><svg class="wp-icon" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d={ glyph.d }></path></svg></span>
+				<span data-icon={ glyph.name }>@drawnGlyph(glyph.d)</span>
 			}
 		</div>
 	</div>
