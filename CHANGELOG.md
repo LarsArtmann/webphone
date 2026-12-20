@@ -51,6 +51,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **The keypad, section headings, table heads and composer controls
+  render from one home each** (2026-12-20): the dedup sweep replaced the
+  dial pad's twelve literal buttons with a data table and one loop, the
+  settings-group headings with one `sectionHead` component (Admin ×7,
+  Settings ×3, the rows-or-seam scaffold and the three error-degradable
+  Admin inventories), the History and FreeSWITCH table header rows with
+  a data-driven `tableHead`, and both composers' segment counter +
+  AI-draft gate + submit tail with `composerFooter`. Rendered output is
+  unchanged apart from whitespace-only text nodes inside flex
+  containers; the remaining clone groups are ruled twins in the dedup
+  registry.
 - **The Google-Voice frame, built on Tailwind** (2026-12-19, owner
   ruling: "leverage templ-components and Tailwind to the max, write less
   of our own CSS"): the desktop shell is now an icon-over-caption rail
