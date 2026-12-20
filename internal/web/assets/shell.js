@@ -2639,7 +2639,12 @@
       syncMetaTheme();
       var button = document.getElementById("theme-toggle");
       if (button) {
-        button.textContent = "Theme: " + theme;
+        var modeLabel = document.getElementById("theme-toggle-mode");
+        if (modeLabel) {
+          modeLabel.textContent = theme;
+        } else {
+          button.textContent = "Theme: " + theme;
+        }
         // G10: the accessible name carries the current state too, so a
         // screen reader hears the theme change without re-reading the
         // visible label.

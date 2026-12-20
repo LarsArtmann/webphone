@@ -44,8 +44,9 @@ const (
 	// missed count, agent mode) and the bar's controls.
 	headerActionsClass = "wp-header-actions ms-auto flex min-w-0 items-center gap-2"
 
-	// themeToggleClass: shell.js writes "Theme: <mode>" into the button.
-	themeToggleClass = "wp-theme-toggle inline-flex h-8 shrink-0 cursor-pointer items-center rounded-full border border-line bg-surface-2 px-3 text-sm text-muted transition-colors duration-(--dur-fast) hover:border-accent hover:text-ink"
+	// themeToggleClass: shell.js writes the mode into the button's span.
+	themeToggleClass       = "wp-theme-toggle inline-flex h-8 shrink-0 cursor-pointer items-center rounded-full border border-line bg-surface-2 px-3 text-sm text-muted transition-colors duration-(--dur-fast) hover:border-accent hover:text-ink"
+	themeTogglePrefixClass = "max-desk:hidden"
 
 	// newButtonClass is the bar's primary action: the round accent "+" that
 	// opens the new-call / new-message menu (the Google-apps create button).
