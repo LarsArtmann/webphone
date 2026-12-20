@@ -387,7 +387,12 @@ templ tableHead(lang Lang, cells ...colHead) {
 	<thead>
 		<tr>
 			for _, cell := range cells {
-				<th scope="col" if cell.class != "" { class={ cell.class } }>{ T(lang, cell.key) }</th>
+				<th
+					scope="col"
+					if cell.class != "" {
+						class={ cell.class }
+					}
+				>{ T(lang, cell.key) }</th>
 			}
 		</tr>
 	</thead>
