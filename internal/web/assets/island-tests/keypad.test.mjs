@@ -21,11 +21,7 @@ globalThis.SIP = {
 
 const { sessions, state } = await import("../island/app/state.js");
 const { renderCalls } = await import("../island/app/calls.js");
-const {
-  composeTone,
-  keypadMode,
-  wireKeypad,
-} = await import("../island/app/keypad.js");
+const { composeTone, keypadMode, wireKeypad } = await import("../island/app/keypad.js");
 
 const keypadEl = doc.getElementById("keypad");
 const dest = doc.getElementById("dest");
