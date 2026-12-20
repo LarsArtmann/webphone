@@ -88,8 +88,8 @@ const (
 	navGroupLabelClass = "wp-nav-group-label hidden m-0 mb-1 ps-3 text-micro font-bold uppercase tracking-[0.09em] text-muted/85 wide:rail-wide:block"
 
 	// navItemClass is the rail item in all three shapes: bottom-bar slot
-	// (flex-1, flex-[1.9] when active, micro caption), icon rail (a pill
-	// the width of the rail) and wide rail (a row). The active state rides
+	// (flex-1, wider when active, micro caption), icon rail (a pill the
+	// width of the rail) and wide rail (a row). The active state rides
 	// aria-current, which shell.js already mirrors at swap time, so no
 	// class toggle is needed for the look.
 	navItemClass = "relative flex w-full min-w-0 cursor-pointer flex-col items-center justify-center gap-1 rounded-full border-0 bg-transparent no-underline transition-colors duration-(--dur-fast) max-desk:flex-1 max-desk:min-h-[52px] max-desk:px-0.5 max-desk:py-1.5 max-desk:text-micro max-desk:font-semibold max-desk:leading-tight desk:px-1 desk:py-2 desk:text-xs desk:font-medium desk:rail-icon:h-14 desk:max-wide:h-14 wide:rail-wide:h-10 wide:rail-wide:flex-row wide:rail-wide:justify-start wide:rail-wide:gap-2.5 wide:rail-wide:px-3 wide:rail-wide:text-sm text-muted hover:bg-ink/6 hover:text-ink aria-[current=page]:bg-accent-soft aria-[current=page]:text-accent-strong active:scale-[0.97] max-desk:aria-[current=page]:flex-[1.9]"
