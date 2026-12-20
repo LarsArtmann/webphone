@@ -651,9 +651,6 @@
   .flex-1 {
     flex: 1;
   }
-  .flex-\[1\.9\] {
-    flex: 1.9;
-  }
   .flex-shrink-0 {
     flex-shrink: 0;
   }
