@@ -15,6 +15,12 @@ front matter does not carry their history (one home per fact, per the rule above
 
 ## Open tasks
 
+### 2026-12-19 red-main repair residue (harvested from the 23-17 report §f: docs/status/2026-12-19_23-17_red-main-repair-four-causes-and-train-residue-status.md)
+
+- [ ] **close the red-window issues #326 to #331**: each closes on the first green CI run on a main tip; the closing comment names the run and the sha.
+- [ ] **unit pin for the cascade layer order**: a Go test asserts `app.css` declares the layer order ahead of its first rule and `tw.css` comes after `app.css` in `layout.templ` (the J11 guard, report §e4).
+- [ ] **decide whether BuildFlow `nix-hash-fix` stays on for webphone**: switch it off or run it scratch-only until the placeholder-hash defect is fixed upstream (the 2026-12-03 section's row carries the evidence).
+
 ### 2026-12-16 audio-quality train residue (research: docs/research/2026-12-16_audio-quality-research.md)
 
 - [ ] (repo: nix-international-telephony) **Trunk codec order**: `outbound_codec_prefs` offers G.711 first, so external legs are narrowband however good the browser leg is; verify what the carrier negotiates (G.722, Opus), then put wideband first.
