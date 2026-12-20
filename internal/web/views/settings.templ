@@ -126,7 +126,7 @@ templ SettingsPanel(props SettingsPanelProps) {
 		// and can act on, what leaves with you, and the operator's
 		// deployment truth (collapsed: it answers "what is this server",
 		// not "what can I change").
-		<h3 class="wp-settings-head">{ T(props.Lang, "settings.group.account") }</h3>
+		@sectionHead("", T(props.Lang, "settings.group.account"))
 		<div class="wp-settings-account" id="wp-settings-account">
 			<p class="wp-thread-text">
 				{ T(props.Lang, "settings.account.identity") }{ ": " }
@@ -322,7 +322,7 @@ func (c PasskeyCredentialView) displayName() string {
 // are the native shells' login/logout contract, so the panel only shows
 // the store's truth.
 templ PushDevicesSection(devices []PushDeviceRow, lang Lang) {
-	<h3 class="wp-settings-head">{ T(lang, "push.title") }</h3>
+	@sectionHead("", T(lang, "push.title"))
 	if len(devices) == 0 {
 		@display.SimpleEmptyState(T(lang, "push.empty"))
 	} else {
@@ -516,7 +516,7 @@ func agentDetail(props SettingsPanelProps) string {
 // snippets table). Delete buttons target the panel — they are type=button
 // inside no form, riding their own hx-post.
 templ SnippetsSection(snippets []domain.Snippet, lang Lang) {
-	<h3 class="wp-settings-head">{ T(lang, "snippets.title") }</h3>
+	@sectionHead("", T(lang, "snippets.title"))
 	<p class="wp-empty">{ T(lang, "snippets.subtitle") }</p>
 	if len(snippets) == 0 {
 		@display.SimpleEmptyState(T(lang, "snippets.empty"))

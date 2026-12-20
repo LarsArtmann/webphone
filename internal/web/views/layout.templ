@@ -408,6 +408,36 @@ templ sectionHead(id, title string) {
 	<h3 class="wp-settings-head" if id != "" { id={ id } }>{ title }</h3>
 }
 
+// archivedBackLink is the ONE home of the wp-archived-toggle back link:
+// the Messages archived view's way back and the admin thread's way back
+// share the class, the htmx target and the arrow, differing only in
+// route, swap style and label key.
+templ archivedBackLink(lang Lang, href, partial, swap, key string) {
+	<a
+		class="wp-archived-toggle"
+		href={ href }
+		hx-get={ partial }
+		hx-target="#tab-content"
+		hx-swap={ swap }
+		hx-push-url={ href }
+	>← { T(lang, key) }</a>
+}
+
+// transcribeButton is the ONE home of the per-item transcribe
+// affordance: shell.js's autoTranscribe reads data-transcribe-src and
+// pairs data-transcribe-target with the transcript div's id, so the
+// attribute contract cannot drift between the attachment and
+// voicemail rows.
+templ transcribeButton(lang Lang, class, src, target, labelKey string) {
+	<button
+		class={ class }
+		type="button"
+		data-transcribe-src={ src }
+		data-transcribe-target={ target }
+		aria-label={ T(lang, labelKey) }
+	>{ T(lang, labelKey) }</button>
+}
+
 // errorBanner is the one home of the error node itself: the .wp-error
 // p that htmx's responseHandling config selects on 4xx/5xx swaps, so
 // its bytes are a wire contract. ErrorPanel renders it unconditionally

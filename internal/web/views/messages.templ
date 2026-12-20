@@ -80,14 +80,7 @@ templ ThreadsPanel(props ThreadsPanelProps) {
 		// way back is needed. Deep links work: the panel route reads the
 		// same query param full renders do.
 		if props.Archived {
-			<a
-				class="wp-archived-toggle"
-				href="/messages"
-				hx-get="/partials/messages"
-				hx-target="#tab-content"
-				hx-swap="innerHTML"
-				hx-push-url="/messages"
-			>← { T(props.Lang, "threads.back") }</a>
+			@archivedBackLink(props.Lang, "/messages", "/partials/messages", "innerHTML", "threads.back")
 		} else if props.ArchivedCount > 0 {
 			<a
 				class="wp-archived-toggle"

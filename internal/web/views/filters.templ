@@ -19,3 +19,16 @@ templ filterOptions(options []filterOption) {
 		<option value={ option.Value } selected?={ option.Selected }>{ option.Label }</option>
 	}
 }
+
+// filterSearch is the ONE home of a panel filter's search input: the
+// shared query field the Admin and History filter forms open with.
+// Labels arrive as keys so the component stays free of dictionary lookups.
+templ filterSearch(lang Lang, query, placeholderKey, labelKey string) {
+	<input
+		type="search"
+		name="q"
+		placeholder={ T(lang, placeholderKey) }
+		value={ query }
+		aria-label={ T(lang, labelKey) }
+	/>
+}

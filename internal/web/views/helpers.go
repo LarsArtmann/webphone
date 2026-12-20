@@ -47,6 +47,26 @@ func dispositionFilterOptions(lang Lang, current string) []filterOption {
 	return options
 }
 
+// dirFilterOptions builds the History direction filter's rows: the empty
+// "any" row plus the two directions. "Any" stays explicitly selected when
+// the current filter is empty so the rendered form keeps its byte shape.
+func dirFilterOptions(lang Lang, current string) []filterOption {
+	return []filterOption{
+		{Label: T(lang, "history.dir.any"), Selected: current == ""},
+		{Value: "in", Label: T(lang, "history.dir.in"), Selected: current == "in"},
+		{Value: "out", Label: T(lang, "history.dir.out"), Selected: current == "out"},
+	}
+}
+
+// outcomeFilterOptions builds the History outcome filter's rows.
+func outcomeFilterOptions(lang Lang, current string) []filterOption {
+	return []filterOption{
+		{Label: T(lang, "history.outcome.any"), Selected: current == ""},
+		{Value: "answered", Label: T(lang, "history.outcome.answered"), Selected: current == "answered"},
+		{Value: "missed", Label: T(lang, "history.outcome.missed"), Selected: current == "missed"},
+	}
+}
+
 // dispositionFilterLabel pairs a verdict with its dictionary key.
 type dispositionFilterLabel struct {
 	value    domain.Disposition

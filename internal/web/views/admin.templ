@@ -150,13 +150,7 @@ templ AdminPanel(props AdminPanelProps) {
 			hx-trigger="submit"
 			hx-push-url="true"
 		>
-			<input
-				type="search"
-				name="q"
-				placeholder={ T(props.Lang, "admin.filter.ph") }
-				value={ props.Query }
-				aria-label={ T(props.Lang, "admin.filter.label") }
-			/>
+			@filterSearch(props.Lang, props.Query, "admin.filter.ph", "admin.filter.label")
 			<button type="submit" class="wp-mini">{ T(props.Lang, "admin.filter") }</button>
 		</form>
 		@sectionHead("wp-admin-users", T(props.Lang, "admin.users.title"))
@@ -250,18 +244,10 @@ templ AdminPanel(props AdminPanelProps) {
 					<span class="wp-admin-ext">{ job.Owner.String() }</span>
 					{ " " }
 					{ job.Remote.String() }
-					<span class="wp-muted">
-						{ " · " + formatStamp(props.Lang, job.CreatedAt) + " " }
-						@FaxStatusBadge(job, props.Lang)
-						if job.Pages > 0 {
-							{ " · " + fmtInt(job.Pages) + T(props.Lang, "fax.pages") }
-						}
-					</span>
+					<span class="wp-muted">{ " · " }@faxStatusMeta(job, props.Lang)</span>
 				</span>
 				<span class="wp-row-actions">
-					if !job.DocumentPath.Empty() {
-						<a class="wp-mini" href={ "/fax/" + job.ID.String() + "/document" } download>{ T(props.Lang, "fax.pdf") }</a>
-					}
+					@faxDocumentLink(job, props.Lang)
 				</span>
 			</div>
 		}
@@ -327,14 +313,7 @@ type AdminThreadProps struct {
 templ AdminThread(props AdminThreadProps) {
 	<section class="wp-panel" id="admin-thread">
 		<div class="wp-thread-head" id="wp-admin-thread-head">
-			<a
-				class="wp-archived-toggle"
-				href="/admin"
-				hx-get="/partials/admin"
-				hx-target="#tab-content"
-				hx-swap="innerHTML show:window:top"
-				hx-push-url="/admin"
-			>← { T(props.Lang, "admin.thread.back") }</a>
+			@archivedBackLink(props.Lang, "/admin", "/partials/admin", "innerHTML show:window:top", "admin.thread.back")
 			<h2>
 				{ T(props.Lang, "admin.thread.owner") + " " + props.Thread.Owner.String() + " · " + props.Thread.Remote.String() }
 			</h2>

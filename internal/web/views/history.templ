@@ -85,22 +85,12 @@ templ HistoryPanel(props HistoryPanelProps) {
 				hx-trigger="submit"
 				hx-push-url="true"
 			>
-				<input
-					type="search"
-					name="q"
-					placeholder={ T(props.Lang, "history.filter.ph") }
-					value={ props.Query }
-					aria-label={ T(props.Lang, "history.filter.label") }
-				/>
+				@filterSearch(props.Lang, props.Query, "history.filter.ph", "history.filter.label")
 				<select name="dir" aria-label={ T(props.Lang, "history.dir.label") }>
-					<option value="" selected?={ props.Dir == "" }>{ T(props.Lang, "history.dir.any") }</option>
-					<option value="in" selected?={ props.Dir == "in" }>{ T(props.Lang, "history.dir.in") }</option>
-					<option value="out" selected?={ props.Dir == "out" }>{ T(props.Lang, "history.dir.out") }</option>
+					@filterOptions(dirFilterOptions(props.Lang, props.Dir))
 				</select>
 				<select name="outcome" aria-label={ T(props.Lang, "history.outcome.label") }>
-					<option value="" selected?={ props.Outcome == "" }>{ T(props.Lang, "history.outcome.any") }</option>
-					<option value="answered" selected?={ props.Outcome == "answered" }>{ T(props.Lang, "history.outcome.answered") }</option>
-					<option value="missed" selected?={ props.Outcome == "missed" }>{ T(props.Lang, "history.outcome.missed") }</option>
+					@filterOptions(outcomeFilterOptions(props.Lang, props.Outcome))
 				</select>
 				<select name="disposition" aria-label={ T(props.Lang, "history.disposition.label") }>
 					@filterOptions(dispositionFilterOptions(props.Lang, props.Disposition))
