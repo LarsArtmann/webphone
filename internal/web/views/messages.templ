@@ -360,6 +360,18 @@ templ composeBody(lang Lang, placeholderKey string, prefill string) {
 	</textarea>
 }
 
+// composerFooter is the ONE home of the composers' trailing controls:
+// the segment counter, the optional AI-draft button and the send submit.
+// The thread scope and swap style vary per surface; the seam gate and
+// the counter's shell.js contract do not.
+templ composerFooter(lang Lang, textAgent bool, thread, swap string) {
+	<span class="wp-segcount" hidden aria-live="polite"></span>
+	if textAgent {
+		@aiDraftButton(lang, thread, swap)
+	}
+	@display.Button(display.ButtonProps{Type: display.ButtonHTMLSubmit, Icon: sendIndicator(), Text: T(lang, "compose.send")})
+}
+
 // NewMessageForm starts a conversation with a typed number. The AI
 // button (textAgent seam) posts the typed number + any half-written
 // hint to the agent and re-renders this panel with the draft prefilled
@@ -387,11 +399,7 @@ templ NewMessageForm(prefillTo string, prefillBody string, lang Lang, textAgent 
 			value={ prefillTo }
 		/>
 		@composeBody(lang, "compose.body.ph", prefillBody)
-		<span class="wp-segcount" hidden aria-live="polite"></span>
-		if textAgent {
-			@aiDraftButton(lang, "", "innerHTML")
-		}
-		@display.Button(display.ButtonProps{Type: display.ButtonHTMLSubmit, Icon: sendIndicator(), Text: T(lang, "compose.send")})
+		@composerFooter(lang, textAgent, "", "innerHTML")
 	</form>
 }
 
@@ -647,11 +655,7 @@ templ ThreadDetail(props ThreadViewProps) {
 			accept="image/jpeg,image/png,image/gif,image/bmp,image/webp,image/tiff,audio/mpeg,audio/wav,audio/amr,audio/ogg,video/mp4,video/3gpp,video/quicktime,application/pdf,text/vcard,.vcf"
 			aria-label={ T(props.Lang, "compose.attach.label") }
 		/>
-		<span class="wp-segcount" hidden aria-live="polite"></span>
-		if props.TextAgent {
-			@aiDraftButton(props.Lang, props.Thread.ID.String(), "innerHTML show:window:bottom")
-		}
-		@display.Button(display.ButtonProps{Type: display.ButtonHTMLSubmit, Icon: sendIndicator(), Text: T(props.Lang, "compose.send")})
+		@composerFooter(props.Lang, props.TextAgent, props.Thread.ID.String(), "innerHTML show:window:bottom")
 		<div class="wp-attach" hidden></div>
 	</form>
 }

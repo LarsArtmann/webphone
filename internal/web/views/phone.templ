@@ -36,6 +36,28 @@ var devicePickers = []devicePicker{
 	{"wp-mic-wrap", "wp-mic-input", "microphone", "Microphone"},
 }
 
+type keypadKey struct {
+	tone, face, letters, label string
+}
+
+// keypadKeys: the dial pad's twelve served keys in grid order. One node,
+// two modes (compose at home, DTMF in the call sheet) — the island reads
+// data-tone and the stack E2E drives it.
+var keypadKeys = []keypadKey{
+	{"1", "1", "", ""},
+	{"2", "2", "ABC", ""},
+	{"3", "3", "DEF", ""},
+	{"4", "4", "GHI", ""},
+	{"5", "5", "JKL", ""},
+	{"6", "6", "MNO", ""},
+	{"7", "7", "PQRS", ""},
+	{"8", "8", "TUV", ""},
+	{"9", "9", "WXYZ", ""},
+	{"*", "✱", "", "Star"},
+	{"0", "0", "+", ""},
+	{"#", "#", "", "Hash"},
+}
+
 type sheetIcon struct {
 	name string
 	icon icons.Name
@@ -95,18 +117,14 @@ templ PhoneIsland() {
 				<p id="wp-dial-hint" class="hint wp-dial-hint" hidden aria-hidden="true"></p>
 				<div id="calls"></div>
 				<div id="keypad">
-					<button data-tone="1">1</button>
-					<button data-tone="2">2<span>ABC</span></button>
-					<button data-tone="3">3<span>DEF</span></button>
-					<button data-tone="4">4<span>GHI</span></button>
-					<button data-tone="5">5<span>JKL</span></button>
-					<button data-tone="6">6<span>MNO</span></button>
-					<button data-tone="7">7<span>PQRS</span></button>
-					<button data-tone="8">8<span>TUV</span></button>
-					<button data-tone="9">9<span>WXYZ</span></button>
-					<button data-tone="*" aria-label="Star">✱</button>
-					<button data-tone="0">0<span>+</span></button>
-					<button data-tone="#" aria-label="Hash">#</button>
+					for _, key := range keypadKeys {
+						<button data-tone={ key.tone } if key.label != "" { aria-label={ key.label } }>
+							{ key.face }
+							if key.letters != "" {
+								<span>{ key.letters }</span>
+							}
+						</button>
+					}
 				</div>
 				<div id="incoming-call" class="wp-incoming" hidden>
 					<div class="wp-incoming-who">

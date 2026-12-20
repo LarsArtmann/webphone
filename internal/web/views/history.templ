@@ -13,6 +13,17 @@ import (
 // HistoryPanel shows the extension's server-side call records (CDR) from
 // the phone API. The browser-local "recent calls" of the island stay in the
 // phone panel — this tab is the operator's view.
+// historyHeadCells: the CDR table's columns in order — direction and
+// actions are icon-only and stay screen-reader labelled, When and
+// Duration align numerically.
+var historyHeadCells = []colHead{
+	{"history.dir.label", "wp-sr-only"},
+	{"history.col.contact", ""},
+	{"history.col.when", "wp-table-num"},
+	{"history.col.duration", "wp-table-num"},
+	{"history.col.actions", "wp-sr-only"},
+}
+
 type HistoryPanelProps struct {
 	Enabled bool
 	Entries []CDREntry
@@ -129,13 +140,7 @@ templ HistoryPanel(props HistoryPanelProps) {
 			<div class="wp-table-wrap" role="region" tabindex="0" aria-label={ T(props.Lang, "history.table.label") }>
 				<table class="wp-table">
 					<thead>
-						<tr>
-							<th scope="col" class="wp-sr-only">{ T(props.Lang, "history.dir.label") }</th>
-							<th scope="col">{ T(props.Lang, "history.col.contact") }</th>
-							<th scope="col" class="wp-table-num">{ T(props.Lang, "history.col.when") }</th>
-							<th scope="col" class="wp-table-num">{ T(props.Lang, "history.col.duration") }</th>
-							<th scope="col" class="wp-sr-only">{ T(props.Lang, "history.col.actions") }</th>
-						</tr>
+						@tableHead(props.Lang, historyHeadCells...)
 					</thead>
 					for _, group := range groupCDRsByDay(props.Entries) {
 						<tbody>
