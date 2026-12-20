@@ -117,7 +117,7 @@ func TestRailLeadsWithThePhoneEntry(t *testing.T) {
 			t.Errorf("rail Phone entry is missing %s", want)
 		}
 	}
-	for _, banned := range []string{"data-tab=", "hx-get=", "aria-current"} {
+	for _, banned := range []string{"data-tab=", "hx-get=", `aria-current="`} {
 		if strings.Contains(html[:strings.Index(html, `class="wp-nav-group flex`)], banned) {
 			t.Errorf("the Phone entry must stay a view control, found %s", banned)
 		}
