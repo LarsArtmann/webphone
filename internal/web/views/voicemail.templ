@@ -180,13 +180,7 @@ templ VoicemailRow(msg VoicemailMessage, contacts CRMContacts, lang Lang, asr bo
 				<span class="wp-vm-time" id={ "vm-time-" + msg.UUID }>0:00 / { vmClock(msg.Seconds) }</span>
 				<audio class="wp-audio" preload="none" data-vm-src={ msg.AudioURL } id={ "vm-audio-" + msg.UUID }></audio>
 				if asr {
-					<button
-						class="wp-mini wp-vm-transcribe"
-						type="button"
-						data-transcribe-src={ msg.AudioURL }
-						data-transcribe-target={ "vm-transcript-" + msg.UUID }
-						aria-label={ T(lang, "vm.transcribe") }
-					>{ T(lang, "vm.transcribe") }</button>
+					@transcribeButton(lang, "wp-mini wp-vm-transcribe", msg.AudioURL, "vm-transcript-"+msg.UUID, "vm.transcribe")
 				}
 			</span>
 			if asr {

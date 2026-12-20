@@ -196,6 +196,13 @@ func networkLabel(n domain.Network) string {
 	}
 }
 
+// threadRemoteName is the one home of a thread's remote display line:
+// the network prefix plus the CRM-or-number label. The conversation
+// list row and the rail row both render it.
+func threadRemoteName(thread domain.Thread, contacts CRMContacts) string {
+	return networkLabel(thread.Remote.Network()) + displayName(thread.Remote.String(), contacts)
+}
+
 // formatFor is the one home of the language switch behind the timestamp
 // helpers: German renders its de convention, English keeps its en form
 // byte-stable so existing pins and the stack E2E never churn.
