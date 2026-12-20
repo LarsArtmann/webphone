@@ -71,6 +71,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   stays in `app.css` is the root-state-keyed column template. The
   palette's coarse-pointer icon button became the search field on every
   pointer. Visual proof: `scripts/ui-capture.py` desktop + mobile runs.
+Every restyle of an adopted component (the settings definition
+  list, the empty states, the form controls, the focus ring, the skip
+  link) moved with it into a component-overrides block at the end of
+  `app.css`: the first cascade audit found the settings page 68px too
+  wide on a phone and the empty states centered, because a library
+  class outranks the components layer. The audit is now a permanent
+  geometry pin of the capture harness (`JS_LOST_LEGACY_DECLARATIONS`,
+  every surface), beside the overflow probe.
+- **One home for a drawn call icon** (2026-12-19): the icon sheet and
+  the dial row's backspace button render their hand-drawn glyphs from
+  one template component (`drawnGlyph` in `phone.templ`); the clone
+  detector had flagged the two inline SVG lines as a clone group.
 - **The layout template's twins have one home each** (2026-12-19): the
   top bar's "new" popover renders from a two-entry data table, and a
   navigation entry's glyph and label are one component pair
