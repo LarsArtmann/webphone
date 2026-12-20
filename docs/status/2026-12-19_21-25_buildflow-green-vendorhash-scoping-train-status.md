@@ -181,6 +181,7 @@ flake pin). All fixed and verified; the green verdict is a snapshot and the tip 
 ## f) NEXT (grouped; ~40, session-scoped, highest-impact first)
 
 **Tip repair + verification (do first)**
+
 1. Restore templ's `hash`/`vendorHash` in `nix/packages.nix` (`SI3Y7…` / confirm `Yu9vc…` for
    webphone) — the 19:49 blank broke the devshell on the tip — OR confirm the 19:49 recipe
    session is about to fill it (§g1).
@@ -191,77 +192,77 @@ flake pin). All fixed and verified; the green verdict is a snapshot and the tip 
 
 **Docs-health (cadence is tipped over by this report)**
 4. Archive ≥1 docs/status report through the full ritual (annotate `check-rows --strict` +
-   `bare-rows` gates FIRST, `> ARCHIVED` banner, `archived/MANIFEST.md` row, live-table
-   removal) to bring cadence back under 76.
+`bare-rows` gates FIRST, `> ARCHIVED` banner, `archived/MANIFEST.md` row, live-table
+removal) to bring cadence back under 76.
 5. `python3 scripts/status-index.py` regen so this report is indexed; then the
-   `scripts/docs-gates.sh` battery (`--check` mode) to certify the corpus.
+`scripts/docs-gates.sh` battery (`--check` mode) to certify the corpus.
 6. Land the AGENTS.md vendorHash recipe clauses (`--no-link`; per-derivation fill) via the
-   docs route chosen in §g — weighing the audit-flip risk each edit carries.
+docs route chosen in §g — weighing the audit-flip risk each edit carries.
 7. Land the one-line AGENTS.md update for the scoping test's two-zone contract.
 8. Reconcile the `.buildflow-baseline.json` split brain (retired 2026-10-28 ruling vs the
-   Dec 3 file buildflow cites) — retire it properly or amend the ruling.
+Dec 3 file buildflow cites) — retire it properly or amend the ruling.
 9. docs/lessons.md: the result-poisoning variant + the fill-both-lines incident shape.
 
 **BuildFlow / tooling**
 10. Rebuild + reinstall the BuildFlow binary (`nix build . && nix run .#reinstall` in
-    `/home/lars/projects/BuildFlow`), then confirm the binary-freshness advisory clears and
-    `type -a buildflow` resolves the profile binary (BuildFlow#81 shadowing).
+`/home/lars/projects/BuildFlow`), then confirm the binary-freshness advisory clears and
+`type -a buildflow` resolves the profile binary (BuildFlow#81 shadowing).
 11. Make the docs-gates provider prefer the repo's pinned binary (BuildFlow-side change or a
-    repo-side wrapper) — §g3.
+repo-side wrapper) — §g3.
 12. Investigate the timing regressions: `buildflow timings --regressions` on a quiet machine,
-    re-baseline, and decide which of the +50–740 % steps are load noise vs real.
+re-baseline, and decide which of the +50–740 % steps are load noise vs real.
 13. Chase the `io-history-ratchet` preflight warn (36 files hashed vs median 3; `--profile-io`).
 14. Decide vulnix's steady state: runtime-closure mode (`BUILDFLOW_VULNIX_RUNTIME_CLOSURE`),
-    a committed `vulnix-whitelist.toml`, or NA-today enshrined in `.buildflow.yml`.
+a committed `vulnix-whitelist.toml`, or NA-today enshrined in `.buildflow.yml`.
 15. Assess govulncheck GO-2026-7052 (ReverseProxy trailers CPU): name the affected call sites,
-    check whether the pinned Go clears it, open a TODO row with the verdict.
+check whether the pinned Go clears it, open a TODO row with the verdict.
 16. Consider a session-lock/marker convention for concurrent buildflow runs on one tree.
 17.Automate the `.docs-gates-preflight.json` cleanup (or move the artifact out of the repo).
 
 **Rail-train follow-through (observed, not owned by this session)**
 18. Confirm the rail train ran `templ generate` after its 17:36 layout.templ edit (go-generate
-    passed at 18:34; anything committed after needs the regen).
+passed at 18:34; anything committed after needs the regen).
 19. Fresh stack browser E2E for the rail train's served-markup changes (the DOM-contract
-    obligation after markup changes).
+obligation after markup changes).
 20. Visual pass over the phone-slot show/hide relocation (`scripts/ui-capture.py`, LOCAL-ONLY)
-    — the rules moved layers; the look must be re-seen, not assumed.
+— the rules moved layers; the look must be re-seen, not assumed.
 21. Depth-budget ratchet direction: the rail train raised `web/views` 3350 → 3370 (+14 for the
-    extraction); schedule the next re-measure per the MEASURE-FIRST protocol.
+extraction); schedule the next re-measure per the MEASURE-FIRST protocol.
 
 **Product/security backlogs noticed this session**
 22. GO-2026-7052 follow-through (see 15) — same item, security lane.
 23. go-auto-upgrade's 89 findings (samber/lo adoption suggestions etc.) — fleet-policy
-    decision, one ruling in the fleet-libs registry rather than per-site rewrites.
+decision, one ruling in the fleet-libs registry rather than per-site rewrites.
 24. go-structure-linter's `openapi_golden_test.go` testdata suggestion — tiny refactor
-    decision (info-level).
+decision (info-level).
 25. nix-checker's vendorHash/hash-extraction suggestions (the nvfetcher ergonomics ask) — declined
-    by repo convention; consider a one-line ruling note so the findings stop recurring.
+by repo convention; consider a one-line ruling note so the findings stop recurring.
 26. cqrs-lint armed keeps (13) — standing owner policy; next monthly re-measure per the
-    watch calendar.
+watch calendar.
 27. art-dupl 222 / branching-flow 103 — known accepted noise; next quarterly baseline audit.
 
 **Hygiene**
 28. Full local `go test -count=1 ./...` on the settled tip (this session relied on buildflow's
-    shuffled suites — equivalent, but one direct run on the final state is cheap insurance).
+shuffled suites — equivalent, but one direct run on the final state is cheap insurance).
 29. `nix flake check` on the settled tip (covered by buildflow's detect step at 18:34; the tip
-    has moved).
+has moved).
 30. Island type gate + island JS tests on the settled tip (`tsc -p . --noEmit` is the only
-    authority).
+authority).
 31. Confirm no stray `result` symlinks exist after any future nix build in this repo (the
-    2026-12-01 rule, violated once today — a `ls result` habit before buildflow runs).
+2026-12-01 rule, violated once today — a `ls result` habit before buildflow runs).
 32. Keep `~/.cache/webphone-hash-fix/` evidence until the incident is closed in lessons.md.
 
 **Owner-decision queue (surfaced, not actionable by a session)**
 33. The samber-do health-honest-probes P0s (harvested in TODO_LIST per the 2026-12-02 review).
 34. The AuditLog READ projection consumption call (bounded ring is in the pin; consuming is
-    an owner call per AGENTS.md).
+an owner call per AGENTS.md).
 35. D4 admin delegation (write-shaped admin actions remain REJECTED by design).
 36. The `.buildflow.yml` file-size gate §D10 disposition (sitting since 11-08; blocks
-    release.sh's buildflow step in full no-cache mode).
+release.sh's buildflow step in full no-cache mode).
 37. The fleet-frame go-appkit asks — re-rule when a tag ships the three closed asks (#59-#61).
 38. The chat-network v2 fences (signal compose, matrix attachments) — standing plan items.
 39. Datastar / PWA / native-shell seams — untouched, listed only because they were visible in
-    the corpus this session touched.
+the corpus this session touched.
 
 ## g) QUESTIONS (unanswerable from the repo alone)
 
