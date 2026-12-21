@@ -915,3 +915,14 @@ already firing:
 - **Owner call:** `push/fcm.go` ↔ `sso/sso.go` buffered-channel single-flight fragments — keep the 2026-11-20 deliberate-similarity ruling or extract a generic singleflight (different TTL doctrines) (§f 32).
 - **Owner call:** `layout.templ` `collapseToggle` call-site pair — leave the accepted shadow (data table not worth it) or re-litigate (§ §f 36).
 - **Owner call:** continue the dedup pass deeper or hold at standing rulings? Remaining accepted candidates + the 2045 suppressed groups are untouched; several carry explicit 2026-10-27/2026-11-20 ACCEPT rulings (§g 3).
+
+## Raw ideas (2026-12-21 harvest — buildflow train of 2026-12-19 21-25; the status report under docs/status/)
+
+- **Session-lock convention** - a lightweight "train in progress" convention (a nextd claim or a marker file) so concurrent buildflow runs on one repo stop wasting cycles and colliding on edits (report §e 3, §f 16).
+- **Inspect-first discipline** - when a gate fails on a file another session recently touched, inspect that file's newest revisions BEFORE running own gates - never diagnose first and attribute afterwards (report §e 4).
+- **Exact-bytes plant discipline** - a plant-then-revert control must restore the exact prior bytes from git, never re-derive approximations - the app.css trailing-byte slip showed the gap (report §e 8).
+- **nvfetcher ergonomics ruling entry** - the hash-extraction suggestions are declined by repo convention; a single-sentence ruling entry would stop the findings recurring (report §f 25).
+- **Stray result-symlink habit** - ensure no stray ./result symlinks exist after any nix run in this repo (the 2026-12-01 rule) - an ls result habit before buildflow runs (report §f 31).
+- **Datastar / PWA / native-shell seams** - untouched seams, surfaced for visibility only because they were visible in the corpus this session touched (report §f 39).
+- **Owner call:** docs-gates provider mismatch - fix durably BuildFlow-side (prefer a repo/workspace-pinned tool binary when the project pins one - you own both repos) or keep the per-invocation PATH= prefix as documented folklore? (report §g 3).
+- **Owner call:** go-auto-upgrade's 89 findings (samber/lo adoption suggestions etc.) - fleet-policy decision, one ruling in the fleet-libs registry rather than per-site rewrites (report §f 23).

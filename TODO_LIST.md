@@ -31,6 +31,21 @@ front matter does not carry their history (one home per fact, per the rule above
 - [ ] **unit pin for the cascade layer order**: a Go test asserts `app.css` declares the layer order ahead of its first rule and `tw.css` comes after `app.css` in `layout.templ` (the J11 guard, report §e4).
 - [ ] **decide whether BuildFlow `nix-hash-fix` stays on for webphone**: switch it off or run it scratch-only until the placeholder-hash defect is fixed upstream (the 2026-12-03 section's row carries the evidence).
 
+### 2026-12-19 buildflow train residue (harvested from the 21-25 report §f: the 2026-12-19 21-25 buildflow train status report under docs/status/)
+
+- [ ] **Hash recipe clauses**: fold --no-link into the documented hash-fetch command plus the per-derivation fill rule (a fill must be per-derivation when two hash entries share one value), weighing the audit-flip risk; effort S; source: report §f 6 (also §e 1, §b 2).
+- [ ] **Island two-zone contract**: fold the scoping doctrine's two-zone contract (the @layer components bound + the wp- end guard) into ONE place - the CSS bullet still describes one zone; effort S; source: report §f 7 (also §e 7, §b 2).
+- [ ] **.buildflow-baseline.json ruling reconcile**: the memory bullet still says RETIRED 2026-10-28 while the sanctioned-visible-baseline decision re-established it (ba6e189, counts freshly pinned 2026-11-22) - amend the stale ruling; effort S; source: report §f 8 (also §c 9).
+- [ ] **docs/lessons.md incident entries**: record the result-poisoning (stray ./result symlink fed vulnix a foreign closure) and the fill-both failure shape (one hash pasted into both); keep the hash-fix evidence cache dir until closed; effort S; source: report §f 9 (also §c 8, §f 32).
+- [ ] **docs-gates provider prefers the pinned binary**: make buildflow's docs-gates provider prefer the repo's pinned binary instead of the per-invocation PATH prefix (BuildFlow-side change or a repo-side wrapper, per §g 3); effort M; source: report §f 11 (also §c 3).
+- [ ] **io-history-ratchet preflight warn**: chase the io-history-ratchet preflight warn (36 files hashed vs median 3) via --profile-io; effort S; source: report §f 13.
+- [ ] **vulnix steady state**: settle vulnix's steady state - runtime-closure mode (BUILDFLOW_VULNIX_RUNTIME_CLOSURE), a versioned vulnix-whitelist.toml, or NA-when-no-result enshrined in .buildflow.yml; effort S; source: report §f 14 (also §b 3).
+- [ ] **GO-2026-7052 call-site assessment**: name the affected call sites (httputil middleware / platform proxy surfaces) for the ReverseProxy excessive-CPU-with-many-trailers advisory, whether the pinned Go clears it, and open the verdict row; effort S; source: report §f 15 (also §f 22, §c 5).
+- [ ] **Automate .docs-gates-preflight.json cleanup**: automate the artifact cleanup or relocate it out of the repo so the manual trash ritual stops being per-invocation; effort S; source: report §f 17 (also §c 10).
+- [ ] **web/views depth re-measure**: the rail train raised the depth-budget pin 3350 to 3370 (+14 for the extraction); schedule the next re-measure per the MEASURE-FIRST protocol; effort S; source: report §f 21.
+- [ ] **Detect-only escalation entry**: detect-only findings should escalate once they gate - a summary entry naming "errors present in detect-only tools" would have surfaced docs-gates' 3 errors four runs earlier; effort S; source: report §e 5.
+- [ ] **Corpus-aware pre-flight for AGENTS/lessons prose**: AGENTS/lessons prose edits have no safe pre-flight (the tool judges TODO rows only); a corpus-aware pre-flight would unblock the memory protocol - several worthwhile edits went unwritten for exactly this; effort M; source: report §e 6.
+
 ### 2026-12-21 dedup sweep T1 residue (harvested from the 00-57 report §f: the 2026-12-21 00-57 dedup sweep status report under docs/status/)
 
 - [ ] **pinned gate after follow-ups**: after any follow-up edit, repeat the pinned v0.7.2 `check . -t 1 --baseline-path .art-dupl-baseline.json` (expect 0 new vs 101); effort S; source: §f 11.
