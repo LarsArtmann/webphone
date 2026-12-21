@@ -196,7 +196,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   nothing on `OscillatorNode.start`/`stop`, so every ringback and ring
   burst switched on and off at full amplitude. Each burst now rides a
   15 ms gain envelope and the oscillators stop after it reaches
-  silence (a gain node without automation keeps the plain level). The
+  silence (a gain AudioNode without automation keeps the plain level). The
   suspended-context case was worse than a click: the clock stands
   still, so every timer firing scheduled its burst onto the SAME
   instant and the first interaction fired them all at once — stacked
