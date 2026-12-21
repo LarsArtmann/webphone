@@ -9,7 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- **Unified dial pad (2026-12-19)**: the island's `#keypad` is one node
+- **Unified dial pad (2026-12-19)**: the island's `#keypad` is one served element
   with two modes — at home (always visible in the island) its keys
   compose the destination field, with a long-press `0` inserting `+`,
   the dial row gaining a backspace and contact suggestions staying open
