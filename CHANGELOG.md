@@ -107,6 +107,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   store and the dial row's backspace button render their glyphs from
   one template component (`drawnGlyph` in `phone.templ`); the clone
   detector had flagged the two inline SVG snippets as a clone group.
+- **Two phone-width fixes for the frame** (2026-12-20, found by the
+  capture matrix with the new probe): the top bar overflowed by 20px as
+  soon as two calls put the "on call · 2" badge beside the "+" button
+  and the theme pill, so the theme control now shows only its mode word
+  below 901px; and nine bottom-bar captions cannot fit a 375px phone, so
+  only the ACTIVE entry shows its caption in a wider slot and the others
+  are icons (the name stays in the accessible name). Both hold in German
+  too ("Einstellungen", 81px).
 - **The layout template's twins have one home each** (2026-12-19): the
   top bar's "new" popover renders from a two-entry data table, and a
   navigation entry's glyph and label are one component pair
