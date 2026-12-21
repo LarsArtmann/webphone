@@ -1655,8 +1655,8 @@
         var(--tw-backdrop-opacity,) var(--tw-backdrop-saturate,)
         var(--tw-backdrop-sepia,);
     }
-    .max-desk\:aria-\[current\=page\]\:flex-none[aria-current="page"] {
-      flex: none;
+    .max-desk\:aria-\[current\=page\]\:flex-\[3\][aria-current="page"] {
+      flex: 3;
     }
   }
   @media (width < 480px) {
