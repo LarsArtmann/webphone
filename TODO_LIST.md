@@ -17,7 +17,7 @@ front matter does not carry their history (one home per fact, per the rule above
 
 ### 2026-12-19 Google-Voice frame build residue (plan: docs/planning/2026-11-11_15-11_ui-ux-destination.md § 9)
 
-- [ ] **Stack browser E2E for the frame**: the served bytes changed (`layout.templ` rail, top bar, "+" popover, theme control; `phone.templ` icon store and dial backspace); run the consuming stack's `browser-e2e.py` (its VM check) against a boot of this build at the stack's next lock bump and record the verdict here. The same obligation is named by the 16-58 dial pad report §f 4 and the 23-50 dedup sweep report §f 3 (their key table, backspace and one-home extractions changed served bytes too).
+- [ ] **Stack browser E2E for the frame**: the served bytes changed (`layout.templ` rail, top bar, "+" popover, theme control; `phone.templ` icon store and dial backspace); run the consuming stack's `browser-e2e.py` (its VM check) against a boot of this build at the stack's next lock bump and record the verdict here. The same obligation is named by the 16-58 dial pad report §f 4 and the 23-50 dedup sweep report §f 3 (their key table, backspace and one-home extractions changed served bytes too); and by the 2026-12-21 00-57 dedup sweep report §f 3.
 - [ ] **Frame parity in states the matrix does not shoot**: admin, the lightbox and toasts under the component-replacement block; probe each once by hand or widen the capture matrix; make the German `--lang de` capture a standing lane (it caught the 81px "Einstellungen" caption).
 - [ ] **Panels to Tailwind, one surface per build** (the ladder in § 9.4 of the plan): Messages rail + thread, History, Contacts, the account tab, Fax, Voicemail, Reports, Admin, then the island's call surface; acceptance per surface: capture matrix green with the lost-declaration probe plus before/after shots.
 - [ ] **Upstream asks, component library** (file each with the verify-before-filing gate; § 9.6 of the plan): a trigger slot for `Popover` (it also carries an inline script, which the page's script rule forbids); class props on `DefinitionList` dt/dd; a class prop on `EmptyState`'s inner wrapper; each one shrinks the component-replacement block in `app.css`.
@@ -31,11 +31,49 @@ front matter does not carry their history (one home per fact, per the rule above
 - [ ] **unit pin for the cascade layer order**: a Go test asserts `app.css` declares the layer order ahead of its first rule and `tw.css` comes after `app.css` in `layout.templ` (the J11 guard, report §e4).
 - [ ] **decide whether BuildFlow `nix-hash-fix` stays on for webphone**: switch it off or run it scratch-only until the placeholder-hash defect is fixed upstream (the 2026-12-03 section's row carries the evidence).
 
+### 2026-12-21 dedup sweep T1 residue (harvested from the 00-57 report §f: the 2026-12-21 00-57 dedup sweep status report under docs/status/)
+
+- [ ] **pinned gate after follow-ups**: after any follow-up edit, repeat the pinned v0.7.2 `check . -t 1 --baseline-path .art-dupl-baseline.json` (expect 0 new vs 101); effort S; source: §f 11.
+- [ ] **scan/filter body pin**: focused pin for the scan/filter body shared by the two list handlers (active-vs-rest split, pinned vs activity ordering preserved); effort S; source: §f 20.
+- [ ] **fold-arm decode pin**: focused pin for the decode+wrap helper of the five state-apply arms (corruption `…_fold` and the "decode <Name>" message preserved); effort S; source: §f 21.
+- [ ] **AdminPanel fax-row pin**: panel-level assertion that `AdminPanel` renders the fax row's status meta + document link through `faxStatusMeta`/`faxDocumentLink` (only direct-component pins today); effort S; source: §f 22.
+- [ ] **row/rail shared pieces**: assert both surfaces (row + rail) render the avatar, when, remote-name pieces; effort S; source: §f 23.
+- [ ] **settings anchor via downloadLink**: settings rendered-output pins (no `TestDownloads` anywhere) so the shared anchor goes through `downloadLink`; effort S; source: §f 24.
+- [ ] **crmDealList candidate**: `crm.templ:139-146` deal loops — a `crmDealList(deals, lang, won bool)` component or data table; effort M; source: §f 28.
+- [ ] **docIcon candidate**: `messages.templ` Document icon pair — a `docIcon()` helper (call-site shadow class); effort S; source: §f 29.
+- [ ] **optional-field guard**: `textagent/client.go:204,227` optional `payload[...]` fields — a small `setIf…Empty` helper if re-litigated; effort S; source: §f 30.
+- [ ] **sentinel 409-arm writer**: the paired list-full sentinel arms in the api package — a writer helper (the one-home sentinel mapping already present); effort S; source: §f 33.
+- [ ] **CDR degraded-tail helper**: `admin.go:313/321` CDR blocks — a helper for the append+degraded-section+`continue` tail; effort S; source: §f 34.
+- [ ] **disclosureSummary candidate**: `messages.templ` `<summary>` tags — a `disclosureSummary` component; effort S; source: §f 35.
+- [ ] **suppressed-groups inspection**: inspect the 2045 suppressed groups (dev detector's suppressed view or the deeper `--no-actionability` lane) before the 2027-01-11 quarterly pass; effort L; source: §f 39.
+- [ ] **re-derivation hash list**: add the 3 new baseline hashes (`20223fff`, `625acc6d`, `cee0bd8a`) to the next quarterly re-derivation list; confirm they still exist or are dissolved; effort S; source: §f 40.
+- [ ] **dedup-snapshot.sh wrapper**: a `scripts/dedup-snapshot.sh` wrapper building the overlay harness from cache and running before/after against a named git ref, so the harness is one command; effort M; source: §f 44.
+
+### 2026-12-21 resume-gap train residue (harvested from the 00-18 report §f: docs/status/2026-12-21_00-18_resume-gap-templ-hash-jswitch-flake-and-current-reds-status.md)
+
+- [ ] **Scoped step's binary**: determine WHICH gates binary the buildflow scoped step resolved (a PATH prefix did not flip its outcomes); upstream ask candidate: log the resolved binary path; effort M; source: report §f 11 (also §b 2, §e 5).
+- [ ] **Upstream: verb vs run**: file upstream: standalone annotate exits 1 despite CLEAN output, standalone cadence green while the provider called it red -- the verb-vs-run contract divergence; effort S; source: report §f 12.
+- [ ] **J-switch confirmation**: confirm the fix with the first clean browser-E2E pass (one clean pass is one data point; the race was timing-shaped); effort S; source: report §f 13.
+- [ ] **One-shot DOM sweep**: sweep the browser-journey script for sibling one-shot DOM lookups after polls (exactly one site found; second pass once a full pass goes clean); effort M; source: report §f 14.
+- [ ] **Advisory promote-or-retire**: promote or retire the tw.css/login.css freshness advisory once the rework train lands (it caught the 12-19 break only as advisory); effort S; source: report §f 16 (also §e 8).
+- [ ] **Per-package pin one-liner**: document a per-package hash re-stamp one-liner beside the FOD-pin recipe once the carve frees bytes (today the recipe covers only the app package.s pin); effort S; source: report §f 18 (also §e 6).
+- [ ] **Origin 17:05 whodunit**: establish who moved origin at 2026-12-20 17:05 (a session's manual leg or a recovered auto-commit leg) -- pma unit state plus reflog; effort S; source: report §f 19.
+- [ ] **stale-prod lane stance**: verify the stale-prod lane's stance against prod v2.15.0 and its tolerance windows (the old windows were tuned for the 2.14 era); effort S; source: report §f 21.
+- [ ] **Standing resume rule**: make session-resume discipline a standing rule: date plus the battery after any resume, before any claim; effort S; source: report §f 23 (also §e 1).
+- [ ] **Class-pin landing gate**: candidate pre-landing gate diffing shell_classes.go constants against tw.css at dev time (the 12-19 class-pin break was caught only by CI); effort M; source: report §f 29.
+- [ ] **Watcher blame bodies**: teach the red-window watcher's issue body to carry the failing-test blame (ci-verdict.sh already derives it; the issues name only run ids); effort S; source: report §f 30.
+- [ ] **Bucket-design audit**: audit the red-window lane's bucket design (nine issues for one continuous window looks like comments-per-bucket misconfigured into issues); fix the lane if defective; effort M; source: report §f 31 (also §e 7).
+- [ ] **Predecessor rows afresh**: adjudicate my predecessor report's §f 2-5 post-resume (the interim trains may have landed them); effort S; source: report §f 32 (also §b 4).
+- [ ] **Name the paste class**: name the wrong-package-paste class in the templ adoption bullet once headroom allows; effort S; source: report §f 35 (also §e 6).
+- [ ] **Module-adding lesson**: a module-ADDING go.mod change without a hash re-stamp reds the build (the query/v4 case was lucky: present in the graph as an indirect); pin it in lessons.md; effort S; source: report §f 39.
+- [ ] **Canon-shape renames**: two canon-shape §f heading WARNs in the 12-03/12-09 reports (routing gate) -- rename candidates for a future train; effort S; source: report §f 42.
+- [ ] **#335 the live window**: issue #335 is the LIVE window; it closes on the first clean pass -- right after the landing and the outcome poll; effort S; source: report §f 44.
+
 ### 2026-12-20 dedup sweep residue (harvested from the 23-50 report §f: docs/status/2026-12-20_23-50_dedup-sweep-markup-one-homes-status.md)
 
 - [ ] **nix flake check**: Execute `nix flake check` (templ, treefmt, island-lint, island-typecheck, module checks); effort M; source: report §f 4.
 - [ ] **Owner detector command**: Run the owner's exact pasted dev detector command once more; record the post-extraction "shown" count beside the pre-edit 60 (evidence under `~/.cache/dedup-2026-12-20/`); effort S; source: report §f 10.
-- [ ] **Attribution appendix**: Add a compact attribution appendix for the 60 pasted groups to docs/dedup-registry.md (or link the sweep write-up) so the "52 re-sightings" count is auditable; effort M; source: report §f 13.
+- [ ] **Attribution appendix**: Add a compact attribution appendix for the 60 pasted groups to docs/dedup-registry.md (or link the sweep write-up) so the "52 re-sightings" count is auditable; effort M; source: report §f 13 Also the 2026-12-21 00-57 dedup sweep report §f 16 (the 107 pasted `-t 1` rows).
 - [ ] **Head-arm tests**: Add direct tests for `adminSectionHead`'s error and empty branches plus `sectionHead`'s id-less branch; effort S; source: report §f 15.
 - [ ] **Record overlay + detector recipes**: Record the overlay snapshot-harness recipe and the `go run ...@v0.7.2` detector recipe in docs/lessons.md (or a script) so they survive /tmp wipes; effort S; source: report §f 17.
 - [ ] **Revisit 3 added hashes**: Revisit the new baseline's 3 added hashes versus current admin.templ lines (sanity pass at the quarterly audit); effort S; source: report §f 20.
@@ -235,7 +273,7 @@ front matter does not carry their history (one home per fact, per the rule above
 - [ ] **docs-health `annotate.go`: per-cell table strikes** (14-09 §f) (repo: SKILLS): a 120-minute change to the skill; rides the next docs-health visit.
 - [ ] **Red-main watcher: fourth missed red window** (14-09 §f; T05) (repo: projects-management-automation): 2026-11-22 17:12Z → 2026-11-24 01:04Z, `10327ed8`, format rc=20; interim: `gh run list --workflow ci.yml`.
 - ~~**Owner: Android v0.2.3 release decision** (14-09 §f; T01) (repo: webphone-android): the `lines[]` train rides it.~~ → done in webphone-android — tags `v0.2.3`, `v0.2.4` and `v0.2.5` exist (`git tag -l --sort=-creatordate`, checked 2026-12-04); the release decision is made
-- [ ] **Full `BUILDFLOW_NO_RESULT_CACHE=1 buildflow` run** (15-59 §f 2): certify the 2026-11-22 train; settle the 220-item baseline question; gated on a quiet host window. Also the 16-58 dial pad report §f 19-21 and the 23-50 dedup sweep report §f 5 (the first fully-green full run, the buildflow `nix-build` step's exact invocation).
+- [ ] **Full `BUILDFLOW_NO_RESULT_CACHE=1 buildflow` run** (15-59 §f 2): certify the 2026-11-22 train; settle the 220-item baseline question; gated on a quiet host window. Also the 16-58 dial pad report §f 19-21 and the 23-50 dedup sweep report §f 5 (the first fully-green full run, the buildflow `nix-build` step's exact invocation); and the 2026-12-21 00-18 resume-gap report §f 40 (the full pass at the next train start).
 - [ ] **cqrs-lint P012 upstream ask** (15-59 §f 6; T27): the WAL suggestion is unsatisfiable on a query_only DSN; verify-then-file.
 - [ ] **`docs/lessons.md`: the `go test -overlay` negative-proof pattern** (15-59 §f 9; T15).
 - [ ] **AGENTS.md Buildflow-health one-liner** (17-39 §f 7; T15): the binary-freshness-on-shared-checkouts class, the PATH-shadow check.

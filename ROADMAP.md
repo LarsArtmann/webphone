@@ -887,3 +887,31 @@ already firing:
 - **INDEX.md same-commit habit** — keep `docs/status/INDEX.md` in the same commit as any new status entry (pre-commit habit) (report §f 44).
 - **Admin metadata table** — if `adminSectionHead` grows another dimension, convert the three Admin inventories to a small data table of section metadata instead of three calls (report §f 49).
 - **Owner call: deeper pass toward zero** — re-litigate the remaining accepted candidates and inspect the detector's suppressed set (`--no-actionability`/`--include-tests`; 293 filtered + 279 non-actionable of 632), or hold at standing rulings (report §g 3).
+
+## Raw ideas (2026-12-21 harvest — resume-gap train; source: docs/status/2026-12-21_00-18_resume-gap-templ-hash-jswitch-flake-and-current-reds-status.md)
+
+- **Handoff premises are hypotheses** — confirm a handoff's "the fix is X" framing against git history (git log -L, git show --stat) before acting on it (report §e 2).
+- **Trust outcomes, not timing** — grep PASS/FAIL explicitly in gate output; timing chatter is not an outcome (report §e 3).
+- **CI-start gap glance** — the 12-12 CI-start gap (commit 08:18 local, CI run created 14:57Z): one glance if it recurs, a queue-latency class (report §f 22).
+- **date before time judgments** — ground every time-based judgment in a fresh date (landing-bar anchors, staleness claims); the gap invalidated a whole chain of reasoning (report §f 36).
+- **Queue authorship re-confirm** — re-confirm the landing queue's authorship before invoking the own-commits bar; the queue head changed hands across the gap (report §f 37).
+- **Owner call: next release train** — choose the next release train: prod sits at v2.15.0 (2026-12-02) while 18 days of trains are unreleased; runbook preflight batch before any release.sh (report §f 20).
+- **Owner call: the gap and a resume rule** — what happened in the 12-12 to 12-20 gap (suspend, container migration, other), and does the owner want a standing rule in the repo brief that a resumed session re-grounds the wall clock and re-runs the battery before any posture claim (report §g 1).
+
+## Raw ideas (2026-12-21 harvest — dedup sweep T1 of 2026-12-21 00-57; the status report under docs/status/)
+
+- **Design shapes before extracting** — simulate the pinned detector on the proposed shape: a shared component call becomes a call-site clone pair at `-t 1`; a data loop or shared body component avoids a residual second group (`filterSelect`/`historyFilterSelects`, `downloadLink`) (§ §e 1).
+- **Immutable before-capture** — record the pre-edit SHA in the harness output or render before capturing; write `before` captures to a sha-stamped directory (`before-<sha>`), never a generic `before/` overwritten while the daemon runs (§ §e 2 + §f 49).
+- **Commit as you verify** — land each logical phase in the same tool call as its green verification, so the daemon's heuristic commits do not swallow the narrative (§e 3 + §f 48).
+- **Gate battery in-loop** — `scripts/pre-push-gates.sh`, the e2e flake app, browser E2E, `nix flake check`, `buildflow`, `changelog-guard.sh`, `build-tw-css.sh --check` are the owed set for served-templ trains (§ §e 4).
+- **Pre-flight prose edits** — the DF pre-flight plus `dprint check` before writing new registry/CHANGELOG prose (§ §e 5 + §f 45).
+- **Allowed deletion path** — `trash` (or new paths + cleanup later), never `rm -f` (§ §e 6).
+- **go.sum immutability discipline** — confirm `go.sum` stays byte-identical to HEAD after any future `go run ...@version` with the host module cache (§ §f 43).
+- **Snapshot-rot header upkeep** — the snapshot-rot header of a landed sweep must track later re-verifications (path/CI/tracker strings rot fastest) (§f 46).
+- **Session-start pass** — do a pass at session start (baseline attribution) before making the first edit (§ §f 47).
+- **Baseline diff opens the sweep** — before any future "deduplicate!" sweep, diff the paste's group universe against the baseline FIRST (the 107-vs-109 comparison showed zero new work before any edit; that framing should open the write-up, not close it) (§f 50).
+- **Owner call:** `r…s.templ` four literal `h3.wp-…-head` headings — leave under the heading-idiom ruling or extend `sectionHead`/a data loop (call-site shadows follow) (§ §f 27).
+- **Owner call:** `push/ntfy.go:186/195` `mustMarshalRing`/`mustMarshalDraft` — the standing 10-27 ruling said ACCEPT; an owner mandate could reopen a generic event-marshal helper (§ §f 31).
+- **Owner call:** `push/fcm.go` ↔ `sso/sso.go` buffered-channel single-flight fragments — keep the 2026-11-20 deliberate-similarity ruling or extract a generic singleflight (different TTL doctrines) (§f 32).
+- **Owner call:** `layout.templ` `collapseToggle` call-site pair — leave the accepted shadow (data table not worth it) or re-litigate (§ §f 36).
+- **Owner call:** continue the dedup pass deeper or hold at standing rulings? Remaining accepted candidates + the 2045 suppressed groups are untouched; several carry explicit 2026-10-27/2026-11-20 ACCEPT rulings (§g 3).
