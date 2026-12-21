@@ -1947,3 +1947,15 @@ they are behaviour rules, not chronology:
   source-order luck. The audit is a permanent geometry pin
   (`JS_LOST_LEGACY_DECLARATIONS` in `scripts/ui-capture.py`, every
   surface), so the next migration cannot reintroduce the class.
+
+## A scratch directory under /tmp is gone by morning (2026-12-20, frame build)
+
+- **What happened.** One day's working evidence for the frame build
+  lived under `/tmp`: the capture matrix, the before-binary built from
+  the pre-change commit, the DOM probe scripts, the audit's JavaScript.
+  The next afternoon the directory was gone and every artifact had to be
+  created again from the repository.
+- **The rule.** Working evidence lives under `~/.cache/<topic>/`
+  (shots that must outlive the session go to the ignored `ui-shots/`
+  directory); `/tmp` holds nothing that costs more than a minute to
+  create again.
