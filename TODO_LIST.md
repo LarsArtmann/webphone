@@ -17,7 +17,7 @@ front matter does not carry their history (one home per fact, per the rule above
 
 ### 2026-12-19 Google-Voice frame build residue (plan: docs/planning/2026-11-11_15-11_ui-ux-destination.md § 9)
 
-- [ ] **Stack browser E2E for the frame**: the served markup changed (`layout.templ` rail, top bar, "+" popover, theme control; `phone.templ` icon store and dial backspace); run the consuming stack's `browser-e2e.py` (its VM check) against a boot of this build at the stack's next lock bump and record the verdict here.
+- [ ] **Stack browser E2E for the frame**: the served bytes changed (`layout.templ` rail, top bar, "+" popover, theme control; `phone.templ` icon store and dial backspace); run the consuming stack's `browser-e2e.py` (its VM check) against a boot of this build at the stack's next lock bump and record the verdict here. The same obligation is named by the 16-58 dial pad report §f 4 and the 23-50 dedup sweep report §f 3 (their key table, backspace and one-home extractions changed served bytes too).
 - [ ] **Frame parity in states the matrix does not shoot**: admin, the lightbox and toasts under the component-replacement block; probe each once by hand or widen the capture matrix; make the German `--lang de` capture a standing lane (it caught the 81px "Einstellungen" caption).
 - [ ] **Panels to Tailwind, one surface per build** (the ladder in § 9.4 of the plan): Messages rail + thread, History, Contacts, the account tab, Fax, Voicemail, Reports, Admin, then the island's call surface; acceptance per surface: capture matrix green with the lost-declaration probe plus before/after shots.
 - [ ] **Upstream asks, component library** (file each with the verify-before-filing gate; § 9.6 of the plan): a trigger slot for `Popover` (it also carries an inline script, which the page's script rule forbids); class props on `DefinitionList` dt/dd; a class prop on `EmptyState`'s inner wrapper; each one shrinks the component-replacement block in `app.css`.
@@ -30,6 +30,58 @@ front matter does not carry their history (one home per fact, per the rule above
 - [ ] **close the red-window issues #326 to #331**: each closes on the first green CI run on a main tip; the closing comment names the run and the sha.
 - [ ] **unit pin for the cascade layer order**: a Go test asserts `app.css` declares the layer order ahead of its first rule and `tw.css` comes after `app.css` in `layout.templ` (the J11 guard, report §e4).
 - [ ] **decide whether BuildFlow `nix-hash-fix` stays on for webphone**: switch it off or run it scratch-only until the placeholder-hash defect is fixed upstream (the 2026-12-03 section's row carries the evidence).
+
+### 2026-12-20 dedup sweep residue (harvested from the 23-50 report §f: docs/status/2026-12-20_23-50_dedup-sweep-markup-one-homes-status.md)
+
+- [ ] **nix flake check**: Execute `nix flake check` (templ, treefmt, island-lint, island-typecheck, module checks); effort M; source: report §f 4.
+- [ ] **Owner detector command**: Run the owner's exact pasted dev detector command once more; record the post-extraction "shown" count beside the pre-edit 60 (evidence under `~/.cache/dedup-2026-12-20/`); effort S; source: report §f 10.
+- [ ] **Attribution appendix**: Add a compact attribution appendix for the 60 pasted groups to docs/dedup-registry.md (or link the sweep write-up) so the "52 re-sightings" count is auditable; effort M; source: report §f 13.
+- [ ] **Head-arm tests**: Add direct tests for `adminSectionHead`'s error and empty branches plus `sectionHead`'s id-less branch; effort S; source: report §f 15.
+- [ ] **Record overlay + detector recipes**: Record the overlay snapshot-harness recipe and the `go run ...@v0.7.2` detector recipe in docs/lessons.md (or a script) so they survive /tmp wipes; effort S; source: report §f 17.
+- [ ] **Revisit 3 added hashes**: Revisit the new baseline's 3 added hashes versus current admin.templ lines (sanity pass at the quarterly audit); effort S; source: report §f 20.
+- [ ] **crmDealItems candidate**: `crm.templ:139-150` `crm.Deals`/`crm.WonDeals` loops still present, no `crmDealItems` home; extract `crmDealItems(deals, lang, labelKey, withStage)` or a Go-built item slice; effort M; source: report §f 21.
+- [ ] **docIcon candidate**: `icons.Icon(icons.Document, "wp-icon wp-icon-text")` pair survives at messages.templ:160/735 (drifted from 150/729); a one-line `docIcon()` helper, currently accepted as call-site class; effort S; source: report §f 22.
+- [ ] **payload-field helper**: `if text != ""` / `if hint != ""` optional-field idiom persists at textagent/client.go:204-207,227-230; a small payload-field helper if the pair grows; effort S; source: report §f 23.
+- [ ] **filtered-summaries helper**: `ownerSummaries` call+err pair remains at :79/:115 (helper :65); a filtered-summaries helper — `ListThreads`/`ListArchivedThreads`/`CountArchived` share the base; effort M; source: report §f 24.
+- [ ] **ntfy marshal helper**: `mustMarshalRing`/`mustMarshalDraft` twins remain at push/ntfy.go:186-201; a generic/typed marshal helper with per-fact fallback (10-27 ruling says no; owner's call); effort M; source: report §f 26.
+- [ ] **Name validateCRMCreateURL**: config/validate.go trio (CreateURL/ContactURL/CAFile) still present; extend the standing registry row to name `validateCRMCreateURL` explicitly; effort S; source: report §f 27.
+- [ ] **adminExt helper**: `wp-admin-ext` owner spans sit at admin.templ:221/244/272/298 (now 4); a one-line `adminExt(text)` helper if re-litigated; effort S; source: report §f 29.
+- [ ] **summaryHead constant**: settings.templ's `<summary class="wp-settings-head">` server group sits at settings.templ line 169; share a `summaryHead` class constant with `sectionHead`; effort S; source: report §f 30.
+- [ ] **singleflight home revisit**: The four single-flight fragments remain in push/fcm.go ↔ sso/sso.go; revisit only with a generic singleflight home — extraction would false-unify an OIDC cache and an OAuth2 grant cache; effort L; source: report §f 31.
+- [ ] **theme-preload.js component**: `theme-preload.js` script tag pair still present (enroll.templ:69 + layout.templ:509); a one-line component if desired; effort S; source: report §f 32.
+- [ ] **Supersede registry row-49**: `wp-segcount` pair now lives inside `composerFooter` (messages.templ:374); mark the old row-49 composer item superseded in the registry if the next sweep touches that table; effort S; source: report §f 33.
+- [ ] **Hidden-groups confirmation**: Local detector with `--no-actionability` and `--include-tests` at `-t 3` (the 12-17 lane) to confirm the 293 + 279 hidden groups are known all-test/noise classes; effort M; source: report §f 35.
+- [ ] **Threshold-gap comparison**: Low-threshold `-t 1` scan with `--no-actionability`; compare its group set versus the pinned baseline (the 12-17 sweep documented that gap); effort M; source: report §f 36.
+- [ ] **Tree hash in sweep-log evidence**: Confirm pinned-v0.7.2 `art-dupl check` once more after every markdown edit (it ignores md, but sweep-log evidence should state the tree hash); effort S; source: report §f 37.
+- [ ] **Stale baseline hashes**: Sweep the baseline for stale hashes referencing no existing files (deleted-file hygiene class); effort M; source: report §f 38.
+- [ ] **templ-render-diff script**: Route the templ render-diff step through a cached `scripts/templ-render-diff.sh` using the overlay trick, so /tmp is only scratch; effort M; source: report §f 40.
+- [ ] **GOBIN install probe**: Investigate why `GOBIN=... go install ...@v0.7.2` is blocked as a dangerous command in yolo mode; document the sanctioned install recipe next to the pinned-detector instructions; effort M; source: report §f 41.
+- [ ] **Pin art-dupl binary**: Add the pinned v0.7.2 binary path at `~/.cache/art-dupl-pinned/` once installable (absent today) so each check is not a 30 s `go run` build; effort S; source: report §f 42.
+- [ ] **treefmt on generated files**: Verify the treefmt gate on freshly generated `*_templ.go` files (excluded from treefmt per AGENTS, but `scripts/format-check.sh` settles it); effort S; source: report §f 45.
+- [ ] **Quarterly audit re-derivation**: At the quarterly baseline audit (2027-01-11) re-derive the accepted-re-keyed admin spans and the `@sectionHead` call pair; retire them if the next rail/nav train rewrites those heads; effort M; source: report §f 50.
+
+### 2026-12-20 dial pad train residue (harvested from the 16-58 report §f: docs/status/2026-12-20_16-58_unified-dialpad-train-status.md)
+
+- [ ] **padcompose smoke scenario**: add a smoke scenario pinning pre-call compose (a `padcompose` scenario; the behavior today lives only in unit spec files); effort S; source: report §f 5 (also §c 2).
+- [ ] **workflow-e2e pad leg**: add an E2E leg: tap pad keys, then submit dials the composed value (today the journey only submits); effort S; source: report §f 6.
+- [ ] **Go byte pin for #keypad**: pin in the Go views package that the served page carries `#keypad` WITHOUT `hidden`, so the two-mode split cannot silently regress; effort S; source: report §f 7.
+- [ ] **aria-live for composed digits**: aria-live (polite) announcement of the composed number for SR users (pad taps are silent to them today); effort S; source: report §f 8 (also §c 3).
+- [ ] **Mouse-tap focus refinement**: `pointerType === "mouse"` then focus `#dest`, caret to end (touch keeps the OS keyboard shut); effort S; source: report §f 9 (also §c 4).
+- [ ] **caret-aware plus insertion**: insert `+` at the field's beginning (caret-aware) instead of append-at-end; effort S; source: report §f 10.
+- [ ] **wp-tones trail at home**: style the `wp-tones` trail at home (today only the margin inside the call surface is styled) or suppress creation outside it; effort S; source: report §f 11 (also §c 5).
+- [ ] **Backspace long-press clear-all**: decide whether backspace long-press = clear-all (iOS-standard gesture), then pin it; effort S; source: report §f 12.
+- [ ] **initDialWarm pad interplay**: confirm the `initDialWarm` x pad-compose interplay (warm-filled value + append); effort S; source: report §f 13.
+- [ ] **Incoming-ring takeover shots**: confirm pad behavior during the incoming-ring takeover visually (ui-capture `incoming` shots on mobile); effort S; source: report §f 14.
+- [ ] **Dark-mode keycap audit**: audit dark-mode keycap tokens after the shell rework (key-face gradient tokens vs their accent work); effort S; source: report §f 15.
+- [ ] **DE aria-label wording audit**: audit the DE wording for the new aria labels ("Letzte Ziffer löschen" length); effort S; source: report §f 16.
+- [ ] **Composing interrupted by call**: unit spec: a call begins while composing (value preserved, mode flips); effort S; source: report §f 17.
+- [ ] **ci-flake row for #332**: a ci-flake row for the #332 red window (the red-main episode, 23:00 to 04:50); effort S; source: report §f 24.
+- [ ] **AGENTS.md ui-shots bullet**: an AGENTS.md ui-capture bullet: runs wipe ui-shots, set the shots aside before a second viewport run (the loss class); effort S; source: report §f 26.
+- [ ] **Mode-flip fuzz spec**: keypad suite: fuzz rapid moves between home and the call view while tapping (the moved element keeps listeners, assert no double-send); effort M; source: report §f 49.
+- [ ] **Depth/width budget again**: measure the island depth/width budget again with the always-visible pad (contain: inline-size stress at 320px); effort M; source: report §f 50.
+- [ ] **ui-capture keep-last-N**: capture runs that wipe their output dir need a "keep last N runs" mode (the --track/--prune lane is for history; the flat-dir overwrite bit me anyway); effort M; source: report §e 3.
+- [ ] **lessons.md probe-first entry**: a lessons.md row: probe-first discipline is cheap and always right (the two live probes each upended or firmed a reasoned conclusion within minutes); effort S; source: report §e 1.
+- [ ] **lessons.md GOCACHE entry**: a lessons.md row: attribution builds share GOCACHE; the scratch-GOCACHE hygiene rule targets concurrent mutation races, not read-only builds (24 cold-cache minutes paid); effort S; source: report §e 2.
 
 ### 2026-12-16 audio-quality train residue (research: docs/research/2026-12-16_audio-quality-research.md)
 
@@ -183,7 +235,7 @@ front matter does not carry their history (one home per fact, per the rule above
 - [ ] **docs-health `annotate.go`: per-cell table strikes** (14-09 §f) (repo: SKILLS): a 120-minute change to the skill; rides the next docs-health visit.
 - [ ] **Red-main watcher: fourth missed red window** (14-09 §f; T05) (repo: projects-management-automation): 2026-11-22 17:12Z → 2026-11-24 01:04Z, `10327ed8`, format rc=20; interim: `gh run list --workflow ci.yml`.
 - ~~**Owner: Android v0.2.3 release decision** (14-09 §f; T01) (repo: webphone-android): the `lines[]` train rides it.~~ → done in webphone-android — tags `v0.2.3`, `v0.2.4` and `v0.2.5` exist (`git tag -l --sort=-creatordate`, checked 2026-12-04); the release decision is made
-- [ ] **Full `BUILDFLOW_NO_RESULT_CACHE=1 buildflow` run** (15-59 §f 2): certify the 2026-11-22 train; settle the 220-item baseline question; gated on a quiet host window.
+- [ ] **Full `BUILDFLOW_NO_RESULT_CACHE=1 buildflow` run** (15-59 §f 2): certify the 2026-11-22 train; settle the 220-item baseline question; gated on a quiet host window. Also the 16-58 dial pad report §f 19-21 and the 23-50 dedup sweep report §f 5 (the first fully-green full run, the buildflow `nix-build` step's exact invocation).
 - [ ] **cqrs-lint P012 upstream ask** (15-59 §f 6; T27): the WAL suggestion is unsatisfiable on a query_only DSN; verify-then-file.
 - [ ] **`docs/lessons.md`: the `go test -overlay` negative-proof pattern** (15-59 §f 9; T15).
 - [ ] **AGENTS.md Buildflow-health one-liner** (17-39 §f 7; T15): the binary-freshness-on-shared-checkouts class, the PATH-shadow check.

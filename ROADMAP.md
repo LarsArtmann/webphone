@@ -854,3 +854,36 @@ already firing:
 (repo: BuildFlow) — the fixes land in the BuildFlow repo/host, not here.
 
 - **/mnt/buildcache disk budget + alert** — the Go module cache sat at 77 % during the 2026-12-04 health train and at 86 % on 2026-12-06, with no alert set (2026-12-04_21-59_health-followup-resumed-red-main-healed-ci-green-two-reports-archived-status.md)
+
+## Raw ideas (2026-12-21 harvest — unified dial pad train; source: docs/status/2026-12-20_16-58_unified-dialpad-train-status.md)
+
+- **Permanent pins** — every behavior worth live confirmation deserves a permanent pin in one of the three grep lanes; pad compose today lives only in the keypad spec file + a transcript (report §e 4).
+- **A11y as design premise** — a11y of custom keypads is a design premise, not a follow-up: pad taps skip the OS keyboard, so the SR announcement (aria-live on the entry field) is designed in, not patched later (report §e 5).
+- **Haptics on long-press** — consider haptics on long-press hits (`navigator.vibrate`, capability-gated) (report §f 18).
+- **Pad-first mobile dialer** — in `wp-phone-focus` the pad is the primary surface and the field becomes a large read-only display (iOS idiom), Train 3 completion (report §f 33).
+- **Large read-only number display** — large read-only number display above the pad on the phone surface (mirrors `#dest`) (report §f 34).
+- **T9 letter matching** — T9-style letter matching while composing via pad: ABC/DEF sublabels become functional (2 finds contacts beginning "A...") (report §f 35).
+- **Speed-dial keys** — Speed-dial keys (1-9 to favorites) as a pad mode (report §f 36).
+- **Redial affordance** — redial affordance (long-press Call or a dedicated key reading the last CDR) (report §f 37).
+- **Dial-gate cooldown inline** — dial-gate cooldown rendered ON the entry field itself (inline state, not only the hint entries) (report §f 38).
+- **Tones trail in call header** — in-call, show the tones trail inside the call header (a stable element, morph safety) instead of under the pad (report §f 40).
+- **Pad click sound** — short local click sound on keypress (toggleable, CSP-safe; the ring AudioContext graph already runs) (report §f 41).
+- **Paste affordance** — paste affordance on the pad (long-press backspace = paste sanitized number) (report §f 42).
+- **Physical-key parity** — keypad physical-key parity pre-call: digit keys with focus outside the field are inert today; consider routing them into compose (documented edge, decide either way) (report §f 43).
+- **Pad zoom mode** — pad zoom (large-key mode) for motor accessibility (a `prefers-contrast`-class media or a Settings toggle) (report §f 44).
+- **Long-press duration token** — long-press duration token (`--dur-long-press`) shared with the palette/other hold gestures (report §f 45).
+- **Plus-key hint bubble** — `+` key discoverability: first-compose hint bubble ("hold 0 for +"), once (report §f 46).
+- **enterkeyhint=call** — field `enterkeyhint="call"` on `#dest` (the enter button labeling on phones) (report §f 47).
+- **autocomplete=tel evaluation** — `autocomplete="tel"` on `#dest` (currently `off`; keep `off` or allow browser autofill) (report §f 48).
+- **Open question: desktop pad visibility** — the pad sits always-visible in the desktop island (pillar 4, the phone is an object) but desktop operators mostly type: collapse-by-default under the keypad toggle on DESKTOP only, or keep the always-visible identity (report §g 1; also §b 3, §f 39).
+- **Open question: rail contract vs rework** — the rework styled nav labels off `[aria-current=page]` and once emitted `aria-current` on the Phone VIEW control (banned by the pin, now healed): if it resurfaces, is a route-like tab an intentional contract change to re-pin, or must it remain a pure view control (report §g 2).
+- **Open question: mobile dialer end-state** — is the destination the pad-first dialer (large read-only surface, pad primary inside `wp-phone-focus`, Train 3 done) or does the form-first layout remain the mobile shape with the pad as a secondary affordance (report §g 3).
+
+## Raw ideas (2026-12-21 harvest — dedup sweep of 2026-12-20 23-50; the status report under docs/status/)
+
+- **Owner call: tw.css heal changelog line** — mention the `tw.css` heal in the changelog if the owner wants every landed artifact repair narrated, or keep folded as today (report §f 19).
+- **tableHead adjacency** — the shared `tableHead` could also carry the FreeSWITCH subtitle/table-head adjacency if the `@sectionHead` call-site pair is ever extracted further (report §f 34).
+- **Staged phase commits** — adopt staged phase commits for dedup trains; the daemon must not shred history into heuristic commits (report §f 39).
+- **INDEX.md same-commit habit** — keep `docs/status/INDEX.md` in the same commit as any new status entry (pre-commit habit) (report §f 44).
+- **Admin metadata table** — if `adminSectionHead` grows another dimension, convert the three Admin inventories to a small data table of section metadata instead of three calls (report §f 49).
+- **Owner call: deeper pass toward zero** — re-litigate the remaining accepted candidates and inspect the detector's suppressed set (`--no-actionability`/`--include-tests`; 293 filtered + 279 non-actionable of 632), or hold at standing rulings (report §g 3).
