@@ -17,6 +17,8 @@ those reports remain as historical provenance — annotate, never rewrite.
    against a pasted report — a paste is evidence of ITS run, not of
    HEAD. Quarterly (next 2027-01-11): audit the baseline + suppressed
    set for stale entries (suppression-scope ruling, same day).
+   Baseline at the 2026-12-21 re-record: 101 accepted groups (the
+   pinned v0.7.2 `check . -t 1` answers 0 new against it).
 2. Read THIS table before judging anything. A group that matches a
    standing ruling below is ACCEPTED — do not re-litigate it. Re-read
    EVERY occurrence of a group at HEAD, not one site per group.
