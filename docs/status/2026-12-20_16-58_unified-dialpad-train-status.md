@@ -75,9 +75,9 @@ job, not re-run).
 
 ## b) PARTIALLY DONE
 
-1. **Mobile visual evidence** — the mobile run proved my island surfaces' pins
-   pass (it aborted at `call-dock`, i.e. after the phone-tab shots) but never
-   COMPLETED on any tree; the one completed capture is desktop-only.
+1. ~~**Mobile visual evidence** — the mobile run proved my island surfaces' pins~~ done — 2026-12-21 frame train, mobile 390x844 EN 46 and DE 44 shots rc 0 with the overflow pin and the lost-declaration probe on every surface
+   ~~pass (it aborted at `call-dock`, i.e. after the phone-tab shots) but never~~
+   ~~COMPLETED on any tree; the one completed capture is desktop-only.~~
 2. **Buildflow** — full run 59/60; the two red steps (`test-race`, `nix-build`,
    transient family) were the since-healed rail break; `nix build .#webphone`
    clean. A full green buildflow on the current tree has NOT been produced.
@@ -98,10 +98,10 @@ job, not re-run).
 4. Mouse-tap focus refinement (pointerType mouse → focus `#dest`, caret at end
    — seamless keyboard continuation on desktop).
 5. `wp-tones` trail styling at home (only the in-sheet margin exists).
-6. Harvest of this report's §f into TODO_LIST (docs-health HARVEST, pre-flight
-   required) — pending per the skill's post-loop rule.
-7. lessons.md line for the /tmp-wipe recurrence (2026-12-20 ~04:07, second
-   occurrence; docs/lessons.md was mid-flight dirty during my window).
+6. ~~Harvest of this report's §f into TODO_LIST (docs-health HARVEST, pre-flight~~ done — harvested 2026-12-21 into TODO_LIST (the dial pad train residue section) and ROADMAP (the 2026-12-21 raw ideas)
+   ~~required) — pending per the skill's post-loop rule.~~
+7. ~~lessons.md line for the /tmp-wipe recurrence (2026-12-20 ~04:07, second~~ done — docs/lessons.md, A scratch directory under /tmp is gone by morning (2026-12-20)
+   ~~occurrence; docs/lessons.md was mid-flight dirty during my window).~~
 
 ## d) TOTALLY FUCKED UP
 
@@ -148,12 +148,12 @@ job, not re-run).
 
 **Pad residue (verify + polish what shipped)**
 
-1. Close #332 with the healing commit sha (test green, issue still open).
-2. Re-run the desktop ui-capture on the current tree (the `drawnGlyph`
-   refactor changed served bytes after my evidence run).
-3. Re-run the mobile ui-capture on the current tree; re-adjudicate the
-   `call-dock` theme-toggle overflow if it still fires.
-4. Run the stack browser E2E at the next stack-train window (served-markup
+1. ~~Close #332 with the healing commit sha (test green, issue still open).~~ done — issue 332 closed 2026-12-21, healed by b6564a8f (the banned pin matched a class token, not an attribute)
+2. ~~Re-run the desktop ui-capture on the current tree (the `drawnGlyph`~~ done — 2026-12-21 frame train, desktop 1280x900 --crm 46 shots rc 0, overflow pin and lost-declaration probe on every surface
+   ~~refactor changed served bytes after my evidence run).~~
+3. ~~Re-run the mobile ui-capture on the current tree; re-adjudicate the~~ done — 2026-12-21 frame train, mobile 390x844 EN 46 and DE 44 shots rc 0, the call-dock overflow is fixed by the theme toggle change
+   ~~`call-dock` theme-toggle overflow if it still fires.~~
+4. Run the stack browser E2E at the next stack-train window (served-markup **→ TODO_LIST, the "Stack browser E2E for the frame" row**
    obligation from this train).
 5. Add a smoke scenario pinning pre-call compose (`padcompose`).
 6. Add a workflow-e2e leg: tap pad keys, then `requestSubmit` dials the
@@ -176,28 +176,28 @@ job, not re-run).
 18. Consider haptics on long-press success (`navigator.vibrate`, feature-guarded).
 
 **Attribution / buildflow residue**
-19. Full buildflow re-run on the current tree (first fully-green full run).
-20. Identify buildflow's `nix-build` step's exact command (attribution gap).
-21. One full `nix flake check` (skipped all session).
-22. Go suite + race suite re-run on the current tree (last green run predates
-the rail healing + drawnGlyph refactor).
+19. Full buildflow re-run on the current tree (first fully-green full run). **→ TODO_LIST, the "Full `BUILDFLOW_NO_RESULT_CACHE=1 buildflow` run" row**
+20. Identify buildflow's `nix-build` step's exact command (attribution gap). **→ TODO_LIST, the "Full `BUILDFLOW_NO_RESULT_CACHE=1 buildflow` run" row**
+21. One full `nix flake check` (skipped all session). **→ TODO_LIST, the "Full `BUILDFLOW_NO_RESULT_CACHE=1 buildflow` run" row**
+22. ~~Go suite + race suite re-run on the current tree (last green run predates~~ done — go test ./... and go test -race ./... green on 60e91d9a, CI run 50703591281 go test -race success
+~~the rail healing + drawnGlyph refactor).~~
 
 **Docs / ledger**
-23. HARVEST this report's §f into TODO_LIST (pre-flight every row).
+23. ~~HARVEST this report's §f into TODO_LIST (pre-flight every row).~~ done — harvested 2026-12-21 into TODO_LIST (the dial pad train residue section) and ROADMAP (the 2026-12-21 raw ideas)
 24. ci-flake-ledger row for the #332 red window (red-main episode, 23:00→04:50).
-25. lessons.md: /tmp wipe recurrence (2026-12-20), point at the ~/.cache rule.
+25. ~~lessons.md: /tmp wipe recurrence (2026-12-20), point at the ~/.cache rule.~~ done — docs/lessons.md, A scratch directory under /tmp is gone by morning (2026-12-20)
 26. AGENTS.md ui-capture note: "runs wipe ui-shots — copy evidence aside before
 a second viewport run" (the loss class).
-27. Archive this report at the next docs-health sweep (annotate + manifest).
+27. ~~Archive this report at the next docs-health sweep (annotate + manifest).~~ done — archived 2026-12-21 (docs-health sweep)
 
 **Shell-rework observations to verify (their lane, cheap checks)**
-28. `phone_templ.go` regenerated on the `drawnGlyph` commit (templ obligation).
-29. `max-desk:sr-only` arbitrary variant survives tw.css scanning (their new
-rail label classes).
-30. New shell search surface (`searchLabel`/`Search` icon in layout.templ) vs
-the DOM contract (new served markup outside the contract blocks?).
-31. Their rework's mobile bottom bar at 390px (the overflow class).
-32. tw.css/login.css freshness vs the 23:17 app.css commit (advisory lane).
+28. ~~`phone_templ.go` regenerated on the `drawnGlyph` commit (templ obligation).~~ done — drawnGlyph lives in internal/web/views/phone_templ.go (e87bfdf3)
+29. ~~`max-desk:sr-only` arbitrary variant survives tw.css scanning (their new~~ done — max-desk sr-only present in internal/web/assets/tw.css
+~~rail label classes).~~
+30. ~~New shell search surface (`searchLabel`/`Search` icon in layout.templ) vs~~ done — docs/dom-contract.md documents wp-palette-open, the search trigger, outside the pinned block
+~~the DOM contract (new served markup outside the contract blocks?).~~
+31. ~~Their rework's mobile bottom bar at 390px (the overflow class).~~ done — 2026-12-21 frame train, the phone bottom bar shows the active caption only, docScroll equals client width at 390 in EN and DE
+32. ~~tw.css/login.css freshness vs the 23:17 app.css commit (advisory lane).~~ done — login.css and tw.css rebuilt after the last app.css change (bcec8e51, fb1ba5e0), tw-freshness check in sync 2026-12-21
 
 **Product ideas — the pad as the dialer (ROADMAP)**
 33. Pad-first mobile dialer: in `wp-phone-focus`, the pad is the primary
