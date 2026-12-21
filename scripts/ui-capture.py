@@ -2775,8 +2775,10 @@ def main() -> int:
         choices=("de", "en"),
         default=None,
         help="inject the wp-lang cookie so the tabs render in that language "
-        "(e.g. --lang de exercises the German stacked-table lane); the "
-        "default keeps the server's own negotiation",
+        "(e.g. --lang de exercises the German stacked-table lane and the long "
+        "captions; copy pins match English only, so another language keeps "
+        "the CSS markers alone); the default keeps the server's own "
+        "negotiation",
     )
     parser.add_argument(
         "--viewport-only",
