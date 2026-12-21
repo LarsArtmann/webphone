@@ -15,6 +15,15 @@ front matter does not carry their history (one home per fact, per the rule above
 
 ## Open tasks
 
+### 2026-12-19 Google-Voice frame build residue (plan: docs/planning/2026-11-11_15-11_ui-ux-destination.md § 9)
+
+- [ ] **Stack browser E2E for the frame**: the served markup changed (`layout.templ` rail, top bar, "+" popover, theme control; `phone.templ` icon store and dial backspace); run the consuming stack's `browser-e2e.py` (its VM check) against a boot of this build at the stack's next lock bump and record the verdict here.
+- [ ] **Frame parity in states the matrix does not shoot**: admin, the lightbox and toasts under the component-replacement block; probe each once by hand or widen the capture matrix; make the German `--lang de` capture a standing lane (it caught the 81px "Einstellungen" caption).
+- [ ] **Panels to Tailwind, one surface per build** (the ladder in § 9.4 of the plan): Messages rail + thread, History, Contacts, the account tab, Fax, Voicemail, Reports, Admin, then the island's call surface; acceptance per surface: capture matrix green with the lost-declaration probe plus before/after shots.
+- [ ] **Upstream asks, component library** (file each with the verify-before-filing gate; § 9.6 of the plan): a trigger slot for `Popover` (it also carries an inline script, which the page's script rule forbids); class props on `DefinitionList` dt/dd; a class prop on `EmptyState`'s inner wrapper; each one shrinks the component-replacement block in `app.css`.
+- [ ] **Owner call — product direction**: "Google Voice with many numbers and CRM insight" (gap table in § 9.5 of the plan); pick the first build from the proposals (contact timeline, needs-attention list, line chips, bulk handling).
+- [ ] **Owner call — phone navigation**: the bottom bar carries nine entries ("Dial pad" and "Phone" both lead to the island); decide whether "Phone" hides on phones or short captions replace the icon-only slots.
+
 ### 2026-12-19 red-main repair residue (harvested from the 23-17 report §f: docs/status/2026-12-19_23-17_red-main-repair-four-causes-and-train-residue-status.md)
 
 - [ ] **close the red-window issues #326 to #331**: each closes on the first green CI run on a main tip; the closing comment names the run and the sha.
