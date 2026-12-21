@@ -53,7 +53,7 @@ detector's suppressed set deserve a second, deeper pass.
 - **Four one-homes extracted (with pinned tests):**
   - `views.keypadKeys` + loop — `internal/web/views/phone.templ:46`, replacing the 12 literal
     keypad buttons with one data table (`tone, face, letters, label`) and one loop; the rendered
-    `data-tone` contract and the star/hash `aria-label`s survive.
+    `data-tone` contract and the star/hash `aria-label` values survive.
   - `views.sectionHead(id, title)` — `internal/web/views/layout.templ:407`, the single
     `h3.wp-settings-head` literal (optional id attribute only when non-empty), consumed by Admin ×7,
     Settings ×3 (group head rows) and `SettingsSection`.
