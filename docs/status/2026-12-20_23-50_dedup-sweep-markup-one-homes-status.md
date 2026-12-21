@@ -240,40 +240,40 @@ Nothing broke, no revert or red gate was introduced by this train. The honest fa
 
 1. Run `scripts/pre-push-gates.sh` (registry freshness, pinned art-dupl check, changelog guard,
    templ-generate `--check`, tw freshness, docs-gates) on the clean tree.
-2. Run `nix develop -c bash scripts/format-check.sh` and `nix run .#workflow-e2e -- --bin <built>`
-   against a self-booted binary.
-3. Run the consuming stack's browser E2E in `~/projects/nix-international-telephony` (DTMF step
+2. ~~Run `nix develop -c bash scripts/format-check.sh` and `nix run .#workflow-e2e -- --bin <built>`~~ done — format gate rc 0 and workflow e2e 51 passed 0 failed on the 2026-12-21 tree
+   ~~against a self-booted binary.~~
+3. Run the consuming stack's browser E2E in `~/projects/nix-international-telephony` (DTMF step **→ TODO_LIST, the "Stack browser E2E for the frame" row**
    `#keypad button[data-tone="5"]`; History table; composer footer) and record the result.
 4. Run `nix flake check` (templ, treefmt, island-lint, island-typecheck, module checks).
-5. Run full `buildflow` (or at least `scripts/buildflow.sh`) and require green except known
+5. Run full `buildflow` (or at least `scripts/buildflow.sh`) and require green except known **→ TODO_LIST, the "Full `BUILDFLOW_NO_RESULT_CACHE=1 buildflow` run" row**
    pre-existing items.
-6. Run `nix develop -c scripts/build-tw-css.sh --check` to prove the rebuilt artifacts are fresh
-   after the final templ state.
-7. Run `scripts/changelog-guard.sh` and confirm the 2026-12-20 entry passes.
-8. Run `python3 scripts/webphone-smoke.py --bin <built>` (at least the default page/boot scenarios).
-9. Run `go test -race ./internal/web/views/ ./internal/server/ ./internal/arch/` (or the full race
-   suite the next preflight normally runs).
+6. ~~Run `nix develop -c scripts/build-tw-css.sh --check` to prove the rebuilt artifacts are fresh~~ done — tw-freshness check in sync with the locked nixpkgs, 2026-12-21
+   ~~after the final templ state.~~
+7. ~~Run `scripts/changelog-guard.sh` and confirm the 2026-12-20 entry passes.~~ done — changelog guard PASS in the 2026-12-21 pre-push battery
+8. ~~Run `python3 scripts/webphone-smoke.py --bin <built>` (at least the default page/boot scenarios).~~ done — smoke 93 passed 0 failed on the 2026-12-21 binary
+9. ~~Run `go test -race ./internal/web/views/ ./internal/server/ ./internal/arch/` (or the full race~~ done — CI run 50703591281 go test -race success on f0206006, which carries this sweep
+   ~~suite the next preflight normally runs).~~
 10. Re-run the owner's exact pasted dev detector command and record the post-extraction "shown"
     count beside the pre-edit 60 (evidence in `~/.cache/dedup-2026-12-20/`).
 
 ### Docs / registry hygiene
 
-11. Run `python3 scripts/status-index.py` so this report is indexed (and verify `--check`).
-12. Archive the 3 READY reports (`2026-12-19_21-25_buildflow-green-vendorhash-scoping-train-status.md`,
-    `2026-12-19_23-17_red-main-repair-four-causes-and-train-residue-status.md`,
-    `2026-12-20_16-58_unified-dialpad-train-status.md`) gates-first, regen the index, re-run
-    `scripts/docs-gates.sh --check` to turn the battery green (cadence 79 → 76).
+11. ~~Run `python3 scripts/status-index.py` so this report is indexed (and verify `--check`).~~ done — docs/status/INDEX.md lists the report
+12. ~~Archive the 3 READY reports (`2026-12-19_21-25_buildflow-green-vendorhash-scoping-train-status.md`,~~ done — archived 2026-12-21 (docs-health sweep, six READY reports)
+    ~~`2026-12-19_23-17_red-main-repair-four-causes-and-train-residue-status.md`,~~
+    ~~`2026-12-20_16-58_unified-dialpad-train-status.md`) gates-first, regen the index, re-run~~
+    ~~`scripts/docs-gates.sh --check` to turn the battery green (cadence 79 → 76).~~
 13. Add a compact attribution appendix for the 60 pasted groups to the dedup registry (or link this
     report) so the "52 re-sightings" count is auditable.
-14. Run `docs-gates freshness . --audit-all` after the new report/registry prose lands and confirm
-    the `audit_max` pin did not drift (the DF-brittle warning in AGENTS).
+14. ~~Run `docs-gates freshness . --audit-all` after the new report/registry prose lands and confirm~~ done — audit-all replayed over the whole corpus 2026-12-21 (docs-gates run)
+    ~~the `audit_max` pin did not drift (the DF-brittle warning in AGENTS).~~
 15. Add tests for `adminSectionHead`'s error and empty branches and `sectionHead`'s id-less branch.
-16. Verify `docs/dom-contract.md` needs no note for the data-driven keypad/table markup (ids,
-    classes and attributes unchanged; pin passed).
+16. ~~Verify `docs/dom-contract.md` needs no note for the data-driven keypad/table markup (ids,~~ done — TestServedPageHoldsTheDomContract ok and docs/dom-contract.md documents the keypad selectors
+    ~~classes and attributes unchanged; pin passed).~~
 17. Record the overlay snapshot-harness recipe and the `go run ...@v0.7.2` detector recipe in
     `docs/lessons.md` (or a script) so they survive `/tmp` wipes.
-18. Move the snapshot harness source from `/tmp/dedupsnap/` to
-    `~/.cache/dedup-2026-12-20/snapshot_test.go` + note in the evidence dir.
+18. ~~Move the snapshot harness source from `/tmp/dedupsnap/` to~~ done — harness source now at the dedup-2026-12-20 cache directory (snapshot_test.go plus SNAPSHOT-HARNESS.txt), 2026-12-21
+    ~~`~/.cache/dedup-2026-12-20/snapshot_test.go` + note in the evidence dir.~~
 19. Mention the `tw.css` heal in the changelog if the owner wants every landed artifact repair
     narrated (or keep folded as today).
 20. Re-read the new baseline's 3 added hashes against the current admin.templ lines (sanity pass at
@@ -289,15 +289,15 @@ Nothing broke, no revert or red gate was introduced by this train. The honest fa
     idiom: a small payload-field helper if the pair grows.
 24. `threadsreads.go:77-81,94-98` — `ownerSummaries` call+err pair: a filtered-summaries helper
     (`ListThreads`/`ListArchivedThreads`/`CountArchived` share the base).
-25. `threadsstate.go` — the five `DecodePayloadAuto` + `WrapCorruptionf` guard blocks: a generic
-    `decodeThreadFact[T any](evt, name)` helper (standing 11-08 ruling accepted; revisit only if the
-    owner wants zero).
+25. ~~`threadsstate.go` — the five `DecodePayloadAuto` + `WrapCorruptionf` guard blocks: a generic~~ done — decodeThreadFact exists at internal/cqrs/threadsstate.go
+    ~~`decodeThreadFact[T any](evt, name)` helper (standing 11-08 ruling accepted; revisit only if the~~
+    ~~owner wants zero).~~
 26. `push/ntfy.go:186-201` — `mustMarshalRing`/`mustMarshalDraft` twins: a generic/typed marshal
     helper with per-fact fallback (10-27 ruling says no; owner's call).
 27. `config/validate.go` — the CRM validator prologue trio (CreateURL/ContactURL/CAFile): extend the
     standing row to name `validateCRMCreateURL` explicitly.
-28. `server/api/review_api.go` ↔ `summary_api.go` — the `agentCallScope` call-site pair (12-17
-    extraction's shadow): add an explicit registry row if the audit wants zero unexplained pairs.
+28. ~~`server/api/review_api.go` ↔ `summary_api.go` — the `agentCallScope` call-site pair (12-17~~ done — docs/dedup-registry.md explains the pair (the EXTRACTED agentCallScope row and the sweep log)
+    ~~extraction's shadow): add an explicit registry row if the audit wants zero unexplained pairs.~~
 29. `admin.templ` — the three `wp-admin-ext` owner spans: a one-line `adminExt(text)` helper if
     re-litigated.
 30. `settings.templ` — the settings `<summary class="wp-settings-head">` server group could share a
@@ -333,17 +333,17 @@ Nothing broke, no revert or red gate was introduced by this train. The honest fa
     mode; document the sanctioned install recipe next to the pinned detector instructions.
 42. Add the pinned v0.7.2 binary path to `~/.cache/art-dupl-pinned/` once installable, so each
     check is not a 30 s `go run` build.
-43. Re-run `scripts/docs-gates.sh --check` after landing this report and record the new predrain
-    count (this report takes unarchived 79 → 80 unless #12 lands first).
+43. ~~Re-run `scripts/docs-gates.sh --check` after landing this report and record the new predrain~~ done — the 2026-12-21 00-57 successor report records the post-landing matrix
+    ~~count (this report takes unarchived 79 → 80 unless #12 lands first).~~
 44. Keep `docs/status/INDEX.md` in the same commit as any new report (pre-commit habit).
 45. Verify the treefmt gate on the freshly generated `*_templ.go` files (generated code is excluded
     from treefmt per AGENTS, but `scripts/format-check.sh` settles it).
-46. Confirm the templ compiler pin is still `v0.3.1118` in `go.mod` before the next `.templ` edit
-    (the version note in AGENTS rots by design; go.mod does not).
-47. Check the devshell `templ` package is still mismatched vs go.mod (it was 0.3.1020 at the last
-    reading — the reason the pinned `go run` recipe exists).
-48. Add a micro-check that `keypadKeys` stays in grid order 1..9,*,0,# and that star/hash keep their
-    aria-labels if anyone edits the table (today's test asserts it; keep it in the same file).
+46. ~~Confirm the templ compiler pin is still `v0.3.1118` in `go.mod` before the next `.templ` edit~~ done — go.mod pins templ v0.3.1118
+    ~~(the version note in AGENTS rots by design; go.mod does not).~~
+47. ~~Check the devshell `templ` package is still mismatched vs go.mod (it was 0.3.1020 at the last~~ done — the devshell templ pin matches go.mod (nix/packages.nix)
+    ~~reading — the reason the pinned `go run` recipe exists).~~
+48. ~~Add a micro-check that `keypadKeys` stays in grid order 1..9,*,0,# and that star/hash keep their~~ done — TestKeypadRendersTheTwelveKeysFromTheTable in internal/web/views/extracted_controls_test.go
+    ~~aria-labels if anyone edits the table (today's test asserts it; keep it in the same file).~~
 49. If `adminSectionHead` grows another dimension, convert the three Admin inventories to a small
     data table of section metadata instead of three calls.
 50. At the quarterly baseline audit (2027-01-11), re-derive the accepted-re-keyed admin spans and
@@ -351,15 +351,15 @@ Nothing broke, no revert or red gate was introduced by this train. The honest fa
 
 ## g) QUESTIONS (up to 3, unanswerable from the repo alone)
 
-1. **Run the owed served-markup battery before this lands/pushes, or accept the code-level proof?**
-   The stack browser E2E (`~/projects/nix-international-telephony`), `workflow-e2e`, `nix flake
-   check` and full `buildflow` were not run. I can't tell whether the consuming stack/PBX
-   environment is available and wanted now, or whether whitespace-only DOM deltas + views/server
-   suites are enough for you.
-2. **Should I drain the pre-existing docs-gates cadence debt that keeps `--check` red?** 79
-   unarchived vs pin 76, with 3 reports READY (`2026-12-19_21-25`, `2026-12-19_23-17`,
-   `2026-12-20_16-58`). Archiving them (+ `status-index.py`) would green the battery, but it is
-   another train's record and I did not want to archive someone else's report unasked.
+1. ~~**Run the owed served-markup battery before this lands/pushes, or accept the code-level proof?**~~ done — answered by events, the train landed and the 2026-12-21 battery ran (smoke, e2e, format, race, tw-freshness green); the stack browser E2E and the full buildflow run stay open as TODO rows
+   ~~The stack browser E2E (`~/projects/nix-international-telephony`), `workflow-e2e`, `nix flake~~
+   ~~check` and full `buildflow` were not run. I can't tell whether the consuming stack/PBX~~
+   ~~environment is available and wanted now, or whether whitespace-only DOM deltas + views/server~~
+   ~~suites are enough for you.~~
+2. ~~**Should I drain the pre-existing docs-gates cadence debt that keeps `--check` red?** 79~~ done — answered by the 2026-12-21 docs-health sweep, five fresh reports harvested and six READY reports archived
+   ~~unarchived vs pin 76, with 3 reports READY (`2026-12-19_21-25`, `2026-12-19_23-17`,~~
+   ~~`2026-12-20_16-58`). Archiving them (+ `status-index.py`) would green the battery, but it is~~
+   ~~another train's record and I did not want to archive someone else's report unasked.~~
 3. **Do you want a deeper second pass toward zero — including the detector's suppressed set?** The
    paste's 60 shown groups are ruled (3 accepted shadows + standing classes), but the remaining
    accepted candidates (crm deal loops, ntfy marshal twins, threadsstate decode guards, fcm/sso
