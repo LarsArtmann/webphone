@@ -23,6 +23,7 @@ front matter does not carry their history (one home per fact, per the rule above
 - [ ] **Upstream asks, component library** (file each with the verify-before-filing gate; § 9.6 of the plan): a trigger slot for `Popover` (it also carries an inline script, which the page's script rule forbids); class props on `DefinitionList` dt/dd; a class prop on `EmptyState`'s inner wrapper; each one shrinks the component-replacement block in `app.css`.
 - [ ] **Owner call — product direction**: "Google Voice with many numbers and CRM insight" (gap table in § 9.5 of the plan); pick the first build from the proposals (contact timeline, needs-attention list, line chips, bulk handling).
 - [ ] **Owner call — phone navigation**: the bottom bar carries nine entries ("Dial pad" and "Phone" both lead to the island); decide whether "Phone" hides on phones or short captions replace the icon-only slots.
+- [ ] **Island call surface in German on a phone (390px)**: call keys ellipsize ("Weiter…", "Aufleg…") and a dock row wraps its number before the closing bracket; let key labels wrap or widen the keys (evidence: `ui-shots/gv-frame-2026-12-21/after-mobile-390-de/19-call-dock-light.png`).
 
 ### 2026-12-19 red-main repair residue (harvested from the 23-17 report §f: docs/status/2026-12-19_23-17_red-main-repair-four-causes-and-train-residue-status.md)
 
