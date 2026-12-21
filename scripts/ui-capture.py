@@ -1894,8 +1894,10 @@ def capture(
             if not driver.find_elements("css selector", marker):
                 _marker_fail(name, path, marker, None)
                 return
+            copy_pins_apply = not lang or lang == "en"
             if (
                 expected_text
+                and copy_pins_apply
                 and expected_text
                 not in driver.find_element("css selector", "body").text
             ):
