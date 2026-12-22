@@ -131,8 +131,9 @@ fixes.
 5. **Drain of the BLOCKED reports.** Out of yesterday's scope (they were never this session's).
    Priority: critical by date (age bar around 2026-12-25).
 6. **`AGENTS.md` carve pass.** Row exists; headroom is now 235 bytes. Priority: medium.
-7. **Owner calls on the frame.** Rail Phone entry on phones, desktop pad visibility, a changelog
-   line for the tw.css heal, a deeper dedup pass. No decision, no work.
+7. **Owner calls on the frame.** The phone navigation call (nine bottom-bar entries on phones),
+   desktop pad visibility, a changelog line for the tw.css heal, a deeper dedup pass. No decision,
+   no work.
 
 ## d) TOTALLY FUCKED UP
 
@@ -232,8 +233,10 @@ fixes.
 
 ### Product calls and release
 
-19. **Decide the rail Phone entry on phones.** (Medium; S; Feature)
-20. **Decide the desktop dial pad visibility at rest.** (Medium; S; Feature)
+19. **Decide the phone navigation call**: the bottom bar carries nine entries; hide "Phone" on
+    phones or give the icon-only slots short captions. (Medium; S; Feature)
+20. **Decide the desktop pad visibility**: collapse the always-visible desktop pad under the
+    keypad toggle, or keep it. (Medium; S; Feature)
 21. **Decide the changelog line for the tw.css heal.** (Low; S; Documentation)
 22. **Pick the next release train**: prod sits at v2.15.0 (2026-12-02). (High; M; Release)
 
@@ -244,7 +247,7 @@ fixes.
 24. **Carry failing-test blame into the watcher's issue body.** (Medium; S; Tooling)
 25. **Record a standing provider fallback for subagents.** (Medium; S; Process)
 26. **Settle narrative commits against the daemon.** (Medium; S; Process)
-27. **Self-test `scripts/ui-capture.py` after its 02:23 edit.** (Low; S; Quality)
+27. ~~**Self-test `scripts/ui-capture.py` after its 02:23 edit.** (Low; S; Quality)~~ done — scripts/ui-capture.py --self-test all checks pass at 0655 CET 2026-12-22 (pixel-diff math skipped, pillow not installed on the host python)
 28. **Confirm the J-switch fix with a clean browser E2E pass** and sweep the journey script for
     sibling one-shot DOM lookups (rows exist). (Medium; M; Quality)
 29. **Make session-resume discipline a standing rule** (row exists). (Medium; S; Process)
@@ -261,9 +264,10 @@ fixes.
 2. **How do you want the report backlog handled?** 76 reports are BLOCKED by untouched tables and
    the oldest reaches the 45-day bar around 2026-12-25. Options: I batch-drain them oldest first
    with one subagent per report, or you raise the pin, or the cadence gate stays red for a while.
-3. **Two UI calls on the frame**: (a) a Phone entry in the rail on phones (the bottom bar has it,
-   the rail does not), (b) the dial pad visible on desktop at rest (today it sits behind a toggle).
-   Yes or no for each?
+3. **Two UI calls on the frame.** (a) The bottom bar carries nine entries on phones, and both
+   "Dial pad" and "Phone" lead to the island: hide "Phone" there, or keep nine entries with short
+   captions under the icons? (b) The dial pad is always visible in the desktop island: collapse it
+   by default behind the keypad toggle on desktop only, or keep it always visible?
 
 ## Appendix — evidence
 
