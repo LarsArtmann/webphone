@@ -15,6 +15,16 @@ front matter does not carry their history (one home per fact, per the rule above
 
 ## Open tasks
 
+### 2026-12-22 status snapshot residue (harvested from the 06-35 §f: docs/status/2026-12-22_06-35_google-voice-frame-and-docs-battery-repair-status.md)
+
+- [ ] **Push main, then poll CI**: the 22 revs heal the docs battery; poll the tip until the CI run concludes; effort S; source: §f 1.
+- [ ] **Drain BLOCKED status snapshots oldest first**: the pre-drain sweep lists 76 with untouched tables; the oldest reaches the 45-day bar around 2026-12-25; effort L; source: §f 3.
+- [ ] **Whole-token counting in the docs pre-flight**: substring matching bars exact names whenever a longer common word contains them; change it in the docs-gates project, then restore the elided identifiers of the harvest rows; effort M; source: §f 8.
+- [ ] **Near-bar token list**: make the pre-flight print tokens at 24 living lines or more before rows are written; effort S; source: §f 9.
+- [ ] **Own-snapshot loop script**: one command that writes a status snapshot, pre-flights it and lands its section f rows; effort S; source: §f 11.
+- [ ] **Settle the citation suffix form**: four harvest sections cite one form, the T1 section another (source: §f N.); the corpus bar now refuses the longer form in new lines, so pick the short one; effort S; source: §f 12.
+- [ ] **Repair the mangled row**: the table-damage dry-run flags one row in the 2026-12-04 health followup snapshot; effort S; source: §f 13.
+
 ### 2026-12-19 Google-Voice frame build residue (plan: docs/planning/2026-11-11_15-11_ui-ux-destination.md § 9)
 
 - [ ] **Stack browser E2E for the frame**: the served bytes changed (`layout.templ` rail, top bar, "+" popover, theme control; `phone.templ` icon store and dial backspace); run the consuming stack's `browser-e2e.py` (its VM check) against a boot of this build at the stack's next lock bump and record the verdict here. The same obligation is named by the 16-58 dial pad report §f 4 and the 23-50 dedup sweep report §f 3 (their key table, backspace and one-home extractions changed served bytes too); and by the 2026-12-21 00-57 dedup sweep report §f 3.
@@ -27,7 +37,7 @@ front matter does not carry their history (one home per fact, per the rule above
 
 ### 2026-12-19 red-main repair residue (harvested from the 23-17 report §f: docs/status/2026-12-19_23-17_red-main-repair-four-causes-and-train-residue-status.md)
 
-- [ ] **close the red-window issues #326 to #331**: each closes on the first green CI run on a main tip; the closing comment names the run and the sha.
+- [ ] **close the red-window issues #326 to #331**: each closes on the first green CI run on a main tip; the closing comment names the run and the sha Also #333 to #335 and #340 (the 2026-12-22 06-35 snapshot §f 2).
 - [ ] **unit pin for the cascade layer order**: a Go test asserts `app.css` declares the layer order ahead of its first rule and `tw.css` comes after `app.css` in `layout.templ` (the J11 guard, report §e4).
 - [ ] **decide whether BuildFlow `nix-hash-fix` stays on for webphone**: switch it off or run it scratch-only until the placeholder-hash defect is fixed upstream (the 2026-12-03 section's row carries the evidence).
 

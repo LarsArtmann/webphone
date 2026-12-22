@@ -926,3 +926,8 @@ already firing:
 - **Datastar / PWA / native-shell seams** - untouched seams, surfaced for visibility only because they were visible in the corpus this session touched (report §f 39).
 - **Owner call:** docs-gates provider mismatch - fix durably BuildFlow-side (prefer a repo/workspace-pinned tool binary when the project pins one - you own both repos) or keep the per-invocation PATH= prefix as documented folklore? (report §g 3).
 - **Owner call:** go-auto-upgrade's 89 findings (samber/lo adoption suggestions etc.) - fleet-policy decision, one ruling in the fleet-libs registry rather than per-site rewrites (report §f 23).
+
+## Raw ideas (2026-12-22 harvest — status snapshot of 06:35; the file under docs/status/)
+
+- **Owner call: subagent provider order** — a standing order for the next five-hour limit: wait for the reset, or name the provider to switch to (§f 25).
+- **Owner call: narrative commits against the daemon** — sessions commit per phase on explicit order, or the daemon learns narrative messages (§f 26).
