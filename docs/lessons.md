@@ -1968,8 +1968,9 @@ they are behaviour rules, not chronology:
   last verdicts into it. The daemon logged `deletion guard: refusing to
   sweep deletions of recently-written or keep-listed files; commit
   deferred` on every retry and the move sat uncommitted for over half an
-  hour; the six archives of the day before went through because their
-  files had last been written more than an hour earlier.
+  hour. The six archives of the day before, each bannered seconds before
+  its move, went straight through; why that shape passes the guard was
+  not established (one shared event window is the likely reason).
 - **The rule.** The guard blocks a working-tree deletion of a path whose
   write the daemon OBSERVED inside its window (default 30 minutes,
   `DeletionGuardWindow` in `pma-daemon/config/config.go`; no override in
