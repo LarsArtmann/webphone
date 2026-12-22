@@ -24,6 +24,9 @@ front matter does not carry their history (one home per fact, per the rule above
 - [ ] **Own-snapshot loop script**: one command that writes a status snapshot, pre-flights it and lands its section f rows; effort S; source: §f 11.
 - [ ] **Settle the citation suffix form**: four harvest sections cite one form, the T1 section another (source: §f N.); the corpus bar now refuses the longer form in new lines, so pick the short one; effort S; source: §f 12.
 - [ ] **Repair the mangled row**: the table-damage dry-run flags one row in the 2026-12-04 health followup snapshot; effort S; source: §f 13.
+- [ ] **Prove the full Go suite at the current tip**: two runs under load disagreed (three FAIL flags, then none); rerun on an idle box before the push; effort M; source: §f 7 of the 18-00 snapshot.
+- [ ] **Visible deferred commits in the daemon**: a rename inside the 30-minute deletion guard waits for the next file event with no signal in the tree; a marker or a shorter window for renames (the daemon project); effort M; source: §f 17 of the 18-00 snapshot.
+- [ ] **Why a bannered rename passes the guard**: six archives bannered seconds before their move went straight through while a separately written file was deferred; establish the event rule; effort S; source: §f 18 of the 18-00 snapshot.
 
 ### 2026-12-19 Google-Voice frame build residue (plan: docs/planning/2026-11-11_15-11_ui-ux-destination.md § 9)
 
