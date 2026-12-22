@@ -1959,3 +1959,22 @@ they are behaviour rules, not chronology:
   (shots that must outlive the session go to the ignored `ui-shots/`
   directory); `/tmp` holds nothing that costs more than a minute to
   create again.
+
+## The daemon defers a rename of a freshly written file (2026-12-22, docs sweep)
+
+- **What happened.** The archive ritual moved
+  `2026-11-11_14-45_auth-front-door-completion-snapshot.md` into
+  `docs/status/archived/` four minutes after a subagent had written its
+  last verdicts into it. The daemon logged `deletion guard: refusing to
+  sweep deletions of recently-written or keep-listed files; commit
+  deferred` on every retry and the move sat uncommitted for over half an
+  hour; the six archives of the day before went through because their
+  files had last been written more than an hour earlier.
+- **The rule.** The guard blocks a working-tree deletion of a path whose
+  write the daemon OBSERVED inside its window (default 30 minutes,
+  `DeletionGuardWindow` in `pma-daemon/config/config.go`; no override in
+  `/etc/projects-management-automation/service.yaml`). It vetoes the whole
+  commit window for the repo and retries only on the NEXT file event, so
+  a rename that follows a fresh write lands when some later edit arrives.
+  After such a ritual, expect the wait or make one more real edit; never
+  stage around the guard.
