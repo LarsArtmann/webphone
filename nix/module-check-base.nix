@@ -27,7 +27,31 @@ let
             };
             virtualHosts = lib.mkOption { type = lib.types.attrsOf lib.types.anything; };
           };
-          systemd.services = lib.mkOption { type = lib.types.attrsOf lib.types.anything; };
+          # `anything` with ONE refinement: multiple LIST definitions
+          # CONCATENATE (real NixOS list options merge that way), so
+          # TWO typed seams can ride one unit's LoadCredential — plain
+          # `anything` falls back to mergeEqualOption on the two lists
+          # and refuses a deployment shape real NixOS accepts. Attrsets
+          # recurse with the same refinement; everything else keeps
+          # anything's semantics, and an undefined leaf stays ABSENT
+          # (`unit ? LoadCredential` false), which the raw-lane cases pin.
+          systemd.services =
+            let
+              unitType = lib.types.anything // {
+                merge =
+                  loc: defs:
+                  let
+                    values = map (def: def.value) defs;
+                  in
+                  if lib.all builtins.isList values then
+                    lib.concatLists values
+                  else if lib.all builtins.isAttrs values then
+                    (lib.types.attrsOf unitType).merge loc defs
+                  else
+                    lib.types.anything.merge loc defs;
+              };
+            in
+            lib.mkOption { type = lib.types.attrsOf unitType; };
           # The backup timer writes systemd.timers; the stand-in
           # must accept it like services.
           systemd.timers = lib.mkOption { type = lib.types.attrsOf lib.types.anything; };

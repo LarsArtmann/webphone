@@ -23,8 +23,7 @@ func TestBootJoinPinsJoinSemantics(t *testing.T) {
 	if joined.Error() != want {
 		t.Fatalf("message = %q, want %q", joined.Error(), want)
 	}
-	aggregate, ok := errors.AsType[*bootJoinError](joined)
-	if !ok || len(aggregate.errs) != 2 {
+	if !errors.Is(joined, a) || !errors.Is(joined, b) {
 		t.Fatalf("Unwrap() []error traversal broken: %v", joined)
 	}
 }

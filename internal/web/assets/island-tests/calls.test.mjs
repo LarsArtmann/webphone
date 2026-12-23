@@ -72,9 +72,12 @@ test("the announcement copy exists in both languages", () => {
 
 test("placeCall reports whether the INVITE went out (dest-clear contract)", async () => {
   const invited = [];
+  /** @type {any[]} */
+  const inviterOptions = [];
   globalThis.SIP.Inviter = class {
-    constructor(_ua, uri) {
+    constructor(_ua, uri, options) {
       this.uri = uri;
+      inviterOptions.push(options);
       this.id = "inv-" + invited.length;
       this.state = globalThis.SIP.SessionState.Establishing;
       this.stateChange = { addListener() {} };
@@ -114,6 +117,18 @@ test("placeCall reports whether the INVITE went out (dest-clear contract)", asyn
   assert.equal(await placeCall("+4930-123456"), true, "real dial reports true");
   assert.equal(invited.length, 1, "exactly one INVITE");
   assert.match(invited[0], /sip:\+4930123456@/, "sanitized target in the URI");
+  // One media ask for the dial and the answer (calls.js
+  // sessionMediaOptions): voice only, plus the HD-voice description
+  // modifier that lifts the Opus uplink off the browser's 32 kbps default.
+  const { hdVoiceModifier } = await import("../island/app/hdvoice.js");
+  assert.deepEqual(inviterOptions[0].sessionDescriptionHandlerOptions, {
+    constraints: { audio: true, video: false },
+  });
+  assert.deepEqual(
+    inviterOptions[0].sessionDescriptionHandlerModifiers,
+    [hdVoiceModifier],
+    "the dial carries the HD-voice modifier",
+  );
 
   state.userAgent = null;
   assert.equal(await placeCall("1001"), false, "no agent must not dial");

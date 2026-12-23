@@ -9,7 +9,6 @@ import (
 	"time"
 
 	"github.com/larsartmann/go-cqrs-lite/projectionhost/v4"
-	"github.com/larsartmann/go-cqrs-lite/system/v4"
 	_ "modernc.org/sqlite" // registers the "sqlite" driver for the DLQ handle
 
 	"github.com/larsartmann/webphone/internal/domain"
@@ -35,17 +34,12 @@ func bootDialSystem(t *testing.T, dir string) *DialWindows {
 		t.Fatal(err)
 	}
 
-	domainCfg := DialDomainDecl()
-	domainCfg.ProjectionHostOptions = append(domainCfg.ProjectionHostOptions,
+	sys, err := bootSystem(ctx, DialDomainDecl(), dsn,
 		projectionhost.WithDeadLetterStore(dlq, 3),
-		projectionhost.WithBackoff(time.Millisecond, 5*time.Millisecond),
+		testBackoff(),
 	)
-	sys, err := system.New(ctx, domainCfg, SQLiteDeployment(dsn))
 	if err != nil {
-		t.Fatalf("system.New: %v", err)
-	}
-	if err := sys.Start(ctx); err != nil {
-		t.Fatalf("sys.Start: %v", err)
+		t.Fatalf("boot dial system: %v", err)
 	}
 	t.Cleanup(func() { _ = sys.GracefulClose(ctx) })
 	return NewDialWindows(sys)

@@ -188,8 +188,12 @@ func draftFcmPayload(target string, draft Draft) fcmMessage {
 	return body
 }
 
-// Send ships one ring fact to the device's registration token.
-func (s *FcmSender) Send(ctx context.Context, target string, ring Ring) error {
+// send is the ONE FcmSender operation: the disabled gate, the token
+// fetch, the marshal (the SAME error code every lane shares — this is
+// one seam, not two) and the round trip. Send and SendDraft differ
+// only in their payload builder, so the operation is the one home and
+// the senders are its one-liner callers.
+func (s *FcmSender) send(ctx context.Context, target string, body fcmMessage) error {
 	if !s.Enabled() {
 		return ErrDisabled
 	}
@@ -197,28 +201,22 @@ func (s *FcmSender) Send(ctx context.Context, target string, ring Ring) error {
 	if err != nil {
 		return err
 	}
-	payload, err := json.Marshal(ringFcmPayload(target, ring))
+	payload, err := json.Marshal(body)
 	if err != nil {
 		return errorfamily.WrapInfrastructuref(err, "push.fcm_send", "encode fcm message")
 	}
 	return s.post(ctx, payload, accessToken)
 }
 
+// Send ships one ring fact to the device's registration token.
+func (s *FcmSender) Send(ctx context.Context, target string, ring Ring) error {
+	return s.send(ctx, target, ringFcmPayload(target, ring))
+}
+
 // SendDraft ships one draft-ready fact (NORMAL priority — good news
 // is not urgent; the shell owns the rendering).
 func (s *FcmSender) SendDraft(ctx context.Context, target string, draft Draft) error {
-	if !s.Enabled() {
-		return ErrDisabled
-	}
-	accessToken, err := s.fetchAccessToken(ctx)
-	if err != nil {
-		return err
-	}
-	payload, err := json.Marshal(draftFcmPayload(target, draft))
-	if err != nil {
-		return errorfamily.WrapInfrastructuref(err, "push.fcm_send", "encode fcm message")
-	}
-	return s.post(ctx, payload, accessToken)
+	return s.send(ctx, target, draftFcmPayload(target, draft))
 }
 
 // post is the ONE messages:send round trip: the status mapping every

@@ -13,6 +13,7 @@
 #
 # usage:
 #   bump-preflight.sh <module-path> <old-version> <new-version> [--json]
+#     (versions with or without the leading "v"; the go.mod form works as is)
 #   bump-preflight.sh --self-test
 set -euo pipefail
 
@@ -27,6 +28,7 @@ import json
 import re
 import subprocess
 import sys
+import urllib.error
 import urllib.request
 import zipfile
 
@@ -44,6 +46,13 @@ def escape_module(path):
     return "".join(
         ("!" + ch.lower()) if ch.isupper() else ch for ch in path
     )
+
+
+def with_v(version):
+    # go.mod pins and the proxy's @v/ endpoint both carry the "v" prefix:
+    # a bare "1.29.0" answers 404, which is a wrong request and not an
+    # unreachable proxy.
+    return version if version.startswith("v") else "v" + version
 
 
 def fetch(url, timeout=30):
@@ -74,6 +83,7 @@ def exported_syms(content):
 
 
 def preflight(module, old_v, new_v):
+    old_v, new_v = with_v(old_v), with_v(new_v)
     esc = escape_module(module)
     base = f"https://proxy.golang.org/{esc}/@v/"
     old_zip = zip_files(fetch(base + old_v + ".zip"))
@@ -164,7 +174,13 @@ def render_human(r):
 def self_test():
     module = "github.com/LarsArtmann/go-health"
     try:
-        r = preflight(module, "v0.5.0", "v0.5.1")
+        # the bare old version proves the prefix normalization on the live path
+        r = preflight(module, "0.5.0", "v0.5.1")
+        try:
+            preflight(module, "v0.5.0", "v0.0.0-not-a-version")
+            missing = "no HTTP error"
+        except urllib.error.HTTPError as e:
+            missing = e.code
     except Exception as e:  # noqa: BLE001 — fail-open offline is the doctrine
         print(f"bump-preflight self-test: SKIP (proxy unreachable: {e})")
         return 0
@@ -174,6 +190,9 @@ def self_test():
         ("human report non-empty", len(render_human(r)) > 100),
         ("escape rule", escape_module("github.com/LarsArtmann/go-health")
          == "github.com/!lars!artmann/go-health"),
+        ("bare version gets the v prefix", with_v("1.2.3") == "v1.2.3"
+         and with_v("v1.2.3") == "v1.2.3"),
+        ("missing version answers HTTP 404, not an offline verdict", missing == 404),
     ]
     failed = 0
     for name, ok in checks:
@@ -194,6 +213,11 @@ if len(positional) != 3:
 module, old_v, new_v = positional
 try:
     report = preflight(module, old_v, new_v)
+except urllib.error.HTTPError as e:
+    # the proxy answered: the request is wrong (usually a version that
+    # names nothing), which must never read as "offline".
+    print(f"bump-preflight: WARN proxy answered HTTP {e.code} for {module} {with_v(old_v)} -> {with_v(new_v)}: no verdict, train proceeds (fail-open; 404 means that version is not on the proxy)")
+    raise SystemExit(0)
 except Exception as e:  # noqa: BLE001 — fail-open offline is the doctrine
     print(f"bump-preflight: WARN proxy unreachable ({e}) — no verdict, train proceeds (fail-open)")
     raise SystemExit(0)

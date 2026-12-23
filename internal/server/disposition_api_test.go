@@ -50,6 +50,11 @@ func TestCallDispositionCorrectsTheCRM(t *testing.T) {
 	if got["outcome"] != "connected" || got["seconds"] != float64(63) {
 		t.Fatalf("correction must carry the confirmed verdict: %+v", got)
 	}
+	// The ref names the call AND the verdict: at the CRM's journal the
+	// same verdict again is a replay, another verdict another fact.
+	if got["source"] != "webphone" || got["source_ref"] != "call-d1:answered" {
+		t.Fatalf("correction must carry its provenance: %+v", got)
+	}
 
 	// Same verdict again: inert — the CRM is NOT journaled twice.
 	if resp, _ := confirmDisposition(t, c, "call-d1", body("answered")); resp.StatusCode != http.StatusNoContent {
@@ -73,6 +78,42 @@ func TestCallDispositionCorrectsTheCRM(t *testing.T) {
 	}
 	if got := stub.logBodies[1]["outcome"]; got != "voicemail" {
 		t.Fatalf("correction verdict: %q", got)
+	}
+	if got := stub.logBodies[1]["source_ref"]; got != "call-d1:voicemail" {
+		t.Fatalf("the correction is its own fact under its own ref: %q", got)
+	}
+}
+
+// TestCallDispositionLookupOutageKeepsTheRetryOpen pins the outage on
+// the read: a CRM that cannot answer the lookup is a 502 (the verdict
+// stays stored, the key is not recorded), never the silent 204 of a
+// number without a contact. The retry after the CRM answers journals
+// the correction exactly once.
+func TestCallDispositionLookupOutageKeepsTheRetryOpen(t *testing.T) {
+	stub := &crmStub{}
+	resolver := crmResolverFor(t, stub)
+	stub.lookupStatus = http.StatusInternalServerError
+	server := newTestServerWithPhoneAPI(t, nil, func(d *Deps) { d.CRM = resolver })
+	c := signIn(t, server)
+
+	body := map[string]any{
+		"disposition": "answered", "number": "+493012345678",
+		"direction": "in", "seconds": 12,
+	}
+	if resp, _ := confirmDisposition(t, c, "call-d3", body); resp.StatusCode != http.StatusBadGateway {
+		t.Fatalf("lookup outage confirm: %d (want 502)", resp.StatusCode)
+	}
+
+	stub.mu.Lock()
+	stub.lookupStatus = http.StatusOK
+	stub.mu.Unlock()
+	if resp, _ := confirmDisposition(t, c, "call-d3", body); resp.StatusCode != http.StatusNoContent {
+		t.Fatalf("retry after the lookup outage: %d (want 204)", resp.StatusCode)
+	}
+	stub.mu.Lock()
+	defer stub.mu.Unlock()
+	if len(stub.logBodies) != 1 {
+		t.Fatalf("the retry must journal the correction once: %d entries", len(stub.logBodies))
 	}
 }
 

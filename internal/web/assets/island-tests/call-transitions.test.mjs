@@ -5,7 +5,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 
-import { CALL_TRANSITIONS, applyTransition, viewStateOf } from "../island/app/state.js";
+import { applyTransition, viewStateOf } from "../island/app/state.js";
 
 test("the call table allows every lifecycle walk and refuses the lies", () => {
   // The happy paths.

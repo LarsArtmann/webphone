@@ -3,6 +3,7 @@ package config
 import (
 	"net"
 	"net/url"
+	"regexp"
 	"strings"
 	"time"
 
@@ -101,6 +102,35 @@ func validateCRMCAFile(cfgCRM CRM) error {
 	if cfgCRM.URL == "" {
 		return errorfamily.NewRejection("config.crm.ca_file",
 			"crm.ca_file is set without crm.url: a trust anchor for a CRM this deployment cannot query (set crm.url, or clear crm.ca_file)")
+	}
+
+	return nil
+}
+
+// callLogDeviceName bounds a phone's name: the first half of every
+// settled ref, so it stays plain lower-case ASCII that sorts and greps.
+var callLogDeviceName = regexp.MustCompile(`^[a-z0-9][a-z0-9_-]{0,31}$`)
+
+// validateCallLog checks the optional phone call-log ingest: an unset
+// block is off, a set one is all-or-nothing. A device without its
+// credential would leave the phone answered with 401 forever, a
+// credential without a device has no name to settle rows under, and
+// both need a CRM to journal into.
+func validateCallLog(cfg Config) error {
+	if cfg.CallLog.Device == "" && cfg.CallLog.Token == "" {
+		return nil
+	}
+
+	switch {
+	case cfg.CallLog.Device == "":
+		return errorfamily.NewRejection("config.calllog.device", "calllog.token is set without calllog.device: the ingest needs both (or neither)")
+	case cfg.CallLog.Token == "":
+		return errorfamily.NewRejection("config.calllog.token", "calllog.device is set without calllog.token: the hook answers 401 to the phone without its credential")
+	case !callLogDeviceName.MatchString(cfg.CallLog.Device):
+		return errorfamily.Newf(errorfamily.Rejection, "config.calllog.device",
+			"calllog.device %q is not a device name: use lower-case letters, digits, dashes or underscores, at most 32 characters", cfg.CallLog.Device)
+	case cfg.CRM.URL == "":
+		return errorfamily.NewRejection("config.calllog.crm", "calllog needs a configured crm: the calls journal into the CRM, nowhere else")
 	}
 
 	return nil

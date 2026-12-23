@@ -72,17 +72,28 @@ func (s *Threads) ownerSummaries(ctx context.Context, owner domain.Extension) ([
 	return views, nil
 }
 
-// ListThreads returns the owner's active threads.
-func (s *Threads) ListThreads(ctx context.Context, owner domain.Extension) ([]readmodels.ThreadSummaryView, error) {
+// listByArchived scans the owner's rows once and keeps the archived or
+// the active half: the one body behind ListThreads and
+// ListArchivedThreads, which differ only in sorting.
+func (s *Threads) listByArchived(ctx context.Context, owner domain.Extension, archived bool) ([]readmodels.ThreadSummaryView, error) {
 	views, err := s.ownerSummaries(ctx, owner)
 	if err != nil {
 		return nil, err
 	}
 	out := make([]readmodels.ThreadSummaryView, 0, len(views))
 	for _, v := range views {
-		if !v.Archived {
+		if v.Archived == archived {
 			out = append(out, v)
 		}
+	}
+	return out, nil
+}
+
+// ListThreads returns the owner's active threads.
+func (s *Threads) ListThreads(ctx context.Context, owner domain.Extension) ([]readmodels.ThreadSummaryView, error) {
+	out, err := s.listByArchived(ctx, owner, false)
+	if err != nil {
+		return nil, err
 	}
 	sortSummaries(out)
 	return out, nil
@@ -91,15 +102,9 @@ func (s *Threads) ListThreads(ctx context.Context, owner domain.Extension) ([]re
 // ListArchivedThreads returns the owner's archived threads (activity
 // order only — the filing cabinet).
 func (s *Threads) ListArchivedThreads(ctx context.Context, owner domain.Extension) ([]readmodels.ThreadSummaryView, error) {
-	views, err := s.ownerSummaries(ctx, owner)
+	out, err := s.listByArchived(ctx, owner, true)
 	if err != nil {
 		return nil, err
-	}
-	out := make([]readmodels.ThreadSummaryView, 0, len(views))
-	for _, v := range views {
-		if v.Archived {
-			out = append(out, v)
-		}
 	}
 	sort.SliceStable(out, func(i, j int) bool { return out[i].LastActivity > out[j].LastActivity })
 	return out, nil

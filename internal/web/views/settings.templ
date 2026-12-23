@@ -126,7 +126,7 @@ templ SettingsPanel(props SettingsPanelProps) {
 		// and can act on, what leaves with you, and the operator's
 		// deployment truth (collapsed: it answers "what is this server",
 		// not "what can I change").
-		<h3 class="wp-settings-head">{ T(props.Lang, "settings.group.account") }</h3>
+		@sectionHead("", T(props.Lang, "settings.group.account"))
 		<div class="wp-settings-account" id="wp-settings-account">
 			<p class="wp-thread-text">
 				{ T(props.Lang, "settings.account.identity") }{ ": " }
@@ -149,7 +149,7 @@ templ SettingsPanel(props SettingsPanelProps) {
 				}
 			</ul>
 		</div>
-		<h3 class="wp-settings-head">{ T(props.Lang, "settings.group.prefs") }</h3>
+		@sectionHead("", T(props.Lang, "settings.group.prefs"))
 		@SnippetsSection(props.Snippets, props.Lang)
 		if props.Passkeys.Available {
 			@PasskeysSection(props.Passkeys)
@@ -160,7 +160,7 @@ templ SettingsPanel(props SettingsPanelProps) {
 		if len(props.AgentAuditRows) > 0 || props.Agent {
 			@AgentAuditSection(props.AgentAuditRows, props.Lang)
 		}
-		<h3 class="wp-settings-head">{ T(props.Lang, "settings.group.data") }</h3>
+		@sectionHead("", T(props.Lang, "settings.group.data"))
 		@display.DefinitionList(display.DefinitionListProps{
 			Class: "wp-settings wp-settings-mine",
 			Items: myDataItems(props),
@@ -172,32 +172,13 @@ templ SettingsPanel(props SettingsPanelProps) {
 				Items: serverItems(props),
 			})
 		</details>
-		<h3 class="wp-settings-head">{ T(props.Lang, "shortcuts.title") }</h3>
+		@sectionHead("", T(props.Lang, "shortcuts.title"))
 		<dl class="wp-settings wp-shortcuts">
-			<dt><kbd>A</kbd></dt>
-			<dd>{ T(props.Lang, "shortcuts.a") }</dd>
-			<dt><kbd>H</kbd></dt>
-			<dd>{ T(props.Lang, "shortcuts.h") }</dd>
-			<dt><kbd>M</kbd></dt>
-			<dd>{ T(props.Lang, "shortcuts.m") }</dd>
-			<dt><kbd>P</kbd></dt>
-			<dd>{ T(props.Lang, "shortcuts.p") }</dd>
-			<dt><kbd>D</kbd></dt>
-			<dd>{ T(props.Lang, "shortcuts.d") }</dd>
-			<dt><kbd>Esc</kbd></dt>
-			<dd>{ T(props.Lang, "shortcuts.esc") }</dd>
-			<dt><kbd>[</kbd>/<kbd>]</kbd></dt>
-			<dd>{ T(props.Lang, "shortcuts.cycle") }</dd>
-			<dt><kbd>0</kbd>–<kbd>9</kbd> <kbd>*</kbd> <kbd>#</kbd></dt>
-			<dd>{ T(props.Lang, "shortcuts.dtmf") }</dd>
-			<dt><kbd>Enter</kbd></dt>
-			<dd>{ T(props.Lang, "shortcuts.enter") }</dd>
-			<dt><kbd>Shift</kbd>+<kbd>Enter</kbd></dt>
-			<dd>{ T(props.Lang, "shortcuts.shiftEnter") }</dd>
-			<dt><kbd>Ctrl</kbd>/<kbd>Cmd</kbd>+<kbd>K</kbd></dt>
-			<dd>{ T(props.Lang, "shortcuts.palette") }</dd>
-			<dt><kbd>?</kbd></dt>
-			<dd>{ T(props.Lang, "shortcuts.help") }</dd>
+			for _, row := range shortcutRows {
+				{{ keys := templ.Raw(shortcutKeysHTML(row)) }}
+				<dt>@keys</dt>
+				<dd>{ T(props.Lang, row.Key) }</dd>
+			}
 		</dl>
 		<p class="wp-empty">
 			{ T(props.Lang, "settings.themeNote") }
@@ -234,20 +215,41 @@ type AgentAuditRow struct {
 	At      time.Time
 }
 
-templ AgentAuditSection(rows []AgentAuditRow, lang Lang) {
-	<h3 class="wp-settings-head" id="wp-agent-audit-head">{ T(lang, "settings.audit.title") }</h3>
-	<p class="wp-empty">{ T(lang, "settings.audit.subtitle") }</p>
-	if len(rows) == 0 {
-		<p class="wp-empty" id="wp-agent-audit-empty">{ T(lang, "settings.audit.empty") }</p>
+// SettingsSection is the rows-or-seam scaffold the settings sections
+// share: the head, the subtitle, and the conditional seam — an empty
+// notice or the list. The three DOM-contract ids derive from one prefix
+// (the wp-agent-audit-* / wp-passkeys-* families); the list body rides
+// as a component because the sections' rows diverge (audit lines vs
+// credential rows + revoke).
+templ SettingsSection(prefix, title, subtitle string, empty bool, emptyText string, items templ.Component) {
+	@sectionHead(prefix+"-head", title)
+	<p class="wp-empty">{ subtitle }</p>
+	if empty {
+		<p class="wp-empty" id={ prefix + "-empty" }>{ emptyText }</p>
 	} else {
-		<ul class="wp-snippet-manage" id="wp-agent-audit-list">
-			for _, row := range rows {
-				<li class="wp-snippet-row">
-					<span class="wp-snippet-body">{ row.line() }</span>
-					<span class="wp-muted">{ formatFor(lang, row.At.Local(), "02.01. 15:04", "Jan 2, 3:04PM") }</span>
-				</li>
-			}
+		<ul class="wp-snippet-manage" id={ prefix + "-list" }>
+			@items
 		</ul>
+	}
+}
+
+templ AgentAuditSection(rows []AgentAuditRow, lang Lang) {
+	@SettingsSection(
+		"wp-agent-audit",
+		T(lang, "settings.audit.title"),
+		T(lang, "settings.audit.subtitle"),
+		len(rows) == 0,
+		T(lang, "settings.audit.empty"),
+		AgentAuditRows(rows, lang),
+	)
+}
+
+templ AgentAuditRows(rows []AgentAuditRow, lang Lang) {
+	for _, row := range rows {
+		<li class="wp-snippet-row">
+			<span class="wp-snippet-body">{ row.line() }</span>
+			<span class="wp-muted">{ formatFor(lang, row.At.Local(), "02.01. 15:04", "Jan 2, 3:04PM") }</span>
+		</li>
 	}
 }
 
@@ -279,29 +281,32 @@ type PasskeysSectionProps struct {
 }
 
 templ PasskeysSection(props PasskeysSectionProps) {
-	<h3 class="wp-settings-head" id="wp-passkeys-head">{ T(props.Lang, "passkeys.title") }</h3>
-	<p class="wp-empty">{ T(props.Lang, "passkeys.subtitle") }</p>
-	if props.Empty {
-		<p class="wp-empty" id="wp-passkeys-empty">{ T(props.Lang, "passkeys.empty") }</p>
-	} else {
-		<ul class="wp-snippet-manage" id="wp-passkeys-list">
-			for _, cred := range props.Credentials {
-				<li class="wp-snippet-row">
-					<span class="wp-snippet-body">{ cred.displayName() }</span>
-					<span class="wp-muted">{ cred.CreatedAt.Format("2006-01-02") }</span>
-					<button
-						type="button"
-						class="wp-mini"
-						hx-delete={ "/api/passkeys/" + cred.ID }
-						hx-target="#tab-content"
-						hx-swap="innerHTML"
-						hx-confirm={ T(props.Lang, "passkeys.confirm") }
-						aria-label={ T(props.Lang, "passkeys.revoke") }
-						title={ T(props.Lang, "passkeys.revoke") }
-					>@icons.Icon(icons.Close, "wp-icon")</button>
-				</li>
-			}
-		</ul>
+	@SettingsSection(
+		"wp-passkeys",
+		T(props.Lang, "passkeys.title"),
+		T(props.Lang, "passkeys.subtitle"),
+		props.Empty,
+		T(props.Lang, "passkeys.empty"),
+		PasskeyRows(props),
+	)
+}
+
+templ PasskeyRows(props PasskeysSectionProps) {
+	for _, cred := range props.Credentials {
+		<li class="wp-snippet-row">
+			<span class="wp-snippet-body">{ cred.displayName() }</span>
+			<span class="wp-muted">{ cred.CreatedAt.Format("2006-01-02") }</span>
+			<button
+				type="button"
+				class="wp-mini"
+				hx-delete={ "/api/passkeys/" + cred.ID }
+				hx-target="#tab-content"
+				hx-swap="innerHTML"
+				hx-confirm={ T(props.Lang, "passkeys.confirm") }
+				aria-label={ T(props.Lang, "passkeys.revoke") }
+				title={ T(props.Lang, "passkeys.revoke") }
+			>@icons.Icon(icons.Close, "wp-icon")</button>
+		</li>
 	}
 }
 
@@ -317,7 +322,7 @@ func (c PasskeyCredentialView) displayName() string {
 // are the native shells' login/logout contract, so the panel only shows
 // the store's truth.
 templ PushDevicesSection(devices []PushDeviceRow, lang Lang) {
-	<h3 class="wp-settings-head">{ T(lang, "push.title") }</h3>
+	@sectionHead("", T(lang, "push.title"))
 	if len(devices) == 0 {
 		@display.SimpleEmptyState(T(lang, "push.empty"))
 	} else {
@@ -477,7 +482,7 @@ templ serviceDetailExtra(on bool, extra, connected, unset string) {
 }
 
 templ exportLink(label string) {
-	<a class="wp-mini" href="/api/export" download>{ label }</a>
+	@downloadLink("/api/export", label)
 }
 
 // asrDetailWithLocality appends the config-honest processing-location
@@ -511,7 +516,7 @@ func agentDetail(props SettingsPanelProps) string {
 // snippets table). Delete buttons target the panel — they are type=button
 // inside no form, riding their own hx-post.
 templ SnippetsSection(snippets []domain.Snippet, lang Lang) {
-	<h3 class="wp-settings-head">{ T(lang, "snippets.title") }</h3>
+	@sectionHead("", T(lang, "snippets.title"))
 	<p class="wp-empty">{ T(lang, "snippets.subtitle") }</p>
 	if len(snippets) == 0 {
 		@display.SimpleEmptyState(T(lang, "snippets.empty"))
@@ -558,4 +563,42 @@ templ SnippetsSection(snippets []domain.Snippet, lang Lang) {
 		</label>
 		@display.Button(display.ButtonProps{Type: display.ButtonHTMLSubmit, Icon: sendIndicator(), Text: T(lang, "snippets.add")})
 	</form>
+}
+
+// shortcutRow is one cheat-sheet line of the settings shortcuts list:
+// the kbd segments and the separators between them, plus the full i18n
+// key (the literal stays greppable for the unused-key gate). The table
+// IS the list — the dl renders one row per entry, so adding a shortcut
+// is one line here, never a markup copy.
+type shortcutRow struct {
+	Keys  []string
+	Joins []string // len(Joins) == len(Keys)-1; the bytes between the kbds
+	Key   string
+}
+
+var shortcutRows = []shortcutRow{
+	{Keys: []string{"A"}, Key: "shortcuts.a"},
+	{Keys: []string{"H"}, Key: "shortcuts.h"},
+	{Keys: []string{"M"}, Key: "shortcuts.m"},
+	{Keys: []string{"P"}, Key: "shortcuts.p"},
+	{Keys: []string{"D"}, Key: "shortcuts.d"},
+	{Keys: []string{"Esc"}, Key: "shortcuts.esc"},
+	{Keys: []string{"[", "]"}, Joins: []string{"/"}, Key: "shortcuts.cycle"},
+	{Keys: []string{"0", "9", "*", "#"}, Joins: []string{"–", " ", " "}, Key: "shortcuts.dtmf"},
+	{Keys: []string{"Enter"}, Key: "shortcuts.enter"},
+	{Keys: []string{"Shift", "Enter"}, Joins: []string{"+"}, Key: "shortcuts.shiftEnter"},
+	{Keys: []string{"Ctrl", "Cmd", "K"}, Joins: []string{"/", "+"}, Key: "shortcuts.palette"},
+	{Keys: []string{"?"}, Key: "shortcuts.help"},
+}
+
+// shortcutKeysHTML renders one row's dt bytes verbatim: the kbd
+// segments joined by their separators. The keys are plain characters
+// (the table is an author-controlled literal, never request data), so
+// the concatenation needs no escaping.
+func shortcutKeysHTML(row shortcutRow) string {
+	html := "<kbd>" + row.Keys[0] + "</kbd>"
+	for i, join := range row.Joins {
+		html += join + "<kbd>" + row.Keys[i+1] + "</kbd>"
+	}
+	return html
 }

@@ -26,6 +26,10 @@ const preloadWith = (storage) => {
 };
 
 const localStorageReturning = (value) => ({ getItem: () => value });
+// The icon rail is the DEFAULT (2026-12-19): only a stored expand ("0")
+// keeps the labelled rail, so every storage that answers anything else
+// lands this class.
+const ICON_RAIL = "wp-rail-collapsed";
 const localStorageThrowing = () => ({
   getItem() {
     throw new Error("storage denied");
@@ -46,17 +50,17 @@ test("auto, absent and denied storage never set data-theme", () => {
 test("a dismissed welcome collapses before first paint", () => {
   assert.deepEqual(
     preloadWith({ getItem: (key) => (key === "wp-welcome-dismissed" ? "1" : null) }).classes,
-    ["wp-welcome-dismissed"],
+    ["wp-welcome-dismissed", ICON_RAIL],
   );
 });
 
 test("an undismissed or garbage welcome flag never sets the class", () => {
   assert.deepEqual(
     preloadWith({ getItem: (key) => (key === "wp-welcome-dismissed" ? "0" : null) }).classes,
-    [],
+    [ICON_RAIL],
   );
-  assert.deepEqual(preloadWith(localStorageReturning(null)).classes, []);
-  assert.deepEqual(preloadWith(localStorageThrowing()).classes, []);
+  assert.deepEqual(preloadWith(localStorageReturning(null)).classes, [ICON_RAIL]);
+  assert.deepEqual(preloadWith(localStorageThrowing()).classes, [ICON_RAIL]);
 });
 
 // The collapsible island (P2): the grid column count changes with this
@@ -64,17 +68,30 @@ test("an undismissed or garbage welcome flag never sets the class", () => {
 test("a collapsed island collapses before first paint", () => {
   assert.deepEqual(
     preloadWith({ getItem: (key) => (key === "wp-island-collapsed" ? "1" : null) }).classes,
-    ["wp-island-collapsed"],
+    ["wp-island-collapsed", ICON_RAIL],
   );
 });
 
 test("an expanded or garbage island flag never sets the class", () => {
   assert.deepEqual(
     preloadWith({ getItem: (key) => (key === "wp-island-collapsed" ? "0" : null) }).classes,
-    [],
+    [ICON_RAIL],
   );
-  assert.deepEqual(preloadWith(localStorageReturning(null)).classes, []);
-  assert.deepEqual(preloadWith(localStorageThrowing()).classes, []);
+  assert.deepEqual(preloadWith(localStorageReturning(null)).classes, [ICON_RAIL]);
+  assert.deepEqual(preloadWith(localStorageThrowing()).classes, [ICON_RAIL]);
+});
+
+// The icon rail is the default shape (the Google-Voice rail): only the
+// owner's stored "I widened it" keeps the labelled rail before first paint.
+test("the icon rail lands before first paint unless the owner widened it", () => {
+  assert.deepEqual(preloadWith({ getItem: (key) => (key === ICON_RAIL ? "1" : null) }).classes, [
+    ICON_RAIL,
+  ]);
+  assert.deepEqual(
+    preloadWith({ getItem: (key) => (key === ICON_RAIL ? "garbage" : null) }).classes,
+    [ICON_RAIL],
+  );
+  assert.deepEqual(preloadWith({ getItem: (key) => (key === ICON_RAIL ? "0" : null) }).classes, []);
 });
 
 test("theme, welcome and island preferences survive together", () => {
@@ -85,5 +102,5 @@ test("theme, welcome and island preferences survive together", () => {
   };
   const result = preloadWith({ getItem: (key) => flags[key] ?? null });
   assert.deepEqual(result.applied, [["data-theme", "dark"]]);
-  assert.deepEqual(result.classes, ["wp-welcome-dismissed", "wp-island-collapsed"]);
+  assert.deepEqual(result.classes, ["wp-welcome-dismissed", "wp-island-collapsed", ICON_RAIL]);
 });

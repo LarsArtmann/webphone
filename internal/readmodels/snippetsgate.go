@@ -7,7 +7,6 @@ package readmodels
 
 import (
 	"context"
-	"errors"
 
 	"github.com/larsartmann/go-error-family"
 	"github.com/larsartmann/webphone/internal/domain"
@@ -22,13 +21,7 @@ const SnippetsMaxPerExtension = 100
 // per-owner cap; replacing an existing id stays open. The sentinel
 // homed here with the read-model swap (the SQL snippets store left
 // with its file, the contract stays).
-var ErrSnippetListFull = errors.New("snippet list full")
-
-func init() {
-	errorfamily.RegisterClassifications(map[error]errorfamily.Family{
-		ErrSnippetListFull: errorfamily.Rejection,
-	})
-}
+var ErrSnippetListFull error = errorfamily.NewRejection("readmodels.snippet_list_full", "snippet list full")
 
 // SnippetView is the projection row ONE journal fold produces for a
 // reply snippet. Unix-nanos created_at keeps list ordering EXACTLY

@@ -210,6 +210,30 @@ above stays complete without them, and the E2E must not assume them:
 
 ## Notes
 
+### The dial pad is ONE node with two modes (2026-12-19)
+
+`#keypad` is served VISIBLE (no `hidden` attribute) and lives in the
+island between `#calls` and `#incoming-call`. At home its
+`button[data-tone]` keys COMPOSE `#dest` (long-press `0` inserts `+`;
+`.wp-dial-back` in the dial row deletes one digit — a class hook, not an
+id). When `calls.js` moves the node into a focused card's
+`.wp-call-sheet` (the keypad tool), the SAME keys send DTMF and the
+`+` sublabel is display:none there. The mode is read from the DOM
+position (`keypad.js` `keypadMode()`), so an E2E must place the node,
+not set a flag: pad at home ⇒ tap composes the field; pad inside a
+`.wp-call-sheet` ⇒ tap sends the tone.
+
+### Routing page (served only with `routing.page_dir` — 2026-12-17)
+
+With a page configured the shell carries one more nav link
+(`a[data-tab="routing"]`, href `/routing`, group Calls) and the head links
+`/routing.css`; the tab region is the deployment's own fragment
+(`div.wp-routing`) inside the tab's own `#routing-panel` box, rendered
+unescaped from a read-only directory the deployment fills. The
+fragment's ids are the deployment's (prefix
+`routing-`) and are deliberately NOT part of this contract. Without a page
+none of this markup exists and `/routing` answers the styled 404.
+
 ### Served, not contracted: the palette disclosure (2026-11-07)
 
 `wp-palette-open` is served on every signed-in page but is NOT in the pinned
@@ -304,6 +328,10 @@ can find them:
   column (rendered only when signed in; signed out the island IS the login
   card). `aria-controls="wp-island"`; `aria-expanded` is the state channel and
   is re-asserted on load so it matches the pre-paint class.
+- `wp-new` — the top bar's round "+" (signed in only): `popovertarget` of
+  `wp-new-menu`, the native popover listing "New call" and "New message"
+  (`role="menu"`, one `button[role="menuitem"][data-new=call|message]` each;
+  shell.js runs the choice and closes the menu).
 - `wp-conversation-rail` — the Messages master pane (`<nav aria-label>`); one
   `a.wp-rail-row` per active conversation, the open one carrying
   `aria-current="page"`. Hidden below the `44rem` container threshold, where

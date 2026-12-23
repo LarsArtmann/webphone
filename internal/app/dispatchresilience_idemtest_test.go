@@ -7,25 +7,14 @@ import (
 	"time"
 
 	idemtest "github.com/larsartmann/go-idempotency/idemtest"
-
-	"github.com/larsartmann/webphone/internal/config"
 )
 
-// drillStore boots a real composition and returns its CAS window behind
-// the idempotency adapter: the drills must hit the production home, not
-// a hand-rolled map.
+// drillStore is the real CAS window behind the command idempotency
+// adapter (drillDedup boots it).
 func drillStore(t *testing.T) dedupIdempotencyStore {
 	t.Helper()
-	cqrs, err := newCqrs(config.Config{DataDir: t.TempDir()}, quietLog(), testDomainForDispatch())
-	if err != nil {
-		t.Fatalf("boot: %v", err)
-	}
-	t.Cleanup(func() { _ = cqrs.Shutdown() })
-	dedup, err := cqrs.Sys.Dedup()
-	if err != nil {
-		t.Fatalf("dedup: %v", err)
-	}
-	return dedupIdempotencyStore{store: dedup}
+
+	return dedupIdempotencyStore{store: drillDedup(t), collection: commandIdemCollection}
 }
 
 // drill is the keyed-dispatch pipeline under test: claim the key on the
@@ -52,7 +41,7 @@ func TestDedupIdempotencyStoreDrills(t *testing.T) {
 	race := idemtest.NewExecutions()
 	idemtest.RequireOneWinner(t, drill(store, race), "drill:race", 25, race)
 
-	broken := dedupIdempotencyStore{store: failingDedup{err: errors.New("window down")}}
+	broken := dedupIdempotencyStore{store: failingDedup{err: errors.New("window down")}, collection: commandIdemCollection}
 	failed := idemtest.NewExecutions()
 	idemtest.RequireFailClosed(t, drill(broken, failed), "drill:fail", failed)
 }

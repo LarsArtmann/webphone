@@ -19,13 +19,43 @@ globalThis.AudioContext = class {
     this.destination = {};
     this.state = "suspended";
     this.resumeCalls = 0;
+    /** Every oscillator the context was asked for, in order. */
+    this.oscillators = [];
+    /** Every gain node the context was asked for, in order. */
+    this.gains = [];
     contexts.push(this);
   }
   createOscillator() {
-    return { frequency: {}, connect: node, start() {}, stop() {} };
+    const osc = {
+      frequency: {},
+      connect: node,
+      starts: [],
+      stops: [],
+      start(at) {
+        this.starts.push(at);
+      },
+      stop(at) {
+        this.stops.push(at);
+      },
+    };
+    this.oscillators.push(osc);
+    return osc;
   }
   createGain() {
-    return { gain: {}, connect: node };
+    // A recording AudioParam: each automation call lands as one event.
+    const events = [];
+    const gain = {
+      value: 0,
+      setValueAtTime(value, at) {
+        events.push(["set", value, at]);
+      },
+      linearRampToValueAtTime(value, at) {
+        events.push(["ramp", value, at]);
+      },
+    };
+    const param = { gain, events, connect: node };
+    this.gains.push(param);
+    return param;
   }
   resume() {
     this.resumeCalls += 1;
@@ -183,4 +213,123 @@ test("a running context never re-arms the unlock", async () => {
   assert.equal(pointerBaseline(), baseline, "a running context must not arm listeners");
   assert.equal(ctx.resumeCalls, 1, "no resume attempt on an already-running context");
   audio.ringToneStop();
+});
+
+// --- the tone envelope (audio-quality train, 2026-12-16) -------------------
+// Web Audio de-clicks nothing: an oscillator switched on or off at a
+// non-zero amplitude clicks. Every burst rises from and falls back to
+// silence over a few milliseconds, and the oscillators stop only after
+// the envelope has reached zero.
+
+const envelope = (level, seconds) => [
+  ["set", 0, 0],
+  ["ramp", level, 0.015],
+  ["set", level, Number((seconds - 0.015).toFixed(3))],
+  ["ramp", 0, seconds],
+];
+
+test("the ringback ramps in and out around its two seconds", async () => {
+  const audio = await loadAudio("envelope-ringback");
+  await audio.resumeAudio();
+  audio.ringbackStart();
+  const ctx = contexts.at(-1);
+  audio.ringbackStop();
+  assert.deepEqual(
+    ctx.oscillators.map((osc) => osc.frequency.value),
+    [440, 480],
+  );
+  assert.deepEqual(
+    ctx.gains.map((gain) => gain.events),
+    [envelope(0.06, 2), envelope(0.06, 2)],
+  );
+  assert.deepEqual(
+    ctx.oscillators.map((osc) => [osc.starts, osc.stops]),
+    [
+      [[0], [2.02]],
+      [[0], [2.02]],
+    ],
+    "the oscillators outlive the envelope's last ramp",
+  );
+});
+
+test("the ring burst ramps in and out around its 0.4 seconds", async () => {
+  const audio = await loadAudio("envelope-ring");
+  await audio.resumeAudio();
+  audio.ringToneStart();
+  const ctx = contexts.at(-1);
+  audio.ringToneStop();
+  assert.deepEqual(
+    ctx.oscillators.map((osc) => osc.frequency.value),
+    [480, 960],
+  );
+  assert.deepEqual(
+    ctx.gains.map((gain) => gain.events),
+    [envelope(0.05, 0.4), envelope(0.05, 0.4)],
+  );
+  assert.deepEqual(
+    ctx.oscillators.map((osc) => osc.stops.map((at) => Number(at.toFixed(3)))),
+    [[0.42], [0.42]],
+  );
+});
+
+test("a gain node without automation still plays the burst at its level", async () => {
+  const saved = AudioContext.prototype.createGain;
+  AudioContext.prototype.createGain = function () {
+    const plain = { gain: { value: 0 }, connect: node };
+    this.gains.push(plain);
+    return plain;
+  };
+  try {
+    const audio = await loadAudio("no-automation");
+    audio.ringToneStart();
+    const ctx = contexts.at(-1);
+    assert.deepEqual(
+      ctx.gains.map((gain) => gain.gain.value),
+      [0.05, 0.05],
+      "the level is set directly when the param cannot be automated",
+    );
+    assert.doesNotThrow(() => audio.ringToneStop());
+  } finally {
+    AudioContext.prototype.createGain = saved;
+  }
+});
+
+test("a suspended context queues ONE burst; a running clock keeps the cadence", async () => {
+  resetWindowListeners();
+  const savedInterval = globalThis.setInterval;
+  const savedClear = globalThis.clearInterval;
+  /** @type {Array<() => void>} */
+  const ticks = [];
+  globalThis.setInterval = /** @type {any} */ (
+    (fn) => {
+      ticks.push(/** @type {() => void} */ (fn));
+      return 1;
+    }
+  );
+  globalThis.clearInterval = /** @type {any} */ (() => {});
+  try {
+    const audio = await loadAudio("suspended-queue");
+    audio.ringToneStart();
+    const ctx = contexts.at(-1);
+    assert.equal(ctx.state, "suspended");
+    assert.equal(ctx.oscillators.length, 2, "the first burst is queued");
+    const tick = /** @type {() => void} */ (ticks.at(-1));
+    tick();
+    tick();
+    tick();
+    assert.equal(
+      ctx.oscillators.length,
+      2,
+      "ticks are dropped while the clock stands still: they would all land on the same instant",
+    );
+    ctx.state = "running";
+    tick();
+    assert.equal(ctx.oscillators.length, 4, "a running clock plays every burst");
+    tick();
+    assert.equal(ctx.oscillators.length, 6);
+    audio.ringToneStop();
+  } finally {
+    globalThis.setInterval = savedInterval;
+    globalThis.clearInterval = savedClear;
+  }
 });

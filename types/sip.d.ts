@@ -121,6 +121,21 @@ type SipDescriptionHandlerFactory = (
   options: unknown,
 ) => SipSessionDescriptionHandler;
 
+/** One sip.js SDP modifier. sip.js runs a dialog's modifiers on the local
+ * offer/answer AND on the remote one (0.21.2 `applyModifiers`), so a
+ * modifier can never tell which side of the call it is looking at. */
+type SipDescriptionHandlerModifier = (
+  description: RTCSessionDescriptionInit,
+) => Promise<RTCSessionDescriptionInit>;
+
+/** The media ask every new dialog carries (calls.js sessionMediaOptions). */
+interface SipSessionMediaOptions {
+  sessionDescriptionHandlerOptions: {
+    constraints: { audio: boolean; video: boolean };
+  };
+  sessionDescriptionHandlerModifiers: SipDescriptionHandlerModifier[];
+}
+
 declare const SIP: {
   UserAgent: {
     new (options?: unknown): SipUserAgent;

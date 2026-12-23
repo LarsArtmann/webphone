@@ -15,7 +15,7 @@ const { t } = await import("../island/app/i18n.js");
 // island runtime), but shares the i18n + webauthn helpers by import.
 await import("../enroll/enroll.js");
 
-const { els } = await import("../island/app/ui.js");
+await import("../island/app/ui.js");
 const form = doc.getElementById("enroll-form");
 const tokenInput = doc.getElementById("enroll-token");
 const nameInput = doc.getElementById("enroll-credential-name");

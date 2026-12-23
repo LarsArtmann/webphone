@@ -232,9 +232,56 @@ interface IslandRtcStat {
   candidateType?: string;
   currentRoundTripTime?: number;
   packetsLost?: number;
+  packetsReceived?: number;
+  packetsSent?: number;
   jitter?: number;
   bytesReceived?: number;
+  headerBytesReceived?: number;
+  bytesSent?: number;
+  headerBytesSent?: number;
+  concealedSamples?: number;
+  totalSamplesReceived?: number;
+  jitterBufferDelay?: number;
+  jitterBufferEmittedCount?: number;
+  codecId?: string;
   mimeType?: string;
+  clockRate?: number;
+}
+
+/**
+ * One poll's cumulative audio counters of a peer connection. `lostOut` is
+ * what the PBX says it missed of our uplink (its receiver reports); it is
+ * unknown until the first report arrives.
+ */
+interface IslandAudioCounters {
+  at: number;
+  lostIn: number | null;
+  received: number | null;
+  lostOut: number | null;
+  sent: number | null;
+  bytesIn: number | null;
+  bytesOut: number | null;
+  concealed: number | null;
+  samples: number | null;
+  delay: number | null;
+  emitted: number | null;
+}
+
+/**
+ * Audio quality over the panel's sliding window. Every rate is null while
+ * unknown (the window's first sample, or a counter the browser lacks).
+ */
+interface IslandAudioRates {
+  /** False until the window is long enough for a rate to become a hint. */
+  warm: boolean;
+  lossInPct: number | null;
+  lossOutPct: number | null;
+  /** Share of played audio the decoder synthesized for missing packets. */
+  concealedPct: number | null;
+  inKbps: number | null;
+  outKbps: number | null;
+  /** Average jitter-buffer depth, the delay the receiver adds. */
+  bufferMs: number | null;
 }
 
 /** The ICE panel's one-tick aggregate. */
@@ -245,10 +292,13 @@ interface IslandIceSummary {
   localType: string;
   remoteType: string;
   rtt: number | null;
-  packetsLost: number;
   jitter: number | null;
+  /** The negotiated audio codec's display label; "" while unknown. */
   codec: string;
+  /** False once a non-Opus codec is negotiated; null while unknown. */
+  codecIsOpus: boolean | null;
   bytesReceived: number;
+  rates: IslandAudioRates;
 }
 
 /** The WebAuthn ceremony JSON the enroll endpoints exchange (enroll/webauthn.js). */

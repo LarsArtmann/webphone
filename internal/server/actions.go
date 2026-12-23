@@ -14,6 +14,7 @@ import (
 	"github.com/a-h/templ"
 	"github.com/larsartmann/go-error-family"
 	"github.com/larsartmann/webphone/internal/domain"
+	"github.com/larsartmann/webphone/internal/errwrap"
 	"github.com/larsartmann/webphone/internal/fax"
 	"github.com/larsartmann/webphone/internal/gateway"
 	"github.com/larsartmann/webphone/internal/messaging"
@@ -132,8 +133,7 @@ func (h *handlers) sendMessage(w http.ResponseWriter, r *http.Request) {
 		}
 		return
 	}
-	notifyToast(w, "ok", h.T(r, "toast.messageSent"))
-	h.partial(w, r, tabFromPath("/messages"))
+	h.toastPartial(w, r, "toast.messageSent", tabFromPath("/messages"))
 }
 
 // sendFax handles the fax upload form.
@@ -162,20 +162,30 @@ func (h *handlers) sendFax(w http.ResponseWriter, r *http.Request) {
 		})
 		return
 	}
-	notifyToast(w, "ok", h.T(r, "toast.faxSent"))
-	h.partial(w, r, tabFromPath("/fax"))
+	h.toastPartial(w, r, "toast.faxSent", tabFromPath("/fax"))
+}
+
+// faxIDScope is the fax lane's shared prologue: the session gate plus
+// the path's fax-id parse (an unparsable id is the plain 404 — it never
+// reaches the store). ok=false means the response is already answered.
+func (h *handlers) faxIDScope(w http.ResponseWriter, r *http.Request) (session.Session, domain.FaxID, bool) {
+	sess, ok := h.RequireSession(w, r)
+	if !ok {
+		return session.Session{}, domain.FaxID{}, false
+	}
+	faxID, err := domain.ParseFaxID(r.PathValue("id"))
+	if err != nil {
+		h.notFound(w, r)
+		return session.Session{}, domain.FaxID{}, false
+	}
+	return sess, faxID, true
 }
 
 // resendFax re-submits a failed outbound fax's stored document as a new
 // job (the original row stays as evidence); the refreshed panel answers.
 func (h *handlers) resendFax(w http.ResponseWriter, r *http.Request) {
-	sess, ok := h.RequireSession(w, r)
+	sess, faxID, ok := h.faxIDScope(w, r)
 	if !ok {
-		return
-	}
-	faxID, err := domain.ParseFaxID(r.PathValue("id"))
-	if err != nil {
-		h.notFound(w, r)
 		return
 	}
 	// Owner-scoped pre-fetch: a missing or foreign id is a plain 404
@@ -191,19 +201,13 @@ func (h *handlers) resendFax(w http.ResponseWriter, r *http.Request) {
 		})
 		return
 	}
-	notifyToast(w, "ok", h.T(r, "toast.faxSent"))
-	h.partial(w, r, tabFromPath("/fax"))
+	h.toastPartial(w, r, "toast.faxSent", tabFromPath("/fax"))
 }
 
 // faxDocument streams a job's PDF (session-gated).
 func (h *handlers) faxDocument(w http.ResponseWriter, r *http.Request) {
-	sess, ok := h.RequireSession(w, r)
+	sess, faxID, ok := h.faxIDScope(w, r)
 	if !ok {
-		return
-	}
-	faxID, err := domain.ParseFaxID(r.PathValue("id"))
-	if err != nil {
-		h.notFound(w, r)
 		return
 	}
 	job, err := h.deps.Fax.Get(r.Context(), sess.Extension, faxID)
@@ -405,8 +409,7 @@ func (h *handlers) saveContact(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	h.NotifyContactsChanged(sess.Extension)
-	notifyToast(w, "ok", h.T(r, "toast.contactSaved"))
-	h.partial(w, r, tabFromPath("/contacts"))
+	h.toastPartial(w, r, "toast.contactSaved", tabFromPath("/contacts"))
 }
 
 // NotifyContactsChanged nudges the extension's other surfaces (open
@@ -450,8 +453,7 @@ func (h *handlers) deleteContact(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	h.NotifyContactsChanged(sess.Extension)
-	notifyToast(w, "ok", h.T(r, "toast.contactDeleted"))
-	h.partial(w, r, tabFromPath("/contacts"))
+	h.toastPartial(w, r, "toast.contactDeleted", tabFromPath("/contacts"))
 }
 
 // saveSnippet adds (or, with a stale id, replaces) one reply snippet
@@ -487,8 +489,7 @@ func (h *handlers) saveSnippet(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "could not save the snippet", http.StatusInternalServerError)
 		return
 	}
-	notifyToast(w, "ok", h.T(r, "toast.snippetSaved"))
-	h.partial(w, r, tabFromPath("/settings"))
+	h.toastPartial(w, r, "toast.snippetSaved", tabFromPath("/settings"))
 }
 
 // deleteSnippet removes one reply snippet (owner-scoped; a miss is 404).
@@ -506,8 +507,7 @@ func (h *handlers) deleteSnippet(w http.ResponseWriter, r *http.Request) {
 		h.notFound(w, r)
 		return
 	}
-	notifyToast(w, "ok", h.T(r, "toast.snippetDeleted"))
-	h.partial(w, r, tabFromPath("/settings"))
+	h.toastPartial(w, r, "toast.snippetDeleted", tabFromPath("/settings"))
 }
 
 // countUnread sums unread messages across threads for the nav badge,
@@ -623,7 +623,7 @@ func (h *handlers) sendFailure(
 	// the log attrs (errorfamily.LogErrorContext: family/code/retryable)
 	// so an unclassified error (defaults to transient) is visible
 	// without changing what the user sees.
-	errorfamily.LogErrorContext(r.Context(), fmt.Errorf("%s send gateway failure: %w", lane, err), nil)
+	errorfamily.LogErrorContext(r.Context(), errwrap.Errorf("%s send gateway failure: %w", lane, err), nil)
 	h.renderPanelError(w, r, sess, tab, classifyForUser(err), h.T(r, k.transport)) //nolint:branching-flow // i18n key plumbing (see k.rejected above)
 }
 

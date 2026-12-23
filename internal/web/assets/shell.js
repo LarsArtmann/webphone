@@ -2639,7 +2639,12 @@
       syncMetaTheme();
       var button = document.getElementById("theme-toggle");
       if (button) {
-        button.textContent = "Theme: " + theme;
+        var modeLabel = document.getElementById("theme-toggle-mode");
+        if (modeLabel) {
+          modeLabel.textContent = theme;
+        } else {
+          button.textContent = "Theme: " + theme;
+        }
         // G10: the accessible name carries the current state too, so a
         // screen reader hears the theme change without re-reading the
         // visible label.
@@ -2814,14 +2819,59 @@
       openPhoneFromRail();
     });
 
+    // 4b3. The top bar's "+" (new call / new message), a native popover.
+    //     Delegated like the Phone entry: the menu is light-dismiss, so a
+    //     click inside it does not close it — the handler does. "New call"
+    //     is the Phone entry's action; "New message" rides the Messages
+    //     route link (the one navigation path: HTMX partial + pushed URL)
+    //     and focuses the composer's address field once the swap landed.
+    document.addEventListener("click", function (event) {
+      var item = closestHTMLElement(
+        eventElement(event),
+        "#wp-new-menu [data-new]",
+      );
+      if (!item) return;
+      var kind = item.getAttribute("data-new");
+      var menu = document.getElementById("wp-new-menu");
+      if (menu && hasMethod(menu, "hidePopover")) menu.hidePopover();
+      if (kind === "call") {
+        openPhoneFromRail();
+        return;
+      }
+      var link = /** @type {HTMLElement | null} */ (
+        document.querySelector('.wp-nav-link[data-tab="messages"]')
+      );
+      if (!link) return;
+      document.addEventListener(
+        "htmx:afterSwap",
+        function (swapped) {
+          if (
+            eventDetail(swapped).target !==
+            document.getElementById("tab-content")
+          ) {
+            return;
+          }
+          var to = /** @type {HTMLElement | null} */ (
+            document.querySelector('.wp-compose-new input[name="to"]')
+          );
+          if (to && hasMethod(to, "focus")) to.focus();
+        },
+        { once: true },
+      );
+      link.click();
+    });
+
     // 4c. The sidebar rail collapse — §4b's sibling one layout level out,
     //     with the same contract: theme-preload.js applies the stored
     //     compact state to <html> before first paint, this keeps the class,
     //     the button's aria-expanded and localStorage in step.
     //
-    //     Compact mode hides LABELS only: every route, badge and the
-    //     Phone tab stays mounted, so nothing about navigation changes —
-    //     the rail just narrows from 216px to 72px.
+    //     The icon rail is the DEFAULT (theme-preload.js applies the class
+    //     unless the stored preference says "0"): glyph over caption, the
+    //     Google-Voice shape. The toggle widens it to LABELS beside the
+    //     glyphs from 1200px up (the wide rail). Every route, badge and the
+    //     Phone tab stays mounted in both, so nothing about navigation
+    //     changes.
     var RAIL_KEY = "wp-rail-collapsed";
     var railToggle = document.getElementById("wp-rail-toggle");
 
@@ -3392,13 +3442,39 @@
       if (!nav || nav.querySelector(".wp-nav-phone")) return;
       var tab = document.createElement("button");
       tab.type = "button";
-      tab.className = "wp-nav-link wp-nav-phone";
+      // The slot's LOOK is whatever the server-rendered route links carry
+      // (the Tailwind class constants in views/shell_classes.go): copied
+      // from the first route link, never repeated here, so the bottom
+      // bar's Phone slot and the rail items cannot drift apart.
+      var model = /** @type {HTMLElement | null} */ (
+        nav.querySelector(".wp-nav-link[data-tab]")
+      );
+      tab.className = model
+        ? model.className.replace(/\bwp-active\b/g, "").trim() + " wp-nav-phone"
+        : "wp-nav-link wp-nav-phone";
       tab.setAttribute("aria-pressed", "false");
+      var modelLabel =
+        model && model.querySelector
+          ? /** @type {HTMLElement | null} */ (
+              model.querySelector(".wp-nav-label")
+            )
+          : null;
+      var modelIcon =
+        model && model.querySelector
+          ? /** @type {HTMLElement | null} */ (
+              model.querySelector(".wp-nav-ic .wp-icon")
+            )
+          : null;
       tab.innerHTML =
         '<span class="wp-nav-ic">' +
-        WP_PHONE_SVG +
+        WP_PHONE_SVG.replace(
+          'class="wp-icon"',
+          'class="' + (modelIcon ? modelIcon.className : "wp-icon") + '"',
+        ) +
         "</span>" +
-        "<span>Phone</span>";
+        '<span class="' +
+        (modelLabel ? modelLabel.className : "wp-nav-label") +
+        '">Phone</span>';
       tab.addEventListener("click", function () {
         var focused =
           document.documentElement.classList.contains("wp-phone-focus");

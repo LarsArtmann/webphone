@@ -6,7 +6,9 @@ committed, regenerated artifact:
 - `asyncapi.yaml` — the AsyncAPI 3.0 document declaring every lane the
   consuming stack and the native shells build against: the five
   secret-gated `/hooks/*` ingest lanes (ring, message, fax, fax/status,
-  message/status), the gateway acceptance receipt (`{"provider_ref"}`),
+  message/status), the phone call-log lane (`/hooks/calllog`, under the
+  phone's own Device-Token, never the gateway secret), the gateway
+  acceptance receipt (`{"provider_ref"}`),
   and the per-extension SSE stream kinds.
 
 ## One source of truth
@@ -29,6 +31,10 @@ tree means the committed contract rotted against the code.
 - **The FreeSWITCH dialplan** — the `/hooks/ring` wake lane
   (ring-while-closed; the dialplan must never depend on push health, the
   lane answers 202 inertly when push is unconfigured).
+- **The Android call-log sync app** (MarkoBL/AndroidCallLogSync) — the
+  `/hooks/calllog` ingest lane: a JSON array of call rows under its own
+  Device-Token; 200 only once every row is settled, which is the only
+  answer the app advances its cursor on.
 - **webphone-android** — the push-device registry and the ring contract
   its CallStyle notification rides, plus the `draft_ready` push fact
   (M14): an internal-only device payload riding the SAME transports and

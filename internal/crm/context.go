@@ -17,7 +17,7 @@ import (
 // predates the context product". Both mean the same thing to a caller: render
 // nothing. Absence is a normal state of an optional integration, never an
 // error surface in the phone's UI.
-var ErrNoContext = errors.New("crm has no context for this contact")
+var ErrNoContext error = errorfamily.NewRejection("crm.no_context", "crm has no context for this contact")
 
 // Context is the CRM's published context for one contact, as far as the phone
 // can see it: the company they belong to, the deals in flight and the ones

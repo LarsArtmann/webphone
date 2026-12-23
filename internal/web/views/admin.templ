@@ -150,16 +150,10 @@ templ AdminPanel(props AdminPanelProps) {
 			hx-trigger="submit"
 			hx-push-url="true"
 		>
-			<input
-				type="search"
-				name="q"
-				placeholder={ T(props.Lang, "admin.filter.ph") }
-				value={ props.Query }
-				aria-label={ T(props.Lang, "admin.filter.label") }
-			/>
+			@filterSearch(props.Lang, props.Query, "admin.filter.ph", "admin.filter.label")
 			<button type="submit" class="wp-mini">{ T(props.Lang, "admin.filter") }</button>
 		</form>
-		<h3 class="wp-settings-head" id="wp-admin-users">{ T(props.Lang, "admin.users.title") }</h3>
+		@sectionHead("wp-admin-users", T(props.Lang, "admin.users.title"))
 		if len(props.Users) == 0 {
 			<p class="wp-empty">{ T(props.Lang, "admin.users.empty") }</p>
 		}
@@ -182,7 +176,7 @@ templ AdminPanel(props AdminPanelProps) {
 				</span>
 			</div>
 		}
-		<h3 class="wp-settings-head" id="wp-admin-numbers">{ T(props.Lang, "admin.numbers.title") }</h3>
+		@sectionHead("wp-admin-numbers", T(props.Lang, "admin.numbers.title"))
 		if len(props.Numbers) == 0 {
 			<p class="wp-empty">{ T(props.Lang, "admin.numbers.empty") }</p>
 		}
@@ -194,16 +188,14 @@ templ AdminPanel(props AdminPanelProps) {
 				}
 			</div>
 		}
-		<h3 class="wp-settings-head" id="wp-admin-fs-lines">{ T(props.Lang, "admin.fs.title") }</h3>
+		@sectionHead("wp-admin-fs-lines", T(props.Lang, "admin.fs.title"))
 		<p class="wp-muted">{ T(props.Lang, "admin.fs.subtitle") }</p>
 		if len(props.FSLines) == 0 {
 			<p class="wp-empty">{ T(props.Lang, "admin.numbers.empty") }</p>
 		} else {
 			<div class="wp-table-wrap">
 				<table class="wp-table wp-admin-fs-table">
-					<thead>
-						@fsHead(props.Lang, "admin.fs.number", "admin.fs.extension", "admin.fs.owner", "admin.fs.password")
-					</thead>
+					@tableHead(props.Lang, fsHeadCells...)
 					<tbody>
 						for _, row := range props.FSLines {
 							<tr class="wp-admin-fs-line" id={ "wp-admin-fs-" + row.Extension }>
@@ -216,11 +208,7 @@ templ AdminPanel(props AdminPanelProps) {
 				</table>
 			</div>
 		}
-		<h3 class="wp-settings-head" id="wp-admin-threads">{ T(props.Lang, "admin.threads.title") }</h3>
-		@panelError(props.ThreadsError)
-		if props.ThreadsError == "" && len(props.Threads) == 0 {
-			<p class="wp-empty">{ T(props.Lang, "admin.threads.empty") }</p>
-		}
+		@adminSectionHead(props.Lang, "wp-admin-threads", "admin.threads.title", props.ThreadsError, "admin.threads.empty", len(props.Threads) == 0)
 		for _, summary := range props.Threads {
 			<a
 				class="wp-row wp-admin-thread-row"
@@ -248,11 +236,7 @@ templ AdminPanel(props AdminPanelProps) {
 				</span>
 			</a>
 		}
-		<h3 class="wp-settings-head" id="wp-admin-faxes">{ T(props.Lang, "admin.faxes.title") }</h3>
-		@panelError(props.FaxesError)
-		if props.FaxesError == "" && len(props.Faxes) == 0 {
-			<p class="wp-empty">{ T(props.Lang, "admin.faxes.empty") }</p>
-		}
+		@adminSectionHead(props.Lang, "wp-admin-faxes", "admin.faxes.title", props.FaxesError, "admin.faxes.empty", len(props.Faxes) == 0)
 		for _, job := range props.Faxes {
 			<div class={ "wp-row wp-admin-fax-row", templ.KV("wp-fax-in", job.Direction == domain.FaxInbound) }>
 				@dirChip(faxDirGlyph(job), faxDirLabel(job, props.Lang), job.Direction == domain.FaxInbound, false, "")
@@ -260,22 +244,14 @@ templ AdminPanel(props AdminPanelProps) {
 					<span class="wp-admin-ext">{ job.Owner.String() }</span>
 					{ " " }
 					{ job.Remote.String() }
-					<span class="wp-muted">
-						{ " · " + formatStamp(props.Lang, job.CreatedAt) + " " }
-						@FaxStatusBadge(job, props.Lang)
-						if job.Pages > 0 {
-							{ " · " + fmtInt(job.Pages) + T(props.Lang, "fax.pages") }
-						}
-					</span>
+					<span class="wp-muted">{ " · " }@faxStatusMeta(job, props.Lang)</span>
 				</span>
 				<span class="wp-row-actions">
-					if !job.DocumentPath.Empty() {
-						<a class="wp-mini" href={ "/fax/" + job.ID.String() + "/document" } download>{ T(props.Lang, "fax.pdf") }</a>
-					}
+					@faxDocumentLink(job, props.Lang)
 				</span>
 			</div>
 		}
-		<h3 class="wp-settings-head" id="wp-admin-calls">{ T(props.Lang, "admin.calls.title") }</h3>
+		@sectionHead("wp-admin-calls", T(props.Lang, "admin.calls.title"))
 		if props.CDROff {
 			<p class="wp-empty">{ T(props.Lang, "admin.calls.cdrOff") }</p>
 		} else {
@@ -289,11 +265,7 @@ templ AdminPanel(props AdminPanelProps) {
 				@AdminCDRRowView(row, props.Lang)
 			}
 		}
-		<h3 class="wp-settings-head" id="wp-admin-transcripts">{ T(props.Lang, "admin.calls.transcripts") }</h3>
-		@panelError(props.TranscriptsError)
-		if props.TranscriptsError == "" && len(props.Transcripts) == 0 {
-			<p class="wp-empty">{ T(props.Lang, "admin.calls.transcriptsNone") }</p>
-		}
+		@adminSectionHead(props.Lang, "wp-admin-transcripts", "admin.calls.transcripts", props.TranscriptsError, "admin.calls.transcriptsNone", len(props.Transcripts) == 0)
 		for _, call := range props.Transcripts {
 			<details class="wp-row wp-admin-call-row">
 				<summary>
@@ -341,14 +313,7 @@ type AdminThreadProps struct {
 templ AdminThread(props AdminThreadProps) {
 	<section class="wp-panel" id="admin-thread">
 		<div class="wp-thread-head" id="wp-admin-thread-head">
-			<a
-				class="wp-archived-toggle"
-				href="/admin"
-				hx-get="/partials/admin"
-				hx-target="#tab-content"
-				hx-swap="innerHTML show:window:top"
-				hx-push-url="/admin"
-			>← { T(props.Lang, "admin.thread.back") }</a>
+			@archivedBackLink(props.Lang, "/admin", "/partials/admin", "innerHTML show:window:top", "admin.thread.back")
 			<h2>
 				{ T(props.Lang, "admin.thread.owner") + " " + props.Thread.Owner.String() + " · " + props.Thread.Remote.String() }
 			</h2>
@@ -379,13 +344,45 @@ func previewText(body string) string {
 	return flat
 }
 
-// fsHead renders the FreeSWITCH table's header row from its column keys.
-templ fsHead(lang Lang, keys ...string) {
-	<tr>
-		for _, key := range keys {
-			<th scope="col">{ T(lang, key) }</th>
-		}
-	</tr>
+// adminSectionHead is the shared opener of the three error-degradable
+// Admin inventories: the section head, the error banner and the honest
+// empty notice; the row list follows.
+templ adminSectionHead(lang Lang, id, titleKey, err, emptyKey string, empty bool) {
+	@sectionHead(id, T(lang, titleKey))
+	@panelError(err)
+	if err == "" && empty {
+		<p class="wp-empty">{ T(lang, emptyKey) }</p>
+	}
+}
+
+// colHead is one table column head: its dictionary key and the optional
+// alignment or screen-reader-only class.
+type colHead struct {
+	key, class string
+}
+
+// tableHead renders a table's header section from its column cells.
+templ tableHead(lang Lang, cells ...colHead) {
+	<thead>
+		<tr>
+			for _, cell := range cells {
+				<th
+					scope="col"
+					if cell.class != "" {
+						class={ cell.class }
+					}
+				>{ T(lang, cell.key) }</th>
+			}
+		</tr>
+	</thead>
+}
+
+// fsHeadCells: the FreeSWITCH mapping table's columns in order.
+var fsHeadCells = []colHead{
+	{"admin.fs.number", ""},
+	{"admin.fs.extension", ""},
+	{"admin.fs.owner", ""},
+	{"admin.fs.password", ""},
 }
 
 // fsCell renders one plain mapping cell.

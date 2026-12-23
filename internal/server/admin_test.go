@@ -109,11 +109,15 @@ func TestAdminTabGates(t *testing.T) {
 	if resp, _ := anon.do(http.MethodGet, "/partials/admin", nil, ""); resp.StatusCode != http.StatusUnauthorized {
 		t.Fatalf("anonymous admin partial: status %d, want 401", resp.StatusCode)
 	}
+	// The thread deep link's partial rides the same gate (requireAdminThread).
+	if resp, _ := anon.do(http.MethodGet, "/partials/admin/threads/xyz", nil, ""); resp.StatusCode != http.StatusUnauthorized {
+		t.Fatalf("anonymous admin thread partial: status %d, want 401", resp.StatusCode)
+	}
 
 	// Non-admin (mapped worker AND plain extension login alike): the
 	// styled 404 — the surface never confirms it exists.
 	worker := mintedClient(t, server, sessions, "1002", "worker@example.com")
-	for _, path := range []string{"/admin", "/partials/admin", "/admin/threads/xyz"} {
+	for _, path := range []string{"/admin", "/partials/admin", "/admin/threads/xyz", "/partials/admin/threads/xyz"} {
 		if resp, body := worker.do(http.MethodGet, path, nil, ""); resp.StatusCode != http.StatusNotFound || !strings.Contains(string(body), "404") {
 			t.Fatalf("worker %s: %d %s, want the styled 404", path, resp.StatusCode, body)
 		}

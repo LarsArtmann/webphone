@@ -2,6 +2,8 @@ package server
 
 import (
 	"net/http"
+	"os"
+	"path/filepath"
 	"regexp"
 	"slices"
 	"sort"
@@ -14,7 +16,9 @@ import (
 // only when the extension named by the prefix is enabled via hx-ext on
 // the element or an ancestor; htmx otherwise silently swaps plain
 // innerHTML, which once stopped a voicemail from playing at its first
-// re-render. Every prefix must be named at both enable sites.
+// re-render. The same silent fallback exists for a prefixed trigger such
+// as "sse:voicemail": with the extension disabled it never fires. Every
+// prefix must be named at both enable sites.
 func TestEveryPrefixedSwapStyleHasItsExtensionEnabled(t *testing.T) {
 	c := newClient(t)
 	// The shell renders only for a session (anonymous / redirects to
@@ -65,6 +69,16 @@ func TestEveryPrefixedSwapStyleHasItsExtensionEnabled(t *testing.T) {
 		sort.Strings(prefixes)
 		return prefixes
 	}
+	// consequence names what htmx does with a disabled prefix: a swap
+	// falls back, a trigger never fires.
+	consequence := func(prefix string) string {
+		for _, site := range uses[prefix] {
+			if !strings.HasSuffix(site, "hx-trigger") {
+				return "fall back to a plain innerHTML swap"
+			}
+		}
+		return "never fire that trigger"
+	}
 
 	addUses("page markup hx-swap", pageSwapStyleRe.FindAllStringSubmatch(page, -1))
 	for _, script := range []string{"/assets/shell.js", "/assets/island/app/main.js"} {
@@ -74,8 +88,36 @@ func TestEveryPrefixedSwapStyleHasItsExtensionEnabled(t *testing.T) {
 		}
 		addUses(script, jsSwapStyleRe.FindAllStringSubmatch(string(sbody), -1))
 	}
+
+	// A prefixed trigger token is fired by the extension named by its
+	// prefix, and htmx's own modifiers (delay, throttle, from, ...) are
+	// not extensions. The view sources are the complete set: most panels
+	// are partials the shell page never holds.
+	triggerAttrRe := regexp.MustCompile(`hx-trigger="([^"]*)"`)
+	triggerTokenRe := regexp.MustCompile(`(?:^|[\s,]+)([A-Za-z]+):`)
+	htmxModifiers := map[string]bool{
+		"delay": true, "throttle": true, "from": true,
+		"target": true, "consume": true, "queue": true,
+	}
+	views, err := filepath.Glob(filepath.Join("..", "web", "views", "*.templ"))
+	if err != nil || len(views) == 0 {
+		t.Fatalf("view templates not found: %v", err)
+	}
+	for _, view := range views {
+		src, err := os.ReadFile(view)
+		if err != nil {
+			t.Fatalf("%s: %v", view, err)
+		}
+		for _, attr := range triggerAttrRe.FindAllStringSubmatch(string(src), -1) {
+			for _, token := range triggerTokenRe.FindAllStringSubmatch(attr[1], -1) {
+				if !htmxModifiers[token[1]] {
+					addUses(filepath.Base(view)+" hx-trigger", [][]string{token})
+				}
+			}
+		}
+	}
 	if len(uses) == 0 {
-		t.Fatal("no prefixed swap styles found in the served page or its scripts; the guard has nothing to check")
+		t.Fatal("no prefixed swap style or trigger found in the served page, its scripts or the views; the guard has nothing to check")
 	}
 
 	// Enable site 1: the served page's root element. htmx walks up from
@@ -91,8 +133,8 @@ func TestEveryPrefixedSwapStyleHasItsExtensionEnabled(t *testing.T) {
 	rootExts := splitExtList(rootMatch[1])
 	for _, prefix := range prefixesInOrder() {
 		if !has(rootExts, prefix) {
-			t.Errorf("wp-root hx-ext=%q does not enable the %q extension needed by %s; htmx would silently fall back to a plain innerHTML swap",
-				rootMatch[1], prefix, strings.Join(uses[prefix], ", "))
+			t.Errorf("wp-root hx-ext=%q does not enable the %q extension needed by %s; htmx would silently %s",
+				rootMatch[1], prefix, strings.Join(uses[prefix], ", "), consequence(prefix))
 		}
 	}
 
@@ -110,8 +152,8 @@ func TestEveryPrefixedSwapStyleHasItsExtensionEnabled(t *testing.T) {
 	sessionExts := splitExtList(setMatch[1])
 	for _, prefix := range prefixesInOrder() {
 		if !has(sessionExts, prefix) {
-			t.Errorf(`session.js setAttribute("hx-ext", %q) does not enable the %q extension needed by %s; the attribute is replaced wholesale, so client-side sessions would fall back to a plain innerHTML swap`,
-				setMatch[1], prefix, strings.Join(uses[prefix], ", "))
+			t.Errorf(`session.js setAttribute("hx-ext", %q) does not enable the %q extension needed by %s; the attribute is replaced wholesale, so client-side sessions would %s`,
+				setMatch[1], prefix, strings.Join(uses[prefix], ", "), consequence(prefix))
 		}
 	}
 }

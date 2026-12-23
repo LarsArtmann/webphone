@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"github.com/larsartmann/webphone/internal/domain"
+	"github.com/larsartmann/webphone/internal/session"
 )
 
 // TranscriptBodyLimit caps one segment POST: a JSON envelope around a
@@ -20,6 +21,27 @@ const TranscriptBodyLimit = 16 << 10
 // trimmed plain text for ~4 s of speech; anything far beyond this is a
 // misbehaving client, not a transcript.
 const transcriptTextMax = 4000
+
+// transcriptScope is the transcript lane's shared prologue: the session
+// gate, the ASR seam's disabled-seam 404 (the lane rides the same flag
+// as /api/transcribe — without the seam nothing produces segments, so
+// the surface does not exist either), and the transcript store's 503.
+// ok=false means the response is already answered.
+func (h *Handlers) transcriptScope(w http.ResponseWriter, r *http.Request) (session.Session, bool) {
+	sess, ok := h.deps.Server.RequireSession(w, r)
+	if !ok {
+		return session.Session{}, false
+	}
+	if h.deps.ASR == nil || !h.deps.ASR.Enabled() {
+		http.NotFound(w, r)
+		return session.Session{}, false
+	}
+	if h.deps.Transcripts == nil {
+		http.Error(w, "transcript storage is unavailable", http.StatusServiceUnavailable)
+		return session.Session{}, false
+	}
+	return sess, true
+}
 
 // TranscriptSaveRequest is the POST /api/transcripts wire shape: one
 // live-call transcript segment. Named (not inline) so the machine-API
@@ -42,16 +64,8 @@ type TranscriptSaveRequest struct {
 // /api/transcribe — without the seam nothing produces segments, so the
 // surface does not exist either.
 func (h *Handlers) SaveTranscript(w http.ResponseWriter, r *http.Request) {
-	sess, ok := h.deps.Server.RequireSession(w, r)
+	sess, ok := h.transcriptScope(w, r)
 	if !ok {
-		return
-	}
-	if h.deps.ASR == nil || !h.deps.ASR.Enabled() {
-		http.NotFound(w, r)
-		return
-	}
-	if h.deps.Transcripts == nil {
-		http.Error(w, "transcript storage is unavailable", http.StatusServiceUnavailable)
 		return
 	}
 
@@ -118,16 +132,8 @@ func (h *Handlers) SaveTranscript(w http.ResponseWriter, r *http.Request) {
 // is the same 204 as a fresh erase — the store row state IS the truth,
 // and the History re-render follows on the next tab visit.
 func (h *Handlers) DeleteTranscript(w http.ResponseWriter, r *http.Request) {
-	sess, ok := h.deps.Server.RequireSession(w, r)
+	sess, ok := h.transcriptScope(w, r)
 	if !ok {
-		return
-	}
-	if h.deps.ASR == nil || !h.deps.ASR.Enabled() {
-		http.NotFound(w, r)
-		return
-	}
-	if h.deps.Transcripts == nil {
-		http.Error(w, "transcript storage is unavailable", http.StatusServiceUnavailable)
 		return
 	}
 	callID := strings.TrimSpace(r.URL.Query().Get("call"))

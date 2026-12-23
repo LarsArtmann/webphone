@@ -107,8 +107,45 @@ else
 	note_fail "case 5: an unresolvable base red the guard"
 fi
 
+# ---------------------------------------------------------------- case 6 ----
+# a whitespace-only product delta (a formatter's alignment) owes no line: a
+# gofmt repair must not be held hostage by the bar (2026-12-19).
+d=$(fresh_repo whitespace-only)
+printf 'package store\n\nconst (\n\tA = "a"\n\tLonger  = "b"\n)\n' >"$d/internal/store/store.go"
+git -C "$d" commit -qam "feat: a const block"
+printf 'package store\n\nconst (\n\tA      = "a"\n\tLonger = "b"\n)\n' >"$d/internal/store/store.go"
+git -C "$d" commit -qam "style: align the const block"
+if out=$(cd "$d" && bash "$GUARD" HEAD~1..HEAD 2>&1) && printf '%s\n' "$out" | grep -q 'whitespace-only'; then
+	echo "selftest: PASS — a whitespace-only product change owes no line"
+else
+	note_fail "case 6: a whitespace-only commit was rejected or passed silently: $out"
+fi
+
+# ---------------------------------------------------------------- case 7 ----
+# a real change beside a whitespace-only one still fails, and only the real
+# one is named as the change.
+d=$(fresh_repo mixed)
+printf 'package store\n\nconst (\n\tA = "a"\n\tLonger  = "b"\n)\n' >"$d/internal/store/store.go"
+mkdir -p "$d/internal/service"
+printf 'package service\n' >"$d/internal/service/service.go"
+git -C "$d" add -A
+git -C "$d" commit -qm "feat: the baseline"
+printf 'package store\n\nconst (\n\tA      = "a"\n\tLonger = "b"\n)\n' >"$d/internal/store/store.go"
+printf 'package service\n\nfunc Added() {}\n' >"$d/internal/service/service.go"
+git -C "$d" commit -qam "feat: one real change beside an alignment"
+if out=$(cd "$d" && bash "$GUARD" HEAD~1..HEAD 2>&1); then
+	note_fail "case 7: a real change passed beside a whitespace-only one"
+else
+	printf '%s\n' "$out" | grep -q 'internal/service/service.go' ||
+		note_fail "case 7: the failure did not name the real change"
+	if printf '%s\n' "$out" | sed -n '/^Changed product-code files/,/^$/p' | grep -q 'internal/store/store.go'; then
+		note_fail "case 7: the whitespace-only file was listed as a real change"
+	fi
+	echo "selftest: PASS — a real change beside a whitespace-only one still reds"
+fi
+
 if [ "$fail" -eq 0 ]; then
-	echo "selftest: 5 passed — the CHANGELOG guard is load-bearing"
+	echo "selftest: 7 passed — the CHANGELOG guard is load-bearing"
 else
 	echo "selftest: FAILED" >&2
 fi

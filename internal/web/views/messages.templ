@@ -80,14 +80,7 @@ templ ThreadsPanel(props ThreadsPanelProps) {
 		// way back is needed. Deep links work: the panel route reads the
 		// same query param full renders do.
 		if props.Archived {
-			<a
-				class="wp-archived-toggle"
-				href="/messages"
-				hx-get="/partials/messages"
-				hx-target="#tab-content"
-				hx-swap="innerHTML"
-				hx-push-url="/messages"
-			>← { T(props.Lang, "threads.back") }</a>
+			@archivedBackLink(props.Lang, "/messages", "/partials/messages", "innerHTML", "threads.back")
 		} else if props.ArchivedCount > 0 {
 			<a
 				class="wp-archived-toggle"
@@ -129,6 +122,23 @@ templ ThreadsList(threads []readmodels.ThreadSummary, contacts CRMContacts, lang
 	}
 }
 
+// threadAvatar is the one home of a thread's identity mark: the
+// conversation list row and the rail row render the same avatar span.
+templ threadAvatar(summary readmodels.ThreadSummary, contacts CRMContacts) {
+	<span class={ "wp-avatar", avatarHueClass(summary.Thread.Remote.String()) } aria-hidden="true">{ avatarFor(displayName(summary.Thread.Remote.String(), contacts)) }</span>
+}
+
+// threadWhen is the one home of a thread's timestamp stamp: the
+// conversation list row and the rail row render the same title,
+// data-when and relative label.
+templ threadWhen(summary readmodels.ThreadSummary, lang Lang) {
+	<span
+		class="wp-thread-when"
+		title={ fullStamp(lang, summary.Thread.LastActivityAt) }
+		data-when={ fmtInt(int(summary.Thread.LastActivityAt.Unix())) }
+	>{ relativeTime(summary.Thread.LastActivityAt, lang) }</span>
+}
+
 templ ThreadRow(summary readmodels.ThreadSummary, contacts CRMContacts, lang Lang) {
 	// The wrapper carries the STABLE id (design D14): idiomorph persists
 	// nodes by id, and the row grows stateful flag buttons (M22) — without
@@ -142,9 +152,9 @@ templ ThreadRow(summary readmodels.ThreadSummary, contacts CRMContacts, lang Lan
 			hx-swap="innerHTML show:window:top"
 			hx-push-url={ "/messages/" + summary.Thread.ID.String() }
 		>
-			<span class={ "wp-avatar", avatarHueClass(summary.Thread.Remote.String()) } aria-hidden="true">{ avatarFor(displayName(summary.Thread.Remote.String(), contacts)) }</span>
+			@threadAvatar(summary, contacts)
 			<span class="wp-thread-text">
-				<span class="wp-thread-remote">{ networkLabel(summary.Thread.Remote.Network()) }{ displayName(summary.Thread.Remote.String(), contacts) }</span>
+				<span class="wp-thread-remote">{ threadRemoteName(summary.Thread, contacts) }</span>
 				<span class="wp-thread-preview">
 					if summary.LastAttachment {
 						@icons.Icon(icons.Document, "wp-icon wp-icon-text")
@@ -153,11 +163,7 @@ templ ThreadRow(summary readmodels.ThreadSummary, contacts CRMContacts, lang Lan
 				</span>
 			</span>
 			<span class="wp-thread-side">
-				<span
-					class="wp-thread-when"
-					title={ fullStamp(lang, summary.Thread.LastActivityAt) }
-					data-when={ fmtInt(int(summary.Thread.LastActivityAt.Unix())) }
-				>{ relativeTime(summary.Thread.LastActivityAt, lang) }</span>
+				@threadWhen(summary, lang)
 				// Mute suppresses the badge, never the count (design D8): the
 				// muted row shows the speaker-off glyph instead.
 				if summary.Thread.Unread > 0 && !summary.Thread.Muted {
@@ -360,6 +366,18 @@ templ composeBody(lang Lang, placeholderKey string, prefill string) {
 	</textarea>
 }
 
+// composerFooter is the ONE home of the composers' trailing controls:
+// the segment counter, the optional AI-draft button and the send submit.
+// The thread scope and swap style vary per surface; the seam gate and
+// the counter's shell.js contract do not.
+templ composerFooter(lang Lang, textAgent bool, thread, swap string) {
+	<span class="wp-segcount" hidden aria-live="polite"></span>
+	if textAgent {
+		@aiDraftButton(lang, thread, swap)
+	}
+	@display.Button(display.ButtonProps{Type: display.ButtonHTMLSubmit, Icon: sendIndicator(), Text: T(lang, "compose.send")})
+}
+
 // NewMessageForm starts a conversation with a typed number. The AI
 // button (textAgent seam) posts the typed number + any half-written
 // hint to the agent and re-renders this panel with the draft prefilled
@@ -387,11 +405,7 @@ templ NewMessageForm(prefillTo string, prefillBody string, lang Lang, textAgent 
 			value={ prefillTo }
 		/>
 		@composeBody(lang, "compose.body.ph", prefillBody)
-		<span class="wp-segcount" hidden aria-live="polite"></span>
-		if textAgent {
-			@aiDraftButton(lang, "", "innerHTML")
-		}
-		@display.Button(display.ButtonProps{Type: display.ButtonHTMLSubmit, Icon: sendIndicator(), Text: T(lang, "compose.send")})
+		@composerFooter(lang, textAgent, "", "innerHTML")
 	</form>
 }
 
@@ -539,7 +553,7 @@ templ ConversationRail(rail []readmodels.ThreadSummary, current domain.ThreadID,
 				hx-push-url={ "/messages/" + summary.Thread.ID.String() }
 				aria-current={ currentAttr(summary.Thread.ID == current) }
 			>
-				<span class={ "wp-avatar", avatarHueClass(summary.Thread.Remote.String()) } aria-hidden="true">{ avatarFor(displayName(summary.Thread.Remote.String(), contacts)) }</span>
+				@threadAvatar(summary, contacts)
 				<span class="wp-rail-text">
 					// The NAME owns the first line's width: the peer's number
 					// or contact name is the one thing that identifies a
@@ -549,18 +563,14 @@ templ ConversationRail(rail []readmodels.ThreadSummary, current domain.ThreadID,
 					// conversation), the timestamp drops to the preview line
 					// where it is context, not identity.
 					<span class="wp-rail-top">
-						<span class="wp-rail-name">{ networkLabel(summary.Thread.Remote.Network()) }{ displayName(summary.Thread.Remote.String(), contacts) }</span>
+						<span class="wp-rail-name">{ threadRemoteName(summary.Thread, contacts) }</span>
 						if summary.Thread.Unread > 0 && !summary.Thread.Muted {
 							<span class="wp-nav-badge" aria-label={ badgeCount(lang, summary.Thread.Unread, "nav.unread") }>{ fmtInt(summary.Thread.Unread) }</span>
 						}
 					</span>
 					<span class="wp-rail-sub">
 						<span class="wp-rail-preview">{ threadPreview(summary, lang) }</span>
-						<span
-							class="wp-thread-when"
-							title={ fullStamp(lang, summary.Thread.LastActivityAt) }
-							data-when={ fmtInt(int(summary.Thread.LastActivityAt.Unix())) }
-						>{ relativeTime(summary.Thread.LastActivityAt, lang) }</span>
+						@threadWhen(summary, lang)
 					</span>
 				</span>
 			</a>
@@ -647,11 +657,7 @@ templ ThreadDetail(props ThreadViewProps) {
 			accept="image/jpeg,image/png,image/gif,image/bmp,image/webp,image/tiff,audio/mpeg,audio/wav,audio/amr,audio/ogg,video/mp4,video/3gpp,video/quicktime,application/pdf,text/vcard,.vcf"
 			aria-label={ T(props.Lang, "compose.attach.label") }
 		/>
-		<span class="wp-segcount" hidden aria-live="polite"></span>
-		if props.TextAgent {
-			@aiDraftButton(props.Lang, props.Thread.ID.String(), "innerHTML show:window:bottom")
-		}
-		@display.Button(display.ButtonProps{Type: display.ButtonHTMLSubmit, Icon: sendIndicator(), Text: T(props.Lang, "compose.send")})
+		@composerFooter(props.Lang, props.TextAgent, props.Thread.ID.String(), "innerHTML show:window:bottom")
 		<div class="wp-attach" hidden></div>
 	</form>
 }
@@ -730,13 +736,7 @@ templ Bubble(msg domain.Message, lang Lang, asr bool) {
 					{ att.Name } <span class="wp-muted">({ fmtInt(int(att.SizeBytes>>10)) } KiB)</span>
 				</a>
 				if strings.HasPrefix(att.MimeType, "audio/") && asr {
-					<button
-						class="wp-mini"
-						type="button"
-						data-transcribe-src={ "/attachments/" + att.ID.String() }
-						data-transcribe-target={ "att-transcript-" + att.ID.String() }
-						aria-label={ T(lang, "media.transcribe") }
-					>{ T(lang, "media.transcribe") }</button>
+					@transcribeButton(lang, "wp-mini", "/attachments/"+att.ID.String(), "att-transcript-"+att.ID.String(), "media.transcribe")
 					<div class="wp-attachment-transcript" id={ "att-transcript-" + att.ID.String() } aria-live="polite" hidden></div>
 				}
 			}

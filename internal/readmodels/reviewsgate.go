@@ -7,7 +7,6 @@ package readmodels
 
 import (
 	"context"
-	"errors"
 
 	"github.com/larsartmann/go-error-family"
 	"github.com/larsartmann/webphone/internal/domain"
@@ -21,13 +20,7 @@ const ReviewsMaxPerExtension = 2000
 
 // ErrReviewListFull is returned when a NEW call's review would exceed
 // the per-owner cap; re-reviewing an existing call stays open.
-var ErrReviewListFull = errors.New("call review list full")
-
-func init() {
-	errorfamily.RegisterClassifications(map[error]errorfamily.Family{
-		ErrReviewListFull: errorfamily.Rejection,
-	})
-}
+var ErrReviewListFull error = errorfamily.NewRejection("readmodels.review_list_full", "call review list full")
 
 // CallReviewView is the projection row ONE journal fold produces for a
 // call's review slot: the automatic post-call review's state plus the

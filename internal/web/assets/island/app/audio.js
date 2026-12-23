@@ -145,6 +145,80 @@ export function resumeAudio() {
   return Promise.resolve();
 }
 
+// Tone envelope: an oscillator switched on or off at a non-zero
+// amplitude CLICKS — Web Audio de-clicks nothing on its own, so every
+// burst rises from and falls back to silence over TONE_RAMP_SECONDS
+// (about seven cycles of the lowest tone, too short to hear as fade).
+const TONE_RAMP_SECONDS = 0.015;
+/** @param {AudioParam} param */
+function canAutomate(param) {
+  return (
+    typeof param.setValueAtTime === "function" &&
+    typeof param.linearRampToValueAtTime === "function"
+  );
+}
+
+// playTone sounds one burst: every frequency gets its own oscillator
+// behind its own gain node, and the oscillators stop just after the
+// envelope reaches silence. A gain node without automation (a spec stub,
+// an old embedder) plays the burst at its plain level instead.
+/**
+ * @param {AudioContext} audio
+ * @param {number[]} freqs
+ * @param {number} seconds
+ * @param {number} level
+ */
+function playTone(audio, freqs, seconds, level) {
+  const now = audio.currentTime;
+  // The envelope's hold must lie after its rise: a burst shorter than
+  // three ramps is lengthened to the shortest well-ordered one.
+  const duration = Math.max(seconds, TONE_RAMP_SECONDS * 3);
+  for (const freq of freqs) {
+    const osc = audio.createOscillator();
+    const gain = audio.createGain();
+    osc.frequency.value = freq;
+    gain.gain.value = level;
+    osc.connect(gain).connect(audio.destination);
+    if (canAutomate(gain.gain)) {
+      gain.gain.setValueAtTime(0, now);
+      gain.gain.linearRampToValueAtTime(level, now + TONE_RAMP_SECONDS);
+      gain.gain.setValueAtTime(level, now + duration - TONE_RAMP_SECONDS);
+      gain.gain.linearRampToValueAtTime(0, now + duration);
+    }
+    osc.start(now);
+    osc.stop(now + duration + 0.02);
+  }
+}
+
+// toneTicker is the shared engine of both ring tones: it plays one burst
+// now and one every intervalMs, and on a SUSPENDED context it queues
+// only the first. A suspended context's clock stands still, so every
+// tick would schedule its burst onto the same instant and the unlock
+// would fire them all at once — N stacked oscillators make a blast out
+// of a ring. The queued burst is what the user hears the moment any
+// interaction starts the clock; the ticks that follow are dropped until
+// it runs.
+/**
+ * @param {AudioContext} audio
+ * @param {() => void} burst
+ * @param {number} intervalMs
+ * @returns {ReturnType<typeof setInterval>}
+ */
+function toneTicker(audio, burst, intervalMs) {
+  let queued = false;
+  const tick = () => {
+    if (audio.state === "suspended") {
+      if (queued) return;
+      queued = true;
+    } else {
+      queued = false;
+    }
+    burst();
+  };
+  tick();
+  return setInterval(tick, intervalMs);
+}
+
 export function ringbackStart() {
   if (ringbackTimer) return;
   const audio = audioCtx();
@@ -153,20 +227,11 @@ export function ringbackStart() {
     // console.warn above) and never rejects — this catch only keeps
     // the fire-and-forget contract explicit for the ring tone path.
   });
-  const on = () => {
-    const now = audio.currentTime;
-    [440, 480].forEach((freq) => {
-      const osc = audio.createOscillator();
-      const gain = audio.createGain();
-      osc.frequency.value = freq;
-      gain.gain.value = 0.06;
-      osc.connect(gain).connect(audio.destination);
-      osc.start(now);
-      osc.stop(now + 2);
-    });
-  };
-  on();
-  ringbackTimer = setInterval(on, 6000);
+  ringbackTimer = toneTicker(
+    audio,
+    () => playTone(audio, [440, 480], 2, 0.06),
+    6000,
+  );
 }
 
 export function ringbackStop() {
@@ -184,20 +249,11 @@ export function ringToneStart() {
   // heard the moment ANY interaction unlocks the context. After the
   // first user gesture the context runs, so later incoming calls ring
   // audibly with no further unlock.
-  const burst = () => {
-    const now = audio.currentTime;
-    [480, 960].forEach((freq) => {
-      const osc = audio.createOscillator();
-      const gain = audio.createGain();
-      osc.frequency.value = freq;
-      gain.gain.value = 0.05;
-      osc.connect(gain).connect(audio.destination);
-      osc.start(now);
-      osc.stop(now + 0.4);
-    });
-  };
-  burst();
-  ringToneTimer = setInterval(burst, 2000);
+  ringToneTimer = toneTicker(
+    audio,
+    () => playTone(audio, [480, 960], 0.4, 0.05),
+    2000,
+  );
 }
 
 export function ringToneStop() {

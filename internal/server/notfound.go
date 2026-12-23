@@ -83,6 +83,7 @@ func (h *handlers) partialNav(w http.ResponseWriter, r *http.Request) {
 		props.Unread = h.countUnread(r, sess)
 		props.NewVoicemail = h.countVoicemail(r, sess)
 		props.Admin = h.isAdminSession(sess)
+		props.Routing = h.deps.Routing != nil
 	}
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	if err := views.NavLinks(props).Render(r.Context(), w); err != nil {

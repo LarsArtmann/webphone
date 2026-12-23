@@ -1,11 +1,16 @@
 #!/usr/bin/env bash
-# Self-healing buildflow wrapper (plan T20/T21, 2026-09-20).
+# Self-healing buildflow wrapper (plan T20/T21, 2026-09-20; always-reexec
+# 2026-12-17).
 #
-# Why this exists: the host exports GOTOOLCHAIN=local with an older go,
-# and buildflow's preflight states the CALLER's shell wins over
-# project-side env — so bare `buildflow` fails every Go step, and a
-# project-side env pin cannot fix it. This wrapper re-executes inside
-# `nix develop -c` when the ambient go is below the go.mod floor.
+# Why this exists: the host exports GOEXPERIMENT=jsonv2 and older toolchains,
+# and buildflow's preflight states the CALLER's shell wins over project-side
+# env — a bare `buildflow` runs the host's tools instead of the flake's. The
+# docs-gates provider is the sharp edge: it exec's `docs-gates` from PATH
+# (its SDK provider cannot see BuildFlow's tool_paths), and the host system
+# binary's audit-all disagrees with the flake pin (405 vs 0 findings on this
+# tree, AGENTS.md "PROVIDER-PATH GOTCHA"). So the wrapper ALWAYS re-executes
+# inside `nix develop -c` when the flake is present: one pinned toolchain for
+# Go, templ, golangci-lint and docs-gates alike.
 #
 # Gate promotion (T21): unless steps were requested explicitly (-s), the
 # wrapper appends the secret and spelling scans that fast-mode skips, so
@@ -13,33 +18,12 @@
 set -euo pipefail
 cd "$(dirname "$0")/.." || exit 1
 
-floor() {
-	awk '/^go [0-9]/ { print $2; exit }' go.mod
-}
-ambient() {
-	go version 2>/dev/null | sed -n 's/^go version go\([0-9.]*\).*/\1/p'
-}
-below() {
-	# lexical comparison is wrong in general; compare dotted numerics
-	local a b IFS=.
-	read -r -a a <<<"$1"
-	read -r -a b <<<"$2"
-	local i
-	for i in 0 1 2; do
-		local x=${a[i]:-0} y=${b[i]:-0}
-		if ((10#$x < 10#$y)); then return 0; fi
-		if ((10#$x > 10#$y)); then return 1; fi
-	done
-	return 1
-}
-
 RUN=(buildflow)
 if [[ ! -f flake.nix || ! -f go.mod ]]; then
 	exec "${RUN[@]}" "$@"
 fi
-if [[ -z "${WEBPHONE_BUILDFLOW_REEXEC:-}" ]] && command -v nix >/dev/null &&
-	below "$(ambient)" "$(floor)"; then
-	echo "ambient go $(ambient) < floor $(floor); re-executing via nix develop -c ..." >&2
+if [[ -z "${WEBPHONE_BUILDFLOW_REEXEC:-}" ]] && command -v nix >/dev/null; then
+	echo "re-executing via nix develop -c for the flake-pinned toolchain ..." >&2
 	RUN=(nix develop -c buildflow)
 	export WEBPHONE_BUILDFLOW_REEXEC=1
 fi

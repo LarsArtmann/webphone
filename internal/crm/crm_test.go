@@ -70,7 +70,7 @@ func TestClientDisabledByDefault(t *testing.T) {
 	if _, ok := resolver.Resolve(context.Background(), "+493012345678"); ok {
 		t.Fatal("disabled resolver must never match")
 	}
-	if err := resolver.LogCall(context.Background(), NewContactRef("x"), "in", "+493012345678", 1, domain.DispositionAnswered); !errors.Is(err, ErrDisabled) {
+	if err := resolver.LogCall(context.Background(), NewContactRef("x"), callFact("in", "+493012345678", 1, domain.DispositionAnswered)); !errors.Is(err, ErrDisabled) {
 		t.Fatalf("LogCall on disabled client: %v", err)
 	}
 
@@ -83,7 +83,7 @@ func TestClientDisabledByDefault(t *testing.T) {
 	if _, err := nilClient.LookupByPhone(context.Background(), "+493012345678"); !errors.Is(err, ErrDisabled) {
 		t.Fatalf("LookupByPhone on nil client: %v", err)
 	}
-	if err := nilClient.LogCall(context.Background(), NewContactRef("x"), "in", "+493012345678", 1, domain.DispositionAnswered); !errors.Is(err, ErrDisabled) {
+	if err := nilClient.LogCall(context.Background(), NewContactRef("x"), callFact("in", "+493012345678", 1, domain.DispositionAnswered)); !errors.Is(err, ErrDisabled) {
 		t.Fatalf("LogCall on nil client: %v", err)
 	}
 }
@@ -134,7 +134,7 @@ func TestLogCall(t *testing.T) {
 		t.Fatalf("NewClient: %v", err)
 	}
 
-	if err := client.LogCall(context.Background(), NewContactRef("01M/contact"), "in", "+49 30 12345678", 123, domain.DispositionAnswered); err != nil {
+	if err := client.LogCall(context.Background(), NewContactRef("01M/contact"), callFact("in", "+49 30 12345678", 123, domain.DispositionAnswered)); err != nil {
 		t.Fatalf("log call: %v", err)
 	}
 
@@ -150,7 +150,7 @@ func TestLogCall(t *testing.T) {
 	// An honest unknown carries NO outcome: the CRM's vocabulary has no
 	// "unknown", and claiming no_answer for a call whose media flowed would
 	// write a lie into the customer's journal.
-	if err := client.LogCall(context.Background(), NewContactRef("01M/contact"), "in", "+49 30 12345678", 45, domain.DispositionUnknown); err != nil {
+	if err := client.LogCall(context.Background(), NewContactRef("01M/contact"), callFact("in", "+49 30 12345678", 45, domain.DispositionUnknown)); err != nil {
 		t.Fatalf("log unknown-disposition call: %v", err)
 	}
 	if outcome, present := stub.logCalls[1]["outcome"]; present {
@@ -158,7 +158,7 @@ func TestLogCall(t *testing.T) {
 	}
 
 	stub.logStatus = http.StatusInternalServerError
-	if err := client.LogCall(context.Background(), NewContactRef("01M/contact"), "in", "+49 30 12345678", 0, domain.DispositionUnknown); err == nil {
+	if err := client.LogCall(context.Background(), NewContactRef("01M/contact"), callFact("in", "+49 30 12345678", 0, domain.DispositionUnknown)); err == nil {
 		t.Fatal("5xx must surface as an error")
 	}
 }
@@ -389,5 +389,172 @@ func TestResolverLookupCounters(t *testing.T) {
 	}
 	if _, miss, failure := fresh.LookupCounters(); miss != 0 || failure != 1 {
 		t.Fatalf("fresh resolver must own its counters, got miss=%d failure=%d", miss, failure)
+	}
+}
+
+// callFact builds the fact the call-log tests vary; every number here is
+// dialable.
+func callFact(direction, number string, seconds int, disposition domain.Disposition) CallFact {
+	phone, err := domain.ParsePhone(number)
+	if err != nil {
+		panic(err)
+	}
+
+	return CallFact{Direction: Direction(direction), Number: phone, Seconds: seconds, Disposition: disposition}
+}
+
+// TestLogCallSendsProvenance pins what a sourced report carries: the
+// seam and its ref as one pair, and when the call happened in the one
+// spelling the CRM's journal dedupe compares a replay against. A report
+// with no pair, or half of one, carries neither field and no instant
+// (the CRM stamps "now").
+func TestLogCallSendsProvenance(t *testing.T) {
+	t.Parallel()
+
+	stub := &stubCRM{logStatus: http.StatusNoContent}
+	srv := newStubServer(t, stub)
+
+	client, err := NewClient(srv.URL, "sekrit", "")
+	if err != nil {
+		t.Fatalf("NewClient: %v", err)
+	}
+
+	fact := callFact("in", "+49 30 12345678", 60, domain.DispositionAnswered)
+	fact.Source, fact.SourceRef = SourceCalllog, "edge60:42:1732759020000"
+	fact.OccurredAt = time.Date(2026, time.November, 28, 1, 2, 3, 0, time.FixedZone("CET", 3600))
+
+	if err := client.LogCall(t.Context(), NewContactRef("01M/contact"), fact); err != nil {
+		t.Fatalf("sourced call: %v", err)
+	}
+
+	got := stub.logCalls[0]
+	if got["source"] != "calllog" || got["source_ref"] != "edge60:42:1732759020000" || got["occurred_at"] != "2026-11-28T00:02:03Z" {
+		t.Fatalf("provenance on the wire: %+v", got)
+	}
+
+	// Half a pair is no pair: a ref without its seam reports an
+	// unsourced call, never a sourced one the CRM refuses (400). The
+	// instant is the report's own fact and travels on.
+	fact.SourceRef = ""
+	if err := client.LogCall(t.Context(), NewContactRef("01M/contact"), fact); err != nil {
+		t.Fatalf("half a pair: %v", err)
+	}
+
+	got = stub.logCalls[1]
+	for _, field := range []string{"source", "source_ref"} {
+		if _, present := got[field]; present {
+			t.Fatalf("a report with half a pair must not send %s: %+v", field, got)
+		}
+	}
+	if got["occurred_at"] != "2026-11-28T00:02:03Z" {
+		t.Fatalf("the instant travels with an unsourced report too: %+v", got)
+	}
+
+	// Unsourced and undated: the wire the island's own reports send.
+	plain := callFact("out", "+49 30 12345678", 5, domain.DispositionMissed)
+	if err := client.LogCall(t.Context(), NewContactRef("01M/contact"), plain); err != nil {
+		t.Fatalf("plain call: %v", err)
+	}
+
+	got = stub.logCalls[2]
+	if got["direction"] != "out" || got["outcome"] != "no_answer" {
+		t.Fatalf("plain call on the wire: %+v", got)
+	}
+	if _, present := got["occurred_at"]; present {
+		t.Fatalf("an undated report leaves the instant to the CRM: %+v", got)
+	}
+}
+
+// TestResolverLookupSeparatesAMissFromAFailure pins the read the call-log
+// ingest rides: a number without a contact answers ErrNotFound, a CRM
+// that cannot answer answers the failure (never a miss, never cached),
+// and a resolver without a CRM answers ErrDisabled.
+func TestResolverLookupSeparatesAMissFromAFailure(t *testing.T) {
+	t.Parallel()
+
+	stub := &stubCRM{lookupStatus: http.StatusOK, lookupJSON: `{"results":[{"id":"01M/contact","first_name":"Ada"}]}`}
+	srv := newStubServer(t, stub)
+
+	client, err := NewClient(srv.URL, "sekrit", "")
+	if err != nil {
+		t.Fatalf("NewClient: %v", err)
+	}
+	resolver := NewResolver(client, "", nil)
+
+	person, err := resolver.Lookup(t.Context(), "+493012345678")
+	if err != nil || person.Ref != NewContactRef("01M/contact") {
+		t.Fatalf("found: %+v, %v", person, err)
+	}
+
+	stub.lookupJSON = `{"results":[]}`
+	if _, err := resolver.Lookup(t.Context(), "+49301234999"); !errors.Is(err, ErrNotFound) {
+		t.Fatalf("a miss: %v, want ErrNotFound", err)
+	}
+
+	// A third number, never looked up before: the miss above is cached
+	// for its own number and must not answer for this one.
+	const failing = "+49301234777"
+	stub.lookupStatus = http.StatusInternalServerError
+	before := stub.lookupBodies.Load()
+	for range 2 {
+		if _, err := resolver.Lookup(t.Context(), failing); err == nil || errors.Is(err, ErrNotFound) {
+			t.Fatalf("a failed lookup must be the failure, never a miss: %v", err)
+		}
+	}
+	if got := stub.lookupBodies.Load(); got != before+2 {
+		t.Fatalf("a failure is never cached: %d upstream reads for 2 attempts, want %d", got-before, 2)
+	}
+
+	stub.lookupStatus, stub.lookupJSON = http.StatusOK, `{"results":[{"id":"01M/contact","first_name":"Ada"}]}`
+	if _, err := resolver.Lookup(t.Context(), failing); err != nil {
+		t.Fatalf("recovered: %v", err)
+	}
+
+	empty, err := NewClient("", "token", "")
+	if err != nil {
+		t.Fatalf("NewClient empty: %v", err)
+	}
+	if _, err := NewResolver(empty, "", nil).Lookup(t.Context(), "+493012345678"); !errors.Is(err, ErrDisabled) {
+		t.Fatalf("no CRM configured: %v, want ErrDisabled", err)
+	}
+	if _, err := resolver.Lookup(t.Context(), ""); !errors.Is(err, ErrNotFound) {
+		t.Fatalf("no number: %v, want ErrNotFound", err)
+	}
+}
+
+// TestLookupJoinersNeverReadAFailureAsAMiss pins the single-flight
+// contract on the failing side: racers that join a leader whose upstream
+// call failed all answer the failure, because a flight carries its error
+// (a miss and an outage must never share one answer on this lane).
+func TestLookupJoinersNeverReadAFailureAsAMiss(t *testing.T) {
+	t.Parallel()
+
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		w.WriteHeader(http.StatusInternalServerError)
+	}))
+	t.Cleanup(srv.Close)
+
+	client, err := NewClient(srv.URL, "sekrit", "")
+	if err != nil {
+		t.Fatalf("NewClient: %v", err)
+	}
+	resolver := NewResolver(client, "", nil)
+
+	const racers = 10
+	var wg sync.WaitGroup
+	start := make(chan struct{})
+	for range racers {
+		wg.Go(func() {
+			<-start
+			if _, err := resolver.Lookup(context.Background(), "+493012345678"); err == nil || errors.Is(err, ErrNotFound) {
+				t.Errorf("a racing Lookup must answer the failure, got %v", err)
+			}
+		})
+	}
+	close(start)
+	wg.Wait()
+
+	if _, miss, _ := resolver.LookupCounters(); miss != 0 {
+		t.Fatalf("a failed lookup counted as a miss %d times", miss)
 	}
 }

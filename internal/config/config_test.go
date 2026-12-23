@@ -1,6 +1,7 @@
 package config
 
 import (
+	"maps"
 	"os"
 	"path/filepath"
 	"strings"
@@ -719,6 +720,127 @@ func TestLoadResolvesCRMTokenFile(t *testing.T) {
 	// Both sources: the drift rejection fires BEFORE the read.
 	t.Setenv("WEBPHONE_CRM__TOKEN", "inline")
 	if _, err := Load(); err == nil || !strings.Contains(err.Error(), "at most one of token / token_file") {
+		t.Fatalf("both sources: %v, want the token_sources rejection", err)
+	}
+}
+
+// TestLoadValidatesCallLogConfig pins the phone call-log ingest's block:
+// unset is off; a set block is all-or-nothing (device, token and a
+// configured CRM); and the device name stays a plain lower-case word,
+// because it is the first half of every ref the CRM journals.
+func TestLoadValidatesCallLogConfig(t *testing.T) {
+	crmEnv := map[string]string{"WEBPHONE_CRM__URL": "https://crm.example.org", "WEBPHONE_CRM__TOKEN": "sekrit"}
+	both := func(device string) map[string]string {
+		return map[string]string{
+			"WEBPHONE_CALLLOG__DEVICE": device,
+			"WEBPHONE_CALLLOG__TOKEN":  "phone-secret",
+		}
+	}
+	withCRM := func(device string) map[string]string {
+		env := make(map[string]string, len(crmEnv)+len(both(device)))
+		maps.Copy(env, crmEnv)
+		maps.Copy(env, both(device))
+		return env
+	}
+
+	cases := []struct {
+		name       string
+		env        map[string]string
+		wantErr    string
+		wantDevice string
+	}{
+		{name: "token without device", env: both(""), wantErr: "calllog.token is set without calllog.device"},
+		{name: "device without token", env: map[string]string{"WEBPHONE_CALLLOG__DEVICE": "edge60"}, wantErr: "calllog.device is set without calllog.token"},
+		{name: "device and token without a crm", env: both("edge60"), wantErr: "calllog needs a configured crm"},
+		{name: "an upper-case device name", env: withCRM("Edge60"), wantErr: "is not a device name"},
+		{name: "a device name with a space", env: withCRM("my phone"), wantErr: "is not a device name"},
+		{name: "a device name starting with a dash", env: withCRM("-edge"), wantErr: "is not a device name"},
+		{name: "a device name carrying the ref separator", env: withCRM("edge:60"), wantErr: "is not a device name"},
+		{name: "a device name past 32 characters", env: withCRM(strings.Repeat("a", 33)), wantErr: "is not a device name"},
+		{name: "a valid block loads", env: withCRM("edge60"), wantDevice: "edge60"},
+		{name: "digits, dashes and underscores load", env: withCRM("edge_60-pro"), wantDevice: "edge_60-pro"},
+		{name: "32 characters load", env: withCRM(strings.Repeat("a", 32)), wantDevice: strings.Repeat("a", 32)},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			scrubEnv(t)
+			t.Setenv("WEBPHONE_CONFIG", absentConfigFile(t))
+			for key, value := range tc.env {
+				t.Setenv(key, value)
+			}
+			cfg, err := Load()
+			if tc.wantErr != "" {
+				if err == nil || !strings.Contains(err.Error(), tc.wantErr) {
+					t.Errorf("error %v, want containing %q", err, tc.wantErr)
+				}
+				return
+			}
+			if err != nil {
+				t.Fatalf("Load() = error %v, want nil", err)
+			}
+			if cfg.CallLog.Device != tc.wantDevice || cfg.CallLog.Token != "phone-secret" {
+				t.Errorf("calllog block: %+v", cfg.CallLog)
+			}
+		})
+	}
+}
+
+// TestLoadCallLogUnsetIsOff pins the zero-config product: no calllog
+// block means the ingest is off, and nothing about it is required.
+func TestLoadCallLogUnsetIsOff(t *testing.T) {
+	scrubEnv(t)
+	t.Setenv("WEBPHONE_CONFIG", absentConfigFile(t))
+
+	cfg, err := Load()
+	if err != nil {
+		t.Fatalf("Load() = error %v, want nil", err)
+	}
+	if cfg.CallLog != (CallLog{}) {
+		t.Fatalf("calllog block must be the zero value, got %+v", cfg.CallLog)
+	}
+}
+
+// TestLoadResolvesCallLogTokenFile pins the ingest's credential form at
+// the bar of the CRM pin above: the file resolves into Token (whitespace
+// trimmed), both sources together are the one-fact drift rejection, and
+// an empty or missing file fails the boot loudly.
+func TestLoadResolvesCallLogTokenFile(t *testing.T) {
+	scrubEnv(t)
+	tokenFile := filepath.Join(t.TempDir(), "calllog-token")
+	t.Setenv("WEBPHONE_CONFIG", absentConfigFile(t))
+	t.Setenv("WEBPHONE_CRM__URL", "https://crm.example.org")
+	t.Setenv("WEBPHONE_CRM__TOKEN", "sekrit")
+	t.Setenv("WEBPHONE_CALLLOG__DEVICE", "edge60")
+	t.Setenv("WEBPHONE_CALLLOG__TOKEN_FILE", tokenFile)
+
+	// Missing file: loud boot failure naming the setting.
+	if _, err := Load(); err == nil || !strings.Contains(err.Error(), "calllog.token_file") {
+		t.Fatalf("missing token file: %v, want a calllog.token_file rejection", err)
+	}
+
+	// Empty file: same loud failure.
+	if err := os.WriteFile(tokenFile, []byte("   \n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := Load(); err == nil || !strings.Contains(err.Error(), "is empty") {
+		t.Fatalf("empty token file: %v, want the empty rejection", err)
+	}
+
+	// Valid file: resolves into Token (trimmed).
+	if err := os.WriteFile(tokenFile, []byte("  phone-secret-from-credential \n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	cfg, err := Load()
+	if err != nil {
+		t.Fatalf("Load with token file: %v", err)
+	}
+	if cfg.CallLog.Token != "phone-secret-from-credential" {
+		t.Fatalf("resolved token: %q", cfg.CallLog.Token)
+	}
+
+	// Both sources: the drift rejection fires BEFORE the read.
+	t.Setenv("WEBPHONE_CALLLOG__TOKEN", "inline")
+	if _, err := Load(); err == nil || !strings.Contains(err.Error(), "calllog: set at most one of token / token_file") {
 		t.Fatalf("both sources: %v, want the token_sources rejection", err)
 	}
 }

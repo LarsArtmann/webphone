@@ -66,7 +66,7 @@ func TestFaxRecordAdvanceAndRefresh(t *testing.T) {
 	if err := faxes.Create(ctx, other); err != nil {
 		t.Fatalf("Create other: %v", err)
 	}
-	if err := facesDrive(t, faxes, ctx, other.ID, domain.FaxDelivery{Status: domain.FaxFailed, Error: "no answer"}); err != nil {
+	if err := faxes.UpdateStatus(ctx, other.ID, domain.FaxDelivery{Status: domain.FaxFailed, Error: "no answer"}); err != nil {
 		t.Fatalf("drive failed: %v", err)
 	}
 	if err := faxes.UpdateStatus(ctx, other.ID, domain.FaxDelivery{Status: domain.FaxTransmitted, Pages: 3}); err != nil {
@@ -76,11 +76,6 @@ func TestFaxRecordAdvanceAndRefresh(t *testing.T) {
 	if err != nil || got.Status != domain.FaxTransmitted || got.Error != "" || got.Pages != 3 {
 		t.Fatalf("corrected job = (%+v, %v), want transmitted/3 pages/no error", got, err)
 	}
-}
-
-func facesDrive(t *testing.T, faxes *Faxes, ctx context.Context, id domain.FaxID, delivery domain.FaxDelivery) error {
-	t.Helper()
-	return faxes.UpdateStatus(ctx, id, delivery)
 }
 
 // TestFaxInboundFactHasNoLifecycle pins the received rule: an inbound

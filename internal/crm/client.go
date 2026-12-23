@@ -9,7 +9,6 @@ import (
 	"bytes"
 	"context"
 	"encoding/json/v2"
-	"errors"
 	"io"
 	"net/http"
 	"net/url"
@@ -19,31 +18,22 @@ import (
 
 	id "github.com/larsartmann/go-branded-id"
 	"github.com/larsartmann/go-error-family"
-
-	"github.com/larsartmann/webphone/internal/domain"
 )
 
-// Sentinel families (family-adoption train, 2026-09-30), mirroring
-// the pbx seam: disabled is Infrastructure (nil deps), a rejected
-// bearer token and a no-match lookup are Rejections. The sentinels
-// keep their errors.New identity — errIsMiss compares by equality.
-func init() {
-	errorfamily.RegisterClassifications(map[error]errorfamily.Family{
-		ErrDisabled:     errorfamily.Infrastructure,
-		ErrUnauthorized: errorfamily.Rejection,
-		ErrNotFound:     errorfamily.Rejection,
-	})
-}
+// Sentinels mirror the pbx seam: disabled is Infrastructure (nil deps),
+// a rejected bearer token and a no-match lookup are Rejections. They
+// are coded errorfamily values (family + code ride the value itself),
+// and errIsMiss still compares the returned sentinels by equality.
 
 // ErrDisabled is returned when no CRM is configured.
-var ErrDisabled = errors.New("crm not configured")
+var ErrDisabled error = errorfamily.NewInfrastructure("crm.disabled", "crm not configured")
 
 // ErrUnauthorized is returned when the CRM rejected the bearer token
 // (HTTP 401/403): the integration is half-configured and must surface.
-var ErrUnauthorized = errors.New("crm rejected the bearer token")
+var ErrUnauthorized error = errorfamily.NewRejection("crm.unauthorized", "crm rejected the bearer token")
 
 // ErrNotFound is returned when the CRM holds no contact for the number.
-var ErrNotFound = errors.New("crm has no contact for this number")
+var ErrNotFound error = errorfamily.NewRejection("crm.not_found", "crm has no contact for this number")
 
 // requestTimeout bounds every CRM round-trip. The integration is
 // best-effort decoration around the phone: a slow CRM must never make a
@@ -318,15 +308,8 @@ func (c *Client) noteHealthy() {
 // made the CRM reject every answered call. The number still travels verbatim
 // (the CRM owns matching), and an honest unknown arrives as "no disposition
 // recorded" rather than a guessed outcome.
-func (c *Client) LogCall(ctx context.Context, contactID ContactRef, direction, number string, seconds int, disposition domain.Disposition) error { //nolint:branching-flow // the number travels VERBATIM by domain intent (the CRM owns matching); direction is the CRM's wire vocabulary
-	payload := struct {
-		Direction string `json:"direction"`
-		Number    string `json:"number"`
-		Seconds   int    `json:"seconds"`
-		Outcome   string `json:"outcome,omitempty"`
-	}{Direction: direction, Number: number, Seconds: seconds, Outcome: crmOutcome(disposition)}
-
-	encoded, err := json.Marshal(payload)
+func (c *Client) LogCall(ctx context.Context, contactID ContactRef, fact CallFact) error {
+	encoded, err := json.Marshal(fact.body())
 	if err != nil {
 		return errorfamily.WrapInfrastructuref(err, "crm.encode", "crm: encode call log (contact %s)", contactID)
 	}

@@ -47,6 +47,44 @@ func dispositionFilterOptions(lang Lang, current string) []filterOption {
 	return options
 }
 
+// dirFilterOptions builds the History direction filter's rows: the empty
+// "any" row plus the two directions. "Any" stays explicitly selected when
+// the current filter is empty so the rendered form keeps its byte shape.
+func dirFilterOptions(lang Lang, current string) []filterOption {
+	return []filterOption{
+		{Label: T(lang, "history.dir.any"), Selected: current == ""},
+		{Value: "in", Label: T(lang, "history.dir.in"), Selected: current == "in"},
+		{Value: "out", Label: T(lang, "history.dir.out"), Selected: current == "out"},
+	}
+}
+
+// outcomeFilterOptions builds the History outcome filter's rows.
+func outcomeFilterOptions(lang Lang, current string) []filterOption {
+	return []filterOption{
+		{Label: T(lang, "history.outcome.any"), Selected: current == ""},
+		{Value: "answered", Label: T(lang, "history.outcome.answered"), Selected: current == "answered"},
+		{Value: "missed", Label: T(lang, "history.outcome.missed"), Selected: current == "missed"},
+	}
+}
+
+// filterSelectSpec is one History filter select: the field name, the
+// aria-label key and the already-built option rows.
+type filterSelectSpec struct {
+	name     string
+	labelKey string
+	options  []filterOption
+}
+
+// historyFilterSelects builds the History filter form's three selects
+// in presentation order (direction, outcome, operator verdict).
+func historyFilterSelects(props HistoryPanelProps) []filterSelectSpec {
+	return []filterSelectSpec{
+		{"dir", "history.dir.label", dirFilterOptions(props.Lang, props.Dir)},
+		{"outcome", "history.outcome.label", outcomeFilterOptions(props.Lang, props.Outcome)},
+		{"disposition", "history.disposition.label", dispositionFilterOptions(props.Lang, props.Disposition)},
+	}
+}
+
 // dispositionFilterLabel pairs a verdict with its dictionary key.
 type dispositionFilterLabel struct {
 	value    domain.Disposition
@@ -174,6 +212,13 @@ func networkLabel(n domain.Network) string {
 	default:
 		return ""
 	}
+}
+
+// threadRemoteName is the one home of a thread's remote display line:
+// the network prefix plus the CRM-or-number label. The conversation
+// list row and the rail row both render it.
+func threadRemoteName(thread domain.Thread, contacts CRMContacts) string {
+	return networkLabel(thread.Remote.Network()) + displayName(thread.Remote.String(), contacts)
 }
 
 // formatFor is the one home of the language switch behind the timestamp

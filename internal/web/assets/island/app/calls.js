@@ -38,6 +38,7 @@ import {
   overrideDialGate,
   refreshDialSlots,
 } from "./dialgate.js";
+import { hdVoiceModifier } from "./hdvoice.js";
 import { getLang, t } from "./i18n.js";
 import { sendLatencyBeacon } from "./latency.js";
 import { releaseWarmMic, warmMic } from "./mic.js";
@@ -92,6 +93,20 @@ function outgoingCount() {
       n++;
   });
   return n;
+}
+
+// The media ask every dialog carries — one home for the dial and the
+// answer: a voice-only stream plus the HD-voice description modifier
+// (hdvoice.js), which sip.js applies to every offer and answer of the
+// dialog, its own and the PBX's.
+/** @returns {SipSessionMediaOptions} */
+function sessionMediaOptions() {
+  return {
+    sessionDescriptionHandlerOptions: {
+      constraints: { audio: true, video: false },
+    },
+    sessionDescriptionHandlerModifiers: [hdVoiceModifier],
+  };
 }
 
 /** @param {string} id */
@@ -573,19 +588,22 @@ export function renderCalls() {
     focused && focused.dom.querySelector(".keypad-btn")
   );
   if (keypadBtn) setPressed(keypadBtn, keypadOpen);
-  // The keypad is a sheet in the focused card: shown only while a call
-  // carries media AND the owner opened it. The MOVE (not a copy) keeps
-  // the served node's pinned ids and its listeners; with no card wanting
-  // it, it goes back to the calls column hidden (never orphaned inside a
-  // torn-down card).
+  // The keypad is a sheet in the focused card while a call carries media
+  // AND the owner opened it; everywhere else it lives at home, visible,
+  // where its keys compose the destination field (the pre-call pad —
+  // keypad.js branches the key clicks by this DOM position). The MOVE
+  // (not a copy) keeps the served node's pinned ids and its listeners;
+  // with no card wanting it, it goes back home (never orphaned inside a
+  // torn-down card), and the DTMF trail it may carry fades there.
   if (mediaUp && keypadOpen && focused) {
     sheetOf(focused.dom).append(els.keypad);
-    els.keypad.hidden = false;
   } else {
     if (!mediaUp) keypadOpen = false;
-    els.keypad.hidden = true;
     if (els.keypad.parentElement !== els.calls) els.calls.append(els.keypad);
+    const trail = document.getElementById("wp-tones");
+    if (trail) trail.hidden = true;
   }
+  els.keypad.hidden = false;
   // ice.js listens for this (calls and ice never import each other —
   // the module-graph invariant the arch test enforces).
   document.dispatchEvent(new CustomEvent("wp:calls-changed"));
@@ -1656,11 +1674,7 @@ export async function placeCall(raw, { force = false, latencyT0 } = {}) {
   }
   hideDialCooldown();
 
-  const inviter = new SIP.Inviter(userAgent, uri, {
-    sessionDescriptionHandlerOptions: {
-      constraints: { audio: true, video: false },
-    },
-  });
+  const inviter = new SIP.Inviter(userAgent, uri, sessionMediaOptions());
   bindSession(inviter, target, latencyT0 === undefined ? {} : { latencyT0 });
   try {
     // A SIP rejection never rejects invite(): sip.js resolves once the
@@ -1820,17 +1834,11 @@ export function answerIncoming(target) {
   });
   settleIncomingAfterRemoval();
   bindSession(entry.invitation, entry.from);
-  entry.invitation
-    .accept({
-      sessionDescriptionHandlerOptions: {
-        constraints: { audio: true, video: false },
-      },
-    })
-    .catch((err) => {
-      log(`accept failed: ${errorMessage(err)}`, "error");
-      announce(t("acceptFailed")(errorMessage(err)), "error");
-      teardownSession(entry.invitation.id);
-    });
+  entry.invitation.accept(sessionMediaOptions()).catch((err) => {
+    log(`accept failed: ${errorMessage(err)}`, "error");
+    announce(t("acceptFailed")(errorMessage(err)), "error");
+    teardownSession(entry.invitation.id);
+  });
   return true;
 }
 

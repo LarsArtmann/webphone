@@ -38,6 +38,7 @@ export const I18N = {
     logoutLiveCall: "a call is live — click again to sign out and hang up",
     dialPlaceholder: "Number",
     dialDestLabel: "Number to call",
+    dialBackspace: "Delete last digit",
     langLabel: "Language",
     call: "Call",
     hold: "Hold",
@@ -109,7 +110,15 @@ export const I18N = {
       "media relays through TURN (expected behind strict NAT; adds a little latency)",
     iceSrflx: "direct path via STUN (router hole-punched)",
     iceHost: "direct local-network path",
-    iceLoss: (lost) => `${lost} packets lost on receive — network congestion?`,
+    iceLossIn: (pct) =>
+      `${pct}% of the last 10 s never arrived here — packets lost on the way in`,
+    iceLossOut: (pct) =>
+      `${pct}% of the sent voice never reached the other side — packets lost on the way out`,
+    iceConcealed: (pct) =>
+      `${pct}% of the last 10 s was synthesized to bridge gaps — dropouts are audible`,
+    iceRtt: (ms) => `round trip ${ms} ms — the conversation lags`,
+    iceCodec: (codec) =>
+      `${codec} instead of Opus — phone-line fidelity; the PBX's codec order decides`,
     iceFailed: "connection failed — media blocked between the networks",
     reconnecting: (delay) => `reconnecting in ${delay}s…`,
     enrollVerified: (email) =>
@@ -265,6 +274,7 @@ export const I18N = {
       "ein Gespräch läuft — zum Abmelden und Auflegen erneut klicken",
     dialPlaceholder: "Nummer",
     dialDestLabel: "Nummer zum Anrufen",
+    dialBackspace: "Letzte Ziffer löschen",
     langLabel: "Sprache",
     call: "Anrufen",
     hold: "Halten",
@@ -342,7 +352,15 @@ export const I18N = {
       "Medien laufen über TURN (hinter strengem NAT normal; etwas mehr Laufzeit)",
     iceSrflx: "direkter Weg über STUN (Router-Lochbohrung)",
     iceHost: "direkter Weg im lokalen Netz",
-    iceLoss: (lost) => `${lost} Pakete verloren — Netzüberlastung?`,
+    iceLossIn: (pct) =>
+      `${pct} % der letzten 10 s kamen nicht an — Pakete auf dem Weg hierher verloren`,
+    iceLossOut: (pct) =>
+      `${pct} % der gesendeten Stimme kam nicht an — Pakete auf dem Weg zur Gegenseite verloren`,
+    iceConcealed: (pct) =>
+      `${pct} % der letzten 10 s wurden künstlich überbrückt — Aussetzer sind hörbar`,
+    iceRtt: (ms) => `Hin- und Rückweg ${ms} ms — das Gespräch hängt nach`,
+    iceCodec: (codec) =>
+      `${codec} statt Opus — Klang wie eine Telefonleitung; die Codec-Reihenfolge der Telefonanlage entscheidet`,
     iceFailed:
       "Verbindung fehlgeschlagen — Medien zwischen den Netzen blockiert",
     reconnecting: (delay) => `Neuverbindung in ${delay}s…`,

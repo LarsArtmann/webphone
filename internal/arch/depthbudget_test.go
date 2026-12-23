@@ -33,7 +33,11 @@ var depthBudgetNames = map[string]depthCeiling{
 	// on 2026-12-02: the journal event schema declarations (30 event
 	// types across 11 aggregates, the leverage train's T02+T03) are
 	// composition-owned metadata and ride with their aggregates.
-	"cqrs": {loc: 6010, exports: 100},
+	// 6010 -> 6032 on 2026-12-21: the dedup sweep added the two shared
+	// bodies decodeThreadFact (the five applyThreadState decode+wraps)
+	// and listByArchived (the ListThreads/ListArchivedThreads scan);
+	// the helper comments bring the package to 6022, pinned +10.
+	"cqrs": {loc: 6032, exports: 100},
 	// The domain vocabulary: exported types ARE the product here (every
 	// branded id, event and machine table lives in this package).
 	"domain": {loc: 2500, exports: 180},
@@ -60,7 +64,22 @@ var depthBudgetNames = map[string]depthCeiling{
 	// markAllVoicemailRead, mailboxWritten + ackVoicemailWrite) ride with
 	// their feature — they are methods on `handlers` by architecture (the
 	// session gate and the render seam live only here). Measured 5487.
-	"server": {loc: 5500, exports: 60},
+	// 5500 -> 5530 on 2026-12-17: the routing tab (the Deps.Routing
+	// field, three routes and the tab switch arms) rides with its
+	// feature — the handlers are methods on `handlers` by architecture
+	// (the session gate and the render seam live only here); the page's
+	// own bytes and handlers live in internal/routing. Measured 5527.
+	// 5530 -> 5553 on 2026-12-17: the dedup-extraction train's three
+	// server-package helpers (faxIDScope, requireAdminThread,
+	// toastPartial) ride with their feature — every call site shrank but
+	// the helpers are methods on `handlers` by architecture (the session
+	// gate, the 404 seam and the toast contract live only here), so the
+	// directory grew +16 net while the package got leaner per site.
+	// Measured 5543.
+	// 5553 -> 5575 on 2026-12-18: the call-log ingest hook's Deps field
+	// and route mount (the hook itself lives in internal/server/hooks)
+	// ride with its feature. Measured 5564.
+	"server": {loc: 5575, exports: 60},
 	// The carved island JSON surface: fixture-heavy (wire DTOs + fuzz
 	// corpora) but the ceiling still pins today's shape.
 	"server/api": {loc: 1900, exports: 60},
@@ -96,7 +115,13 @@ var depthBudgetNames = map[string]depthCeiling{
 	// readmodels, which already owns the gate, the view AND the push
 	// import — a pure translation that never needed the injector.
 	// Measured 1915.
-	"app": {loc: 1925, exports: 40},
+	// 1925 -> 1960 on 2026-12-17: the routing page's adapter (the
+	// config-gated loader behind Deps.Routing) rides with its feature.
+	// Measured 1953.
+	// 1960 -> 1980 on 2026-12-18: the call-log ingest adapter (calllog.go:
+	// the config-gated claims store + ingest service behind Deps) rides
+	// with its feature. Measured 1967.
+	"app": {loc: 1980, exports: 40},
 	// One struct, one loader, per-section validation: every optional
 	// seam adds its section + its validator (asr, push, chat, dial,
 	// lens…). Named pin 2026-11-21 at the lens seam (1532 measured),
@@ -108,10 +133,18 @@ var depthBudgetNames = map[string]depthCeiling{
 	// 1664; the validators now live in validate.go as the table's own
 	// seam (the budget counts the DIRECTORY, so a file seam cannot
 	// lower it — the next downward step is a types subpackage).
-	// 2026-12-18: that step was taken for the native phone API block,
-	// whose type and validator live in the types subpackage
+	// 1700 -> 1730 on 2026-12-17: the routing section (the call-routing
+	// page's page_dir: one struct and Enabled) rides with its feature.
+	// 1730 -> 1800 on 2026-12-18: the calllog section (the device name, the
+	// token-or-file rule and the all-or-nothing validator) rides with its
+	// feature. Measured 1785.
+	// The native phone API block (2026-12-19) took the step: its type
+	// and validator live in the types subpackage
 	// internal/config/phoneapi (inline it would have measured 1832).
-	"config": {loc: 1700, exports: 60},
+	// 1800 -> 1850 on 2026-12-23 (the merge with main): the block's
+	// wiring stayed in config — the retired phone_api_url verdict, the
+	// defaults and the validator call. Measured 1805.
+	"config": {loc: 1850, exports: 60},
 }
 
 const (
@@ -233,7 +266,32 @@ func exemptionNote(exempt bool) string {
 // gets its own row with a reason. Ratchet rules identical to the
 // package budget.
 var templBudgetPins = map[string]int{
-	"web/views": 3313,
+	// 3313 -> 3320 on 2026-12-17: routing.templ (the one panel that hosts
+	// the deployment's call-routing fragment) rides with its feature.
+	// 3320 -> 3335 on 2026-12-17: the shortcuts dl extraction moved the
+	// 12 literal dt/dd rows (24 markup lines) into the data table that
+	// renders them (6 loop lines + the table/builder) — the net +5 IS the
+	// extraction: duplication moved from markup into data, which is the
+	// point. Measured 3325.
+	// 3335 -> 3350 on 2026-12-17: the rows-or-seam scaffold extraction —
+	// the two sections' shared head/subtitle/seam became one SettingsSection
+	// component with divergent body components (audit rows, credential rows
+	// + revoke); the net +5 is the scaffold's own lines. Measured 3340.
+	// 3350 -> 3375 on 2026-12-19: the rail train's layout growth (the new
+	// popover, the icon-rail nav) landed at 3346, and its art-dupl clone
+	// groups (the new-item buttons, the nav icon slot, the nav entry's
+	// glyph + label) became a data-driven loop + navIconSpan +
+	// navIconLabel; the net +17 IS the extraction. Measured 3363.
+	// 3375 -> 3400 on 2026-12-20: the dedup sweep's one-homes —
+	// keypadKeys (12 literal buttons → table + loop), sectionHead (+
+	// adminSectionHead: the h3 wp-settings-head literal → one home for
+	// Admin ×7, Settings ×3, SettingsSection and the three error-degradable
+	// Admin inventories), tableHead + historyHeadCells/fsHeadCells (the two
+	// tables' header rows → one component + data), composerFooter (the two
+	// composers' segcount + AI-draft + submit tail → component) — the net
+	// +23 IS the extraction: duplication moved from markup into data and
+	// one helper. Measured 3386.
+	"web/views": 3400,
 }
 
 // TestTemplDepthBudget walks every internal/ .templ tree and asserts

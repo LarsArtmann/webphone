@@ -2,9 +2,11 @@ package api
 
 import (
 	"encoding/json/v2"
+	"errors"
 	"log/slog"
 	"net/http"
 
+	"github.com/larsartmann/webphone/internal/crm"
 	"github.com/larsartmann/webphone/internal/domain"
 )
 
@@ -17,11 +19,16 @@ import (
 //     landed. The call is a fact about the phone, but a CRM fact needs a
 //     contact stream; silently dropping keeps the island's UX clean.
 //   - 400 on malformed bodies (island bug, must surface in dev).
-//   - 502 when the CRM itself failed (down, 5xx): the island toasts.
+//   - 502 when the CRM itself failed (down, 5xx, on the lookup or the
+//     write): the island toasts, nothing is recorded as delivered, and the
+//     same report may be sent again.
 //   - A non-empty "key" (island-generated UUID) makes a retry inert: the
 //     same key answers 204 without journaling again. The key is recorded
 //     only on a delivered outcome (both 204 shapes), so a 502 stays
 //     retryable; an absent or empty key never dedupes (legacy shape).
+//   - The key also rides to the CRM as the report's provenance (source
+//     webphone, source_ref = key), so a retry that outlives the local
+//     dedupe window journals nothing there either.
 //
 // The session's extension scopes nothing here — the CRM is single-user —
 // but the endpoint stays behind the session gate like every /api surface
@@ -101,8 +108,8 @@ func (h *Handlers) LogCall(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 
-	person, found := h.deps.CRM.Resolve(r.Context(), phone.String())
-	if !found {
+	person, err := h.deps.CRM.Lookup(r.Context(), phone.String())
+	if errors.Is(err, crm.ErrNotFound) {
 		// Deliberate: an unknown caller gets no CRM journal entry. The
 		// integration never mints contacts; the number still lives in the
 		// island's recent calls and the PBX CDR.
@@ -111,12 +118,27 @@ func (h *Handlers) LogCall(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(http.StatusNoContent)
 		return
 	}
+	if err != nil {
+		// A failed lookup is not a miss: recording the key here would
+		// drop the call for good behind an outage.
+		slog.Warn("crm: call not logged; the lookup failed", "error", err, "extension", sess.Extension.String())
+		http.Error(w, "the CRM could not record the call", http.StatusBadGateway)
+		return
+	}
 
 	if body.Seconds < 0 {
 		body.Seconds = 0
 	}
 
-	if err := h.deps.CRM.LogCall(r.Context(), person.Ref, body.Direction, phone.String(), body.Seconds, disposition); err != nil {
+	fact := crm.CallFact{
+		Direction:   crm.Direction(body.Direction),
+		Number:      phone,
+		Seconds:     body.Seconds,
+		Disposition: disposition,
+		Source:      crm.SourceWebphone,
+		SourceRef:   body.Key,
+	}
+	if err := h.deps.CRM.LogCall(r.Context(), person.Ref, fact); err != nil {
 		slog.Warn("crm: call logging failed", "error", err, "extension", sess.Extension.String())
 		http.Error(w, "the CRM could not record the call", http.StatusBadGateway)
 		return

@@ -16,6 +16,7 @@ import (
 
 	"github.com/larsartmann/go-error-family"
 	"github.com/larsartmann/webphone/internal/config"
+	"github.com/larsartmann/webphone/internal/errwrap"
 )
 
 // Webhook forwards outbound messages to a provider URL as multipart/form-data:
@@ -203,7 +204,7 @@ func (e *formError) Unwrap() error { return e.err }
 
 // formErrf builds a formError with context around a cause.
 func formErrf(format string, args ...any) *formError {
-	return &formError{err: fmt.Errorf(format, args...)}
+	return &formError{err: errwrap.Errorf(format, args...)}
 }
 
 func messageForm(kind, owner, to, body string, attachments []OutboundAttachment) (io.Reader, string, error) {

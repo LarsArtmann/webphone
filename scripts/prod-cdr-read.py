@@ -90,13 +90,7 @@ if not mm:
 cookie = f"webphone_session={mm.group(1)}"
 
 # 3. adopt the rotated csrf (harmless for GETs, kept for parity)
-rc, cbody, _ = get("/api/csrf", cookie)
-rot = ""
-if rc == 200:
-    try:
-        rot = json.loads(cbody).get("token", "")
-    except json.JSONDecodeError:
-        rot = ""
+get("/api/csrf", cookie)
 
 # 4. the CDR page
 rc, hbody, _ = get(f"/phone-api/history?limit={LIMIT}", cookie)

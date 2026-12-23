@@ -12,6 +12,7 @@ import (
 	"github.com/larsartmann/go-error-family"
 	"github.com/larsartmann/webphone/internal/domain"
 	"github.com/larsartmann/webphone/internal/push"
+	"github.com/larsartmann/webphone/internal/session"
 	"github.com/larsartmann/webphone/internal/textagent"
 )
 
@@ -20,10 +21,6 @@ import (
 // on-demand compose action rides (the read-path 5 s ceiling would
 // abort nearly every real summary).
 const summaryDraftTimeout = 95 * time.Second
-
-// summaryCallIDMax bounds the opaque island Call-ID before it reaches
-// the store scan (a malformed path is a client bug, not a lookup).
-const summaryCallIDMax = 128
 
 // agentStatusPassthrough is the allowlist of agent verdict codes this
 // browser surface forwards verbatim (see the passthrough arm in the
@@ -52,6 +49,34 @@ type SummaryDraftResponse struct {
 	Duplicate bool   `description:"True when this call was already summarized in the idempotency window." json:"duplicate,omitempty"`
 }
 
+// agentCallScope is the post-call agent lane's shared prologue: the
+// summarize ask, the review dispatch and the review read all open with
+// the same three answers — the session gate, the text-agent seam's
+// disabled-seam 404, and the opaque call-id guard. storeReady names
+// the lane's OWN store (transcripts for the drafting lanes, the review
+// slot for the read) together with its 503 wording. ok=false means the
+// response is already answered.
+func (h *Handlers) agentCallScope(w http.ResponseWriter, r *http.Request, storeReady bool, storeMsg string) (session.Session, string, bool) {
+	sess, ok := h.deps.Server.RequireSession(w, r)
+	if !ok {
+		return session.Session{}, "", false
+	}
+	if h.deps.TextAgent == nil {
+		http.Error(w, "not found", http.StatusNotFound)
+		return session.Session{}, "", false
+	}
+	if !storeReady {
+		http.Error(w, storeMsg, http.StatusServiceUnavailable)
+		return session.Session{}, "", false
+	}
+	callID := r.PathValue("id")
+	if !validCallID(callID) {
+		http.Error(w, "invalid call id", http.StatusBadRequest)
+		return session.Session{}, "", false
+	}
+	return sess, callID, true
+}
+
 // SummaryDraft turns one call's transcript into an AI follow-up draft
 // in the review queue (the post-call summarize chain). Contract:
 //
@@ -69,21 +94,8 @@ type SummaryDraftResponse struct {
 // session's identity. The duplicate replay audits nothing (the first
 // attempt already did; a replay never reaches the agent).
 func (h *Handlers) SummaryDraft(w http.ResponseWriter, r *http.Request) {
-	sess, ok := h.deps.Server.RequireSession(w, r)
+	sess, callID, ok := h.agentCallScope(w, r, h.deps.Transcripts != nil, "transcript store unavailable")
 	if !ok {
-		return
-	}
-	if h.deps.TextAgent == nil {
-		http.Error(w, "not found", http.StatusNotFound)
-		return
-	}
-	if h.deps.Transcripts == nil {
-		http.Error(w, "transcript store unavailable", http.StatusServiceUnavailable)
-		return
-	}
-	callID := r.PathValue("id")
-	if callID == "" || len(callID) > summaryCallIDMax || strings.ContainsAny(callID, "/%") {
-		http.Error(w, "invalid call id", http.StatusBadRequest)
 		return
 	}
 

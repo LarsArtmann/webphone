@@ -31,6 +31,7 @@ import (
 	"github.com/larsartmann/webphone/internal/admin"
 	"github.com/larsartmann/webphone/internal/asr"
 	"github.com/larsartmann/webphone/internal/blob"
+	"github.com/larsartmann/webphone/internal/calllog"
 	"github.com/larsartmann/webphone/internal/config"
 	"github.com/larsartmann/webphone/internal/crm"
 	"github.com/larsartmann/webphone/internal/domain"
@@ -39,6 +40,7 @@ import (
 	"github.com/larsartmann/webphone/internal/pbx"
 	"github.com/larsartmann/webphone/internal/push"
 	"github.com/larsartmann/webphone/internal/readmodels"
+	"github.com/larsartmann/webphone/internal/routing"
 	"github.com/larsartmann/webphone/internal/server/api"
 	"github.com/larsartmann/webphone/internal/server/auth"
 	"github.com/larsartmann/webphone/internal/server/hooks"
@@ -292,11 +294,21 @@ type Deps struct {
 	// non-nil (config-gated in the composition root). Nil: no /health
 	// surface exists, the styled 404 answers.
 	Dashboard http.Handler
+	// Routing is the deployment's call-routing page (config-gated in the
+	// composition root). Non-nil mounts /routing, its partial and its
+	// stylesheet behind the session and renders the tab; nil keeps
+	// answering the styled 404 with no tab at all.
+	Routing *routing.Page
 	// Dedup is the OPTIONAL engine-backed dedup window behind the
 	// webhook and call idem gates (metaengine DedupStore, adapted in
 	// the composition root). Nil: the in-process map — byte-identical
 	// legacy behavior, dedup memory lost on restart (tests, rollback).
 	Dedup hooks.DedupWindow
+	// CallLog is the OPTIONAL phone call-log ingest behind the calllog
+	// hook (config-gated in the composition root). Nil: the route
+	// answers 404, an unset seam declared and never discovered as a
+	// failed sync.
+	CallLog *calllog.Service
 	// UserAuth is the OPTIONAL embedded passkey identity layer
 	// (config-gated). Nil: the passkey mode is off — every passkey
 	// surface 404s and the login page renders the extension form only.
@@ -451,6 +463,7 @@ func New(deps Deps) http.Handler {
 		Unread:    h.unread,
 		Dedup:     deps.Dedup,
 		Push:      deps.Push,
+		CallLog:   deps.CallLog,
 	})
 	// The carved island JSON surface (internal/server/api): the hub
 	// implements the narrow Server seam (session gate + contacts nudge)
@@ -519,6 +532,15 @@ func New(deps Deps) http.Handler {
 	protected.HandleFunc("GET /reports", h.tabPage)
 	protected.HandleFunc("GET /contacts", h.tabPage)
 	protected.HandleFunc("GET /settings", h.tabPage)
+	// The call-routing page: registered ONLY when the deployment
+	// handed one over (config-gated in the composition root) — without
+	// a page no route and no tab exist and /routing keeps answering
+	// the styled 404.
+	if deps.Routing != nil {
+		protected.HandleFunc("GET /routing", h.tabPage)
+		protected.HandleFunc("GET /partials/routing", h.partialRouting)
+		protected.Handle("GET /routing.css", routing.StylesheetHandler(deps.Routing))
+	}
 	// The admin surface (read-only cross-line visibility): every route
 	// gates on the admin flag, and a miss answers the styled 404 — the
 	// surface never confirms it exists to a non-admin.
@@ -890,6 +912,10 @@ func New(deps Deps) http.Handler {
 	open.Handle("GET /version", versionHandler())
 	open.Handle("GET /openapi.json", conditionalGET(http.HandlerFunc(openapiHandler)))
 	open.Handle("/hooks/", h.hookLimiter.Middleware()(hooksHandlers.SecretGate(http.HandlerFunc(hooksHandlers.Webhooks))))
+	// The phone call-log sync app's endpoint: the app's own wire. It is
+	// NOT behind the /hooks/* secret (that one could inject SMS and fax
+	// callbacks); the handler checks the phone's Device-Token itself.
+	open.Handle("POST /hooks/calllog", h.hookLimiter.Middleware()(http.HandlerFunc(hooksHandlers.CallLog)))
 	// The CSP violation-report intake (session-free — the browser delivers
 	// without credentials; the bucket + the 4 KiB cap are the fences). One
 	// greppable journal line per accepted report makes a live XSS-class

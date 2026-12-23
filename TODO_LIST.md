@@ -15,6 +15,158 @@ front matter does not carry their history (one home per fact, per the rule above
 
 ## Open tasks
 
+### 2026-12-22 status snapshot residue (harvested from the 06-35 §f: docs/status/2026-12-22_06-35_google-voice-frame-and-docs-battery-repair-status.md)
+
+- [ ] **Push main, then poll CI**: the 22 revs heal the docs battery; poll the tip until the CI run concludes; effort S; source: §f 1.
+- [ ] **Drain BLOCKED status snapshots oldest first**: the pre-drain sweep lists 76 with untouched tables; the oldest reaches the 45-day bar around 2026-12-25; effort L; source: §f 3.
+- [ ] **Whole-token counting in the docs pre-flight**: substring matching bars exact names whenever a longer common word contains them; change it in the docs-gates project, then restore the elided identifiers of the harvest rows; effort M; source: §f 8.
+- [ ] **Near-bar token list**: make the pre-flight print tokens at 24 living lines or more before rows are written; effort S; source: §f 9.
+- [ ] **Own-snapshot loop script**: one command that writes a status snapshot, pre-flights it and lands its section f rows; effort S; source: §f 11.
+- [ ] **Settle the citation suffix form**: four harvest sections cite one form, the T1 section another (source: §f N.); the corpus bar now refuses the longer form in new lines, so pick the short one; effort S; source: §f 12.
+- [ ] **Repair the mangled row**: the table-damage dry-run flags one row in the 2026-12-04 health followup snapshot; effort S; source: §f 13.
+- [ ] **Prove the full Go suite at the current tip**: two runs under load disagreed (three FAIL flags, then none); rerun on an idle box before the push; effort M; source: §f 7 of the 18-00 snapshot.
+- [ ] **Visible deferred commits in the daemon**: a rename inside the 30-minute deletion guard waits for the next file event with no signal in the tree; a marker or a shorter window for renames (the daemon project); effort M; source: §f 17 of the 18-00 snapshot.
+- [ ] **Why a bannered rename passes the guard**: six archives bannered seconds before their move went straight through while a separately written file was deferred; establish the event rule; effort S; source: §f 18 of the 18-00 snapshot.
+
+### 2026-12-19 Google-Voice frame build residue (plan: docs/planning/2026-11-11_15-11_ui-ux-destination.md § 9)
+
+- [ ] **Stack browser E2E for the frame**: the served bytes changed (`layout.templ` rail, top bar, "+" popover, theme control; `phone.templ` icon store and dial backspace); run the consuming stack's `browser-e2e.py` (its VM check) against a boot of this build at the stack's next lock bump and record the verdict here. The same obligation is named by the 16-58 dial pad report §f 4 and the 23-50 dedup sweep report §f 3 (their key table, backspace and one-home extractions changed served bytes too); and by the 2026-12-21 00-57 dedup sweep report §f 3.
+- [ ] **Frame parity in states the matrix does not shoot**: admin, the lightbox and toasts under the component-replacement block; probe each once by hand or widen the capture matrix; make the German `--lang de` capture a standing lane (it caught the 81px "Einstellungen" caption).
+- [ ] **Panels to Tailwind, one surface per build** (the ladder in § 9.4 of the plan): Messages rail + thread, History, Contacts, the account tab, Fax, Voicemail, Reports, Admin, then the island's call surface; acceptance per surface: capture matrix green with the lost-declaration probe plus before/after shots.
+- [ ] **Upstream asks, component library** (file each with the verify-before-filing gate; § 9.6 of the plan): a trigger slot for `Popover` (it also carries an inline script, which the page's script rule forbids); class props on `DefinitionList` dt/dd; a class prop on `EmptyState`'s inner wrapper; each one shrinks the component-replacement block in `app.css`.
+- [ ] **Owner call — product direction**: "Google Voice with many numbers and CRM insight" (gap table in § 9.5 of the plan); pick the first build from the proposals (contact timeline, needs-attention list, line chips, bulk handling).
+- [ ] **Owner call — phone navigation**: the bottom bar carries nine entries ("Dial pad" and "Phone" both lead to the island); decide whether "Phone" hides on phones or short captions replace the icon-only slots.
+- [ ] **Island call surface in German on a phone (390px)**: call keys ellipsize ("Weiter…", "Aufleg…") and a dock row wraps its number before the closing bracket; let key labels wrap or widen the keys (evidence: `ui-shots/gv-frame-2026-12-21/after-mobile-390-de/19-call-dock-light.png`).
+
+### 2026-12-19 red-main repair residue (harvested from the 23-17 report §f: docs/status/2026-12-19_23-17_red-main-repair-four-causes-and-train-residue-status.md)
+
+- [ ] **close the red-window issues #326 to #331**: each closes on the first green CI run on a main tip; the closing comment names the run and the sha Also #333 to #335 and #340 (the 2026-12-22 06-35 snapshot §f 2).
+- [ ] **unit pin for the cascade layer order**: a Go test asserts `app.css` declares the layer order ahead of its first rule and `tw.css` comes after `app.css` in `layout.templ` (the J11 guard, report §e4).
+- [ ] **decide whether BuildFlow `nix-hash-fix` stays on for webphone**: switch it off or run it scratch-only until the placeholder-hash defect is fixed upstream (the 2026-12-03 section's row carries the evidence).
+
+### 2026-12-19 buildflow train residue (harvested from the 21-25 report §f: the 2026-12-19 21-25 buildflow train status report under docs/status/)
+
+- [ ] **Hash recipe clauses**: fold --no-link into the documented hash-fetch command plus the per-derivation fill rule (a fill must be per-derivation when two hash entries share one value), weighing the audit-flip risk; effort S; source: report §f 6 (also §e 1, §b 2).
+- [ ] **Island two-zone contract**: fold the scoping doctrine's two-zone contract (the @layer components bound + the wp- end guard) into ONE place - the CSS bullet still describes one zone; effort S; source: report §f 7 (also §e 7, §b 2).
+- [ ] **.buildflow-baseline.json ruling reconcile**: the memory bullet still says RETIRED 2026-10-28 while the sanctioned-visible-baseline decision re-established it (ba6e189, counts freshly pinned 2026-11-22) - amend the stale ruling; effort S; source: report §f 8 (also §c 9).
+- [ ] **docs/lessons.md incident entries**: record the result-poisoning (stray ./result symlink fed vulnix a foreign closure) and the fill-both failure shape (one hash pasted into both); keep the hash-fix evidence cache dir until closed; effort S; source: report §f 9 (also §c 8, §f 32).
+- [ ] **docs-gates provider prefers the pinned binary**: make buildflow's docs-gates provider prefer the repo's pinned binary instead of the per-invocation PATH prefix (BuildFlow-side change or a repo-side wrapper, per §g 3); effort M; source: report §f 11 (also §c 3).
+- [ ] **io-history-ratchet preflight warn**: chase the io-history-ratchet preflight warn (36 files hashed vs median 3) via --profile-io; effort S; source: report §f 13.
+- [ ] **vulnix steady state**: settle vulnix's steady state - runtime-closure mode (BUILDFLOW_VULNIX_RUNTIME_CLOSURE), a versioned vulnix-whitelist.toml, or NA-when-no-result enshrined in .buildflow.yml; effort S; source: report §f 14 (also §b 3).
+- [ ] **GO-2026-7052 call-site assessment**: name the affected call sites (httputil middleware / platform proxy surfaces) for the ReverseProxy excessive-CPU-with-many-trailers advisory, whether the pinned Go clears it, and open the verdict row; effort S; source: report §f 15 (also §f 22, §c 5).
+- [ ] **Automate .docs-gates-preflight.json cleanup**: automate the artifact cleanup or relocate it out of the repo so the manual trash ritual stops being per-invocation; effort S; source: report §f 17 (also §c 10).
+- [ ] **web/views depth re-measure**: the rail train raised the depth-budget pin 3350 to 3370 (+14 for the extraction); schedule the next re-measure per the MEASURE-FIRST protocol; effort S; source: report §f 21.
+- [ ] **Detect-only escalation entry**: detect-only findings should escalate once they gate - a summary entry naming "errors present in detect-only tools" would have surfaced docs-gates' 3 errors four runs earlier; effort S; source: report §e 5.
+- [ ] **Corpus-aware pre-flight for AGENTS/lessons prose**: AGENTS/lessons prose edits have no safe pre-flight (the tool judges TODO rows only); a corpus-aware pre-flight would unblock the memory protocol - several worthwhile edits went unwritten for exactly this; effort M; source: report §e 6.
+
+### 2026-12-21 dedup sweep T1 residue (harvested from the 00-57 report §f: the 2026-12-21 00-57 dedup sweep status report under docs/status/)
+
+- [ ] **pinned gate after follow-ups**: after any follow-up edit, repeat the pinned v0.7.2 `check . -t 1 --baseline-path .art-dupl-baseline.json` (expect 0 new vs 101); effort S; source: §f 11.
+- [ ] **scan/filter body pin**: focused pin for the scan/filter body shared by the two list handlers (active-vs-rest split, pinned vs activity ordering preserved); effort S; source: §f 20.
+- [ ] **fold-arm decode pin**: focused pin for the decode+wrap helper of the five state-apply arms (corruption `…_fold` and the "decode <Name>" message preserved); effort S; source: §f 21.
+- [ ] **AdminPanel fax-row pin**: panel-level assertion that `AdminPanel` renders the fax row's status meta + document link through `faxStatusMeta`/`faxDocumentLink` (only direct-component pins today); effort S; source: §f 22.
+- [ ] **row/rail shared pieces**: assert both surfaces (row + rail) render the avatar, when, remote-name pieces; effort S; source: §f 23.
+- [ ] **settings anchor via downloadLink**: settings rendered-output pins (no `TestDownloads` anywhere) so the shared anchor goes through `downloadLink`; effort S; source: §f 24.
+- [ ] **crmDealList candidate**: `crm.templ:139-146` deal loops — a `crmDealList(deals, lang, won bool)` component or data table; effort M; source: §f 28.
+- [ ] **docIcon candidate**: `messages.templ` Document icon pair — a `docIcon()` helper (call-site shadow class); effort S; source: §f 29.
+- [ ] **optional-field guard**: `textagent/client.go:204,227` optional `payload[...]` fields — a small `setIf…Empty` helper if re-litigated; effort S; source: §f 30.
+- [ ] **sentinel 409-arm writer**: the paired list-full sentinel arms in the api package — a writer helper (the one-home sentinel mapping already present); effort S; source: §f 33.
+- [ ] **CDR degraded-tail helper**: `admin.go:313/321` CDR blocks — a helper for the append+degraded-section+`continue` tail; effort S; source: §f 34.
+- [ ] **disclosureSummary candidate**: `messages.templ` `<summary>` tags — a `disclosureSummary` component; effort S; source: §f 35.
+- [ ] **suppressed-groups inspection**: inspect the 2045 suppressed groups (dev detector's suppressed view or the deeper `--no-actionability` lane) before the 2027-01-11 quarterly pass; effort L; source: §f 39.
+- [ ] **re-derivation hash list**: add the 3 new baseline hashes (`20223fff`, `625acc6d`, `cee0bd8a`) to the next quarterly re-derivation list; confirm they still exist or are dissolved; effort S; source: §f 40.
+- [ ] **dedup-snapshot.sh wrapper**: a `scripts/dedup-snapshot.sh` wrapper building the overlay harness from cache and running before/after against a named git ref, so the harness is one command; effort M; source: §f 44.
+
+### 2026-12-21 resume-gap train residue (harvested from the 00-18 report §f: docs/status/2026-12-21_00-18_resume-gap-templ-hash-jswitch-flake-and-current-reds-status.md)
+
+- [ ] **Scoped step's binary**: determine WHICH gates binary the buildflow scoped step resolved (a PATH prefix did not flip its outcomes); upstream ask candidate: log the resolved binary path; effort M; source: report §f 11 (also §b 2, §e 5).
+- [ ] **Upstream: verb vs run**: file upstream: standalone annotate exits 1 despite CLEAN output, standalone cadence green while the provider called it red -- the verb-vs-run contract divergence; effort S; source: report §f 12.
+- [ ] **J-switch confirmation**: confirm the fix with the first clean browser-E2E pass (one clean pass is one data point; the race was timing-shaped); effort S; source: report §f 13.
+- [ ] **One-shot DOM sweep**: sweep the browser-journey script for sibling one-shot DOM lookups after polls (exactly one site found; second pass once a full pass goes clean); effort M; source: report §f 14.
+- [ ] **Advisory promote-or-retire**: promote or retire the tw.css/login.css freshness advisory once the rework train lands (it caught the 12-19 break only as advisory); effort S; source: report §f 16 (also §e 8).
+- [ ] **Per-package pin one-liner**: document a per-package hash re-stamp one-liner beside the FOD-pin recipe once the carve frees bytes (today the recipe covers only the app package.s pin); effort S; source: report §f 18 (also §e 6).
+- [ ] **Origin 17:05 whodunit**: establish who moved origin at 2026-12-20 17:05 (a session's manual leg or a recovered auto-commit leg) -- pma unit state plus reflog; effort S; source: report §f 19.
+- [ ] **stale-prod lane stance**: verify the stale-prod lane's stance against prod v2.15.0 and its tolerance windows (the old windows were tuned for the 2.14 era); effort S; source: report §f 21.
+- [ ] **Standing resume rule**: make session-resume discipline a standing rule: date plus the battery after any resume, before any claim; effort S; source: report §f 23 (also §e 1).
+- [ ] **Class-pin landing gate**: candidate pre-landing gate diffing shell_classes.go constants against tw.css at dev time (the 12-19 class-pin break was caught only by CI); effort M; source: report §f 29.
+- [ ] **Watcher blame bodies**: teach the red-window watcher's issue body to carry the failing-test blame (ci-verdict.sh already derives it; the issues name only run ids); effort S; source: report §f 30.
+- [ ] **Bucket-design audit**: audit the red-window lane's bucket design (nine issues for one continuous window looks like comments-per-bucket misconfigured into issues); fix the lane if defective; effort M; source: report §f 31 (also §e 7).
+- [ ] **Predecessor rows afresh**: adjudicate my predecessor report's §f 2-5 post-resume (the interim trains may have landed them); effort S; source: report §f 32 (also §b 4).
+- [ ] **Name the paste class**: name the wrong-package-paste class in the templ adoption bullet once headroom allows; effort S; source: report §f 35 (also §e 6).
+- [ ] **Module-adding lesson**: a module-ADDING go.mod change without a hash re-stamp reds the build (the query/v4 case was lucky: present in the graph as an indirect); pin it in lessons.md; effort S; source: report §f 39.
+- [ ] **Canon-shape renames**: two canon-shape §f heading WARNs in the 12-03/12-09 reports (routing gate) -- rename candidates for a future train; effort S; source: report §f 42.
+- [ ] **#335 the live window**: issue #335 is the LIVE window; it closes on the first clean pass -- right after the landing and the outcome poll; effort S; source: report §f 44.
+
+### 2026-12-20 dedup sweep residue (harvested from the 23-50 report §f: docs/status/2026-12-20_23-50_dedup-sweep-markup-one-homes-status.md)
+
+- [ ] **nix flake check**: Execute `nix flake check` (templ, treefmt, island-lint, island-typecheck, module checks); effort M; source: report §f 4.
+- [ ] **Owner detector command**: Run the owner's exact pasted dev detector command once more; record the post-extraction "shown" count beside the pre-edit 60 (evidence under `~/.cache/dedup-2026-12-20/`); effort S; source: report §f 10.
+- [ ] **Attribution appendix**: Add a compact attribution appendix for the 60 pasted groups to docs/dedup-registry.md (or link the sweep write-up) so the "52 re-sightings" count is auditable; effort M; source: report §f 13 Also the 2026-12-21 00-57 dedup sweep report §f 16 (the 107 pasted `-t 1` rows).
+- [ ] **Head-arm tests**: Add direct tests for `adminSectionHead`'s error and empty branches plus `sectionHead`'s id-less branch; effort S; source: report §f 15.
+- [ ] **Record overlay + detector recipes**: Record the overlay snapshot-harness recipe and the `go run ...@v0.7.2` detector recipe in docs/lessons.md (or a script) so they survive /tmp wipes; effort S; source: report §f 17.
+- [ ] **Revisit 3 added hashes**: Revisit the new baseline's 3 added hashes versus current admin.templ lines (sanity pass at the quarterly audit); effort S; source: report §f 20.
+- [ ] **crmDealItems candidate**: `crm.templ:139-150` `crm.Deals`/`crm.WonDeals` loops still present, no `crmDealItems` home; extract `crmDealItems(deals, lang, labelKey, withStage)` or a Go-built item slice; effort M; source: report §f 21.
+- [ ] **docIcon candidate**: `icons.Icon(icons.Document, "wp-icon wp-icon-text")` pair survives at messages.templ:160/735 (drifted from 150/729); a one-line `docIcon()` helper, currently accepted as call-site class; effort S; source: report §f 22.
+- [ ] **payload-field helper**: `if text != ""` / `if hint != ""` optional-field idiom persists at textagent/client.go:204-207,227-230; a small payload-field helper if the pair grows; effort S; source: report §f 23.
+- [ ] **filtered-summaries helper**: `ownerSummaries` call+err pair remains at :79/:115 (helper :65); a filtered-summaries helper — `ListThreads`/`ListArchivedThreads`/`CountArchived` share the base; effort M; source: report §f 24.
+- [ ] **ntfy marshal helper**: `mustMarshalRing`/`mustMarshalDraft` twins remain at push/ntfy.go:186-201; a generic/typed marshal helper with per-fact fallback (10-27 ruling says no; owner's call); effort M; source: report §f 26.
+- [ ] **Name validateCRMCreateURL**: config/validate.go trio (CreateURL/ContactURL/CAFile) still present; extend the standing registry row to name `validateCRMCreateURL` explicitly; effort S; source: report §f 27.
+- [ ] **adminExt helper**: `wp-admin-ext` owner spans sit at admin.templ:221/244/272/298 (now 4); a one-line `adminExt(text)` helper if re-litigated; effort S; source: report §f 29.
+- [ ] **summaryHead constant**: settings.templ's `<summary class="wp-settings-head">` server group sits at settings.templ line 169; share a `summaryHead` class constant with `sectionHead`; effort S; source: report §f 30.
+- [ ] **singleflight home revisit**: The four single-flight fragments remain in push/fcm.go ↔ sso/sso.go; revisit only with a generic singleflight home — extraction would false-unify an OIDC cache and an OAuth2 grant cache; effort L; source: report §f 31.
+- [ ] **theme-preload.js component**: `theme-preload.js` script tag pair still present (enroll.templ:69 + layout.templ:509); a one-line component if desired; effort S; source: report §f 32.
+- [ ] **Supersede registry row-49**: `wp-segcount` pair now lives inside `composerFooter` (messages.templ:374); mark the old row-49 composer item superseded in the registry if the next sweep touches that table; effort S; source: report §f 33.
+- [ ] **Hidden-groups confirmation**: Local detector with `--no-actionability` and `--include-tests` at `-t 3` (the 12-17 lane) to confirm the 293 + 279 hidden groups are known all-test/noise classes; effort M; source: report §f 35.
+- [ ] **Threshold-gap comparison**: Low-threshold `-t 1` scan with `--no-actionability`; compare its group set versus the pinned baseline (the 12-17 sweep documented that gap); effort M; source: report §f 36.
+- [ ] **Tree hash in sweep-log evidence**: Confirm pinned-v0.7.2 `art-dupl check` once more after every markdown edit (it ignores md, but sweep-log evidence should state the tree hash); effort S; source: report §f 37.
+- [ ] **Stale baseline hashes**: Sweep the baseline for stale hashes referencing no existing files (deleted-file hygiene class); effort M; source: report §f 38.
+- [ ] **templ-render-diff script**: Route the templ render-diff step through a cached `scripts/templ-render-diff.sh` using the overlay trick, so /tmp is only scratch; effort M; source: report §f 40.
+- [ ] **GOBIN install probe**: Investigate why `GOBIN=... go install ...@v0.7.2` is blocked as a dangerous command in yolo mode; document the sanctioned install recipe next to the pinned-detector instructions; effort M; source: report §f 41.
+- [ ] **Pin art-dupl binary**: Add the pinned v0.7.2 binary path at `~/.cache/art-dupl-pinned/` once installable (absent today) so each check is not a 30 s `go run` build; effort S; source: report §f 42.
+- [ ] **treefmt on generated files**: Verify the treefmt gate on freshly generated `*_templ.go` files (excluded from treefmt per AGENTS, but `scripts/format-check.sh` settles it); effort S; source: report §f 45.
+- [ ] **Quarterly audit re-derivation**: At the quarterly baseline audit (2027-01-11) re-derive the accepted-re-keyed admin spans and the `@sectionHead` call pair; retire them if the next rail/nav train rewrites those heads; effort M; source: report §f 50.
+
+### 2026-12-20 dial pad train residue (harvested from the 16-58 report §f: docs/status/2026-12-20_16-58_unified-dialpad-train-status.md)
+
+- [ ] **padcompose smoke scenario**: add a smoke scenario pinning pre-call compose (a `padcompose` scenario; the behavior today lives only in unit spec files); effort S; source: report §f 5 (also §c 2).
+- [ ] **workflow-e2e pad leg**: add an E2E leg: tap pad keys, then submit dials the composed value (today the journey only submits); effort S; source: report §f 6.
+- [ ] **Go byte pin for #keypad**: pin in the Go views package that the served page carries `#keypad` WITHOUT `hidden`, so the two-mode split cannot silently regress; effort S; source: report §f 7.
+- [ ] **aria-live for composed digits**: aria-live (polite) announcement of the composed number for SR users (pad taps are silent to them today); effort S; source: report §f 8 (also §c 3).
+- [ ] **Mouse-tap focus refinement**: `pointerType === "mouse"` then focus `#dest`, caret to end (touch keeps the OS keyboard shut); effort S; source: report §f 9 (also §c 4).
+- [ ] **caret-aware plus insertion**: insert `+` at the field's beginning (caret-aware) instead of append-at-end; effort S; source: report §f 10.
+- [ ] **wp-tones trail at home**: style the `wp-tones` trail at home (today only the margin inside the call surface is styled) or suppress creation outside it; effort S; source: report §f 11 (also §c 5).
+- [ ] **Backspace long-press clear-all**: decide whether backspace long-press = clear-all (iOS-standard gesture), then pin it; effort S; source: report §f 12.
+- [ ] **initDialWarm pad interplay**: confirm the `initDialWarm` x pad-compose interplay (warm-filled value + append); effort S; source: report §f 13.
+- [ ] **Incoming-ring takeover shots**: confirm pad behavior during the incoming-ring takeover visually (ui-capture `incoming` shots on mobile); effort S; source: report §f 14.
+- [ ] **Dark-mode keycap audit**: audit dark-mode keycap tokens after the shell rework (key-face gradient tokens vs their accent work); effort S; source: report §f 15.
+- [ ] **DE aria-label wording audit**: audit the DE wording for the new aria labels ("Letzte Ziffer löschen" length); effort S; source: report §f 16.
+- [ ] **Composing interrupted by call**: unit spec: a call begins while composing (value preserved, mode flips); effort S; source: report §f 17.
+- [ ] **ci-flake row for #332**: a ci-flake row for the #332 red window (the red-main episode, 23:00 to 04:50); effort S; source: report §f 24.
+- [ ] **AGENTS.md ui-shots bullet**: an AGENTS.md ui-capture bullet: runs wipe ui-shots, set the shots aside before a second viewport run (the loss class); effort S; source: report §f 26.
+- [ ] **Mode-flip fuzz spec**: keypad suite: fuzz rapid moves between home and the call view while tapping (the moved element keeps listeners, assert no double-send); effort M; source: report §f 49.
+- [ ] **Depth/width budget again**: measure the island depth/width budget again with the always-visible pad (contain: inline-size stress at 320px); effort M; source: report §f 50.
+- [ ] **ui-capture keep-last-N**: capture runs that wipe their output dir need a "keep last N runs" mode (the --track/--prune lane is for history; the flat-dir overwrite bit me anyway); effort M; source: report §e 3.
+- [ ] **lessons.md probe-first entry**: a lessons.md row: probe-first discipline is cheap and always right (the two live probes each upended or firmed a reasoned conclusion within minutes); effort S; source: report §e 1.
+- [ ] **lessons.md GOCACHE entry**: a lessons.md row: attribution builds share GOCACHE; the scratch-GOCACHE hygiene rule targets concurrent mutation races, not read-only builds (24 cold-cache minutes paid); effort S; source: report §e 2.
+
+### 2026-12-16 audio-quality train residue (research: docs/research/2026-12-16_audio-quality-research.md)
+
+- [ ] (repo: nix-international-telephony) **Trunk codec order**: `outbound_codec_prefs` offers G.711 first, so external legs are narrowband however good the browser leg is; verify what the carrier negotiates (G.722, Opus), then put wideband first.
+- [ ] (repo: nix-international-telephony) **PBX-side Opus budget**: `opus.conf.xml` `maxaveragebitrate=64000` makes FreeSWITCH advertise 64 kbps itself — the spec-clean form of the island's HD-voice modifier.
+- [ ] (repo: nix-international-telephony) **Receive jitter buffer**: `auto-jitterbuffer-msec` (60–100) on the internal profile; FreeSWITCH conceals a late packet instead of waiting. Owes a listening test.
+- [ ] **Hear it live**: one internal and one external call on the deployment, quality panel open (`audio: opus 48 kHz  out 64 kbps`); the loopback probe proves the budget, not the sound.
+
+### 2026-12-17 audio-quality status harvest (from the 08-38 report §f)
+
+- ~~[ ] **Dev shell broken by the nixpkgs bump**: the unattended landing `8442f774` (2026-12-17 02:09) moved the lock and upstream `go-licenses` no longer takes the `go` argument that `nix/devshell.nix` overrides, so `nix develop` exits 1 and every gate that enters the shell is blocked; adapt the override or revert the lock.~~ → done 2026-12-19 — the override was adapted in `1229b66e` (2026-12-17 09:40); every `nix develop -c` gate ran green on 2026-12-19 (docs battery, pre-push battery)
+- ~~[ ] **Module hash check after the foreign go.sum delta**: `8442f774` dropped 35 `go.sum` lines beside the lock bump; run the dependency-hash recipe from AGENTS and restate the hash before the next release.~~ → done 2026-12-19 — CI's clean-sandbox `nix build .#webphone` is green on `ba01cb3f` (run 50470484442), so the pinned module hashes match the graph
+- [ ] **Audio probe as a repo script**: the Chromium pair that measured the Opus budget lives in session cache only; decide on `scripts/audio-probe.py` (local-only, like the screenshot harness) or keep the recipe in the research note.
+- [ ] **Quality panel on a lossy path**: the hint thresholds (2 % loss, 300 ms round trip) have only ever seen a clean loopback pair; one run under network emulation owes the hint lines a real-data check.
+- [ ] **Firefox HD-voice probe**: the 64 kbps proof is Chromium 159 only; repeat the pair measurement on Firefox before calling HD voice engine-independent.
+- [ ] **HD voice across hold and transfer**: the re-INVITE path re-applies the Opus modifier (unit-pinned only); one stack browser E2E run with hold and transfer is owed.
+- ~~[ ] **Stray status entry and result links**: a tracked zero-byte `docs/status/r` (since 2026-11-21) and eight `result*` symlinks in the repo root (the vulnix-poison class); trash both.~~ → done 2026-12-19 — both trashed 2026-12-19 (the tracked file through the daemon's commit; the eight symlinks were untracked)
+- ~~[ ] **Island test lint warnings**: about 20 unused-variable and useless-spread warnings in untouched `island-tests` specs; one sweep so the island lint output means something again.~~ → done 2026-12-19 — the 18 `no-unused-vars` findings across 10 specs are gone (one subagent per file, each spec green alone); `oxlint -c internal/web/assets/island/oxlint.json internal/web/assets/island-tests/` reports 0
+
 ### 2026-12-10 harness-honesty + docs-gate residue (from the 17-45 status report §f)
 
 - [ ] **Standing audit-all drains** (11-11_15-18 §f 18; 11-18_19-23 §f 12; 12-02_10-45 §f 25; 12-03_06-50 §f 20): the runbook archive-recipe row home in a report head; the pbx-artmann bridge endpoint (bearer-gated, loopback ACL, beside telnyx-webhooks.py); write `scripts/repin-vendorhash.sh` with a self-test; add `numbers` to the NixOS module option docs in the stack repo.
@@ -22,13 +174,17 @@ front matter does not carry their history (one home per fact, per the rule above
 - [ ] **Adjudicate the open daemon-audit flags** (11 open: #237–#261 minus the closed set): each names a daemon commit that touched guarded paths; the lane's contract keeps verdicts human — batch-decide accept-as-sweep or revert-and-guard.
 - [ ] **File the docs-gates --pre-flight false positive upstream** (17-45 §f): the additions-only model refuses genuinely-new lines as "ALREADY on disk" via fuzzy collisions (two sightings 2026-12-10: the E023 harvest row and the audit-drain row; `--duplicates` works around both).
 - [ ] **The e.2 cadence-structure owner call** (threshold/age rule for the docs-gates archive pin: unarchived-report count and oldest-age ratchets in `.docs-gates.json`; whether the pin structure itself changes).
-- [ ] **Inline the facesDrive test helper** (superb-closeout §f 16, 11-09_03-40): pointless indirection in `internal/cqrs/faxes_test.go` — inline it and delete the helper.
+- ~~[ ] **Inline the facesDrive test helper** (superb-closeout §f 16, 11-09_03-40): pointless indirection in `internal/cqrs/faxes_test.go` — inline it and delete the helper.~~ → done 2026-12-19 — inlined at its one call site in `internal/cqrs/faxes_test.go`, helper deleted; `go test ./internal/cqrs/` green
 - [ ] **Owner: /health dashboard deploy verify on the host** (whole-list 10-29 items 36/27, ✋): confirm the deployed vhost serves `/health` + the SSE aliases loopback-fenced; needs host access (the ui-track lane's creds).
 - [ ] (repo: nix-international-telephony) **Stack push-seam deploy docs**: `docs/deploy.md` carries no push section while the options exist (modules/telephony/options/webphone.nix push block); document `services.telephony.webphone.push.*` + the secret column (the 10-23 native-app train's item 4).
+- [ ] (repo: docs-gates, nix-config) **Reconcile the docs-gates instruments** (12-11 drain train): the flake pins `unstable-2026-11-06` (no upstream routed-verdict marker, landed upstream 2026-11-22) while PATH resolves the host `36c8a7c` whose audit-all parser disagrees (410 vs 0 findings, identical tree) — the buildflow docs-gates provider (PATH lookup) reds spuriously; bump both to one rev.
+- ~~[ ] **Templ go-modules hash re-pin** (12-11): the go_1_27 toolchain bump changed templ-0.3.1118's module FOD hash (specified `Wc3BV76`, got `SI3Y7eqw`) — every `nix develop` build fails since 16:15; apply the mechanical re-pin in nix/packages.nix or file the tracker naming the session that owns the flake edit.~~ → done 2026-12-19 — re-pinned in `7b933507` (2026-12-12; `SI3Y7eqw` is the pinned value); `nix develop` builds green
+- ~~[ ] **Stuck push queue + the 08:18 CI red on `803c6f49`** (12-12): 17+ unpushed local revs since 08:18 (daemon push leg stalled; the queue head is the other session's templ revs, so the own-commits-only bar says push nothing); ci-verdict reads the red as non-test (no `FAIL:` lines — format/lint/build class) — diagnose the failing job, then heal.~~ → done 2026-12-19 — CI concluded success on `8bf3801a` (run 49024259347, 2026-12-12); the queue drained; issue #309 closed 2026-12-19
+- [ ] **Deep-dive re-audit pair** (go-cqrs-lite + cqrs-htmx) after the next adoption train — the 2026-11-22 fleet re-audit pattern, one report per family.
 
 ### 2026-12-09 Python-to-Go scripts conversion (plan: docs/planning/2026-12-09_00-24_SUPERB-python-to-go-scripts.md)
 
-- [ ] **Pre-push docs gate runs the HOST toolchain when host go is on PATH** (2026-12-09 sighting): `pre-push-gates.sh` only re-enters `nix develop` when go is OFF PATH, so on this host the hook judged the battery with the host `docs-gates` binary + host go — which reded freshness/audit-all on corpus state (the 2026-12-08 voicemail report's unharvested §f 11) that CI's devshell binary passes; three hook reds vs three direct devshell greens on the identical tree. Fix: run the docs gate in the devshell unconditionally (or scrub PATH in the hook). Also harvest the voicemail report's §f 11 (owner eye check, the voicemail session's own row).
+- ~~[ ] **Pre-push docs gate runs the HOST toolchain when host go is on PATH** (2026-12-09 sighting): `pre-push-gates.sh` only re-enters `nix develop` when go is OFF PATH, so on this host the hook judged the battery with the host `docs-gates` binary + host go — which reded freshness/audit-all on corpus state (the 2026-12-08 voicemail report's unharvested §f 11) that CI's devshell binary passes; three hook reds vs three direct devshell greens on the identical tree. Fix: run the docs gate in the devshell unconditionally (or scrub PATH in the hook). Also harvest the voicemail report's §f 11 (owner eye check, the voicemail session's own row).~~ → done 2026-12-19 — the docs gate judges through `nix develop` whenever nix is on PATH (2026-12-19, pre-push-guard selftest 16 passed); the voicemail section f was harvested 2026-12-18 and its eye-check row lives at the read-state residue
 - [ ] **Train 0**: chromedp pin + vendorHash re-pin; `cmd/webphone-smoke` harness seam (plan T0.1-T0.2).
 - [ ] **Train 1, the 1%**: port `webphone-smoke.py` (13 scenarios) to `cmd/webphone-smoke`, parity-gated cutover of the CI + release lanes; ci-shell python3 out (plan T1.1-T1.7).
 - [ ] **Train 2, the 4%**: port `workflow-e2e.py` (16 journeys) to chromedp; selenium + chromedriver out of the flake; blocking CI job cutover (plan T2.0-T2.4).
@@ -55,7 +211,7 @@ front matter does not carry their history (one home per fact, per the rule above
 
 ### 2026-12-03 fix-all-errors residue (status: docs/status/archived/2026-12-03_17-45_fix-all-errors-red-main-healed-to-one-red-job-status.md)
 
-- [ ] **File the BuildFlow nix-hash-fix placeholder-hash defect upstream**: `1cda9405` wrote `sha256-AAAA…` into `nix/packages.nix`, its repair pasted a foreign hash.
+- [ ] **File the BuildFlow nix-hash-fix placeholder-hash defect upstream**: `1cda9405` wrote `sha256-AAAA…` into `nix/packages.nix`, its repair pasted a foreign hash. Recurred 2026-12-19 (`bb77aa7c` to `39a256c7`): three FOD hashes blanked, all three repaired with webphone's own module hash, so templ's module hash was wrong and every devshell job went red (runs 50494790974, 50498831676) until `a9c4e261` restored it. Again 2026-12-19 at 19:49 (`7d35935b`): an interrupted repair kept both templ hashes at the placeholder, and the daemon's push stayed blocked behind it while main sat red.
 - [ ] **Find the formatter that re-indents `docs/contracts/**`** (13 files; dprint excludes the dir) and pin or exclude it.
 - [ ] **Owner: go-appkit re-rule** once a tag contains `7adc8f3` (asks #59/#60/#61 closed 2026-11-29, untagged). Gate met: tag cqrs/v0.11.0 contains `7adc8f3` (checked 2026-12-04) — the re-rule is due; the ruling itself is not recorded.
 
@@ -77,6 +233,7 @@ front matter does not carry their history (one home per fact, per the rule above
 - [ ] **Stack browser E2E** on the number-first markup (served-markup obligation).
 - [ ] **Deprecation clock for `auth.users.extensions`**: owner names the release that starts rejecting it and whether the boot WARN names that version.
 - [ ] **Track B leftovers**: transfer typeahead, RFC 2833 investigation, dock chip contrast measure.
+- [ ] **Plan §5 owner answers**: the number-first plan (`docs/planning/2026-12-02_05-13_number-first-lines-and-call-surface-rebuild.md`) asks three owner questions (log in by number without a DID, mobile incoming takeover sheet or banner, admin FreeSWITCH visibility); mark the answers in the plan once the owner rules.
 
 ### 2026-12-02 leverage train owner rulings (harvested from the 19-09 execution status §f)
 
@@ -144,7 +301,7 @@ front matter does not carry their history (one home per fact, per the rule above
 - [ ] **docs-health `annotate.go`: per-cell table strikes** (14-09 §f) (repo: SKILLS): a 120-minute change to the skill; rides the next docs-health visit.
 - [ ] **Red-main watcher: fourth missed red window** (14-09 §f; T05) (repo: projects-management-automation): 2026-11-22 17:12Z → 2026-11-24 01:04Z, `10327ed8`, format rc=20; interim: `gh run list --workflow ci.yml`.
 - ~~**Owner: Android v0.2.3 release decision** (14-09 §f; T01) (repo: webphone-android): the `lines[]` train rides it.~~ → done in webphone-android — tags `v0.2.3`, `v0.2.4` and `v0.2.5` exist (`git tag -l --sort=-creatordate`, checked 2026-12-04); the release decision is made
-- [ ] **Full `BUILDFLOW_NO_RESULT_CACHE=1 buildflow` run** (15-59 §f 2): certify the 2026-11-22 train; settle the 220-item baseline question; gated on a quiet host window.
+- [ ] **Full `BUILDFLOW_NO_RESULT_CACHE=1 buildflow` run** (15-59 §f 2): certify the 2026-11-22 train; settle the 220-item baseline question; gated on a quiet host window. Also the 16-58 dial pad report §f 19-21 and the 23-50 dedup sweep report §f 5 (the first fully-green full run, the buildflow `nix-build` step's exact invocation); and the 2026-12-21 00-18 resume-gap report §f 40 (the full pass at the next train start).
 - [ ] **cqrs-lint P012 upstream ask** (15-59 §f 6; T27): the WAL suggestion is unsatisfiable on a query_only DSN; verify-then-file.
 - [ ] **`docs/lessons.md`: the `go test -overlay` negative-proof pattern** (15-59 §f 9; T15).
 - [ ] **AGENTS.md Buildflow-health one-liner** (17-39 §f 7; T15): the binary-freshness-on-shared-checkouts class, the PATH-shadow check.
@@ -554,6 +711,41 @@ now names itself via the toast (silence = fixed; text = live trigger named).
   206-through-the-proxy.~~ → verified landed 2026-11-21 (pareto T17 audit sweep): `voicemail_playback_arm` in the stack's tests/browser-e2e.py (asserts the honest-toast contract), verify-live.sh's authenticated `vm audio fetch` leg, and operator.nix's Range 206 + through-vhost seek arms are all in the stack tree at HEAD.
 - ~~**Local freshness replay** before push (rebuild `tw.css` + `git diff`
   inside the battery)~~ → done 2026-11-11 — `scripts/build-tw-css.sh --check`: the same staged pipeline, then byte-compare against the committed artifacts, restore + exit 1 on drift (verified in-sync at HEAD; the sibling's docs-gates `--check` CI leg covers the docs half)
+
+### Voicemail read-state and player train residue (harvested 2026-12-18)
+
+Open items of two live reports: `docs/status/2026-12-09_02-15_voicemail-row-layout-fixed-and-measured-selector-bug-committed-push-stall-root-caused.md` (A) and `docs/status/2026-12-11_07-05_voicemail-playback-and-keypad-tones-status.md` (B). Landed the same day, so not re-rowed: the caller wrap selector, the E2E nudge and caller checks, the CHANGELOG lines, the repo rulebook's daemon-push correction, the README digit-tone line.
+
+- [ ] **Release the voicemail fixes and check them on prod** (report B f1-f3, f20): last release is 2.15.0 (2026-11-21); `release.sh`, re-pin the stack, relock pbx-artmann (docs/release-runbook.md), re-run `scripts/webphone-smoke.py` on the release binary, then play a voicemail end to end on prod and press `1` on the keyboard in a voicemail menu (`RECV DTMF 1` in the FreeSWITCH journal).
+- [ ] **Browser E2E: a digit keydown in a LIVE call sends a DTMF INFO** (report B f8): the keyboard tone door is unit-tested only; stub the SIP layer in a browser journey.
+- [ ] **Make the play read receipt a targetless POST** (report B e2, f9): `vmMarkRead` in `shell.js` still fires a panel morph at play; answer 204 without a nudge, or swap the row only.
+- [ ] **Auto-retry playback once after the error-triggered refresh** (report B e3, f10): the one-hour streaming token makes a stale tab's first press fail and the second work.
+- [ ] **Specific "link expired, refreshing" toast** (report B f25): `vmPlaybackFailed` shows the generic failure when `audio.error.code === 4` follows a token refresh.
+- [ ] **Upstream proposal: a stable recording URL contract in the phone API** (repo: nix-international-telephony, report B e1, f11): the per-response signed token is what `data-vm-src` works around.
+- [ ] **Check the `Duration=` header parsing** (repo: nix-international-telephony, report B e7, f12): FreeSWITCH logged `RECV DTMF *:2000` where a parsed line would read 16000; it decides whether tones are 250 ms or 2 s.
+- [ ] **DTMF debug beacon or log mirror behind the metrics flag** (report B e6, f13): the island `#log` holds `dtmf <digit>` and nothing reaches the server.
+- [ ] **Audit the other E2E fakes for wire variance** (report B e4, f15): CDR history, contacts and hooks stand-ins in `scripts/workflow-e2e.py` against the real wire, the voicemail phantom `old` key class.
+- [ ] **Write down that idiomorph has no CSP-legal config hook** (report B e5, f16): a note in the repo rulebook or docs/type-gate.md, or a tiny wrapper around `Idiomorph.morph`.
+- [ ] **Scanner INVITEs: a rate limit or a quieter reject log** (repo: nix-international-telephony, report B e8, f17): one host sends a rejected INVITE every 12 s.
+- [ ] **Quiet leg part 2 in `scripts/review/voice.sh`** (repo: pbx-artmann, report B f14): internal legs only.
+- [ ] **Check whether an urgent message reads as unread forever** (report B f23): the 2026-12-10 row stayed urgent and the panel re-fetched on every play.
+- [ ] **Decide whether `vmMarkRead`'s optimistic class drop can disagree with the server re-render for longer than one frame** (report B f24).
+- [x] ~~**Extend the extension pin to `hx-trigger="sse:..."`** (report A f17): `internal/server/swap_extensions_test.go` must find `sse` enabled on an ancestor too, the silent-fallback class.~~ → done 2026-12-18 — `TestEveryPrefixedSwapStyleHasItsExtensionEnabled` now scans every view's `hx-trigger` tokens (htmx's own modifiers excluded) against both enable sites.
+- [ ] **`scripts/webphone-smoke.py` voicemail lane** (report A f18): read toggle, mark all, the terse fetch answer.
+- [ ] **Read-route capability probe, or a 404-specific copy for a stack older than 2026-09-24** (report A f19): declare, never discover.
+- [ ] **"Download recording" action on the voicemail row** (report A f20): same-origin WAV; judge the row's crowding first.
+- [ ] **Unread-first filter for large mailboxes** (report A f21): the stack lists newest first only.
+- [ ] **Voicemail nudge content-hash guard** (report A f22): a re-render with no change still costs a swap.
+- [ ] **Chip parity for the island's own voicemail list** (report A f24): it styles `unread`, it has no "New" chip.
+- [ ] **Decide whether `ackVoicemailWrite` nudges on failure** (report A f25): a refused write still re-renders the row the user listens to.
+- [ ] **`m:ss` review of the History tab's durations** (report A f26): the Voicemail lists changed, History still prints seconds.
+- [ ] **Carve the voicemail write lanes out of `internal/server`** (report A f23, f34): the directory rides its 5530-line size pin (raised for the routing tab); a split buys nothing while the count stays.
+- [ ] **Owner eye check of the two-line voicemail row** (report A f37, f38; report B f21): the wrapped caller is in the E2E `--shots`, the `call-keypad` surface wants a re-shoot, and `nix run .#ui-track -- --base-url <host> --track` has not seen prod.
+- [ ] **Re-run the stack's `tests/browser-e2e.py`** (repo: nix-international-telephony, report A f14, report B f5): after the `data-vm-src` markup change and the `hx-ext` switch the voicemail arm's `currentSrc` observable holds by reading only.
+- [ ] **Re-point the daemon's commit-message provider at a live LLM** (repo: SystemNix, report A f29): every commit in the fleet is a heuristic `chore:` since 2026-11-05.
+- [ ] **Decide the daemon's push policy** (repo: SystemNix, report A f30): `auto_push` on, or the manual-push bar rewritten around "sessions push" (the repo rulebook states the daemon never pushes, since 2026-12-18).
+- [ ] **Add the voicemail wire fixture to the fleet sweep's refresh list** (report A f33): `internal/pbx/testdata/phone_api_voicemail.json`, the phantom `old` key survived eleven weeks.
+- [ ] **Check the dedup baseline's templ group at the quarterly audit** (report A f32): the registry row and the baseline disagreed on `contacts.templ` and `voicemail.templ`.
 
 ### Reports tab quality train (2026-11-10, owner triage of the live panel — plan: docs/planning/2026-11-10_10-15_SUPERB-reports-tab-quality-plan.html)
 
@@ -2223,3 +2415,9 @@ T01–T16 are done (strikes live in the plan file + the 2026-11-12 status report
 1. **Run "`nix flake check` once, full `go test ./...` once"** (sidebar-phone-area report §f 3): the session's whole-suite verification debt; run at the next quiescent tree.
 2. **Run `scripts/whitespace-drift.sh --ref 90123132` on the landed commits** (sidebar-phone-area report §f 19): adjudicate the swept mid-train bytes.
 3. **Full `buildflow` (not run this session — sidebar-phone-area report §f 33)**: the train's full-gate verdict; the §D10 file-size row above governs the expected findings.
+
+### 2026-12-18 phone call-log ingest: the steps that stay the owner's
+
+1. **Install the sync app and point it at the lane** (docs/calllog-sync.md "Setup order"): the server half is built (`POST /hooks/calllog`); the phone's token is born on the phone, so the app comes first and the token file second.
+2. **Deploy the ingest** (owner-held by his word, 2026-12-18): the stack re-pin and the `webphone-calllog-token` credential (`services.webphone.calllog.{enable,device,tokenFile}`); confirm from outside that `https://<host>/hooks/calllog` answers 401, never a proxy page.
+3. **Run the backfill** (owner-held): after 2, the CRM repo's `scripts/calllog-backfill.py` (`plan` for the counts, `execute --yes`, `verify`) under the CRM's machine-surface rules (projection lag 0 before and after; docs/calllog-sync.md "The history before the install"). The plan's step 4 (a paging fork of the app) is NOT NEEDED (2026-12-19): the script reads the history over ADB, and 503 plus the app's resends already settle a log of any size.

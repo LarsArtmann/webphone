@@ -245,6 +245,84 @@ func TestAPICallLoggingContract(t *testing.T) {
 		}
 	})
 
+	t.Run("the report carries its provenance: source webphone, the key as the ref", func(t *testing.T) {
+		stub := &crmStub{}
+		resolver := crmResolverFor(t, stub)
+		server := newTestServerWithPhoneAPI(t, nil, func(d *Deps) { d.CRM = resolver })
+		c := signIn(t, server)
+
+		if status, body := report(t, c, map[string]any{
+			"number": "+493012345678", "direction": "in", "disposition": "missed",
+			"key": "33333333-3333-4333-8333-333333333333",
+		}); status != http.StatusNoContent {
+			t.Fatalf("report: %d %s", status, body)
+		}
+
+		stub.mu.Lock()
+		defer stub.mu.Unlock()
+
+		// The CRM dedupes a replay on this pair, so a retry that outlives
+		// the local dedupe window journals nothing there either.
+		got := stub.logBodies[0]
+		if got["source"] != "webphone" || got["source_ref"] != "33333333-3333-4333-8333-333333333333" {
+			t.Fatalf("provenance on the wire: %+v", got)
+		}
+		if _, present := got["occurred_at"]; present {
+			t.Fatalf("an island report states no instant (the CRM stamps now): %+v", got)
+		}
+	})
+
+	t.Run("a keyless report sends no provenance pair", func(t *testing.T) {
+		stub := &crmStub{}
+		resolver := crmResolverFor(t, stub)
+		server := newTestServerWithPhoneAPI(t, nil, func(d *Deps) { d.CRM = resolver })
+		c := signIn(t, server)
+
+		if status, body := report(t, c, map[string]any{"number": "+493012345678", "direction": "in", "disposition": "missed"}); status != http.StatusNoContent {
+			t.Fatalf("keyless report: %d %s", status, body)
+		}
+
+		stub.mu.Lock()
+		defer stub.mu.Unlock()
+
+		// Half a pair is no pair: a report without its key is unsourced,
+		// which the CRM journals every time (the legacy shape).
+		got := stub.logBodies[0]
+		for _, field := range []string{"source", "source_ref"} {
+			if _, present := got[field]; present {
+				t.Fatalf("a keyless report must not send %s: %+v", field, got)
+			}
+		}
+	})
+
+	t.Run("a failed lookup is a 502, never a dropped call", func(t *testing.T) {
+		stub := &crmStub{}
+		resolver := crmResolverFor(t, stub)
+		stub.lookupStatus = http.StatusInternalServerError
+		server := newTestServerWithPhoneAPI(t, nil, func(d *Deps) { d.CRM = resolver })
+		c := signIn(t, server)
+		payload := map[string]any{
+			"number": "+493012345678", "direction": "in", "disposition": "missed",
+			"key": "44444444-4444-4444-8444-444444444444",
+		}
+
+		if status, _ := report(t, c, payload); status != http.StatusBadGateway {
+			t.Fatalf("lookup outage: %d (want 502)", status)
+		}
+
+		// The key was not recorded as delivered: the same report journals
+		// once the CRM answers again.
+		stub.lookupStatus = http.StatusOK
+		if status, body := report(t, c, payload); status != http.StatusNoContent {
+			t.Fatalf("retry after the outage: %d %s", status, body)
+		}
+		stub.mu.Lock()
+		defer stub.mu.Unlock()
+		if len(stub.logBodies) != 1 {
+			t.Fatalf("the retry must journal exactly once: %+v", stub.logBodies)
+		}
+	})
+
 	t.Run("same key journals once, replay is an inert 204", func(t *testing.T) {
 		stub := &crmStub{}
 		resolver := crmResolverFor(t, stub)
@@ -382,9 +460,10 @@ func TestAPICallLoggingContract(t *testing.T) {
 // a terminated call must (a) reach the CRM machine API with the
 // configured bearer token on every request, (b) carry the number
 // VERBATIM (E.164, post-sanitize — the CRM owns all matching), and
-// (c) journal exactly the four island-contract fields with the
-// observed disposition (media flowed ⇒ unknown — never a claimed
-// answer; issue #6).
+// (c) journal exactly the island contract's facts with the observed
+// disposition (media flowed ⇒ unknown — never a claimed answer; issue
+// #6), plus the report's provenance since 2026-12-18: the seam and the
+// island's key as the ref.
 func TestAPICallLoggingIslandWireContract(t *testing.T) {
 	stub := &crmStub{}
 	resolver := crmResolverFor(t, stub)
@@ -417,10 +496,14 @@ func TestAPICallLoggingIslandWireContract(t *testing.T) {
 	// The island reports an honest "unknown" (media flowed, no human verdict
 	// yet). The CRM's closed outcome vocabulary has no such value, and
 	// guessing no_answer would write a lie into the customer's journal, so
-	// the bridge omits the field entirely: three keys, no outcome.
-	if len(got) != 3 || got["direction"] != "out" || got["number"] != "+493012345678" ||
+	// the bridge omits the field entirely: no outcome. The provenance pair
+	// rides along: source webphone, the island's key as the ref.
+	if len(got) != 5 || got["direction"] != "out" || got["number"] != "+493012345678" ||
 		got["seconds"] != float64(42) {
 		t.Fatalf("journaled body must carry the island contract's facts and no guessed outcome: %+v", got)
+	}
+	if got["source"] != "webphone" || got["source_ref"] != "71111111-1111-4111-8111-111111111111" {
+		t.Fatalf("journaled body must carry the report's provenance: %+v", got)
 	}
 	if outcome, present := got["outcome"]; present {
 		t.Fatalf("an unknown disposition must omit the outcome, got %v", outcome)
@@ -461,9 +544,12 @@ func TestMetricsRendersCRMLookupCounters(t *testing.T) {
 		t.Fatalf("unknown-number report: %d", status)
 	}
 
+	// An unreachable CRM is a 502, never a dropped call (2026-12-18):
+	// before, the failed lookup passed for "no contact" and the report
+	// was discarded as an unknown number.
 	upstream.Close()
-	if status := report(t, "+493012345679", "63333333-3333-4333-8333-333333333333"); status != http.StatusNoContent {
-		t.Fatalf("unreachable-CRM report: %d", status)
+	if status := report(t, "+493012345679", "63333333-3333-4333-8333-333333333333"); status != http.StatusBadGateway {
+		t.Fatalf("unreachable-CRM report: %d, want 502", status)
 	}
 
 	resp, body := c.do(http.MethodGet, "/metrics", nil, "")

@@ -28,7 +28,7 @@ func unreadBadge(t *testing.T, c *client) string {
 	if resp.StatusCode != http.StatusOK {
 		t.Fatalf("shell render: %d", resp.StatusCode)
 	}
-	match := regexp.MustCompile(`class="wp-nav-badge"[^>]*>(\d+)<`).FindSubmatch(body)
+	match := regexp.MustCompile(`class="wp-nav-badge [^"]*"[^>]*>(\d+)<`).FindSubmatch(body)
 	if match == nil {
 		return ""
 	}

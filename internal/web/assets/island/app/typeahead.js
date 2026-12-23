@@ -196,11 +196,19 @@ export function initDialTypeahead() {
 
   document.addEventListener("click", (event) => {
     if (!list || list.hidden) return;
-    // A click on (or inside) the dial form keeps the list open; anything
-    // else is "clicked away". event.target may be a text node, hence the
-    // closest guard rather than a bare call.
+    // A click on (or inside) the dial form keeps the list open — the
+    // keypad counts: its keys compose the field by dispatching the input
+    // event, and a tap there must not immediately hide the matches it
+    // just produced. Anything else is "clicked away". event.target may
+    // be a text node, hence the closest guard rather than a bare call.
     const target = /** @type {Element | null} */ (event.target);
-    if (target && target.closest && target.closest("#dial-form")) return;
+    if (
+      target &&
+      target.closest &&
+      (target.closest("#dial-form") || target.closest("#keypad"))
+    ) {
+      return;
+    }
     hide();
   });
 }

@@ -14,7 +14,6 @@ package asr
 
 import (
 	"context"
-	"errors"
 	"net/url"
 	"strconv"
 	"strings"
@@ -25,14 +24,8 @@ import (
 
 // Sentinels mirror the pbx/crm seam: disabled is Infrastructure (nil
 // deps), a rejected bearer token is a Rejection (the operator must fix
-// the config). The sentinels keep their errors.New identity so callers
-// compare by equality; classifications are registered here.
-func init() {
-	errorfamily.RegisterClassifications(map[error]errorfamily.Family{
-		ErrDisabled:     errorfamily.Infrastructure,
-		ErrUnauthorized: errorfamily.Rejection,
-	})
-}
+// the config). They are coded errorfamily values: the family and code
+// ride the value itself, so errors.Is/As work through any wrap.
 
 // Provider is the transcription seam every consumer depends on: one
 // call, one whole audio segment, one text back. The OpenAI-compatible
@@ -50,11 +43,11 @@ type Provider interface {
 }
 
 // ErrDisabled is returned when no ASR provider is configured.
-var ErrDisabled = errors.New("asr not configured")
+var ErrDisabled error = errorfamily.NewInfrastructure("asr.disabled", "asr not configured")
 
 // ErrUnauthorized is returned when the provider rejected the bearer token
 // (HTTP 401/403): the integration is half-configured and must surface.
-var ErrUnauthorized = errors.New("asr rejected the bearer token")
+var ErrUnauthorized error = errorfamily.NewRejection("asr.unauthorized", "asr rejected the bearer token")
 
 // Locality classifies where a provider URL processes caller audio — the
 // config-honest trust label the Settings tab and the caption strip

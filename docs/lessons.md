@@ -1796,3 +1796,186 @@ they are behaviour rules, not chronology:
   browser, audit every input door a user would reasonably reach for
   before suspecting the wire. A comment that describes behaviour no
   code implements is a finding, not documentation.
+
+## A wrong field name read as "the API is a no-op" (2026-12-16, audio-quality train)
+
+- **What happened.** The first Chromium probe set
+  `encodings[0].maxBitrateBps` through `RTCRtpSender.setParameters`,
+  read `targetBitrate` unchanged, and the session wrote down
+  "setParameters is a silent no-op for audio" — in the module header,
+  the research draft and the handoff notes. `maxBitrateBps` is the
+  native (Android/iOS) API's name; the web `RTCRtpEncodingParameters`
+  field is `maxBitrate`. An unknown property on the encodings object is
+  dropped without an error, so the probe measured its own typo. The
+  research pass flagged the naming, the probe ran again with
+  `maxBitrate`, and the budget moved to 64 000 on the spot.
+- **What saved it.** The claim was written next to its measurement:
+  re-running the probe with one word changed was a two-minute job, and
+  a grep found every place that repeated the claim.
+- **The rule.** A "the platform ignores this" verdict is only as good
+  as proof that the platform SAW the request. After `setParameters`,
+  read the value back from `getParameters()` — it came back MISSING,
+  and that tell sat unread in the first run's own output. And when a
+  measurement contradicts a published report that says the API works
+  (`w3c/webrtc-extensions#117` spells the field `maxBitrate`), check
+  the spelling before believing the no-op.
+- **The train's second finding.** The quality panel printed "the first
+  audio codec in the stats report" as THE codec. The report lists every
+  codec the far end offered; the negotiated one hangs off the stream's
+  `codecId`. A diagnostic that reads a plausible neighbouring field is
+  worse than one that prints "—": it is believed.
+
+## Living-doc prose outside TODO_LIST tips the DF bar too (2026-12-16, audio-quality train)
+
+- **What happened.** The train's docs passed the TODO pre-flight
+  (SAFE) and the battery still went red on `audit-all`: an ARCHIVED
+  2026-09-19 status item ("tick the Part 8 verification checkboxes")
+  read UNHARVESTED. `--explain-item` showed why: the item had never
+  been matched by a real harvest, only by one ordinary word it shares
+  with the living docs, and that word stood at 26 of the 27 living
+  lines that make a token "generic". Five new CHANGELOG / FEATURES /
+  AGENTS lines used it, and the item flipped. Its plan's checkboxes
+  had been closed for three months — the finding was true and meant
+  nothing.
+- **The repair.** Reword the NEW lines (the word became "interval"),
+  never the archived verdict; the gate answered FRESH with the plan
+  untouched. The pre-flight cannot see this class: it judges TODO rows
+  only.
+- **The rule.** After a train's docs land, run
+  `docs-gates freshness . --audit-all`. An OLD item reported with
+  "only generic tokens matched" is this class: `--explain-item` names
+  the token that turned generic, and the fix is a different word in the
+  new lines.
+- **The same hour, a second ceiling.** The durable-rule bullet took
+  `AGENTS.md` from 159 942 to 162 782 bytes against a 160 000 ceiling
+  with 58 bytes of headroom. The test's prescription is the carve: the
+  evidence moves VERBATIM to `docs/evidence/`, the rule stays, and
+  `scripts/agents-md-carve-check.sh <old-revision> --evidence
+  docs/evidence` proves that no token of the old file was lost — run
+  it against the last revision BEFORE the train, so a rewrite of the
+  train's own text cannot hide behind it. The first attempt at the
+  carve was caught by its own assertion: popping one line shifted the
+  indices of every later target. The file has a SECOND ceiling the size
+  test does not see: 220 lines (`go-structure-linter`, an error-level
+  finding), so the new rule was appended to the telephony bullet instead
+  of taking a line of its own.
+- **A third finding, made by running the shipped module for real.** The
+  panel's unit fixtures hand the PBX's receiver report
+  (`remote-inbound-rtp`) to the very first poll. A real pair delivers
+  it seconds later, and the window's first sample then lacked the
+  counter: the out-loss rate read "—" for the whole window while every
+  other rate was live. The probe that imports the real `ice.js` over a
+  real `RTCPeerConnection` pair (stubs only for the island's DOM and
+  session-table singletons) rendered the gap in one run. A fixture is
+  regular; reality is late — give a fixture its irregularities on
+  purpose (missing, late, restarted), and run the module over the real
+  platform once before calling it verified.
+
+## Branded IDs are structs, not strings — the emptiness check needs `.String()` (2026-12-17, dedup-extraction train)
+
+- **What happened.** The scope-extraction tests wrote
+  `sess.Extension != ""` against the session's branded `domain.Extension`
+  — three compile errors in one train (note_scope_test's first draft,
+  then transcript_scope_test). The brand IS a struct: go-branded-id's
+  `ID[B, V] struct{ value V }`, embedded by `domain.Extension`
+  (ids.go), so it is not comparable with an untyped string constant. The
+  compiler caught all three at zero cost beyond a cycle, but the class
+  kept reappearing because the session wire and every log line render the
+  extension AS a string — the value reads like a string, the type is not
+  one.
+- **The rule.** Emptiness: `.String() != ""`. Value equality against a
+  raw number: never `.String() == "1001"` — `String()` renders
+  `"Brand:value"` — compare two branded values with `==` (struct
+  equality) or parse at the door; the raw wire field keeps the raw form
+  (the AGENTS.md strong-id ruling's JSON half).
+
+## Three ceilings a feature train never measured (2026-12-18, call-log train)
+
+- **What happened.** The call-log ingest train landed complete (docs,
+  contracts, module checks) and pushed red: 11 new error codes without a
+  registry regen, three pinned packages 7 to 55 lines past their depth
+  ceiling, and `AGENTS.md` 3.4 KB over its size ceiling. The pre-push
+  battery was green on that tree because its first gate filtered the
+  arch package down to the registry test, and none of the three tests
+  runs at commit time. The author's session fixed its own failing drill
+  test within the hour; the voicemail session carried the regen, the
+  pins and the carve.
+- **The rule.** A train that adds a code, grows a pinned package or adds
+  a rule to `AGENTS.md` runs the three pins before it pushes:
+  `go test ./internal/arch/ -run
+  'TestErrorCodeRegistryIsFresh|TestPackageDepthBudget|TestAgentsMdStaysReadable'`.
+  That is the pre-push battery's first gate since 2026-12-19.
+
+## A layer named first is the weakest layer (2026-12-19, rail train repair)
+
+- **What happened.** The rail train moved every hand-written `app.css`
+  rule into `@layer components` so Tailwind utilities could win over
+  legacy CSS, and pushed. Browser journey J11 (the island's generic
+  classes stay styled) went red: the island card computed a 0px border
+  while the one rule that matched it declared `1px solid`. `app.css`
+  loads before `tw.css`, so its `@layer components {` was the document's
+  first naming of that layer, which made it the weakest layer: Tailwind's
+  preflight (`@layer base`, `border: 0 solid` on every element) outranked
+  it. The textual pins and the format gate were green throughout.
+- **The rule.** A stylesheet that joins a cascade layer declares the
+  layer ORDER itself, ahead of its first rule, whenever it loads before
+  the stylesheet that usually declares it: `@layer theme, base,
+  components, utilities;`. Probe the real page before designing a fix: a
+  headless read of the computed style and the matching rules named the
+  winning layer in one run, where reading the stylesheet found nothing
+  wrong.
+
+## A utility outranks every components-layer rule (2026-12-19, Google-Voice frame work)
+
+- **What happened.** The layer fix above made Tailwind's classes win,
+  and the first cascade audit over the screenshot matrix found what the
+  new order had silently reversed: the settings definition list lost its
+  single phone-width column (the hand-written mobile rule against the
+  component's grid classes) and drove the page 68px sideways, and the
+  empty states lost their start alignment. The restyles of adopted
+  library components — their markup carries the library's own classes —
+  had won by source order before the layering and now lost to any
+  single class at all. No textual pin saw it; only the capture harness's
+  overflow probe did, on the phone width.
+- **The rule.** A layer order change reverses every "hand-written beats
+  library" assumption at once. After moving rules into a layer, audit
+  the REAL page per surface for declarations another rule now outranks
+  (the lost-declaration probe recomputes the cascade for every element
+  carrying a Tailwind class). A restyle of an adopted component moves to
+  the replacement block at the end of `app.css` (the strongest layer,
+  one specificity step above a single-class rule), never back to
+  source-order luck. The audit is a permanent geometry pin
+  (`JS_LOST_LEGACY_DECLARATIONS` in `scripts/ui-capture.py`, every
+  surface), so the next migration cannot reintroduce the class.
+
+## A scratch directory under /tmp is gone by morning (2026-12-20, frame build)
+
+- **What happened.** One day's working evidence for the frame build
+  lived under `/tmp`: the capture matrix, the before-binary built from
+  the pre-change commit, the DOM probe scripts, the audit's JavaScript.
+  The next afternoon the directory was gone and every artifact had to be
+  created again from the repository.
+- **The rule.** Working evidence lives under `~/.cache/<topic>/`
+  (shots that must outlive the session go to the ignored `ui-shots/`
+  directory); `/tmp` holds nothing that costs more than a minute to
+  create again.
+
+## The daemon defers a rename of a freshly written file (2026-12-22, docs sweep)
+
+- **What happened.** The archive ritual moved
+  `2026-11-11_14-45_auth-front-door-completion-snapshot.md` into
+  `docs/status/archived/` four minutes after a subagent had written its
+  last verdicts into it. The daemon logged `deletion guard: refusing to
+  sweep deletions of recently-written or keep-listed files; commit
+  deferred` on every retry and the move sat uncommitted for over half an
+  hour. The six archives of the day before, each bannered seconds before
+  its move, went straight through; why that shape passes the guard was
+  not established (one shared event window is the likely reason).
+- **The rule.** The guard blocks a working-tree deletion of a path whose
+  write the daemon OBSERVED inside its window (default 30 minutes,
+  `DeletionGuardWindow` in `pma-daemon/config/config.go`; no override in
+  `/etc/projects-management-automation/service.yaml`). It vetoes the whole
+  commit window for the repo and retries only on the NEXT file event, so
+  a rename that follows a fresh write lands when some later edit arrives.
+  After such a ritual, expect the wait or make one more real edit; never
+  stage around the guard.

@@ -140,6 +140,27 @@ templ FaxList(jobs []domain.FaxJob, contacts CRMContacts, cap FaxCapability, lan
 	}
 }
 
+// faxStatusMeta is the ONE home of a fax row's status line: the
+// created stamp, the status badge and the optional page count. The
+// Fax tab row and the admin fax row render the same facts; the admin
+// row prefixes its own separator.
+templ faxStatusMeta(job domain.FaxJob, lang Lang) {
+	{ formatStamp(lang, job.CreatedAt) }
+	{ " " }
+	@FaxStatusBadge(job, lang)
+	if job.Pages > 0 {
+		{ " · " + fmtInt(job.Pages) + T(lang, "fax.pages") }
+	}
+}
+
+// faxDocumentLink is the ONE home of the stored fax PDF's download
+// anchor: it exists only when the job carries a document path.
+templ faxDocumentLink(job domain.FaxJob, lang Lang) {
+	if !job.DocumentPath.Empty() {
+		@downloadLink("/fax/"+job.ID.String()+"/document", T(lang, "fax.pdf"))
+	}
+}
+
 templ FaxRow(job domain.FaxJob, contacts CRMContacts, lang Lang) {
 	// wp-fax-row stays in the class list: it is the swap-safety contract
 	// the SSE fax-payload test greps for (TestSSEPushesSwapSafeFragments).
@@ -148,12 +169,7 @@ templ FaxRow(job domain.FaxJob, contacts CRMContacts, lang Lang) {
 		<span class="wp-thread-text">
 			@remoteLabel(job.Remote.String(), contacts, lang)
 			<span class="wp-muted">
-				{ formatStamp(lang, job.CreatedAt) }
-				{ " " }
-				@FaxStatusBadge(job, lang)
-				if job.Pages > 0 {
-					{ " · " + fmtInt(job.Pages) + T(lang, "fax.pages") }
-				}
+				@faxStatusMeta(job, lang)
 				if job.Error != "" {
 					<span class="wp-error" role="alert">{ job.Error }</span>
 				}
@@ -171,9 +187,7 @@ templ FaxRow(job domain.FaxJob, contacts CRMContacts, lang Lang) {
 					hx-swap="innerHTML"
 				>{ T(lang, "fax.resend") }</button>
 			}
-			if !job.DocumentPath.Empty() {
-				<a class="wp-mini" href={ "/fax/" + job.ID.String() + "/document" } download>{ T(lang, "fax.pdf") }</a>
-			}
+			@faxDocumentLink(job, lang)
 		</span>
 	</article>
 }

@@ -13,12 +13,12 @@ import {
   initDialWarm,
   placeCall,
   renderCalls,
-  sendDtmf,
   teardownAll,
 } from "./calls.js";
 import { sipDomain } from "./config.js";
 import "./ice.js";
 import { applyI18n, getLang, setLang, t } from "./i18n.js";
+import { wireKeypad } from "./keypad.js";
 import {
   cancelVoicemailRefresh,
   clearContacts,
@@ -291,6 +291,7 @@ initSseLiveIndicator();
 initDialTypeahead();
 initDialHint();
 initDialWarm();
+wireKeypad();
 initAdvancedToggle();
 initDeviceCheck();
 relabelTypeahead(t("typeaheadLabel"));
@@ -320,11 +321,6 @@ document.body.addEventListener("showMessage", (event) => {
   /** @type {{message?: string, kind?: string}} */
   const detail = /** @type {CustomEvent} */ (event).detail || {};
   announce(detail.message || "", toastKindFor(detail.kind || ""));
-});
-
-els.keypad.querySelectorAll("button[data-tone]").forEach((node) => {
-  const button = /** @type {HTMLButtonElement} */ (node);
-  button.addEventListener("click", () => sendDtmf(button.dataset.tone || ""));
 });
 
 log(`webphone loaded; sip domain ${sipDomain}`);

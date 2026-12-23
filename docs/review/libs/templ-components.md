@@ -73,7 +73,7 @@ All commands run from the **webphone checkout root** (repo-relative paths; `git 
 ```console
 rg -o "icons\.Icon" -N -g '*.templ' internal/ | wc -l                    # expect >= 26 (24 at audit; re-measured 26 on 2026-11-19 AND 2026-11-22 — stable after the post-11-11 consolidations; watch the drift direction)
 rg -n "RelativeTime|CountBadge|errorpage" -g '*.templ' --type go internal/ | wc -l   # expect 0
-rg -n "wp-empty" -g '*.templ' internal/ | wc -l                          # expect >= 22 (floor-pinned 2026-11-12; re-measured 22 on 2026-11-22 — unchanged; swap candidates only, not adoption gaps)
+rg -n "wp-empty" -g '*.templ' internal/ | wc -l                          # expect >= 19 (floor-pinned 2026-11-12; re-measured 22 on 2026-11-22, 21 since 2026-12-17 when the SettingsSection scaffold folded the two settings sections' seam lines into one, 19 since 2026-12-20 when one shared admin empty paragraph replaced the threads, faxes and transcripts seams; swap candidates only, not adoption gaps)
 rg -c "display\.StatusBadge|feedback\.Alert" -g '*.templ' internal/ | wc -l   # expect 0 (the DECLINED components stay unused; SimpleEmptyState rides the two T12 swaps)
 rg -n "display\.Grid|MinColWidth|tc-grid-min|GridColsAutoFit" internal/ cmd/ scripts/ -g '!*_templ.go' | wc -l   # expect 0 (2026-11-22: no auto-fit grid — the v1.27.1 inline-style exemption never renders here)
 rg -ni "ld\+json|breadcrumbJSONLD" internal/ cmd/ -g '!*_templ.go' | wc -l   # expect 0 (2026-11-22: no JSON-LD/breadcrumb surface — the v1.27.2 security fix has nothing to protect)

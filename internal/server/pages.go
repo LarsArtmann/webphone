@@ -1,7 +1,6 @@
 package server
 
 import (
-	"fmt"
 	"net/http"
 	"strings"
 
@@ -11,6 +10,7 @@ import (
 	"github.com/larsartmann/httputil"
 
 	"github.com/larsartmann/webphone/internal/domain"
+	"github.com/larsartmann/webphone/internal/errwrap"
 	"github.com/larsartmann/webphone/internal/server/auth"
 	"github.com/larsartmann/webphone/internal/server/platform"
 	"github.com/larsartmann/webphone/internal/session"
@@ -125,6 +125,8 @@ func (h *handlers) renderShell(w http.ResponseWriter, r *http.Request, tab views
 		// The Admin tab renders only for admin sessions (per-request
 		// resolution over the live mapping — see isAdminSession).
 		props.Admin = h.isAdminSession(sess)
+		// The Routing tab and its stylesheet exist only with a page.
+		props.Routing = h.deps.Routing != nil
 		// Keep the hub's language fresh so SSE fragments match the tabs.
 		h.deps.Hubs.SetLang(sess.Extension, lang)
 		props.Unread = h.countUnread(r, sess)
@@ -155,13 +157,12 @@ func (h *handlers) identityFor(ext domain.Extension) string {
 	return h.deps.Config.Identities[ext]
 }
 
-// safeDetail logs the full error for the operator (English op text,
-// via errorfamily.LogErrorContext — family/code/retryable attrs) and
-// returns the client-safe copy: the family default message, never the
-// raw internal detail. Panels that degrade a page keep their own op
-// string so the log line names the surface that failed.
+// safeDetail logs the full error for the operator (errorfamily.LogErrorContext:
+// family/code/retryable attrs, English op text) and returns the client-safe
+// copy: the family default message, never the raw internal detail. Panels
+// keep their own op string so the log line names the surface that failed.
 func (h *handlers) safeDetail(r *http.Request, op string, err error) string {
-	errorfamily.LogErrorContext(r.Context(), fmt.Errorf("%s: %w", op, err), nil)
+	errorfamily.LogErrorContext(r.Context(), errwrap.Errorf("%s: %w", op, err), nil)
 	return httperr.SafeDetail(err, http.StatusInternalServerError, false)
 }
 
@@ -219,6 +220,10 @@ func (h *handlers) partialSettings(w http.ResponseWriter, r *http.Request) {
 	h.partial(w, r, views.TabSettings)
 }
 
+func (h *handlers) partialRouting(w http.ResponseWriter, r *http.Request) {
+	h.partial(w, r, views.TabRouting)
+}
+
 func tabFromPath(path string) views.Tab {
 	switch path {
 	case "/fax", "/fax/":
@@ -233,6 +238,8 @@ func tabFromPath(path string) views.Tab {
 		return views.TabContacts
 	case "/settings", "/settings/":
 		return views.TabSettings
+	case "/routing", "/routing/":
+		return views.TabRouting
 	case "/admin", "/admin/":
 		return views.TabAdmin
 	default:

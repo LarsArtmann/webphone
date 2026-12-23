@@ -9,7 +9,7 @@ import assert from "node:assert/strict";
 
 import { installBrowserGlobals } from "./helpers.mjs";
 
-const doc = installBrowserGlobals();
+installBrowserGlobals();
 globalThis.window.PBX_CONFIG = { asr: true, sipDomain: "sip.test" };
 
 // Steppable wall clock: every Date.now() read in the module goes through
@@ -18,11 +18,6 @@ globalThis.window.PBX_CONFIG = { asr: true, sipDomain: "sip.test" };
 let nowMs = 1_000;
 globalThis.Date.now = () => nowMs;
 
-const node = () => ({
-  connect: () => node(),
-  start() {},
-  stop() {},
-});
 globalThis.AudioContext = class {
   constructor() {
     this.state = "running";
@@ -46,7 +41,7 @@ globalThis.MediaStream = class {
 };
 globalThis.__announceRecorders = [];
 globalThis.MediaRecorder = class {
-  constructor(stream, options) {
+  constructor(_stream, _options) {
     this.listeners = {};
     this.state = "inactive";
     globalThis.__announceRecorders.push(this);
@@ -54,7 +49,7 @@ globalThis.MediaRecorder = class {
   addEventListener(type, fn) {
     (this.listeners[type] ??= []).push(fn);
   }
-  start(ms) {
+  start(_ms) {
     this.state = "recording";
   }
   emit(data) {

@@ -175,7 +175,7 @@ class Seed:
         status, _ = self.request(
             "POST",
             "/api/session",
-            json.dumps({"extension": "1001", "password": "pw"}).encode(),
+            json.dumps({"extension": "1001", "password": "pw"}).encode(),  # nosec B105 - fixture credential for the self-booted test server
             "application/json",
         )
         if status != 201:
@@ -223,12 +223,6 @@ class Seed:
         )
         if status != 200:
             raise RuntimeError(f"seed contact: {status}")
-
-    def session_cookie(self) -> str:
-        for cookie in self.jar:
-            if cookie.name == "webphone_session":
-                return cookie.value
-        raise RuntimeError("no session cookie after seed login")
 
 
 def make_driver(insecure_origin: str = ""):
@@ -641,18 +635,23 @@ def actions_verdict(measured: dict) -> tuple[bool, str]:
     """Pure decision over one ACTIONS_PROBE result (self-tested).
 
     Every action button of every voicemail row must sit inside its row's
-    content box AND the viewport, in at most two lines, and the page must
-    not scroll sideways: the shared row grid once gave the actions a
-    column narrower than one button and they left the panel at 390px
-    (2026-12-08)."""
+    content box AND the viewport, in at most two lines, the page must not
+    scroll sideways, and no caller label may be cut: the shared row grid
+    once gave the actions a column narrower than one button and they left
+    the panel at 390px (2026-12-08), and a wrap rule whose selector
+    matched nothing truncated every long caller to an ellipsis on desktop
+    (2026-12-18) while every byte-level pin stayed green."""
     rows = measured.get("rows") or []
     clipped = [row["id"] for row in rows if row["clipped"]]
+    cut = [row["id"] for row in rows if row.get("callerClipped")]
     detail = f"vw={measured.get('vw')} docW={measured.get('docW')} rows=" + " ".join(
-        f"{row['id']}:lines={row['lines']}" for row in rows
+        f"{row['id']}:lines={row['lines']} callerClipped={row.get('callerClipped')}"
+        for row in rows
     )
     ok = (
         bool(rows)
         and not clipped
+        and not cut
         and max(row["lines"] for row in rows) <= 2
         and measured.get("docW", 1) <= measured.get("vw", 0)
     )
@@ -660,19 +659,48 @@ def actions_verdict(measured: dict) -> tuple[bool, str]:
 
 
 def playback_verdict(state: dict) -> tuple[bool, str]:
-    """Pure decision over one PLAYBACK_STATE probe (self-tested): after two
-    panel swaps the SAME audio element is still connected and playing."""
-    flags = state.get("flags") or {}
+    """Pure decision over one NUDGE_PROBE state (self-tested).
+
+    Two panel nudges land while a long clip plays, and the clip must run
+    through both untouched: playback started on the element still in the
+    DOM at the end, nothing emptied or reloaded it, its time never
+    stepped back, it was never paused before its own end, and it reached
+    that end. A morph that writes the recording URL back onto `src`
+    restarts the clip (the 2026-12-10 production defect), which shows up
+    as a second load and a jump back toward zero."""
+    counts = {
+        key: int(state.get(key) or 0)
+        for key in (
+            "played",
+            "ended",
+            "pauses",
+            "jumps",
+            "error",
+            "emptied",
+            "loads",
+            "swaps",
+        )
+    }
+    samples = state.get("samples") or []
     ok = (
-        state.get("swaps", 0) >= 2
-        and bool(flags.get("played"))
-        and not flags.get("ended")
-        and not flags.get("reset")
+        counts["played"] >= 1
+        and counts["ended"] >= 1
+        and not counts["pauses"]
+        and not counts["jumps"]
+        and not counts["error"]
+        and not counts["emptied"]
+        and counts["loads"] <= 1
+        and counts["swaps"] >= 2
         and state.get("same") is True
-        and state.get("paused") is False
-        and state.get("advanced") is True
+        and all(sample.get("same") for sample in samples)
     )
-    return ok, f"{state}"
+    detail = " ".join(f"{key}={value}" for key, value in counts.items())
+    detail += f" same={state.get('same')} last={state.get('last')} samples=["
+    detail += " ".join(
+        f"{sample.get('why')}:{sample.get('t')}/{'paused' if sample.get('paused') else 'running'}"
+        for sample in samples
+    )
+    return ok, detail + "]"
 
 
 def journey_island_scope(driver, base: str, c: Check) -> None:
@@ -744,6 +772,11 @@ VOICEMAIL_SCHEMA = """create table voicemail_msgs (
     read_flags VARCHAR(255),
     forwarded_by VARCHAR(255)
 )"""
+VOICEMAIL_INSERT = (
+    "insert into voicemail_msgs (created_epoch, read_epoch, username, domain,"
+    " uuid, cid_name, cid_number, in_folder, file_path, message_len, flags,"
+    " read_flags, forwarded_by) values (?, ?, ?, ?, ?, ?, ?, 'inbox', ?, ?, '', '', '')"
+)
 
 
 def esl_reply(text: str) -> bytes:
@@ -829,9 +862,7 @@ class FakePBX:
         try:
             db.execute(VOICEMAIL_SCHEMA)
             db.executemany(
-                "insert into voicemail_msgs (created_epoch, read_epoch, username, domain,"
-                " uuid, cid_name, cid_number, in_folder, file_path, message_len, flags,"
-                " read_flags, forwarded_by) values (?, ?, ?, ?, ?, ?, ?, 'inbox', ?, ?, '', '', '')",
+                VOICEMAIL_INSERT,
                 [
                     (
                         created,
@@ -839,7 +870,11 @@ class FakePBX:
                         extension,
                         self.DOMAIN,
                         uuid,
-                        "Live Recording"
+                        # A CID name long enough to overflow the desktop
+                        # text column: the caller wraps instead of
+                        # truncating, and the actions probe measures that
+                        # the label is not cut.
+                        "Live Recording With An Extremely Long Caller Identification Name"
                         if uuid == "e2e-live-uuid"
                         else "Dead Recording",
                         "+441632960901" if uuid == "e2e-live-uuid" else "+441632960902",
@@ -945,6 +980,44 @@ class FakePBX:
         truth (the session's active line)."""
         self.extension = extension
 
+    def add_message(
+        self,
+        uuid: str,
+        cid_number: str,
+        cid_name: str,
+        seconds: int,
+        created: int,
+        *,
+        read: bool,
+    ) -> None:
+        """Seed the watched line's mailbox with one more message, its
+        recording where FreeSWITCH keeps it."""
+        stored = self.stored_path(self.extension, uuid)
+        self._write(stored, wav_silence(float(seconds)))
+        db = sqlite3.connect(self.db_path, timeout=5)
+        try:
+            with db:
+                db.execute(
+                    VOICEMAIL_INSERT,
+                    (
+                        created,
+                        created + 60 if read else 0,
+                        self.extension,
+                        self.DOMAIN,
+                        uuid,
+                        cid_name,
+                        cid_number,
+                        stored,
+                        seconds,
+                    ),
+                )
+        finally:
+            db.close()
+
+    def drop_message(self, uuid: str) -> None:
+        """Forget one message of the watched line, whatever the product did."""
+        self._apply(self.extension, uuid, delete=True)
+
     @property
     def messages(self) -> list[dict]:
         """The watched line's mailbox rows as the PBX holds them."""
@@ -1027,6 +1100,8 @@ def mint_enroll_token(
         if match:
             return match.group(1)
         time.sleep(1)
+    if done is None:
+        raise RuntimeError("enroll token mint never ran")
     raise RuntimeError(
         f"enroll token mint failed: rc={done.returncode} err={(done.stderr or '')[:160]}"
     )
@@ -1169,10 +1244,24 @@ def journey_line_switcher(driver, base: str, c: Check) -> None:
                 return False
 
         wait(driver, switched, timeout=25)
+
+        def landed(d):
+            try:
+                els = d.find_elements("css selector", "#whoami-ext")
+                return bool(els) and "+49 30 1110002" in els[0].text
+            except Exception:  # noqa: BLE001 - mid-reload staleness, the next poll re-finds
+                return False
+
+        # The select keeps the user's optimistic choice until the reload
+        # re-renders it, so `switched` can pass pre-reload (the CI red of
+        # 2026-12-11 read the OLD whoami off the un-reloaded page): the
+        # whoami text is the landed-state check, so poll it, never read
+        # it once.
+        wait(driver, landed, timeout=25)
         who = driver.find_element("css selector", "#whoami-ext").text
         c.ok(
             "J-switch reload lands with whoami on the second line",
-            "+49 30 1110002" in who,
+            True,
             f"whoami={who[:80]}",
         )
     except Exception as err:  # noqa: BLE001 - journey assertion failure, not control flow
@@ -1365,8 +1454,10 @@ def journey_voicemail(
     # the actions a column narrower than one button: they left the panel at
     # 390px (2026-12-08) while every byte-level pin stayed green. At the
     # journey's own width and at two phone widths every action must sit
-    # inside its row and the viewport, in at most two lines. Measured, never
-    # shot; the mobile shot rides the same resize.
+    # inside its row and the viewport, in at most two lines, and no caller
+    # label may be cut (a wrap rule whose selector matched nothing,
+    # 2026-12-18). Measured, never shot; the mobile shot rides the same
+    # resize.
     ACTIONS_PROBE = """
         var vw = document.documentElement.clientWidth;
         var out = {vw: vw, docW: document.documentElement.scrollWidth, rows: []};
@@ -1392,7 +1483,26 @@ def journey_voicemail(
                             tops.push(t);
                         }
                     });
-                out.rows.push({id: row.id, clipped: clipped, lines: tops.length});
+                // The caller wraps instead of truncating: the number's
+                // tail is the callback. A Range over the label reports
+                // every glyph box, clipped ones included, so a box that
+                // runs past the label's own box is a cut caller.
+                var caller = row.querySelector('.wp-thread-remote');
+                var callerClipped = false;
+                if (caller) {
+                    var cb = caller.getBoundingClientRect();
+                    var range = document.createRange();
+                    range.selectNodeContents(caller);
+                    callerClipped = Array.prototype.some.call(
+                        range.getClientRects(),
+                        function (r) {
+                            return r.width > 0 && (r.right > cb.right + 1 || r.left < cb.left - 1);
+                        }
+                    );
+                }
+                out.rows.push({
+                    id: row.id, clipped: clipped, lines: tops.length, callerClipped: callerClipped
+                });
             });
         return out;
     """
@@ -1417,6 +1527,154 @@ def journey_voicemail(
             if width:
                 driver.set_window_size(previous["width"], previous["height"])
     time.sleep(0.4)
+
+    # The live-recording check below covers the FIRST morph of a play (the
+    # read receipt lands about 20 ms after `playing`). The production
+    # defect was every morph: the phone API signs a fresh recording URL on
+    # each message-list read, and a panel swap that synced it onto `src`
+    # re-ran the media load and silenced the clip. A long clip plays at 4x
+    # while two more nudges land inside it; the clip must run through both.
+    NUDGE_PROBE_INSTALL = """
+        var uuid = arguments[0];
+        var id = 'vm-audio-' + uuid;
+        var el = document.getElementById(id);
+        if (!el) return false;
+        if (window.__vmNudgeProbe) {
+            clearInterval(window.__vmNudgeProbe.timer);
+            document.removeEventListener('htmx:afterSwap', window.__vmNudgeProbe.onSwap);
+        }
+        var probe = window.__vmNudgeProbe = {
+            orig: el, samples: [], swaps: 0, pauses: 0, jumps: 0, maxTime: 0,
+            played: 0, ended: 0, error: 0, emptied: 0, loads: 0,
+        };
+        var audio = function () { return document.getElementById(id); };
+        var stamp = function (why) {
+            var a = audio();
+            probe.samples.push({
+                why: why,
+                t: a ? Math.round(a.currentTime * 100) / 100 : -1,
+                paused: a ? a.paused : null,
+                same: a === probe.orig,
+            });
+        };
+        el.addEventListener('play', function () { el.playbackRate = 4; });
+        el.addEventListener('playing', function () { probe.played += 1; });
+        el.addEventListener('pause', function () { if (!el.ended) probe.pauses += 1; });
+        el.addEventListener('ended', function () { probe.ended += 1; stamp('ended'); });
+        el.addEventListener('error', function () { probe.error += 1; });
+        el.addEventListener('emptied', function () { probe.emptied += 1; });
+        el.addEventListener('loadstart', function () { probe.loads += 1; });
+        probe.onSwap = function (e) {
+            var target = e.detail && e.detail.target;
+            if (!target || target.id !== 'tab-content') return;
+            probe.swaps += 1;
+            stamp('swap');
+        };
+        document.addEventListener('htmx:afterSwap', probe.onSwap);
+        probe.timer = setInterval(function () {
+            var a = audio();
+            if (!a) return;
+            if (a.currentTime + 0.05 < probe.maxTime) probe.jumps += 1;
+            probe.maxTime = Math.max(probe.maxTime, a.currentTime);
+        }, 250);
+        return true;
+    """
+    NUDGE_PROBE_PLAYING = """
+        var p = window.__vmNudgeProbe;
+        return !!(p && p.played);
+    """
+    NUDGE_PROBE_STATE = """
+        var p = window.__vmNudgeProbe;
+        if (!p) return null;
+        var a = document.getElementById('vm-audio-' + arguments[0]);
+        return {
+            played: p.played, ended: p.ended, pauses: p.pauses, jumps: p.jumps,
+            error: p.error, emptied: p.emptied, loads: p.loads, swaps: p.swaps,
+            same: a === p.orig,
+            last: a ? Math.round(a.currentTime * 100) / 100 : -1,
+            samples: p.samples,
+        };
+    """
+    NUDGE_PROBE_STOP = """
+        var p = window.__vmNudgeProbe;
+        if (!p) return;
+        clearInterval(p.timer);
+        document.removeEventListener('htmx:afterSwap', p.onSwap);
+    """
+    nudge_uuid = "e2e-long-uuid"
+    nudge_label = "J-vm panel nudges mid-playback leave the clip playing"
+
+    def nudge_panel() -> None:
+        driver.execute_script(
+            "window.htmx.trigger('#voicemail-panel', 'sse:voicemail');"
+        )
+
+    def nudge_state() -> dict:
+        try:
+            return driver.execute_script(NUDGE_PROBE_STATE, nudge_uuid) or {}
+        except Exception:  # noqa: BLE001 - a dead page reports as no state
+            return {}
+
+    def confirm_dialogs() -> None:
+        driver.execute_script("window.confirm = function () { return true; };")
+
+    confirm_dialogs()
+    # The recording sits where FreeSWITCH keeps it and the native phone
+    # API serves it from there; sixty seconds of silence at 8x play for
+    # about seven, long enough for two panel nudges on a loaded host.
+    fake.add_message(
+        nudge_uuid, "+441632960903", "Long Recording", 60, int(time.time()), read=True
+    )
+    step = "render the long row"
+    try:
+        nudge_panel()
+        wait(
+            driver,
+            lambda d: d.find_elements("css selector", f"[data-vm-play='{nudge_uuid}']"),
+            timeout=15,
+        )
+        step = "install the probe"
+        driver.execute_script(NUDGE_PROBE_INSTALL, nudge_uuid)
+        step = "start playback"
+        click_retry(f"[data-vm-play='{nudge_uuid}']")
+        wait(driver, lambda d: d.execute_script(NUDGE_PROBE_PLAYING), timeout=15)
+        step = "play through two nudges"
+        for _ in range(2):
+            time.sleep(1.5)
+            nudge_panel()
+        wait(driver, lambda d: nudge_state().get("ended"), timeout=45)
+        ok, detail = playback_verdict(nudge_state())
+        c.ok(nudge_label, ok, detail)
+    except Exception as err:  # noqa: BLE001 - journey assertion failure, not control flow
+        reason = str(err)[:80] or type(err).__name__
+        c.ok(nudge_label, False, f"at '{step}': {reason} {nudge_state()}")
+    finally:
+        # The row leaves through the product's own delete lane and the
+        # fake forgets it whatever happened above, so the checks that
+        # follow see exactly the two rows they were written against.
+        try:
+            driver.execute_script(NUDGE_PROBE_STOP)
+        except Exception:  # noqa: BLE001, S110 - a dead page has no probe to stop
+            pass
+        try:
+            confirm_dialogs()
+            click_retry(
+                f"button[hx-post^='/voicemail/delete'][hx-post*='uuid={nudge_uuid}']"
+            )
+            wait(
+                driver,
+                lambda d: (
+                    not d.find_elements(
+                        "css selector", f"[data-vm-play='{nudge_uuid}']"
+                    )
+                ),
+                timeout=15,
+            )
+        except Exception:  # noqa: BLE001, S110 - cleanup is best effort, the resync below owns it
+            pass
+        fake.drop_message(nudge_uuid)
+        nudge_panel()
+        time.sleep(0.5)
 
     # Playback is a MOMENT, not a state: the clip is short and a media
     # element that reaches its end is paused again, so polling the element
@@ -1683,9 +1941,11 @@ def journey_voicemail(
 
 def self_test() -> int:
     failures = 0
+    total = 0
 
     def check(name: str, ok: bool) -> None:
-        nonlocal failures
+        nonlocal failures, total
+        total += 1
         print(f"  [{'ok' if ok else 'FAIL'}] {name}")
         if not ok:
             failures += 1
@@ -1697,6 +1957,18 @@ def self_test() -> int:
         and b'name="to"\r\n\r\n+123' in body,
     )
     check("free port binds", isinstance(free_port(), int))
+    tab_card = {
+        "bg": "rgba(0, 0, 0, 0)",
+        "color": "x",
+        "radius": "0px",
+        "borderWidth": "0px",
+    }
+    island_badge = {
+        "bg": "y",
+        "color": "x",
+        "radius": "999px",
+        "borderWidth": "1px",
+    }
     scoped = {
         "surface": "rgb(20, 23, 29)",
         "islandCard": {
@@ -1705,26 +1977,16 @@ def self_test() -> int:
             "radius": "16px",
             "borderWidth": "1px",
         },
-        "tabCard": {
-            "bg": "rgba(0, 0, 0, 0)",
-            "color": "x",
-            "radius": "0px",
-            "borderWidth": "0px",
-        },
-        "islandBadge": {
-            "bg": "y",
-            "color": "x",
-            "radius": "999px",
-            "borderWidth": "1px",
-        },
+        "tabCard": tab_card,
+        "islandBadge": island_badge,
         "tabBadge": {"bg": "y", "color": "x", "radius": "0px", "borderWidth": "0px"},
     }
     check("scope verdict accepts a scoped cascade", scope_verdict(scoped)[0])
     leaked = dict(scoped)
-    leaked["tabCard"] = dict(scoped["tabCard"], bg="rgb(20, 23, 29)")
+    leaked["tabCard"] = dict(tab_card, bg="rgb(20, 23, 29)")
     check("scope verdict rejects a leaked card", not scope_verdict(leaked)[0])
     unstyled = dict(scoped)
-    unstyled["islandBadge"] = dict(scoped["islandBadge"], radius="0px")
+    unstyled["islandBadge"] = dict(island_badge, radius="0px")
     check(
         "scope verdict rejects an unstyled island badge", not scope_verdict(unstyled)[0]
     )
@@ -1758,7 +2020,85 @@ def self_test() -> int:
         "dot verdict rejects a dot moved inside the island",
         not dot_verdict(displaced_dot)[0],
     )
-    print(f"self-test: {11 - failures} passed, {failures} failed")
+    clean_actions = {
+        "vw": 1280,
+        "docW": 1280,
+        "rows": [
+            {"id": "vm-a", "clipped": 0, "lines": 2, "callerClipped": False},
+            {"id": "vm-b", "clipped": 0, "lines": 1, "callerClipped": False},
+        ],
+    }
+    check(
+        "actions verdict accepts two in-panel lines", actions_verdict(clean_actions)[0]
+    )
+    three_lines = {
+        "vw": 1280,
+        "docW": 1280,
+        "rows": [{"id": "vm-a", "clipped": 0, "lines": 3, "callerClipped": False}],
+    }
+    check(
+        "actions verdict rejects a third action line",
+        not actions_verdict(three_lines)[0],
+    )
+    cut_caller = {
+        "vw": 1280,
+        "docW": 1280,
+        "rows": [{"id": "vm-a", "clipped": 0, "lines": 2, "callerClipped": True}],
+    }
+    check(
+        "actions verdict rejects a truncated caller label",
+        not actions_verdict(cut_caller)[0],
+    )
+    sideways = {
+        "vw": 390,
+        "docW": 541,
+        "rows": [{"id": "vm-a", "clipped": 0, "lines": 2, "callerClipped": False}],
+    }
+    check("actions verdict rejects sideways scroll", not actions_verdict(sideways)[0])
+    healthy_playback = {
+        "played": 1,
+        "ended": 1,
+        "pauses": 0,
+        "jumps": 0,
+        "error": 0,
+        "emptied": 0,
+        "loads": 1,
+        "swaps": 2,
+        "same": True,
+        "last": 60.0,
+        "samples": [
+            {"why": "swap", "t": 6.1, "paused": False, "same": True},
+            {"why": "swap", "t": 12.2, "paused": False, "same": True},
+            {"why": "ended", "t": 60.0, "paused": True, "same": True},
+        ],
+    }
+    check(
+        "playback verdict accepts a clip that runs through two nudges",
+        playback_verdict(healthy_playback)[0],
+    )
+    restarted = dict(healthy_playback, loads=2, jumps=1, ended=0, last=0.0)
+    check(
+        "playback verdict rejects a clip restarted by a swap",
+        not playback_verdict(restarted)[0],
+    )
+    paused = dict(healthy_playback, pauses=1)
+    check(
+        "playback verdict rejects a clip paused by a swap",
+        not playback_verdict(paused)[0],
+    )
+    replaced = dict(healthy_playback, same=False)
+    check(
+        "playback verdict rejects a replaced audio element",
+        not playback_verdict(replaced)[0],
+    )
+    unnudged = dict(healthy_playback, swaps=0, samples=[])
+    check(
+        "playback verdict rejects a run whose nudges never landed",
+        not playback_verdict(unnudged)[0],
+    )
+    # The total is counted, never written down: a hardcoded one reported
+    # 11 passes over 11 checks while checks were being added.
+    print(f"self-test: {total - failures} passed, {failures} failed")
     return 1 if failures else 0
 
 
@@ -1792,7 +2132,7 @@ def main() -> int:
         if not binary:
             binary = f"{workdir}/webphone-bin"
             print(f"building {binary} ...")
-            build = subprocess.run(  # nosec B603 - argv-list (no shell) build of the binary under test
+            build = subprocess.run(  # nosec - argv-list (no shell) build of the binary under test; go resolves via PATH
                 ["go", "build", "-o", binary, "./cmd/webphone"],
                 capture_output=True,
                 text=True,
@@ -1856,7 +2196,7 @@ def main() -> int:
         config_path = f"{workdir}/config-{port}.json"
         with open(config_path, "w", encoding="utf-8") as handle:
             json.dump(config, handle)
-        token = ""
+        token = ""  # nosec B105 - placeholder until mint_enroll_token returns the one-shot token
         try:
             token = mint_enroll_token(
                 binary,

@@ -6,7 +6,7 @@ import assert from "node:assert/strict";
 
 import { installBrowserGlobals } from "./helpers.mjs";
 
-const doc = installBrowserGlobals();
+installBrowserGlobals();
 // No PBX_CONFIG at all: the strictest seam-off boot.
 globalThis.SIP = {
   SessionState: {

@@ -81,11 +81,7 @@ templ ContactsPanel(props ContactsPanelProps) {
 			}
 			for _, contact := range props.Shared {
 				<article class="wp-row">
-					<span class={ "wp-avatar", "wp-avatar-shared", avatarHueClass(contact.Name+contact.Number) } aria-hidden="true">{ avatarFor(contact.Name) }</span>
-					<span class="wp-thread-text">
-						<strong class="wp-thread-remote">{ contact.Name }</strong>
-						<span class="wp-muted">{ contact.Number }</span>
-					</span>
+					@contactIdentity(contact.Name, contact.Number, contact.Name+contact.Number, true)
 					<span class="wp-shared-tag">{ T(props.Lang, "contacts.shared") }</span>
 					<span class="wp-row-actions">
 						<button class="wp-mini" data-dial={ contact.Number }>{ T(props.Lang, "contacts.call") }</button>
@@ -96,13 +92,20 @@ templ ContactsPanel(props ContactsPanelProps) {
 	</section>
 }
 
+// contactIdentity is the one home of a contact row's identity block:
+// the avatar plus the name/number text. Shared and personal rows carry
+// different actions and tags, but the identity renders identically.
+templ contactIdentity(name, number, hueKey string, shared bool) {
+	<span class={ "wp-avatar", templ.KV("wp-avatar-shared", shared), avatarHueClass(hueKey) } aria-hidden="true">{ avatarFor(name) }</span>
+	<span class="wp-thread-text">
+		<strong class="wp-thread-remote">{ name }</strong>
+		<span class="wp-muted">{ number }</span>
+	</span>
+}
+
 templ ContactRow(contact domain.Contact, lang Lang) {
 	<article class="wp-row">
-		<span class={ "wp-avatar", avatarHueClass(contact.Name+contact.Phone.String()) } aria-hidden="true">{ avatarFor(contact.Name) }</span>
-		<span class="wp-thread-text">
-			<strong class="wp-thread-remote">{ contact.Name }</strong>
-			<span class="wp-muted">{ contact.Phone.String() }</span>
-		</span>
+		@contactIdentity(contact.Name, contact.Phone.String(), contact.Name+contact.Phone.String(), false)
 		<span class="wp-row-actions">
 			<button class="wp-mini" data-dial={ contact.Phone.String() }>{ T(lang, "contacts.call") }</button>
 			<button

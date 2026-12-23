@@ -7,7 +7,6 @@ package readmodels
 
 import (
 	"context"
-	"errors"
 
 	"github.com/larsartmann/go-error-family"
 	"github.com/larsartmann/webphone/internal/domain"
@@ -20,13 +19,7 @@ const ContactsMaxPerExtension = 500
 
 // ErrListFull is returned when a NEW contact would exceed the
 // per-owner cap; renaming an existing contact stays open.
-var ErrListFull = errors.New("contact list full")
-
-func init() {
-	errorfamily.RegisterClassifications(map[error]errorfamily.Family{
-		ErrListFull: errorfamily.Rejection,
-	})
-}
+var ErrListFull error = errorfamily.NewRejection("readmodels.list_full", "contact list full")
 
 // ContactView is the projection row ONE journal fold produces for a
 // personal contact.

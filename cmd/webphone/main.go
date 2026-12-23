@@ -10,7 +10,6 @@ import (
 	"os"
 	"os/signal"
 	"path/filepath"
-	"strings"
 	"syscall"
 	"time"
 
@@ -20,6 +19,7 @@ import (
 	"github.com/larsartmann/webphone/internal/authwiring"
 	"github.com/larsartmann/webphone/internal/config"
 	"github.com/larsartmann/webphone/internal/cqrs"
+	"github.com/larsartmann/webphone/internal/errwrap"
 	"github.com/larsartmann/webphone/internal/userauth"
 )
 
@@ -42,7 +42,7 @@ func main() {
 // typed bootStepError — an unclassified bootError — so the report's
 // classifier treats it as transparent and walks through to the cause.
 func propagatef(format string, args ...any) *bootStepError {
-	return &bootStepError{err: fmt.Errorf(format, args...)}
+	return &bootStepError{err: errwrap.Errorf(format, args...)}
 }
 
 // bootStepError is propagatef's product: boot context around an inner
@@ -240,46 +240,9 @@ func run() error {
 	}
 }
 
-// bootJoinError aggregates independently-stamped boot failures (the
-// listener's verdict plus the app container's shutdown verdict). It
-// reproduces errors.Join's message format (one line per cause, nils
-// dropped) and traversal (Unwrap() []error), so the boot report's
-// AsType classifier finds the tagged bootError inside exactly as
-// before.
-type bootJoinError struct {
-	errs []error
-}
-
-func (e *bootJoinError) Error() string {
-	switch len(e.errs) {
-	case 0:
-		return ""
-	case 1:
-		return e.errs[0].Error()
-	}
-	var b strings.Builder
-	for i, err := range e.errs {
-		if i > 0 {
-			b.WriteByte('\n')
-		}
-		b.WriteString(err.Error())
-	}
-	return b.String()
-}
-
-func (e *bootJoinError) Unwrap() []error { return e.errs }
-
-// bootJoin aggregates boot failures, dropping nils like errors.Join;
-// an all-nil input answers nil.
+// bootJoin aggregates independently-stamped boot failures through the
+// shared family-neutral join, so the boot report's AsType classifier
+// finds the tagged bootError inside exactly as before.
 func bootJoin(errs ...error) error {
-	kept := make([]error, 0, len(errs))
-	for _, err := range errs {
-		if err != nil {
-			kept = append(kept, err)
-		}
-	}
-	if len(kept) == 0 {
-		return nil
-	}
-	return &bootJoinError{errs: kept}
+	return errwrap.Join(errs...)
 }

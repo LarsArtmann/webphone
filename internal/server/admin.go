@@ -2,7 +2,6 @@ package server
 
 import (
 	"errors"
-	"fmt"
 	"net/http"
 	"sort"
 	"strings"
@@ -13,6 +12,7 @@ import (
 
 	"github.com/larsartmann/webphone/internal/authmap"
 	"github.com/larsartmann/webphone/internal/domain"
+	"github.com/larsartmann/webphone/internal/errwrap"
 	"github.com/larsartmann/webphone/internal/pbx"
 	"github.com/larsartmann/webphone/internal/session"
 	"github.com/larsartmann/webphone/internal/store"
@@ -64,6 +64,18 @@ func (h *handlers) requireAdmin(w http.ResponseWriter, r *http.Request) (session
 	return sess, true
 }
 
+// requireAdminThread is the admin-thread pair's shared prologue: the
+// admin gate (401 anonymous, the styled 404 non-admin) plus the thread
+// component build — an invalid id, a missing thread or a store failure
+// are the COMPONENT's own answers. ok=false means the response is
+// already answered.
+func (h *handlers) requireAdminThread(w http.ResponseWriter, r *http.Request) (templ.Component, bool) {
+	if _, ok := h.requireAdmin(w, r); !ok {
+		return nil, false
+	}
+	return h.adminThreadComponent(w, r)
+}
+
 // adminPage renders the full shell for the Admin tab (deep link).
 func (h *handlers) adminPage(w http.ResponseWriter, r *http.Request) {
 	if _, ok := h.requireAdmin(w, r); !ok {
@@ -83,10 +95,7 @@ func (h *handlers) adminPartial(w http.ResponseWriter, r *http.Request) {
 // adminThreadPage renders the read-only cross-line conversation (deep
 // link; the nav rows' href).
 func (h *handlers) adminThreadPage(w http.ResponseWriter, r *http.Request) {
-	if _, ok := h.requireAdmin(w, r); !ok {
-		return
-	}
-	component, ok := h.adminThreadComponent(w, r)
+	component, ok := h.requireAdminThread(w, r)
 	if !ok {
 		return
 	}
@@ -96,10 +105,7 @@ func (h *handlers) adminThreadPage(w http.ResponseWriter, r *http.Request) {
 // adminThreadPartial renders the conversation region for an HTMX swap
 // (the nav rows' hx-get).
 func (h *handlers) adminThreadPartial(w http.ResponseWriter, r *http.Request) {
-	if _, ok := h.requireAdmin(w, r); !ok {
-		return
-	}
-	component, ok := h.adminThreadComponent(w, r)
+	component, ok := h.requireAdminThread(w, r)
 	if !ok {
 		return
 	}
@@ -335,5 +341,5 @@ func (h *handlers) fillAdminCalls(r *http.Request, props *views.AdminPanelProps)
 // copy in the panel) — the section's notice stays generic, the detail
 // stays out of the browser.
 func (h *handlers) adminSectionFailed(r *http.Request, op string, err error) {
-	errorfamily.LogErrorContext(r.Context(), fmt.Errorf("%s: %w", op, err), nil)
+	errorfamily.LogErrorContext(r.Context(), errwrap.Errorf("%s: %w", op, err), nil)
 }

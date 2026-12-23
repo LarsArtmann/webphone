@@ -6,21 +6,20 @@ import (
 	"context"
 	"database/sql"
 	"errors"
-	"fmt"
 	"log/slog"
 	"strings"
 	"time"
 
 	"github.com/larsartmann/go-error-family"
 	_ "modernc.org/sqlite" // registers the "sqlite" driver
+
+	"github.com/larsartmann/webphone/internal/errwrap"
 )
 
-// Sentinel family (family-adoption train, 2026-09-30): absence is a
-// user-facing outcome, so the sentinel classifies Rejection —
-// classifyForUser and any future handler can branch on the family
-// without another ladder. Registration follows the library's
-// documented pattern for stable error values; the sentinel keeps its
-// errors.New identity. ErrListFull moved home to internal/readmodels
+// Sentinel family: absence is a user-facing outcome, so the sentinel
+// classifies Rejection — classifyForUser and any future handler can
+// branch on the family without another ladder. It is a coded
+// errorfamily value. ErrListFull moved home to internal/readmodels
 // with the contacts read model (the SQL contacts store is gone).
 //
 // ErrNotFound's definition lives HERE (not with the retired messages
@@ -29,13 +28,7 @@ import (
 // deleted 2026-11-20 with the frozen-ladder cleanup (test-only since
 // the journal swap; the retention sweep's behavior pins seed the
 // frozen tables with raw SQL now).
-var ErrNotFound = errors.New("not found")
-
-func init() {
-	errorfamily.RegisterClassifications(map[error]errorfamily.Family{
-		ErrNotFound: errorfamily.Rejection,
-	})
-}
+var ErrNotFound error = errorfamily.NewRejection("store.not_found", "not found")
 
 // migrateError is the typed product of a failed schema migration: the
 // inner error owns its family (the migration ladder classifies each
@@ -52,7 +45,7 @@ func (e *migrateError) Unwrap() error { return e.err }
 
 // wrapMigrate names the database file a failed migration ran against.
 func wrapMigrate(path string, err error) *migrateError {
-	return &migrateError{err: fmt.Errorf("migrate %s: %w", path, err)}
+	return &migrateError{err: errwrap.Errorf("migrate %s: %w", path, err)}
 }
 
 // Open opens (creating if needed) the database at path and applies the

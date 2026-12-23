@@ -3,7 +3,6 @@ package server
 import (
 	"context"
 	"errors"
-	"fmt"
 	"log/slog"
 	"net/http"
 	"net/url"
@@ -21,8 +20,10 @@ import (
 	"github.com/larsartmann/webphone/internal/authmap"
 	"github.com/larsartmann/webphone/internal/crm"
 	"github.com/larsartmann/webphone/internal/domain"
+	"github.com/larsartmann/webphone/internal/errwrap"
 	"github.com/larsartmann/webphone/internal/pbx"
 	"github.com/larsartmann/webphone/internal/readmodels"
+	"github.com/larsartmann/webphone/internal/routing"
 	"github.com/larsartmann/webphone/internal/session"
 	"github.com/larsartmann/webphone/internal/store"
 	"github.com/larsartmann/webphone/internal/textagent"
@@ -113,7 +114,7 @@ func (h *handlers) threadPanelPrefilled(r *http.Request, sess session.Session, i
 	// the class of invisible breakage the error-surface ruling forbids.
 	rail, railErr := h.deps.Messaging.Threads(r.Context(), sess.Extension)
 	if railErr != nil {
-		errorfamily.LogErrorContext(r.Context(), fmt.Errorf("conversation rail: %w", railErr), nil)
+		errorfamily.LogErrorContext(r.Context(), errwrap.Errorf("conversation rail: %w", railErr), nil)
 		rail = nil
 	}
 	numbers := append(
@@ -817,6 +818,8 @@ func (h *handlers) tabComponent(r *http.Request, tab views.Tab, sess session.Ses
 		return h.reportsPanel(r, sess)
 	case views.TabContacts:
 		return h.contactsPanel(r, sess)
+	case views.TabRouting:
+		return views.RoutingPanel(h.lang(r), routing.Component(h.deps.Routing)), nil
 	case views.TabAdmin:
 		// Gated twice on purpose: the routes deny non-admins first; this
 		// arm re-checks so a future wiring mistake cannot route a
@@ -841,7 +844,7 @@ func errorPanel(message string, lang views.Lang) templ.Component {
 // texts: client-caused 4xx detail is safe by construction and the
 // webhook bodies are byte-stable-pinned for providers.
 func (h *handlers) internalError(w http.ResponseWriter, r *http.Request, op string, err error) {
-	errorfamily.LogErrorContext(r.Context(), fmt.Errorf("%s: %w", op, err), nil)
+	errorfamily.LogErrorContext(r.Context(), errwrap.Errorf("%s: %w", op, err), nil)
 	http.Error(w, op+": "+httperr.SafeDetail(err, http.StatusInternalServerError, false), http.StatusInternalServerError)
 }
 

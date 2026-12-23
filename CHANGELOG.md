@@ -7,7 +7,209 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **Unified dial pad (2026-12-19)**: the island's `#keypad` is one served element
+  with two modes — at home (always visible in the island) its keys
+  compose the destination field, with a long-press `0` inserting `+`,
+  the dial row gaining a backspace and contact suggestions staying open
+  across pad taps; moved into a call's sheet the same keys send DTMF as
+  before. The mode is read from the DOM position (`island/app/keypad.js`
+  `keypadMode()`), so the pre-call phone stops being a bare text field
+  and the in-call pad stops being a different idiom.
+- **Phone call-log ingest** (2026-12-18): the Android call-log sync app
+  on the owner's phone posts its unsynced call rows to
+  `POST /hooks/calllog` (a JSON array of CallLog.Calls columns, numbers
+  bare or quoted) under its own `Device-Token`. Every row that names a
+  CRM contact journals one sourced call on that contact (ref
+  `<device>:<row id>:<date>`), and every settled row is remembered for
+  good, so the app's resends never journal twice. A call dated ahead of
+  the server's clock is held for a later request, never refused. Config
+  `calllog.device` + `calllog.token` or `calllog.token_file`
+  (all-or-nothing with a configured CRM; NixOS
+  `services.webphone.calllog.{enable,device,tokenFile}`). Answers: 404
+  unconfigured, 401 wrong token, 400 another device's name or a
+  malformed batch, 200 only for a fully settled batch, 503 +
+  Retry-After past one request's work bound, 200 for a dry run too
+  (`Test-Run`, `dry_run` in the body), 502 on a CRM outage, 500 on a
+  claims-store outage. The history before the app's install needs no
+  fork of the app and no paging: the CRM repo's
+  `scripts/calllog-backfill.py` reads the phone's call log over ADB and
+  posts it through this hook as the app would send it (checked against
+  the real hook, ingest and claims on 2026-12-19 with a stub CRM).
+- **Routing tab for a deployment-rendered call-routing page**
+  (2026-12-17): `routing.page_dir` (env `WEBPHONE_ROUTING__PAGE_DIR`)
+  names a read-only directory holding `routing.html` (an HTML fragment)
+  and `routing.css`; the webphone loads both once at boot and serves
+  them behind the session at `/routing` (deep link, `/partials/routing`
+  and `/routing.css`). The tab rides the Calls group and renders ONLY
+  with a page: unset, the product is byte-identical. A configured
+  directory that cannot be read logs an ERROR and keeps the tab off, so
+  a reference page never takes the phone down. The page itself is
+  rendered by the deployment from its dial plan, where the numbers and
+  the names live.
+
+### Changed
+
+- **Shared row and filter markup render from one home each** (2026-12-21):
+  the dedup sweep completed the settings-group headings (`sectionHead`
+  now also renders the account, push and snippets heads), moved the
+  History filter selects onto `filterSelect`/`filterOptions` builders and
+  both panels' search input onto `filterSearch`, and shared the thread
+  row/rail avatar, timestamp and remote-name pieces, the contact
+  identity block, the archived back link, the transcribe button, the fax
+  status line and PDF download anchor (with the export link), and the
+  select/options/input components in `filters.templ`. On the Go side
+  `cqrs.listByArchived` and `cqrs.decodeThreadFact` became the one homes
+  for the thread-list scan and the fold's decode-and-wrap. Rendered
+  output is unchanged apart from whitespace-only text; the dedup
+  baseline dropped from 109 to 101 accepted groups.
+- **The keypad, section headings, table heads and composer controls
+  render from one home each** (2026-12-20): the dedup sweep replaced the
+  dial pad's twelve literal buttons with a data table and one loop, the
+  settings-group headings with one `sectionHead` component (Admin ×7,
+  Settings ×3, the rows-or-seam scaffold and the three error-degradable
+  Admin inventories), the History and FreeSWITCH table header rows with
+  a data-driven `tableHead`, and both composers' segment counter +
+  AI-draft gate + submit tail with `composerFooter`. Rendered output is
+  unchanged apart from whitespace-only text nodes inside flex
+  containers; the remaining clone groups are ruled twins in the dedup
+  registry.
+- **The Google-Voice frame, built on Tailwind** (2026-12-19, owner
+  ruling: "leverage templ-components and Tailwind to the max, write less
+  of our own CSS"): the desktop shell is now an icon-over-caption rail
+  that runs from the viewport's top, a top bar that carries search as a
+  field and a round "+" (new call / new message, a native popover), and
+  the phone column docked at the bottom of its track like a call panel.
+  The icon rail is the default; the rail toggle widens it to labels from
+  1200px up. Method: `tw.css.input` gained semantic `@theme` tokens
+  (aliases of the app.css runtime tokens), the `desk` (901px) and `wide`
+  (1200px) breakpoints and the shell-state variants `island-collapsed`,
+  `rail-icon`, `rail-wide`; webphone's own markup rides Tailwind
+  utilities now (class constants in `internal/web/views/shell_classes.go`),
+  and every hand-written `app.css` rule moved into the CSS components
+  layer, with the layer order declared at the top of the file (app.css
+  loads before tw.css), so a utility always wins over legacy CSS and
+  Tailwind's preflight never outranks it. The shell's legacy
+  header, rail and navigation rules are gone (about 700 lines); what
+  stays in `app.css` is the root-state-keyed column template. The
+  palette's coarse-pointer icon button became the search field on every
+  pointer. Visual proof: `scripts/ui-capture.py` desktop + mobile runs.
+  Every restyle of an adopted component (the settings definition
+  list, the empty states, the form controls, the focus ring, the skip
+  link) moved with it into a component-overrides block at the end of
+  `app.css`: the first cascade audit found the settings page 68px too
+  wide on a phone and the empty states centered, because a library
+  class outranks the components layer. The audit is now a permanent
+  geometry pin of the capture harness (`JS_LOST_LEGACY_DECLARATIONS`,
+  every surface), beside the overflow probe.
+- **One home for a drawn call icon** (2026-12-19): the call icon
+  store and the dial row's backspace button render their glyphs from
+  one template component (`drawnGlyph` in `phone.templ`); the clone
+  detector had flagged the two inline SVG snippets as a clone group.
+- **Two phone-width fixes for the frame** (2026-12-20, found by the
+  capture matrix with the new probe): the top bar overflowed by 20px as
+  soon as two calls put the "on call · 2" badge beside the "+" button
+  and the theme pill, so the theme control now shows only its mode word
+  below 901px; and nine bottom-bar captions cannot fit a 375px phone, so
+  only the ACTIVE entry shows its caption in a wider slot and the others
+  are icons (the name stays in the accessible name). Both hold in German
+  too ("Einstellungen", 81px).
+- **The layout template's twins have one home each** (2026-12-19): the
+  top bar's "new" popover renders from a two-entry data table, and a
+  navigation entry's glyph and label are one component pair
+  (`navIconSpan`, `navIconLabel`). The two glyph idioms that remain are
+  ruled twins in the dedup registry.
+- **Every navigation entry carries its name as a tooltip**
+  (2026-12-19): the icon rail hides its labels, so each tab link's
+  `title` names it for a pointer hover. The template change had been
+  committed without regenerating the views, so the served page gained
+  the tooltip only with the regeneration.
+- **The changelog guard passes a whitespace-only change** (2026-12-19): a
+  formatter's alignment in a product file changes no code path and owes
+  no line. Before, a gofmt repair waited behind the guard until some real
+  change moved the changelog, and main sat red on one unformatted file
+  while the push that carried the fix was refused. A real change beside an
+  alignment still fails, and only the real change is named.
+- **The pre-push battery refuses a tree that outgrew a ceiling**
+  (2026-12-19): its first gate runs the three `internal/arch` pins (the
+  error-code registry, the package depth budget, the AGENTS.md size
+  ceiling) instead of the registry test alone. A train that adds codes,
+  grows a pinned package or adds rules had gone green through the battery
+  and red on CI. Its docs gate judges through `nix develop` whenever nix
+  is on PATH, because the host binary on PATH can disagree with the
+  flake's pin.
+- **`scripts/bump-preflight.sh` reads a bare version and names a 404**
+  (2026-12-19): a version with or without the leading `v` both resolve
+  now, and a version the proxy does not carry is reported as that instead
+  of "proxy unreachable". Before, a bump pre-read called with go.mod-style
+  short versions answered the offline warning and no train got a verdict.
+- **Island call reports carry their provenance to the CRM**
+  (2026-12-18): `POST /api/calls` sends `source: webphone` and
+  `source_ref` (the island's key; a disposition correction uses
+  `<call id>:<verdict>`), so a retry that outlives the local dedupe
+  window journals nothing at the CRM. A failed CRM lookup now answers
+  502 instead of passing for "no contact": before, every call during a
+  CRM outage was dropped silently as an unknown number and its key
+  recorded as delivered.
+- **Voicemail row actions fit two lines at every width** (2026-12-08):
+  the row grid gives the caller the flexible track and the actions a
+  content-sized track capped at 16rem, and drops the actions under the
+  caller below a 34rem tab column. Before, five actions around an
+  unbounded caller name left the actions four or five wrapped lines on a
+  desktop panel and, on a phone, a column narrower than one button: the
+  actions left the panel and the page scrolled sideways. The German
+  toggle labels are shortened to "Als gelesen" / "Als ungelesen" so the
+  pair fits two lines.
+
+- **Nine duplicated handler prologues and two templ widgets collapsed
+  into their one-homes** (2026-12-17): the dedup-extraction train
+  extracted the notes, post-call-agent, transcripts, dial-gate, fax
+  and admin-thread scope prologues, the FCM sender pair, and the
+  toast mutation tail into shared helpers (each with its contract
+  test), retired the hand-written multi-error joins into
+  `errwrap.Join`, and rebuilt the settings shortcuts list and the
+  agent-audit/passkeys sections from a data table and one scaffold
+  component. The 218 all-test clone groups were adjudicated as the
+  standing test-fake/deliberate-parity classes and the detector's
+  baseline re-recorded 113 → 110 (post-write check: 0 new). No
+  behavior change — every extraction is proven by the suites or a
+  byte-identical render diff.
+
 ### Fixed
+
+- **Long voicemail caller names wrap instead of truncating**
+  (2026-12-18): the caller label's wrap rule was written with a child
+  combinator and matched nothing, because the label sits inside the row's
+  text column, so a long caller was cut to an ellipsis on desktop and the
+  tail of the number, the part needed to call back, was hidden. The
+  rule is a descendant selector now.
+
+- **Error handling is fully classified without losing causes**
+  (2026-12-17): family-neutral context and aggregation moved to
+  `internal/errwrap`, the seam sentinels are coded errorfamily values
+  (error registry updated), and the erraudit backlog is 0. The
+  new-nixpkgs `go-licenses` devshell override and the always-reexec
+  buildflow wrapper fix lychee/vulnix and the docs-gates toolchain split.
+- **The ring tones no longer click, and a suspended page queues one
+  ring burst instead of one per interval** (2026-12-16): Web Audio de-clicks
+  nothing on `OscillatorNode.start`/`stop`, so every ringback and ring
+  burst switched on and off at full amplitude. Each burst now rides a
+  15 ms gain envelope and the oscillators stop after it reaches
+  silence (a gain stage without automation keeps the plain level). The
+  suspended-context case was worse than a click: the clock stands
+  still, so every timer firing scheduled its burst onto the SAME
+  instant and the first interaction fired them all at once — stacked
+  oscillators made a blast out of a ring. While the context is
+  suspended only the first burst is queued; the intervals that follow
+  are dropped until the clock runs.
+- **The quality panel names the negotiated codec and warns about the
+  present, not the past** (2026-12-16): it printed the first audio
+  codec in the stats report — every codec the far end OFFERED — instead
+  of the one the stream runs, and its loss hint fired at a cumulative
+  50 lost packets: a false alarm in every long call, silence in a short
+  bad one. The codec is now read through the stream's `codecId`, and
+  the hints are rate-based (the panel entry under Added).
 
 - **The AI-drafts mode pill works again, and a refused change says why**
   (2026-12-11): the header pill, its reset chip and the `D` shortcut post
@@ -122,11 +324,41 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   boot with a verdict naming the block instead of being ignored. The
   event-socket client speaks the wire of captured FreeSWITCH 1.11.1
   exchanges (`internal/pbx/pbxtest` replays them for the tests, and the
-  browser workflow E2E runs a stand-in of the same wire), and every
+  browser E2E runs a stand-in of the same wire), and every
   refusal is a classified error code (`pbx.esl.*`, `pbx.voicemail_db.*`,
   `pbx.cdr.*`). The recording URL carries no streaming token any more
   (the session is the door), so a panel re-fetch can no longer change a
   playing element's URL.
+
+- **HD voice: the Opus uplink runs on a 64 kbps budget instead of
+  30–32** (2026-12-16): Chrome caps an audio-only call's Opus send at
+  32 kbps, and FreeSWITCH's own offers ask for 30 (a compiled
+  `mod_opus` default), so the browser leg was the narrowest link of an
+  otherwise wideband call. The new `hdvoice.js` is a sip.js description
+  modifier that pins `maxaveragebitrate=64000` on the Opus line of
+  every offer and answer of a dialog — the browser's own and the PBX's
+  — through one media-ask home (`sessionMediaOptions`) shared by the
+  dial and the answer. Measured in Chromium 159 in both roles:
+  `targetBitrate` 32000 → 64000, 43 → 76 kbps on the wire. Safe toward
+  the PBX by source: FreeSWITCH keeps no receive-side bitrate cap and
+  every Opus decoder accepts any Opus stream. The spec-clean completion
+  is the PBX advertising 64 kbps itself (a stack TODO). Research, the
+  rejected levers and the stack-side ones:
+  `docs/research/2026-12-16_audio-quality-research.md`.
+- **The connection-quality panel reads the last ten seconds, not the
+  whole call** (2026-12-16): a new quality line shows loss in, loss out
+  (the PBX's own receiver reports), the share of synthesized audio,
+  jitter and buffer depth over a sliding 10 s window, beside the
+  negotiated codec and the in/out bitrate on the audio line. Hints
+  (English and German) fire on the RATE — at least 2 % loss or
+  synthesis inside a window of at least 5 s, 300 ms round trip, a
+  non-Opus codec — and the first poll prints "—" for every rate
+  instead of a zero that would read as measured and fine. The PBX's
+  receiver reports can arrive seconds into the call, so the out-rate is
+  measured from the first sample that carries them (running the shipped
+  module over a live Chromium pair caught an earlier sample without
+  them voiding that rate for the whole window).
+
 - **Digit keys send tones in a live call** (2026-12-10): `0`–`9`, `*`
   and `#` on the physical keyboard send DTMF while the focused call is
   up (the same INFO door as the on-screen keypad), and stay the
@@ -292,6 +524,35 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **The device check proves the microphone a call will open, and says
+  what the browser applied to it** (2026-12-16): it used to ask for
+  `audio: true` — the browser's default device — while a call opens the
+  owner's PICKED one, so the check could pass and the call still fail.
+  It now acquires with the call's own constraints (`micConstraints()`),
+  logs the applied track settings (sample rate, channels, echo / noise /
+  gain / voice-isolation flags), and a stale pick fails with a sentence
+  naming where to pick again.
+
+- **The module-graph vendor hash is re-pinned (2026-12-16)**: the
+  2026-12-15 go.sum checksum recording changed the module graph's
+  content and landed without a CI run, so the first build of the
+  recorded tree red on the stale pin. The pin now names the fresh
+  download set (CI's `got:` value, reproduced by the local
+  `.#webphone.goModules` build). No module version changes; `go mod
+  verify` keeps resolving the same tree.
+- **The journal boot and dispatch idioms have one home each (2026-12-16)**:
+  the five companion boots (`NewThreadsSystem`, `NewCoreSystem`,
+  `NewFaxesSystem`, `NewEnrollSystem`, `NewContactsSystem`) shared a
+  verbatim body — test-backoff append, system construction, `Start`,
+  close-on-failed-start — and the three stream-key dispatchers shared the
+  traced build + dispatch tail. Both now ride `cqrs.bootSystem` +
+  `cqrs.testBackoff` and `cqrs.dispatchTraced`; the seven test harnesses
+  and the `internal/fax` harness ride the same homes. Behavior-
+  preserving: every error code stays at its constructor site (the
+  registry is untouched), and a failed boot's wrap message now says
+  "boot <what> at %s" for both the construct and the start phase
+  (nothing pinned the split). Leaves the dedup detector with zero
+  actionable clone groups at `-t 5` type-aware.
 - **The voicemail nudge is quiet for reads that change nothing**: the
   `/phone-api` proxy publishes the `voicemail` SSE nudge for the
   message-list read and for every write; the summary count probe and the

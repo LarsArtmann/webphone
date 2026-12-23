@@ -7,7 +7,6 @@ package pbx
 import (
 	"context"
 	"crypto/subtle"
-	"errors"
 	"os"
 	"strings"
 
@@ -15,29 +14,21 @@ import (
 	"github.com/larsartmann/webphone/internal/config/phoneapi"
 )
 
-// Sentinel families: an unconfigured phone API cannot serve
-// (Infrastructure), and rejected credentials or an unknown message are
-// the caller's to fix (Rejection). The sentinels keep their
-// errors.New identity.
-func init() {
-	errorfamily.RegisterClassifications(map[error]errorfamily.Family{
-		ErrDisabled:      errorfamily.Infrastructure,
-		ErrUnauthorized:  errorfamily.Rejection,
-		ErrNoSuchMessage: errorfamily.Rejection,
-	})
-}
+// Coded errorfamily values carry family + code: an unconfigured phone
+// API cannot serve (Infrastructure), and rejected credentials or an
+// unknown message are the caller's to fix (Rejection).
 
 // ErrDisabled is returned when no phone API is configured.
-var ErrDisabled = errors.New("phone api not configured")
+var ErrDisabled error = errorfamily.NewInfrastructure("pbx.disabled", "phone api not configured")
 
 // ErrUnauthorized is returned when the PBX directory rejected the
 // extension/password pair: the server-side proof that the pair is not
 // valid.
-var ErrUnauthorized = errors.New("the pbx directory rejected the credentials")
+var ErrUnauthorized error = errorfamily.NewRejection("pbx.unauthorized", "the pbx directory rejected the credentials")
 
 // ErrNoSuchMessage is returned when a uuid is not a message of the
 // extension's own inbox.
-var ErrNoSuchMessage = errors.New("no such message in this mailbox")
+var ErrNoSuchMessage error = errorfamily.NewRejection("pbx.voicemail.no_such_message", "no such message in this mailbox")
 
 // Credentials are the extension's SIP credentials. Only the login proof
 // reads the password; every other call keys on the extension alone.

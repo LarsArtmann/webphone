@@ -13,6 +13,17 @@ import (
 // HistoryPanel shows the extension's server-side call records (CDR) from
 // the phone API. The browser-local "recent calls" of the island stay in the
 // phone panel — this tab is the operator's view.
+// historyHeadCells: the CDR table's columns in order — direction and
+// actions are icon-only and stay screen-reader labelled, When and
+// Duration align numerically.
+var historyHeadCells = []colHead{
+	{"history.dir.label", "wp-sr-only"},
+	{"history.col.contact", ""},
+	{"history.col.when", "wp-table-num"},
+	{"history.col.duration", "wp-table-num"},
+	{"history.col.actions", "wp-sr-only"},
+}
+
 type HistoryPanelProps struct {
 	Enabled bool
 	Entries []CDREntry
@@ -74,26 +85,10 @@ templ HistoryPanel(props HistoryPanelProps) {
 				hx-trigger="submit"
 				hx-push-url="true"
 			>
-				<input
-					type="search"
-					name="q"
-					placeholder={ T(props.Lang, "history.filter.ph") }
-					value={ props.Query }
-					aria-label={ T(props.Lang, "history.filter.label") }
-				/>
-				<select name="dir" aria-label={ T(props.Lang, "history.dir.label") }>
-					<option value="" selected?={ props.Dir == "" }>{ T(props.Lang, "history.dir.any") }</option>
-					<option value="in" selected?={ props.Dir == "in" }>{ T(props.Lang, "history.dir.in") }</option>
-					<option value="out" selected?={ props.Dir == "out" }>{ T(props.Lang, "history.dir.out") }</option>
-				</select>
-				<select name="outcome" aria-label={ T(props.Lang, "history.outcome.label") }>
-					<option value="" selected?={ props.Outcome == "" }>{ T(props.Lang, "history.outcome.any") }</option>
-					<option value="answered" selected?={ props.Outcome == "answered" }>{ T(props.Lang, "history.outcome.answered") }</option>
-					<option value="missed" selected?={ props.Outcome == "missed" }>{ T(props.Lang, "history.outcome.missed") }</option>
-				</select>
-				<select name="disposition" aria-label={ T(props.Lang, "history.disposition.label") }>
-					@filterOptions(dispositionFilterOptions(props.Lang, props.Disposition))
-				</select>
+				@filterSearch(props.Lang, props.Query, "history.filter.ph", "history.filter.label")
+				for _, sel := range historyFilterSelects(props) {
+					@filterSelect(props.Lang, sel.name, sel.labelKey, sel.options)
+				}
 				<button type="submit" class="wp-mini">{ T(props.Lang, "history.filter") }</button>
 			</form>
 		}
@@ -128,15 +123,7 @@ templ HistoryPanel(props HistoryPanelProps) {
 		if len(props.Entries) > 0 {
 			<div class="wp-table-wrap" role="region" tabindex="0" aria-label={ T(props.Lang, "history.table.label") }>
 				<table class="wp-table">
-					<thead>
-						<tr>
-							<th scope="col" class="wp-sr-only">{ T(props.Lang, "history.dir.label") }</th>
-							<th scope="col">{ T(props.Lang, "history.col.contact") }</th>
-							<th scope="col" class="wp-table-num">{ T(props.Lang, "history.col.when") }</th>
-							<th scope="col" class="wp-table-num">{ T(props.Lang, "history.col.duration") }</th>
-							<th scope="col" class="wp-sr-only">{ T(props.Lang, "history.col.actions") }</th>
-						</tr>
-					</thead>
+					@tableHead(props.Lang, historyHeadCells...)
 					for _, group := range groupCDRsByDay(props.Entries) {
 						<tbody>
 							if group.Key != "" {

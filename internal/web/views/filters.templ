@@ -19,3 +19,25 @@ templ filterOptions(options []filterOption) {
 		<option value={ option.Value } selected?={ option.Selected }>{ option.Label }</option>
 	}
 }
+
+// filterSelect is the ONE home of a filter <select>: its name, localised
+// aria-label and the filterOptions rows. History's three filter selects
+// all render through it.
+templ filterSelect(lang Lang, name, labelKey string, options []filterOption) {
+	<select name={ name } aria-label={ T(lang, labelKey) }>
+		@filterOptions(options)
+	</select>
+}
+
+// filterSearch is the ONE home of a panel filter's search input: the
+// shared query field the Admin and History filter forms open with.
+// Labels arrive as keys so the component stays free of dictionary lookups.
+templ filterSearch(lang Lang, query, placeholderKey, labelKey string) {
+	<input
+		type="search"
+		name="q"
+		placeholder={ T(lang, placeholderKey) }
+		value={ query }
+		aria-label={ T(lang, labelKey) }
+	/>
+}

@@ -55,17 +55,43 @@ const islandSectionMarker = " * PHONE ISLAND ("
 // where unlayered rules beat every layered Tailwind utility and a
 // library component shipping the same class name would silently
 // inherit the island's look. Only id-keyed selectors are exempt.
+//
+// The section physically ends at @layer components' closing brace: the
+// island rules live inside that layer. What follows is the file's
+// post-layer tail — the unlayered rules that must beat the utilities a
+// JS-created slot copies, and the component overrides block (an
+// `@layer utilities` block holding the restyles of adopted
+// templ-components, which a components-layer rule can no longer win) —
+// and it carries its own, weaker guard: wp-namespaced classes only, so
+// a generic name can never leak out of or into the island's vocabulary.
 func TestIslandGenericSelectorsAreScoped(t *testing.T) {
 	raw, err := os.ReadFile("app.css")
 	if err != nil {
 		t.Fatalf("read app.css: %v", err)
 	}
-	i := strings.Index(string(raw), islandSectionMarker)
-	if i < 0 {
+	lines := strings.Split(string(raw), "\n")
+	marker := -1
+	for idx, line := range lines {
+		if strings.Contains(line, islandSectionMarker) {
+			marker = idx
+			break
+		}
+	}
+	if marker < 0 {
 		t.Fatal("app.css lost its PHONE ISLAND section marker")
 	}
-	section := commentRe.ReplaceAllString(string(raw)[i:], "")
+	layerClose := -1
+	for idx := marker + 1; idx < len(lines); idx++ {
+		if lines[idx] == "}" {
+			layerClose = idx
+			break
+		}
+	}
+	if layerClose < 0 {
+		t.Fatal("app.css lost the @layer components closing brace")
+	}
 	classRe := regexp.MustCompile(`\.([a-zA-Z_][\w-]*)`)
+	section := commentRe.ReplaceAllString(strings.Join(lines[marker:layerClose], "\n"), "")
 	for _, m := range selectorRe.FindAllStringSubmatch(section, -1) {
 		prelude := strings.TrimSpace(m[1])
 		if strings.HasPrefix(prelude, "@") || strings.HasPrefix(prelude, ":root") {
@@ -77,6 +103,29 @@ func TestIslandGenericSelectorsAreScoped(t *testing.T) {
 				continue
 			}
 			t.Errorf("PHONE ISLAND selector %q carries a class outside .island — every class-bearing island rule sits under .island", part)
+		}
+	}
+	tail := commentRe.ReplaceAllString(strings.Join(lines[layerClose:], "\n"), "")
+	for _, m := range selectorRe.FindAllStringSubmatch(tail, -1) {
+		prelude := strings.TrimSpace(m[1])
+		if strings.HasPrefix(prelude, "@") || strings.HasPrefix(prelude, ":root") {
+			continue
+		}
+		for part := range strings.SplitSeq(prelude, ",") {
+			part = strings.TrimSpace(part)
+			classes := classRe.FindAllString(part, -1)
+			if len(classes) == 0 || strings.Contains(part, ".island") {
+				continue
+			}
+			namespaced := true
+			for _, cls := range classes {
+				if !strings.HasPrefix(cls, ".wp-") {
+					namespaced = false
+				}
+			}
+			if !namespaced {
+				t.Errorf("unlayered tail selector %q carries a non-wp class — post-layer rules are shell surface and may only name wp- classes (a generic name would collide with the island's)", part)
+			}
 		}
 	}
 }

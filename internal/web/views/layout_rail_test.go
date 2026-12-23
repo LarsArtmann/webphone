@@ -16,12 +16,13 @@ func TestShellRendersTheSidebarRail(t *testing.T) {
 		SignedIn:  "1000",
 		ActiveTab: TabMessages,
 		Admin:     true,
+		Routing:   true,
 	}))
 
 	for _, want := range []string{
-		`class="wp-rail"`,
+		`class="wp-rail `,
 		`id="wp-nav"`,
-		`class="wp-nav-group"`,
+		`class="wp-nav-group `,
 		`>Workspace<`,
 		`>Calls<`,
 		`>People<`,
@@ -104,10 +105,10 @@ func TestRailLeadsWithThePhoneEntry(t *testing.T) {
 		ActiveTab: TabMessages,
 	}))
 	for _, want := range []string{
-		`class="wp-nav-group wp-nav-phone-group"`,
+		`class="wp-nav-group wp-nav-phone-group `,
 		`aria-label="Phone"`,
 		`id="wp-nav-phone-open"`,
-		`class="wp-nav-link wp-nav-phone-open"`,
+		`class="wp-nav-link wp-nav-phone-open `,
 		`type="button"`,
 		`aria-controls="wp-island"`,
 		`>Dial pad<`,
@@ -116,8 +117,8 @@ func TestRailLeadsWithThePhoneEntry(t *testing.T) {
 			t.Errorf("rail Phone entry is missing %s", want)
 		}
 	}
-	for _, banned := range []string{"data-tab=", "hx-get=", "aria-current"} {
-		if strings.Contains(html[:strings.Index(html, `class="wp-nav-group" role="group" aria-label="Workspace"`)], banned) {
+	for _, banned := range []string{"data-tab=", "hx-get=", `aria-current="`} {
+		if strings.Contains(html[:strings.Index(html, `class="wp-nav-group flex`)], banned) {
 			t.Errorf("the Phone entry must stay a view control, found %s", banned)
 		}
 	}

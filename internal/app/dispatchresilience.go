@@ -47,24 +47,27 @@ func clientKeyExtractor(cmd command.Command) string {
 
 // dedupIdempotencyStore adapts the engine's CAS window to the
 // middleware's Store contract (the names differ; the composition root
-// is the one place that may see both).
+// is the one place that may see both). collection names the keys'
+// namespace on the system's one CAS home: the command window and the
+// call-log ingest's claims are two namespaces on one store.
 type dedupIdempotencyStore struct {
-	store metaengine.DedupStore
+	store      metaengine.DedupStore
+	collection string
 }
 
 var _ idempotency.Store = dedupIdempotencyStore{}
 
 func (s dedupIdempotencyStore) Seen(ctx context.Context, key string) (bool, error) {
-	return s.store.DedupSeen(ctx, commandIdemCollection, key, time.Now())
+	return s.store.DedupSeen(ctx, s.collection, key, time.Now())
 }
 
 func (s dedupIdempotencyStore) Record(ctx context.Context, key string, ttl time.Duration) error {
-	_, err := s.store.DedupCheckAndRecord(ctx, commandIdemCollection, key, ttl, time.Now())
+	_, err := s.store.DedupCheckAndRecord(ctx, s.collection, key, ttl, time.Now())
 	return err
 }
 
 func (s dedupIdempotencyStore) CheckAndRecord(ctx context.Context, key string, ttl time.Duration) error {
-	duplicate, err := s.store.DedupCheckAndRecord(ctx, commandIdemCollection, key, ttl, time.Now())
+	duplicate, err := s.store.DedupCheckAndRecord(ctx, s.collection, key, ttl, time.Now())
 	if err != nil {
 		return err
 	}
@@ -106,6 +109,6 @@ func hardenDispatch(sys *system.System, log *slog.Logger) error {
 	if err != nil {
 		return err
 	}
-	sys.UseCommandMiddleware(commandResilience(log, dedupIdempotencyStore{store: dedup})...)
+	sys.UseCommandMiddleware(commandResilience(log, dedupIdempotencyStore{store: dedup, collection: commandIdemCollection})...)
 	return nil
 }

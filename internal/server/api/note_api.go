@@ -9,15 +9,16 @@ import (
 
 	"github.com/larsartmann/go-error-family"
 	"github.com/larsartmann/webphone/internal/readmodels"
+	"github.com/larsartmann/webphone/internal/session"
 )
 
 // noteBodyMax bounds one call note: the transcript segment's own text
 // budget — a post-call note is a paragraph, not a document.
 const noteBodyMax = 4000
 
-// noteCallIDMax bounds the opaque island Call-ID before it reaches the
-// store key (the summary lane's guard, same vocabulary).
-const noteCallIDMax = 128
+// callIDMax bounds the opaque island Call-ID before it reaches the
+// store key or scan (a malformed path is a client bug, not a lookup).
+const callIDMax = 128
 
 // CallNoteRequest is the PUT /api/calls/{id}/note wire shape. Named
 // (not inline) so the machine-API contract derives its schema from
@@ -33,10 +34,32 @@ type CallNoteResponse struct {
 	Body string `description:"The note's plain text (empty when none)." json:"body"`
 }
 
-// validNoteCallID is the summary lane's path guard: the id is opaque,
+// validCallID is the call lanes' shared path guard: the id is opaque,
 // but the bounds keep malformed paths client-bug-shaped.
-func validNoteCallID(callID string) bool {
-	return callID != "" && len(callID) <= noteCallIDMax && !strings.ContainsAny(callID, "/%")
+func validCallID(callID string) bool {
+	return callID != "" && len(callID) <= callIDMax && !strings.ContainsAny(callID, "/%")
+}
+
+// noteCallScope is the notes lane's shared prologue: the read, upsert
+// and delete slots (this file) and the disposition correction
+// (disposition_api.go) all open with the same three answers — the
+// session gate, the notes store's availability, and the opaque
+// call-id guard. ok=false means the response is already answered.
+func (h *Handlers) noteCallScope(w http.ResponseWriter, r *http.Request) (session.Session, string, bool) {
+	sess, ok := h.deps.Server.RequireSession(w, r)
+	if !ok {
+		return session.Session{}, "", false
+	}
+	if h.deps.Notes == nil {
+		http.Error(w, "note storage is unavailable", http.StatusServiceUnavailable)
+		return session.Session{}, "", false
+	}
+	callID := r.PathValue("id")
+	if !validCallID(callID) {
+		http.Error(w, "invalid call id", http.StatusBadRequest)
+		return session.Session{}, "", false
+	}
+	return sess, callID, true
 }
 
 // GetCallNote answers the owner's note for one call — always 200 with
@@ -44,17 +67,8 @@ func validNoteCallID(callID string) bool {
 // branch. Another extension's call id is the same empty box (owner
 // scoping at the store key).
 func (h *Handlers) GetCallNote(w http.ResponseWriter, r *http.Request) {
-	sess, ok := h.deps.Server.RequireSession(w, r)
+	sess, callID, ok := h.noteCallScope(w, r)
 	if !ok {
-		return
-	}
-	if h.deps.Notes == nil {
-		http.Error(w, "note storage is unavailable", http.StatusServiceUnavailable)
-		return
-	}
-	callID := r.PathValue("id")
-	if !validNoteCallID(callID) {
-		http.Error(w, "invalid call id", http.StatusBadRequest)
 		return
 	}
 	view, err := h.deps.Notes.Get(r.Context(), sess.Extension, callID)
@@ -76,17 +90,8 @@ func (h *Handlers) GetCallNote(w http.ResponseWriter, r *http.Request) {
 // content is never silently expunged, the user must delete another
 // note first.
 func (h *Handlers) SetCallNote(w http.ResponseWriter, r *http.Request) {
-	sess, ok := h.deps.Server.RequireSession(w, r)
+	sess, callID, ok := h.noteCallScope(w, r)
 	if !ok {
-		return
-	}
-	if h.deps.Notes == nil {
-		http.Error(w, "note storage is unavailable", http.StatusServiceUnavailable)
-		return
-	}
-	callID := r.PathValue("id")
-	if !validNoteCallID(callID) {
-		http.Error(w, "invalid call id", http.StatusBadRequest)
 		return
 	}
 	var body CallNoteRequest
@@ -133,17 +138,8 @@ func (h *Handlers) SetCallNote(w http.ResponseWriter, r *http.Request) {
 // slot (another extension's call id is the same 404 — owner scoping at
 // the store key), same store-failure vocabulary as the PUT.
 func (h *Handlers) DeleteCallNote(w http.ResponseWriter, r *http.Request) {
-	sess, ok := h.deps.Server.RequireSession(w, r)
+	sess, callID, ok := h.noteCallScope(w, r)
 	if !ok {
-		return
-	}
-	if h.deps.Notes == nil {
-		http.Error(w, "note storage is unavailable", http.StatusServiceUnavailable)
-		return
-	}
-	callID := r.PathValue("id")
-	if !validNoteCallID(callID) {
-		http.Error(w, "invalid call id", http.StatusBadRequest)
 		return
 	}
 	if err := h.deps.Notes.Delete(r.Context(), sess.Extension, callID); err != nil {
