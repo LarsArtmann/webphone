@@ -18,6 +18,7 @@ import (
 
 	"github.com/larsartmann/webphone/internal/blob"
 	"github.com/larsartmann/webphone/internal/config"
+	"github.com/larsartmann/webphone/internal/config/phoneapi"
 	"github.com/larsartmann/webphone/internal/domain"
 	"github.com/larsartmann/webphone/internal/fax"
 	"github.com/larsartmann/webphone/internal/gateway"
@@ -68,11 +69,13 @@ func domContractIDs(t testing.TB) []string {
 }
 
 // testServer bundles the httptest server with the internals the SSE and
-// proxy tests need to reach (hubs for subscriptions, phone API wiring).
+// phone API tests need to reach (hubs for subscriptions, the session
+// store, phone API wiring).
 type testServer struct {
 	*httptest.Server
 	handler     http.Handler
 	hubs        *ExtensionHubs
+	sessions    session.Store
 	messages    readmodels.ThreadGate
 	faxes       *cqrs.Faxes
 	transcripts *cqrs.Transcripts
@@ -81,14 +84,15 @@ type testServer struct {
 
 func newTestServer(t testing.TB) *testServer {
 	t.Helper()
-	return newTestServerWithPhoneAPI(t, "")
+	return newTestServerWithPhoneAPI(t, nil)
 }
 
-// newTestServerWithPhoneAPI builds the full server; the variadic mutators
-// let a test swap individual Deps (e.g. a closed DB for healthz 503 tests)
-// after the standard wiring but before the handler is built.
-func newTestServerWithPhoneAPI(t testing.TB, phoneAPIURL string, mutate ...func(*Deps)) *testServer {
-	return newTestServerWithConfig(t, phoneAPIURL, nil, mutate...)
+// newTestServerWithPhoneAPI builds the full server over the given phone
+// API seam (nil = the seam off); the variadic mutators let a test swap
+// individual Deps (e.g. a closed DB for healthz 503 tests) after the
+// standard wiring but before the handler is built.
+func newTestServerWithPhoneAPI(t testing.TB, phoneAPI *pbx.Client, mutate ...func(*Deps)) *testServer {
+	return newTestServerWithConfig(t, phoneAPI, nil, mutate...)
 }
 
 // newCoreSystem boots the throwaway journal system (every gate decl
@@ -114,7 +118,7 @@ func newTestReadmodels(t testing.TB) *cqrs.Contacts {
 // newTestServerWithConfig additionally tweaks the config BEFORE the deps
 // are wired (so services like Messaging pick up the tweaked gateway).
 func newTestServerWithConfig(
-	t testing.TB, phoneAPIURL string, tweakCfg func(*config.Config), mutate ...func(*Deps),
+	t testing.TB, phoneAPI *pbx.Client, tweakCfg func(*config.Config), mutate ...func(*Deps),
 ) *testServer {
 	t.Helper()
 
@@ -128,9 +132,11 @@ func newTestServerWithConfig(
 	if err != nil {
 		t.Fatal(err)
 	}
-	phoneAPI, err := pbx.NewClient(phoneAPIURL)
-	if err != nil {
-		t.Fatal(err)
+	if phoneAPI == nil {
+		var err error
+		if phoneAPI, err = pbx.NewClient(phoneapi.Config{}); err != nil {
+			t.Fatal(err)
+		}
 	}
 
 	hubs := NewHubs()
@@ -194,7 +200,7 @@ func newTestServerWithConfig(
 
 	server := httptest.NewServer(handler)
 	t.Cleanup(server.Close)
-	return &testServer{Server: server, handler: handler, hubs: hubs, messages: messages, faxes: faxes, transcripts: transcripts, phoneAPI: phoneAPI}
+	return &testServer{Server: server, handler: handler, hubs: hubs, sessions: sessions, messages: messages, faxes: faxes, transcripts: transcripts, phoneAPI: phoneAPI}
 }
 
 type client struct {

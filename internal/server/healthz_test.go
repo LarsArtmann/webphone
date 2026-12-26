@@ -62,7 +62,7 @@ func TestHealthzNamesTheFailingCheck(t *testing.T) {
 		if err := db.Close(); err != nil {
 			t.Fatal(err)
 		}
-		server := newTestServerWithPhoneAPI(t, "", func(d *Deps) { d.DB = db })
+		server := newTestServerWithPhoneAPI(t, nil, func(d *Deps) { d.DB = db })
 		c := clientFor(t, server)
 
 		resp, body := c.do(http.MethodGet, "/healthz", nil, "")
@@ -79,7 +79,7 @@ func TestHealthzNamesTheFailingCheck(t *testing.T) {
 		if err := os.WriteFile(filepath.Dir(blocked), []byte("x"), 0o600); err != nil {
 			t.Fatal(err)
 		}
-		server := newTestServerWithPhoneAPI(t, "", func(d *Deps) { d.BlobRoot = blocked })
+		server := newTestServerWithPhoneAPI(t, nil, func(d *Deps) { d.BlobRoot = blocked })
 		c := clientFor(t, server)
 
 		resp, body := c.do(http.MethodGet, "/healthz", nil, "")
@@ -141,7 +141,7 @@ func TestHealthzProbesTheCRMSeam(t *testing.T) {
 	t.Run("configured and authorized", func(t *testing.T) {
 		stub := &crmStub{}
 		resolver := crmResolverFor(t, stub)
-		server := newTestServerWithPhoneAPI(t, "", func(d *Deps) { d.CRM = resolver })
+		server := newTestServerWithPhoneAPI(t, nil, func(d *Deps) { d.CRM = resolver })
 		c := clientFor(t, server)
 
 		resp, body := c.do(http.MethodGet, "/healthz", nil, "")
@@ -170,7 +170,7 @@ func TestHealthzProbesTheCRMSeam(t *testing.T) {
 		// The token is revoked: every authenticated round trip 401s.
 		stub := &crmStub{lookupStatus: http.StatusUnauthorized}
 		resolver := crmResolverFor(t, stub)
-		server := newTestServerWithPhoneAPI(t, "", func(d *Deps) { d.CRM = resolver })
+		server := newTestServerWithPhoneAPI(t, nil, func(d *Deps) { d.CRM = resolver })
 		c := clientFor(t, server)
 
 		resp, body := c.do(http.MethodGet, "/healthz", nil, "")
@@ -197,7 +197,7 @@ func TestHealthzProbesTheCRMSeam(t *testing.T) {
 	})
 
 	t.Run("unconfigured deployment carries no crm check", func(t *testing.T) {
-		server := newTestServerWithPhoneAPI(t, "", func(d *Deps) { d.CRM = nil })
+		server := newTestServerWithPhoneAPI(t, nil, func(d *Deps) { d.CRM = nil })
 		c := clientFor(t, server)
 
 		resp, body := c.do(http.MethodGet, "/healthz", nil, "")
@@ -271,7 +271,7 @@ func TestHealthzNamesAFailedIdentityProjection(t *testing.T) {
 func TestHealthzProbesTheJournal(t *testing.T) {
 	t.Run("failing verdict", func(t *testing.T) {
 		verdict := errors.New(`[infrastructure:cqrs.worker_failed] projection worker "projections" failed (last error: boom)`)
-		server := newTestServerWithPhoneAPI(t, "", func(d *Deps) {
+		server := newTestServerWithPhoneAPI(t, nil, func(d *Deps) {
 			d.CQRSHealth = func(context.Context) error { return verdict }
 		})
 		c := clientFor(t, server)
@@ -296,7 +296,7 @@ func TestHealthzProbesTheJournal(t *testing.T) {
 	})
 
 	t.Run("healthy verdict", func(t *testing.T) {
-		server := newTestServerWithPhoneAPI(t, "", func(d *Deps) {
+		server := newTestServerWithPhoneAPI(t, nil, func(d *Deps) {
 			d.CQRSHealth = func(context.Context) error { return nil }
 		})
 		c := clientFor(t, server)

@@ -209,7 +209,7 @@ func TestHookLimiterWrapsSecretGate(t *testing.T) {
 	})
 
 	t.Run("503 unconfigured secret only under budget", func(t *testing.T) {
-		server := newTestServerWithPhoneAPI(t, "", func(d *Deps) {
+		server := newTestServerWithPhoneAPI(t, nil, func(d *Deps) {
 			d.Config.Gateway.WebhookSecret = ""
 		})
 

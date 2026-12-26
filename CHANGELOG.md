@@ -307,6 +307,29 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **The phone API is served natively: no upstream, no proxy**
+  (2026-12-19). The webphone read voicemail, call history and reports
+  through the telephony stack's Python phone API (`phone_api_url`),
+  latterly through the `/phone-api/*` reverse proxy with the session's
+  Basic credentials. It now reads FreeSWITCH directly: the event socket
+  answers the login password proof and the voicemail writes
+  (`user_data`, `vm_read`, `vm_delete`), `voicemail_default.db` (bound
+  read-only) answers the mailbox lists and counts, and `Master.csv`
+  answers the history and report rows. Routes, status codes and JSON
+  bodies are unchanged, so the island's panels work as before. The new
+  `phone_api` block is all-or-nothing (`esl_host` `127.0.0.1`,
+  `esl_port` `8021`, `esl_password_file`, `domain`, `voicemail_db`,
+  `cdr_file`, `fs_root`, optional `recordings_dir` and
+  `recording_url_prefix`); `phone_api_url` is retired and fails the
+  boot with a verdict naming the block instead of being ignored. The
+  event-socket client speaks the wire of captured FreeSWITCH 1.11.1
+  exchanges (`internal/pbx/pbxtest` replays them for the tests, and the
+  browser E2E runs a stand-in of the same wire), and every
+  refusal is a classified error code (`pbx.esl.*`, `pbx.voicemail_db.*`,
+  `pbx.cdr.*`). The recording URL carries no streaming token any more
+  (the session is the door), so a panel re-fetch can no longer change a
+  playing element's URL.
+
 - **HD voice: the Opus uplink runs on a 64 kbps budget instead of
   30–32** (2026-12-16): Chrome caps an audio-only call's Opus send at
   32 kbps, and FreeSWITCH's own offers ask for 30 (a compiled

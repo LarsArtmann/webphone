@@ -117,7 +117,7 @@ func TestAPICallLoggingContract(t *testing.T) {
 	t.Run("matched number journals the call upstream", func(t *testing.T) {
 		stub := &crmStub{}
 		resolver := crmResolverFor(t, stub)
-		server := newTestServerWithPhoneAPI(t, "", func(d *Deps) { d.CRM = resolver })
+		server := newTestServerWithPhoneAPI(t, nil, func(d *Deps) { d.CRM = resolver })
 		c := signIn(t, server)
 
 		status, body := report(t, c, map[string]any{
@@ -148,7 +148,7 @@ func TestAPICallLoggingContract(t *testing.T) {
 	t.Run("disposition travels through the CRM vocabulary bridge", func(t *testing.T) {
 		stub := &crmStub{}
 		resolver := crmResolverFor(t, stub)
-		server := newTestServerWithPhoneAPI(t, "", func(d *Deps) { d.CRM = resolver })
+		server := newTestServerWithPhoneAPI(t, nil, func(d *Deps) { d.CRM = resolver })
 		c := signIn(t, server)
 
 		if status, body := report(t, c, map[string]any{
@@ -173,7 +173,7 @@ func TestAPICallLoggingContract(t *testing.T) {
 		// #6), so the handler demotes it; "missed" survives.
 		stub := &crmStub{}
 		resolver := crmResolverFor(t, stub)
-		server := newTestServerWithPhoneAPI(t, "", func(d *Deps) { d.CRM = resolver })
+		server := newTestServerWithPhoneAPI(t, nil, func(d *Deps) { d.CRM = resolver })
 		c := signIn(t, server)
 
 		if status, body := report(t, c, map[string]any{
@@ -195,7 +195,7 @@ func TestAPICallLoggingContract(t *testing.T) {
 	t.Run("foreign disposition values are refused", func(t *testing.T) {
 		stub := &crmStub{}
 		resolver := crmResolverFor(t, stub)
-		server := newTestServerWithPhoneAPI(t, "", func(d *Deps) { d.CRM = resolver })
+		server := newTestServerWithPhoneAPI(t, nil, func(d *Deps) { d.CRM = resolver })
 		c := signIn(t, server)
 
 		status, _ := report(t, c, map[string]any{
@@ -216,7 +216,7 @@ func TestAPICallLoggingContract(t *testing.T) {
 		stub := &crmStub{}
 		resolver := crmResolverFor(t, stub)
 		stub.lookupJSON = `{"results":[]}`
-		server := newTestServerWithPhoneAPI(t, "", func(d *Deps) { d.CRM = resolver })
+		server := newTestServerWithPhoneAPI(t, nil, func(d *Deps) { d.CRM = resolver })
 		c := signIn(t, server)
 
 		status, _ := report(t, c, map[string]any{"number": "+449900000000", "direction": "out"})
@@ -236,7 +236,7 @@ func TestAPICallLoggingContract(t *testing.T) {
 		stub := &crmStub{}
 		resolver := crmResolverFor(t, stub)
 		stub.logStatus = http.StatusInternalServerError
-		server := newTestServerWithPhoneAPI(t, "", func(d *Deps) { d.CRM = resolver })
+		server := newTestServerWithPhoneAPI(t, nil, func(d *Deps) { d.CRM = resolver })
 		c := signIn(t, server)
 
 		status, _ := report(t, c, map[string]any{"number": "+493012345678", "direction": "in"})
@@ -248,7 +248,7 @@ func TestAPICallLoggingContract(t *testing.T) {
 	t.Run("the report carries its provenance: source webphone, the key as the ref", func(t *testing.T) {
 		stub := &crmStub{}
 		resolver := crmResolverFor(t, stub)
-		server := newTestServerWithPhoneAPI(t, "", func(d *Deps) { d.CRM = resolver })
+		server := newTestServerWithPhoneAPI(t, nil, func(d *Deps) { d.CRM = resolver })
 		c := signIn(t, server)
 
 		if status, body := report(t, c, map[string]any{
@@ -275,7 +275,7 @@ func TestAPICallLoggingContract(t *testing.T) {
 	t.Run("a keyless report sends no provenance pair", func(t *testing.T) {
 		stub := &crmStub{}
 		resolver := crmResolverFor(t, stub)
-		server := newTestServerWithPhoneAPI(t, "", func(d *Deps) { d.CRM = resolver })
+		server := newTestServerWithPhoneAPI(t, nil, func(d *Deps) { d.CRM = resolver })
 		c := signIn(t, server)
 
 		if status, body := report(t, c, map[string]any{"number": "+493012345678", "direction": "in", "disposition": "missed"}); status != http.StatusNoContent {
@@ -299,7 +299,7 @@ func TestAPICallLoggingContract(t *testing.T) {
 		stub := &crmStub{}
 		resolver := crmResolverFor(t, stub)
 		stub.lookupStatus = http.StatusInternalServerError
-		server := newTestServerWithPhoneAPI(t, "", func(d *Deps) { d.CRM = resolver })
+		server := newTestServerWithPhoneAPI(t, nil, func(d *Deps) { d.CRM = resolver })
 		c := signIn(t, server)
 		payload := map[string]any{
 			"number": "+493012345678", "direction": "in", "disposition": "missed",
@@ -326,7 +326,7 @@ func TestAPICallLoggingContract(t *testing.T) {
 	t.Run("same key journals once, replay is an inert 204", func(t *testing.T) {
 		stub := &crmStub{}
 		resolver := crmResolverFor(t, stub)
-		server := newTestServerWithPhoneAPI(t, "", func(d *Deps) { d.CRM = resolver })
+		server := newTestServerWithPhoneAPI(t, nil, func(d *Deps) { d.CRM = resolver })
 		c := signIn(t, server)
 		payload := func(key string) map[string]any {
 			return map[string]any{"number": "+493012345678", "direction": "in", "key": key}
@@ -353,7 +353,7 @@ func TestAPICallLoggingContract(t *testing.T) {
 		stub := &crmStub{}
 		resolver := crmResolverFor(t, stub)
 		stub.logStatus = http.StatusInternalServerError
-		server := newTestServerWithPhoneAPI(t, "", func(d *Deps) { d.CRM = resolver })
+		server := newTestServerWithPhoneAPI(t, nil, func(d *Deps) { d.CRM = resolver })
 		c := signIn(t, server)
 		payload := map[string]any{"number": "+493012345678", "direction": "in", "key": "33333333-3333-4333-8333-333333333333"}
 
@@ -385,7 +385,7 @@ func TestAPICallLoggingContract(t *testing.T) {
 	t.Run("absent key never dedupes", func(t *testing.T) {
 		stub := &crmStub{}
 		resolver := crmResolverFor(t, stub)
-		server := newTestServerWithPhoneAPI(t, "", func(d *Deps) { d.CRM = resolver })
+		server := newTestServerWithPhoneAPI(t, nil, func(d *Deps) { d.CRM = resolver })
 		c := signIn(t, server)
 		payload := map[string]any{"number": "+493012345678", "direction": "in"}
 
@@ -406,7 +406,7 @@ func TestAPICallLoggingContract(t *testing.T) {
 		stub := &crmStub{}
 		resolver := crmResolverFor(t, stub)
 		stub.lookupJSON = `{"results":[]}`
-		server := newTestServerWithPhoneAPI(t, "", func(d *Deps) { d.CRM = resolver })
+		server := newTestServerWithPhoneAPI(t, nil, func(d *Deps) { d.CRM = resolver })
 		c := signIn(t, server)
 		key := "44444444-4444-4444-8444-444444444444"
 
@@ -467,7 +467,7 @@ func TestAPICallLoggingContract(t *testing.T) {
 func TestAPICallLoggingIslandWireContract(t *testing.T) {
 	stub := &crmStub{}
 	resolver := crmResolverFor(t, stub)
-	server := newTestServerWithPhoneAPI(t, "", func(d *Deps) { d.CRM = resolver })
+	server := newTestServerWithPhoneAPI(t, nil, func(d *Deps) { d.CRM = resolver })
 	c := signIn(t, server)
 
 	resp, body := postJSONRaw(t, c, "/api/calls", map[string]any{
@@ -525,7 +525,7 @@ func TestMetricsRendersCRMLookupCounters(t *testing.T) {
 	}
 	resolver := crm.NewResolver(client, "", nil)
 
-	server := newTestServerWithPhoneAPI(t, "", func(d *Deps) { d.CRM = resolver })
+	server := newTestServerWithPhoneAPI(t, nil, func(d *Deps) { d.CRM = resolver })
 	c := signIn(t, server)
 	report := func(t *testing.T, number, key string) int {
 		t.Helper()
@@ -604,8 +604,8 @@ func TestReportsPanelPrefersPersonalContactNames(t *testing.T) {
 	}
 
 	t.Run("crm off", func(t *testing.T) {
-		server := newTestServerWithPhoneAPI(t, reportsStub(t).URL, func(d *Deps) { d.Contacts = contacts })
-		c := signIn(t, server)
+		server := newTestServerWithPhoneAPI(t, reportsRig(t).client, func(d *Deps) { d.Contacts = contacts })
+		c := signInNative(t, server)
 		_, body := c.do(http.MethodGet, "/partials/reports", nil, "")
 		if page := string(body); !strings.Contains(page, "Pifo Labs") {
 			t.Errorf("personal contact did not name the report row: %.600s", page)
@@ -615,11 +615,11 @@ func TestReportsPanelPrefersPersonalContactNames(t *testing.T) {
 	t.Run("personal beats crm", func(t *testing.T) {
 		stub := &crmStub{}
 		resolver := crmResolverFor(t, stub)
-		server := newTestServerWithPhoneAPI(t, reportsStub(t).URL, func(d *Deps) {
+		server := newTestServerWithPhoneAPI(t, reportsRig(t).client, func(d *Deps) {
 			d.Contacts = contacts
 			d.CRM = resolver
 		})
-		c := signIn(t, server)
+		c := signInNative(t, server)
 		_, body := c.do(http.MethodGet, "/partials/reports", nil, "")
 		page := string(body)
 		if !strings.Contains(page, "Pifo Labs") {
@@ -645,27 +645,14 @@ func TestReportsPanelPrefersPersonalContactNames(t *testing.T) {
 // the data-dial button), and the island learns about the integration via
 // PBX_CONFIG.crm.
 func TestHistoryRendersCRMNames(t *testing.T) {
-	upstream := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if strings.HasPrefix(r.URL.RequestURI(), "/phone-api/voicemail/") {
-			w.Header().Set("Content-Type", "application/json")
-			_, _ = w.Write([]byte(`{"new":0,"saved":0}`))
-			return
-		}
-		if !strings.HasPrefix(r.URL.RequestURI(), "/phone-api/history") {
-			http.NotFound(w, r)
-			return
-		}
-		w.Header().Set("Content-Type", "application/json")
-		_, _ = w.Write([]byte(`{"entries":[
+	rig := historyRig(t, `{"entries":[
 			{"context":"from-internal","caller_id_number":"1001","caller_id_name":"","destination_number":"+493012345678","start":"2026-09-18 10:00","billsec":12}
-		]}`))
-	}))
-	t.Cleanup(upstream.Close)
+		]}`)
 
 	stub := &crmStub{}
 	resolver := crmResolverFor(t, stub)
-	server := newTestServerWithPhoneAPI(t, upstream.URL, func(d *Deps) { d.CRM = resolver })
-	c := signIn(t, server)
+	server := newTestServerWithPhoneAPI(t, rig.client, func(d *Deps) { d.CRM = resolver })
+	c := signInNative(t, server)
 
 	_, body := c.do(http.MethodGet, "/partials/history", nil, "")
 	page := string(body)
@@ -686,7 +673,7 @@ func TestHistoryRendersCRMNames(t *testing.T) {
 // integration is off: the key exists (false), so the island's gate is a
 // plain feature test, not an existence probe.
 func TestConfigJSCarriesCRMKey(t *testing.T) {
-	server := newTestServerWithConfig(t, "", func(cfg *config.Config) {})
+	server := newTestServerWithConfig(t, nil, func(cfg *config.Config) {})
 	c := signIn(t, server)
 
 	_, cfg := c.do(http.MethodGet, "/config.js", nil, "")
@@ -715,7 +702,7 @@ func TestSettingsPanelCRMTriState(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			stub := &crmStub{lookupStatus: tc.lookupStatus}
 			resolver := crmResolverFor(t, stub)
-			server := newTestServerWithPhoneAPI(t, "", func(d *Deps) { d.CRM = resolver })
+			server := newTestServerWithPhoneAPI(t, nil, func(d *Deps) { d.CRM = resolver })
 			c := signIn(t, server)
 			_, body := c.do(http.MethodGet, "/partials/settings", nil, "")
 			page := string(body)

@@ -701,7 +701,7 @@ is committed work — refine into TODO_LIST only on demand.
 
 - Recording integration (PBX records everything today; webphone has no
   surface): Recordings panel/in-island playback, live REC indicator,
-  per-extension access via the phone-api proxy pattern, `*97` opt-out
+  per-extension access through the native phone API, `*97` opt-out
   visibility, recorded-badge on CDR rows, retention surfacing,
   stereo-WAV compression job, consent/privacy README note.
 - Browser-level gates: headless-browser console-cleanliness check on

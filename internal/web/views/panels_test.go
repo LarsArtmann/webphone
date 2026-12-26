@@ -549,6 +549,24 @@ func TestVoicemailRowTranscribeButtonGatedOnASR(t *testing.T) {
 	}
 }
 
+// TestVoicemailRowWithoutRecordingRendersNoPlayerChrome pins the row's
+// guard: a message without a recording URL (hand-composed view data; the
+// native phone API lists one with every message) renders its row and its
+// actions, but no audio element and no player chrome.
+func TestVoicemailRowWithoutRecordingRendersNoPlayerChrome(t *testing.T) {
+	for _, asr := range []bool{false, true} {
+		html := renderComponent(t, VoicemailRow(VoicemailMessage{UUID: "u3"}, nil, LangEN, asr))
+		for _, absent := range []string{"vm-audio-u3", "vm-play-u3", "vm-transcript-u3", "wp-vm-player", "data-vm-src"} {
+			if strings.Contains(html, absent) {
+				t.Errorf("asr %t: a row without a recording URL must not render %s: %s", asr, absent, html)
+			}
+		}
+		if !strings.Contains(html, `id="vm-u3"`) || !strings.Contains(html, "vm-read-u3") {
+			t.Errorf("asr %t: the row itself and its actions must still render: %s", asr, html)
+		}
+	}
+}
+
 // TestHistoryPanelRendersTranscriptGroups: the extension's own transcript
 // records render as their own section (newest call first, lines joined in
 // spoken order) — they are NOT joined onto CDR rows (no shared key). The

@@ -138,7 +138,13 @@ var depthBudgetNames = map[string]depthCeiling{
 	// 1730 -> 1800 on 2026-12-18: the calllog section (the device name, the
 	// token-or-file rule and the all-or-nothing validator) rides with its
 	// feature. Measured 1785.
-	"config": {loc: 1800, exports: 60},
+	// The native phone API block (2026-12-19) took the step: its type
+	// and validator live in the types subpackage
+	// internal/config/phoneapi (inline it would have measured 1832).
+	// 1800 -> 1850 on 2026-12-23 (the merge with main): the block's
+	// wiring stayed in config — the retired phone_api_url verdict, the
+	// defaults and the validator call. Measured 1805.
+	"config": {loc: 1850, exports: 60},
 }
 
 const (

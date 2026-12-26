@@ -29,7 +29,7 @@ func newPushServer(t *testing.T) *testServer {
 		push.TransportNtfy: pushStubTransport{},
 		push.TransportFcm:  pushStubTransport{},
 	}, nil)
-	return newTestServerWithPhoneAPI(t, "", func(d *Deps) {
+	return newTestServerWithPhoneAPI(t, nil, func(d *Deps) {
 		d.Push = fanout
 		d.PushDevices = devices
 	})

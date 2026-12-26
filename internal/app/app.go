@@ -213,8 +213,11 @@ func New(cfg config.Config, log *slog.Logger) (*App, error) {
 	// one more named eager service whose health is a CRITICAL probe
 	// leg (core threads ride the journal).
 	registerCqrs(injector, cfg, log)
+	// The phone API seam reads FreeSWITCH directly (event socket,
+	// voicemail database, CDR file) when the phone_api block is set; an
+	// absent block is a disabled seam.
 	do.Provide(injector, func(i do.Injector) (*pbx.Client, error) {
-		return pbx.NewClient(cfg.PhoneAPIURL)
+		return pbx.NewClient(cfg.PhoneAPI)
 	})
 	// The CRM seam is built as plain values, never as type-keyed
 	// providers: one resolver, ONE probe row. It joins the go-health

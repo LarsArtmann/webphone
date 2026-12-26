@@ -17,7 +17,7 @@ import (
 // file does not carry.
 func dialServer(t *testing.T, cooldown time.Duration, mutate ...func(*Deps)) *testServer {
 	t.Helper()
-	return newTestServerWithConfig(t, "", func(c *config.Config) {
+	return newTestServerWithConfig(t, nil, func(c *config.Config) {
 		c.Dial.Cooldown = cooldown
 	}, mutate...)
 }

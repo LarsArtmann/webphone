@@ -27,15 +27,17 @@ from __future__ import annotations
 
 import argparse
 import http.cookiejar
-import itertools
 import json
 import os
 import re
 import shutil
 import socket
+import socketserver
+import sqlite3
 import subprocess  # nosec B404 - deliberately spawns the local webphone binary under test
 import sys
 import tempfile
+import threading
 import time
 import urllib.error
 import urllib.request
@@ -751,164 +753,304 @@ def wav_silence(seconds: float = 0.6, rate: int = 8000) -> bytes:
     return header + data
 
 
-class FakePhoneAPI:
-    """The loopback stand-in for the telephony stack's phone API: the
-    voicemail summary/messages rows, the read/unread writes, DELETE, the
-    message recordings (one live WAV, one dead 404 — the honest-toast-once
-    contract), and an empty CDR history. The webphone server
-    directory-verifies logins against GET summary, so this must be up
-    before boot."""
+# mod_voicemail's messages table, read from the pinned FreeSWITCH 1.11.1
+# source (mod_voicemail.c): the native phone API reads it read-only, and
+# the stand-in applies a write before it answers +OK, as mod_voicemail
+# does.
+VOICEMAIL_SCHEMA = """create table voicemail_msgs (
+    created_epoch INTEGER,
+    read_epoch INTEGER,
+    username VARCHAR(255),
+    domain VARCHAR(255),
+    uuid VARCHAR(255),
+    cid_name VARCHAR(255),
+    cid_number VARCHAR(255),
+    in_folder VARCHAR(255),
+    file_path VARCHAR(255),
+    message_len INTEGER,
+    flags VARCHAR(255),
+    read_flags VARCHAR(255),
+    forwarded_by VARCHAR(255)
+)"""
+VOICEMAIL_INSERT = (
+    "insert into voicemail_msgs (created_epoch, read_epoch, username, domain,"
+    " uuid, cid_name, cid_number, in_folder, file_path, message_len, flags,"
+    " read_flags, forwarded_by) values (?, ?, ?, ?, ?, ?, ?, 'inbox', ?, ?, '', '', '')"
+)
 
-    def __init__(self) -> None:
-        import threading
-        from http.server import BaseHTTPRequestHandler, HTTPServer
 
-        self.messages: list[dict] = [
-            {
-                "uuid": "e2e-live-uuid",
-                "cid_number": "+441632960901",
-                # A CID name long enough to overflow the desktop text
-                # column: the caller wraps instead of truncating, and
-                # the actions probe measures that the label is not cut.
-                "cid_name": "Live Recording With An Extremely Long Caller Identification Name",
-                "seconds": 3,
-                "created": int(time.time()),
-                "read": False,
-                "audio_url": "",
-            },
-            {
-                "uuid": "e2e-dead-uuid",
-                "cid_number": "+441632960902",
-                "cid_name": "Dead Recording",
-                "seconds": 4,
-                "created": int(time.time()) - 60,
-                "read": True,
-                "audio_url": "",
-            },
-        ]
+def esl_reply(text: str) -> bytes:
+    """A command/reply frame: the framing `auth` answers in (captured)."""
+    return f"Content-Type: command/reply\nReply-Text: {text}\n\n".encode()
+
+
+def esl_api(body: str) -> bytes:
+    """An api/response frame: the framing every `api` command answers in
+    (captured), the verdict riding the body and Content-Length counting
+    its bytes."""
+    return f"Content-Type: api/response\nContent-Length: {len(body.encode())}\n\n{body}".encode()
+
+
+class FakePBX:
+    """The loopback stand-in for FreeSWITCH's own state: the three sources
+    the native phone API reads (event socket, voicemail database, CDR
+    file). The socket speaks the captured wire (the telephony stack's
+    tests/fixtures/esl-*.json, FreeSWITCH 1.11.1): the auth/request
+    greeting, command/reply frames for `auth`, api/response frames for
+    the `api` commands, and a voicemail write applied to the mailbox
+    BEFORE +OK, as mod_voicemail does. The mailbox holds one live
+    recording (a WAV where FreeSWITCH keeps it) and one dead one (no
+    file: the honest-toast-once contract); the CDR file is empty. The
+    webphone server directory-verifies logins over the socket
+    (`user_data <ext>@<domain> param password`), so `password` must be
+    the extensions' SIP password and this must be up before boot."""
+
+    DOMAIN = "pbx.test"
+    # FreeSWITCH's own root: the database stores recording paths under
+    # it, the stand-in keeps the files under `root`, and the server is
+    # told to translate one into the other (phone_api.fs_root).
+    FS_ROOT = "/var/lib/freeswitch"
+    # The extensions the stand-in knows a directory password for; each
+    # one gets the same two messages.
+    EXTENSIONS = ("1001", "1002")
+    # mod_voicemail's answer to a command naming no profile (read from
+    # mod_voicemail.c 1.11.1, never captured): a green run never hears it.
+    NO_PROFILE = "-ERR can't find user or profile.\n"
+    # A command FreeSWITCH does not know (captured, `api nonsense_command`).
+    NOT_FOUND = "-ERR {verb} Command not found!\n"
+
+    _directory = re.compile(r"([0-9]+)@(\S+) param password")
+    _read = re.compile(r"([0-9]+)@(\S+) (read|unread) ([A-Za-z0-9_-]+)")
+    _delete = re.compile(r"([0-9]+)@(\S+) ([A-Za-z0-9_-]+)")
+
+    def __init__(self, root: str, password: str, esl_password: str) -> None:
+        self.root = root
+        self.password = password
+        self.esl_password = esl_password
+        # The mailbox messages() and read_state() answer: the session's
+        # active line, which a journey names through watch().
+        self.extension = self.EXTENSIONS[0]
+        os.makedirs(root, exist_ok=True)
+        self.esl_password_file = f"{root}/esl-password"
+        with open(self.esl_password_file, "w", encoding="utf-8") as handle:
+            handle.write(esl_password)  # nosec B105 - fixture secret for the self-booted test server
+        self.db_path = f"{root}/voicemail_default.db"
+        self.cdr_path = f"{root}/Master.csv"
+        with open(self.cdr_path, "w", encoding="utf-8") as handle:
+            handle.write("")  # an empty call history
+        now = int(time.time())
+        rows = []
+        for extension in self.EXTENSIONS:
+            for uuid, seconds, created, read, recorded in (
+                ("e2e-live-uuid", 3, now, False, True),
+                ("e2e-dead-uuid", 4, now - 60, True, False),
+            ):
+                stored = self.stored_path(extension, uuid)
+                rows.append(
+                    (
+                        created,
+                        created + 60 if read else 0,
+                        extension,
+                        uuid,
+                        seconds,
+                        stored,
+                    )
+                )
+                if recorded:
+                    self._write(stored, wav_silence())
+        db = sqlite3.connect(self.db_path)
+        try:
+            db.execute(VOICEMAIL_SCHEMA)
+            db.executemany(
+                VOICEMAIL_INSERT,
+                [
+                    (
+                        created,
+                        read_epoch,
+                        extension,
+                        self.DOMAIN,
+                        uuid,
+                        # A CID name long enough to overflow the desktop
+                        # text column: the caller wraps instead of
+                        # truncating, and the actions probe measures that
+                        # the label is not cut.
+                        "Live Recording With An Extremely Long Caller Identification Name"
+                        if uuid == "e2e-live-uuid"
+                        else "Dead Recording",
+                        "+441632960901" if uuid == "e2e-live-uuid" else "+441632960902",
+                        stored,
+                        seconds,
+                    )
+                    for created, read_epoch, extension, uuid, seconds, stored in rows
+                ],
+            )
+            db.commit()
+        finally:
+            db.close()
+
         outer = self
-        # Every recording the fake serves; a path outside this map answers
-        # 404 (the dead-recording contract). The long clip is sixty seconds
-        # of silence: at 8x it plays for about seven, long enough for two
-        # panel nudges to land well inside it on a loaded host.
-        recordings = {
-            "/vm/e2e-live-uuid.wav": wav_silence(),
-            "/vm/e2e-long-uuid.wav": wav_silence(60.0),
-        }
 
-        class Handler(BaseHTTPRequestHandler):
-            def log_message(self, fmt, *args):  # silence the default stderr spam
-                return
+        class Handler(socketserver.BaseRequestHandler):
+            """One event-socket connection: greet, then answer each
+            command that ends with a blank line."""
 
-            def _json(self, code: int, payload) -> None:
-                body = json.dumps(payload).encode()
-                self.send_response(code)
-                self.send_header("Content-Type", "application/json")
-                self.send_header("Content-Length", str(len(body)))
-                self.end_headers()
-                if code != 204:
-                    self.wfile.write(body)
+            def handle(self) -> None:
+                self.request.sendall(b"Content-Type: auth/request\n\n")
+                pending = b""
+                while True:
+                    try:
+                        chunk = self.request.recv(4096)
+                    except OSError:
+                        return
+                    if not chunk:
+                        return
+                    pending += chunk
+                    while b"\n\n" in pending:
+                        raw, pending = pending.split(b"\n\n", 1)
+                        self.request.sendall(
+                            outer.answer(raw.decode("utf-8", "replace").strip())
+                        )
 
-            def _stripped_path(self) -> str:
-                # The app prepends /phone-api to the configured phone API URL
-                # (both the server-side client and the /phone-api proxy), so the
-                # fake sees prefixed paths; normalize once at the handler door.
-                path = self.path
-                path = path.removeprefix("/phone-api")
-                return path
+        class Server(socketserver.ThreadingTCPServer):
+            allow_reuse_address = True
+            daemon_threads = True
 
-            def do_GET(self):
-                path = self._stripped_path()
-                if path.endswith("/summary"):
-                    self._json(200, outer.summary())
-                    return
-                if "/messages" in path:
-                    for message in outer.messages:
-                        path_key = message.get("audio_path")
-                        if not path_key:
-                            continue
-                        expiry = 1795000000 + next(outer._token_clock)
-                        message["audio_url"] = f"{path_key}?t=tok&e={expiry}"
-                    self._json(200, {"messages": outer.messages})
-                    return
-                if path.startswith("/vm/"):
-                    # the signed query is the door; the recording key is the path
-                    body = recordings.get(path.split("?", 1)[0])
-                    if body is not None:
-                        self.send_response(200)
-                        self.send_header("Content-Type", "audio/wav")
-                        self.send_header("Content-Length", str(len(body)))
-                        self.end_headers()
-                        self.wfile.write(body)
-                    else:
-                        self.send_response(404)
-                        self.send_header("Content-Length", "0")
-                        self.end_headers()
-                    return
-                if path.startswith("/history"):
-                    self._json(200, {"entries": []})
-                    return
-                self._json(404, {"error": "not found"})
-
-            def do_DELETE(self):
-                uuid = self._stripped_path().rstrip("/").rsplit("/", 1)[-1]
-                before = len(outer.messages)
-                outer.messages = [m for m in outer.messages if m["uuid"] != uuid]
-                self._json(204 if len(outer.messages) < before else 404, {})
-
-            def do_POST(self):
-                # The stack's read/unread wire: a desired state per request,
-                # and a uuid outside the mailbox is a 404, never a silent ok.
-                path = self._stripped_path()
-                match = re.fullmatch(
-                    r"/voicemail/\d+/messages/([^/]+)/(read|unread)", path
-                )
-                if not match:
-                    self._json(404, {"error": "not found"})
-                    return
-                uuid, state = match.groups()
-                held = [m for m in outer.messages if m["uuid"] == uuid]
-                if not held:
-                    self._json(404, {"error": "no such message"})
-                    return
-                held[0]["read"] = state == "read"
-                self._json(
-                    200, outer.summary() | {"uuid": uuid, "read": held[0]["read"]}
-                )
-
-        self._server = HTTPServer(("127.0.0.1", 0), Handler)
+        self._server = Server(("127.0.0.1", 0), Handler)
         self.port = self._server.server_address[1]
-        self.base = f"http://127.0.0.1:{self.port}"
-        # RELATIVE on purpose: the browser resolves it against the page origin,
-        # so playback rides the session-gated same-origin /phone-api proxy
-        # (CSP-clean media; the proxy forwards Range and copies 206 back).
-        for message in self.messages:
-            suffix = ".wav" if message["uuid"] == "e2e-live-uuid" else "/missing.wav"
-            message["audio_path"] = f"/phone-api/vm/{message['uuid']}{suffix}"
-            message["audio_url"] = message["audio_path"]
-        # Every message-list read mints a fresh streaming token, exactly as
-        # the real phone API does (`audio_url` carries `?t=<signed>&e=<expiry>`
-        # stamped per response): a panel re-render hands every row a
-        # DIFFERENT audio URL, and the player must survive that (the
-        # 2026-12-10 prod defect: the morph re-loaded the element on its own
-        # read receipt and cut every clip at its first millisecond).
-        self._token_clock = itertools.count()
         self._thread = threading.Thread(target=self._server.serve_forever, daemon=True)
 
-    def summary(self) -> dict:
-        # Derived from the rows on every call, so the read writes and the
-        # deletes below cannot leave the count line disagreeing with them.
-        return {
-            "new": sum(1 for m in self.messages if not m["read"]),
-            "saved": sum(1 for m in self.messages if m["read"]),
-        }
+    def stored_path(self, extension: str, uuid: str) -> str:
+        """FreeSWITCH's own path of one recording."""
+        return f"{self.FS_ROOT}/storage/voicemail/default/{self.DOMAIN}/{extension}/{uuid}.wav"
+
+    def _write(self, stored: str, content: bytes) -> None:
+        """Put a recording where the server resolves FreeSWITCH's path."""
+        path = self.root + stored.removeprefix(self.FS_ROOT)
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        with open(path, "wb") as handle:
+            handle.write(content)
+
+    def answer(self, command: str) -> bytes:
+        """The frame one command gets, in the captured framings."""
+        if command.startswith("auth "):
+            if command == "auth " + self.esl_password:
+                return esl_reply("+OK accepted")
+            return esl_reply("-ERR command not found")
+        if not command.startswith("api "):
+            return esl_reply("-ERR command not found")
+        verb, _, rest = command[4:].partition(" ")
+        if match := self._directory.fullmatch(rest):
+            if match[1] in self.EXTENSIONS:
+                return esl_api(self.password)
+            return esl_api(self.NO_PROFILE)
+        if match := self._read.fullmatch(rest):
+            if self._apply(match[1], match[4], read=match[3] == "read"):
+                return esl_api("+OK\n")
+            return esl_api(self.NO_PROFILE)
+        if match := self._delete.fullmatch(rest):
+            if self._apply(match[1], match[3], delete=True):
+                return esl_api("+OK\n")
+            return esl_api(self.NO_PROFILE)
+        return esl_api(self.NOT_FOUND.format(verb=verb))
+
+    def _apply(
+        self, extension: str, uuid: str, *, read: bool = False, delete: bool = False
+    ) -> bool:
+        """Do what mod_voicemail does before it answers +OK; False when
+        the command named no message."""
+        db = sqlite3.connect(self.db_path, timeout=5)
+        try:
+            with db:
+                if delete:
+                    cursor = db.execute(
+                        "delete from voicemail_msgs where username = ? and uuid = ?",
+                        (extension, uuid),
+                    )
+                else:
+                    cursor = db.execute(
+                        "update voicemail_msgs set read_epoch = ? where username = ? and uuid = ?",
+                        (int(time.time()) if read else 0, extension, uuid),
+                    )
+            return cursor.rowcount > 0
+        finally:
+            db.close()
+
+    def watch(self, extension: str) -> None:
+        """Name the line whose mailbox the journeys read as the PBX's
+        truth (the session's active line)."""
+        self.extension = extension
+
+    def add_message(
+        self,
+        uuid: str,
+        cid_number: str,
+        cid_name: str,
+        seconds: int,
+        created: int,
+        *,
+        read: bool,
+    ) -> None:
+        """Seed the watched line's mailbox with one more message, its
+        recording where FreeSWITCH keeps it."""
+        stored = self.stored_path(self.extension, uuid)
+        self._write(stored, wav_silence(float(seconds)))
+        db = sqlite3.connect(self.db_path, timeout=5)
+        try:
+            with db:
+                db.execute(
+                    VOICEMAIL_INSERT,
+                    (
+                        created,
+                        created + 60 if read else 0,
+                        self.extension,
+                        self.DOMAIN,
+                        uuid,
+                        cid_name,
+                        cid_number,
+                        stored,
+                        seconds,
+                    ),
+                )
+        finally:
+            db.close()
+
+    def drop_message(self, uuid: str) -> None:
+        """Forget one message of the watched line, whatever the product did."""
+        self._apply(self.extension, uuid, delete=True)
+
+    @property
+    def messages(self) -> list[dict]:
+        """The watched line's mailbox rows as the PBX holds them."""
+        db = sqlite3.connect(self.db_path, timeout=5)
+        try:
+            return [
+                {"uuid": uuid, "read": read_epoch > 0}
+                for uuid, read_epoch in db.execute(
+                    "select uuid, read_epoch from voicemail_msgs"
+                    " where username = ? order by created_epoch desc",
+                    (self.extension,),
+                )
+            ]
+        finally:
+            db.close()
 
     def read_state(self, uuid: str) -> bool | None:
         """The PBX's truth for one message, or None once it is deleted."""
-        held = [m for m in self.messages if m["uuid"] == uuid]
-        return held[0]["read"] if held else None
+        held = [m["read"] for m in self.messages if m["uuid"] == uuid]
+        return held[0] if held else None
 
-    def start(self) -> FakePhoneAPI:
+    def env(self) -> dict:
+        """The phone_api block for the server's environment."""
+        return {
+            "WEBPHONE_PHONE_API__ESL_PORT": str(self.port),
+            "WEBPHONE_PHONE_API__ESL_PASSWORD_FILE": self.esl_password_file,
+            "WEBPHONE_PHONE_API__DOMAIN": self.DOMAIN,
+            "WEBPHONE_PHONE_API__VOICEMAIL_DB": self.db_path,
+            "WEBPHONE_PHONE_API__CDR_FILE": self.cdr_path,
+            "WEBPHONE_PHONE_API__FS_ROOT": self.root,
+        }
+
+    def start(self) -> FakePBX:
         self._thread.start()
         return self
 
@@ -1187,7 +1329,7 @@ def journey_dial_gate(driver, base: str, c: Check, seed: Seed, remote: str) -> N
 
 
 def journey_voicemail(
-    driver, base: str, c: Check, fake: FakePhoneAPI, shots: str | None = None
+    driver, base: str, c: Check, fake: FakePBX, shots: str | None = None
 ) -> None:
     from selenium.common.exceptions import StaleElementReferenceException
 
@@ -1274,6 +1416,10 @@ def journey_voicemail(
         )
 
     driver.get(base + "/voicemail")
+    # The PBX's truth is the ACTIVE line's mailbox: earlier journeys
+    # switched lines, and every line has its own.
+    switch = wait(driver, lambda d: d.find_elements("css selector", "#wp-ext-switch"))
+    fake.watch(switch[0].get_attribute("value"))
     try:
         rows = wait(driver, lambda d: d.find_elements("css selector", "[data-vm-play]"))
         c.ok("J-vm rows render from the phone API", len(rows) == 2, f"rows={len(rows)}")
@@ -1473,19 +1619,11 @@ def journey_voicemail(
         driver.execute_script("window.confirm = function () { return true; };")
 
     confirm_dialogs()
-    # audio_path is relative like the seeded rows: the browser resolves it
-    # against the page origin, so playback rides the session-gated proxy.
-    fake.messages.append(
-        {
-            "uuid": nudge_uuid,
-            "cid_number": "+441632960903",
-            "cid_name": "Long Recording",
-            "seconds": 60,
-            "created": int(time.time()),
-            "read": True,
-            "audio_path": f"/phone-api/vm/{nudge_uuid}.wav",
-            "audio_url": "",
-        }
+    # The recording sits where FreeSWITCH keeps it and the native phone
+    # API serves it from there; sixty seconds of silence at 8x play for
+    # about seven, long enough for two panel nudges on a loaded host.
+    fake.add_message(
+        nudge_uuid, "+441632960903", "Long Recording", 60, int(time.time()), read=True
     )
     step = "render the long row"
     try:
@@ -1534,7 +1672,7 @@ def journey_voicemail(
             )
         except Exception:  # noqa: BLE001, S110 - cleanup is best effort, the resync below owns it
             pass
-        fake.messages[:] = [m for m in fake.messages if m["uuid"] != nudge_uuid]
+        fake.drop_message(nudge_uuid)
         nudge_panel()
         time.sleep(0.5)
 
@@ -1984,7 +2122,7 @@ def main() -> int:
     binary = args.bin
     workdir = tempfile.mkdtemp(prefix="webphone-workflow-e2e-")
     stop_server: Callable[[], None] | None = None
-    phone_api: FakePhoneAPI | None = None
+    pbx: FakePBX | None = None
     base = args.base
     domain_base = ""
     port: int | None = None
@@ -2003,12 +2141,21 @@ def main() -> int:
             if build.returncode != 0:
                 print(f"build failed: {build.stderr[:400]}", file=sys.stderr)
                 return 2
-        # The fake phone API must be up FIRST: the server
-        # directory-verifies every login against its summary route.
-        phone_api = FakePhoneAPI().start()
-        for ext in ("1001", "1002"):
+        # The SIP directory passwords: one file per extension (the
+        # session needs the password), and the SAME word is the directory
+        # password the PBX stand-in answers, because the server proves
+        # every login against it over the event socket.
+        sip_password = "pw"  # nosec B105 - fixture credential for the self-booted test server
+        for ext in FakePBX.EXTENSIONS:
             with open(f"{workdir}/sip-password-{ext}", "w", encoding="utf-8") as handle:
-                handle.write("pw")  # nosec B105 - fixture credential for the self-booted test server
+                handle.write(sip_password)
+        # The PBX stand-in must be up FIRST: the server directory-verifies
+        # every login against its event socket.
+        pbx = FakePBX(
+            f"{workdir}/pbx",
+            sip_password,
+            esl_password="e2e-esl-secret",  # nosec B105 - fixture secret
+        ).start()
         # The port is pinned BEFORE boot: the passkey rp_origins must
         # carry the REAL origin (go-webauthn compares scheme+host WITH
         # the non-default port), and the browser needs the same origin
@@ -2067,7 +2214,7 @@ def main() -> int:
             env_extra={
                 "WEBPHONE_CONFIG": config_path,
                 "WEBPHONE_DIAL__COOLDOWN": "2m",
-                "WEBPHONE_PHONE_API_URL": phone_api.base,
+                **pbx.env(),
             },
         )
         print(f"workflow e2e against {base} (datadir {datadir})")
@@ -2100,7 +2247,7 @@ def main() -> int:
             journey_language_cookie(driver, base, c)
             # The ownership-model journeys (config-file boot: the admin
             # flag, two owned lines with DIDs, the passkey rp pair) and
-            # the dial-gate + voicemail lanes (env + fake phone API) need
+            # the dial-gate + voicemail lanes (env + the PBX stand-in) need
             # THIS harness's boot config — an externally driven --base
             # server owes them nothing, so they run only on the self-booted
             # lane. Every lane is isolated: one crash must never orphan
@@ -2135,20 +2282,20 @@ def main() -> int:
                     "J-dial lane",
                     lambda: journey_dial_gate(driver, base, c, seed, "+441632960999"),
                 )
-                # The lane reads the fake's mailbox as the PBX's truth, so
-                # it rides the self-booted boot (phone_api is set there).
-                if phone_api is not None:
+                # The lane reads the stand-in's mailbox as the PBX's truth,
+                # so it rides the self-booted boot (phone_api is set there).
+                if pbx is not None:
                     attempt(
                         "J-vm lane",
                         lambda: journey_voicemail(
-                            driver, base, c, phone_api, shots=args.shots
+                            driver, base, c, pbx, shots=args.shots
                         ),
                     )
         finally:
             driver.quit()
     finally:
-        if phone_api is not None:
-            phone_api.stop()
+        if pbx is not None:
+            pbx.stop()
         if stop_server is not None:
             stop_server()
         if not args.keep:

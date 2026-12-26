@@ -110,7 +110,7 @@ func TestCallNoteGuards(t *testing.T) {
 // TestCallNoteNilSeamIs503: a composition without the notes store
 // answers 503 (the transcript surface's honest-unavailable contract).
 func TestCallNoteNilSeamIs503(t *testing.T) {
-	server := newTestServerWithPhoneAPI(t, "", func(d *Deps) { d.Notes = nil })
+	server := newTestServerWithPhoneAPI(t, nil, func(d *Deps) { d.Notes = nil })
 	c := clientFor(t, server)
 	c.login("1001", "pw")
 	if resp, _ := getCallNote(t, c, "call-n4"); resp.StatusCode != http.StatusServiceUnavailable {
@@ -244,7 +244,7 @@ func TestCallNoteDeleteFreesTheSlot(t *testing.T) {
 	}
 
 	// The nil-seam composition answers the honest 503.
-	dsrv := newTestServerWithPhoneAPI(t, "", func(d *Deps) { d.Notes = nil })
+	dsrv := newTestServerWithPhoneAPI(t, nil, func(d *Deps) { d.Notes = nil })
 	dc := clientFor(t, dsrv)
 	dc.login("1001", "pw")
 	if resp, _ := deleteCallNote(t, dc, "call-del"); resp.StatusCode != http.StatusServiceUnavailable {

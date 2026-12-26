@@ -15,8 +15,8 @@ the sweep already paid for):
 - --error-instrument boots in webhook-gateway mode with a DEAD URL:
   POST /messages/send answers 502 and re-renders the panel with the
   error banner + a persisted failed row, so the error surface and the
-  thread partial are exercised too. (A dead phone_api_url does NOT
-  work: it blocks loopback login verification before any panel.)
+  thread partial are exercised too. (A half phone_api block does NOT
+  work: it fails the boot before any panel.)
 - Per-server random thread IDs are normalized on both sides before the
   byte comparison (the only sanctioned non-determinism).
 

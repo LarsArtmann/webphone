@@ -79,7 +79,7 @@ func TestContactsAPIStoreFailureRoutesThroughContactSaveFailed(t *testing.T) {
 	if err := sys.Close(); err != nil {
 		t.Fatal(err)
 	}
-	server := newTestServerWithPhoneAPI(t, "", func(d *Deps) {
+	server := newTestServerWithPhoneAPI(t, nil, func(d *Deps) {
 		d.Contacts = contacts
 	})
 	c := signIn(t, server)
@@ -115,7 +115,7 @@ func TestContactsAPIListCapRefusesNewNumbers(t *testing.T) {
 			t.Fatalf("seed contact %d: %v", i, err)
 		}
 	}
-	server := newTestServerWithPhoneAPI(t, "", func(d *Deps) { d.Contacts = contacts })
+	server := newTestServerWithPhoneAPI(t, nil, func(d *Deps) { d.Contacts = contacts })
 	c := signIn(t, server)
 
 	resp, body := c.do(http.MethodPost, "/api/contacts",

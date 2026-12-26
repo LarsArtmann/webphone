@@ -40,7 +40,7 @@ func TestStartupzIs503UntilBackingResourcesPass(t *testing.T) {
 	if err := db.Close(); err != nil {
 		t.Fatal(err)
 	}
-	server := newTestServerWithPhoneAPI(t, "", func(d *Deps) { d.DB = db })
+	server := newTestServerWithPhoneAPI(t, nil, func(d *Deps) { d.DB = db })
 	c := clientFor(t, server)
 
 	resp, body := c.do(http.MethodGet, "/startupz", nil, "")
@@ -76,7 +76,7 @@ func TestUnwritableBlobDirKeepsLivezOK(t *testing.T) {
 	if err := os.WriteFile(filepath.Dir(blocked), []byte("x"), 0o600); err != nil {
 		t.Fatal(err)
 	}
-	server := newTestServerWithPhoneAPI(t, "", func(d *Deps) { d.BlobRoot = blocked })
+	server := newTestServerWithPhoneAPI(t, nil, func(d *Deps) { d.BlobRoot = blocked })
 	c := clientFor(t, server)
 
 	resp, _ := c.do(http.MethodGet, "/startupz", nil, "")

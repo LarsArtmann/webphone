@@ -2,36 +2,19 @@ package server
 
 import (
 	"net/http"
-	"net/http/httptest"
 	"strings"
 	"testing"
 )
 
 func TestHistorySearchFiltersEntries(t *testing.T) {
-	upstream := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		// The login credential probe (voicemail summary) is answered
-		// unconditionally: this stub exists to test history search, not
-		// directory auth.
-		if strings.HasPrefix(r.URL.RequestURI(), "/phone-api/voicemail/") && strings.HasSuffix(r.URL.RequestURI(), "/summary") {
-			w.Header().Set("Content-Type", "application/json")
-			_, _ = w.Write([]byte(`{"new":0,"saved":0}`))
-			return
-		}
-		if !strings.HasPrefix(r.URL.RequestURI(), "/phone-api/history") {
-			http.NotFound(w, r)
-			return
-		}
-		w.Header().Set("Content-Type", "application/json")
-		_, _ = w.Write([]byte(`{"entries":[
+	rig := historyRig(t, `{"entries":[
 			{"context":"public","caller_id_number":"+441632960961","caller_id_name":"Alice","destination_number":"1001","start":"2026-09-18 09:00","billsec":30},
 			{"context":"from-internal","caller_id_number":"1001","caller_id_name":"","destination_number":"+493012345678","start":"2026-09-18 10:00","billsec":12},
 			{"context":"public","caller_id_number":"+491700000000","caller_id_name":"Bob","destination_number":"1001","start":"2026-09-18 11:00","billsec":0}
-		]}`))
-	}))
-	t.Cleanup(upstream.Close)
+		]}`)
 
-	server := newTestServerWithPhoneAPI(t, upstream.URL)
-	c := signIn(t, server)
+	server := newTestServerWithPhoneAPI(t, rig.client)
+	c := signInNative(t, server)
 
 	// Unfiltered: everything, capped view. (Rows render numbers, not
 	// caller names.)
@@ -80,27 +63,14 @@ func TestHistorySearchFiltersEntries(t *testing.T) {
 // number for inbound legs, the dialled destination for outbound ones),
 // and rows without a number render no dead button.
 func TestHistoryRowsOfferCallBack(t *testing.T) {
-	upstream := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if strings.HasPrefix(r.URL.RequestURI(), "/phone-api/voicemail/") {
-			w.Header().Set("Content-Type", "application/json")
-			_, _ = w.Write([]byte(`{"new":0,"saved":0}`))
-			return
-		}
-		if !strings.HasPrefix(r.URL.RequestURI(), "/phone-api/history") {
-			http.NotFound(w, r)
-			return
-		}
-		w.Header().Set("Content-Type", "application/json")
-		_, _ = w.Write([]byte(`{"entries":[
+	rig := historyRig(t, `{"entries":[
 			{"context":"public","caller_id_number":"+441632960961","caller_id_name":"Alice","destination_number":"1001","start":"2026-09-18 09:00","billsec":30},
 			{"context":"from-internal","caller_id_number":"1001","caller_id_name":"","destination_number":"+493012345678","start":"2026-09-18 10:00","billsec":12},
 			{"context":"public","caller_id_number":"","caller_id_name":"Withheld","destination_number":"1001","start":"2026-09-18 11:00","billsec":5}
-		]}`))
-	}))
-	t.Cleanup(upstream.Close)
+		]}`)
 
-	server := newTestServerWithPhoneAPI(t, upstream.URL)
-	c := signIn(t, server)
+	server := newTestServerWithPhoneAPI(t, rig.client)
+	c := signInNative(t, server)
 
 	_, body := c.do(http.MethodGet, "/partials/history", nil, "")
 	page := string(body)
@@ -137,27 +107,14 @@ func TestHistoryRowsOfferCallBack(t *testing.T) {
 // D9 day grouping, the D10 missed styling, and the E2 URL-addressable
 // filter state.
 func TestHistoryOutcomeFilterAndDayGroups(t *testing.T) {
-	upstream := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if strings.HasPrefix(r.URL.RequestURI(), "/phone-api/voicemail/") {
-			w.Header().Set("Content-Type", "application/json")
-			_, _ = w.Write([]byte(`{"new":0,"saved":0}`))
-			return
-		}
-		if !strings.HasPrefix(r.URL.RequestURI(), "/phone-api/history") {
-			http.NotFound(w, r)
-			return
-		}
-		w.Header().Set("Content-Type", "application/json")
-		_, _ = w.Write([]byte(`{"entries":[
+	rig := historyRig(t, `{"entries":[
 			{"context":"public","caller_id_number":"+441632960961","caller_id_name":"Alice","destination_number":"1001","start":"2026-09-18 09:00","billsec":30},
 			{"context":"public","caller_id_number":"+491700000000","caller_id_name":"Bob","destination_number":"1001","start":"2026-09-19 11:00","billsec":0},
 			{"context":"from-internal","caller_id_number":"1001","caller_id_name":"","destination_number":"+493012345678","start":"2026-09-19 12:00","billsec":12}
-		]}`))
-	}))
-	t.Cleanup(upstream.Close)
+		]}`)
 
-	server := newTestServerWithPhoneAPI(t, upstream.URL)
-	c := signIn(t, server)
+	server := newTestServerWithPhoneAPI(t, rig.client)
+	c := signInNative(t, server)
 
 	// Missed: only the inbound zero-billsec record survives.
 	_, body := c.do(http.MethodGet, "/partials/history?outcome=missed", nil, "")
@@ -203,25 +160,12 @@ func TestHistoryOutcomeFilterAndDayGroups(t *testing.T) {
 // with zero matches must not claim nothing was ever recorded — the
 // unfiltered copy would be a lie under a filter.
 func TestHistoryEmptyStateIsFilterAware(t *testing.T) {
-	upstream := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if strings.HasPrefix(r.URL.RequestURI(), "/phone-api/voicemail/") {
-			w.Header().Set("Content-Type", "application/json")
-			_, _ = w.Write([]byte(`{"new":0,"saved":0}`))
-			return
-		}
-		if !strings.HasPrefix(r.URL.RequestURI(), "/phone-api/history") {
-			http.NotFound(w, r)
-			return
-		}
-		w.Header().Set("Content-Type", "application/json")
-		_, _ = w.Write([]byte(`{"entries":[
+	rig := historyRig(t, `{"entries":[
 			{"context":"public","caller_id_number":"+441632960961","caller_id_name":"Alice","destination_number":"1001","start":"2026-09-18 09:00","billsec":30}
-		]}`))
-	}))
-	t.Cleanup(upstream.Close)
+		]}`)
 
-	server := newTestServerWithPhoneAPI(t, upstream.URL)
-	c := signIn(t, server)
+	server := newTestServerWithPhoneAPI(t, rig.client)
+	c := signInNative(t, server)
 
 	_, body := c.do(http.MethodGet, "/partials/history?outcome=missed", nil, "")
 	page := string(body)
@@ -237,26 +181,13 @@ func TestHistoryEmptyStateIsFilterAware(t *testing.T) {
 // with), the filter echoes back into the form, and garbage falls back
 // to unfiltered.
 func TestHistoryDispositionFilter(t *testing.T) {
-	upstream := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if strings.HasPrefix(r.URL.RequestURI(), "/phone-api/voicemail/") {
-			w.Header().Set("Content-Type", "application/json")
-			_, _ = w.Write([]byte(`{"new":0,"saved":0}`))
-			return
-		}
-		if !strings.HasPrefix(r.URL.RequestURI(), "/phone-api/history") {
-			http.NotFound(w, r)
-			return
-		}
-		w.Header().Set("Content-Type", "application/json")
-		_, _ = w.Write([]byte(`{"entries":[
+	rig := historyRig(t, `{"entries":[
 			{"context":"public","caller_id_number":"+449162000123","caller_id_name":"Cara","destination_number":"1001","start":"2026-09-18 09:00","billsec":30}
-		]}`))
-	}))
-	t.Cleanup(upstream.Close)
+		]}`)
 
 	provider, _ := fakeProvider(t, http.StatusOK, "x")
-	server := newTestServerWithPhoneAPI(t, upstream.URL, func(d *Deps) { d.ASR = asrClientFor(t, provider.URL) })
-	c := signIn(t, server)
+	server := newTestServerWithPhoneAPI(t, rig.client, func(d *Deps) { d.ASR = asrClientFor(t, provider.URL) })
+	c := signInNative(t, server)
 
 	if resp, body := postTranscript(t, c, "call-1", "in", "+4989123456", "first call"); resp.StatusCode != http.StatusNoContent {
 		t.Fatalf("transcript 1: %d %s", resp.StatusCode, body)
@@ -323,24 +254,11 @@ func TestHistoryDispositionFilter(t *testing.T) {
 // absent because there is no transcript to address. Without a query
 // the join stays dormant (the plain view lists whole transcripts only).
 func TestHistoryQuerySurfacesNoteOnlyCalls(t *testing.T) {
-	upstream := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if strings.HasPrefix(r.URL.RequestURI(), "/phone-api/voicemail/") {
-			w.Header().Set("Content-Type", "application/json")
-			_, _ = w.Write([]byte(`{"new":0,"saved":0}`))
-			return
-		}
-		if strings.HasPrefix(r.URL.RequestURI(), "/phone-api/history") {
-			w.Header().Set("Content-Type", "application/json")
-			_, _ = w.Write([]byte(`{"entries":[]}`))
-			return
-		}
-		http.NotFound(w, r)
-	}))
-	t.Cleanup(upstream.Close)
+	rig := historyRig(t, `{"entries":[]}`)
 
 	provider, _ := fakeProvider(t, http.StatusOK, "x")
-	server := newTestServerWithPhoneAPI(t, upstream.URL, func(d *Deps) { d.ASR = asrClientFor(t, provider.URL) })
-	c := signIn(t, server)
+	server := newTestServerWithPhoneAPI(t, rig.client, func(d *Deps) { d.ASR = asrClientFor(t, provider.URL) })
+	c := signInNative(t, server)
 
 	if resp, body := postTranscript(t, c, "call-lines", "in", "+4989123456", "talked about the zabbix plan"); resp.StatusCode != http.StatusNoContent {
 		t.Fatalf("transcript: %d %s", resp.StatusCode, body)
@@ -388,29 +306,16 @@ func TestHistoryQuerySurfacesNoteOnlyCalls(t *testing.T) {
 // stay identical. A hostile uuid stays path-escaped inside the
 // configured origin.
 func TestHistoryRendersLensDeepLinks(t *testing.T) {
-	upstream := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if strings.HasPrefix(r.URL.RequestURI(), "/phone-api/voicemail/") {
-			w.Header().Set("Content-Type", "application/json")
-			_, _ = w.Write([]byte(`{"new":0,"saved":0}`))
-			return
-		}
-		if strings.HasPrefix(r.URL.RequestURI(), "/phone-api/history") {
-			w.Header().Set("Content-Type", "application/json")
-			_, _ = w.Write([]byte(`{"entries":[
+	rig := historyRig(t, `{"entries":[
 				{"context":"public","caller_id_number":"+441632960961","caller_id_name":"Alice","destination_number":"1001","start":"2026-09-18 09:00","billsec":30,"uuid":"11111111-2222-3333-4444-555555555555"},
 				{"context":"from-internal","caller_id_number":"1001","caller_id_name":"","destination_number":"+493012345678","start":"2026-09-18 10:00","billsec":12,"uuid":"../../etc/passwd"},
 				{"context":"public","caller_id_number":"+491700000000","caller_id_name":"Bob","destination_number":"1001","start":"2026-09-18 11:00","billsec":0}
-			]}`))
-			return
-		}
-		http.NotFound(w, r)
-	}))
-	t.Cleanup(upstream.Close)
+			]}`)
 
 	// Lens off: no anchor anywhere (the zero-config product is
 	// byte-identical).
-	offServer := newTestServerWithPhoneAPI(t, upstream.URL)
-	c := signIn(t, offServer)
+	offServer := newTestServerWithPhoneAPI(t, rig.client)
+	c := signInNative(t, offServer)
 	_, body := c.do(http.MethodGet, "/partials/history", nil, "")
 	if page := string(body); strings.Contains(page, "openLens") || strings.Contains(page, "pbx-lens") || strings.Contains(page, "lens.example") {
 		t.Errorf("lens off must render no lens affordance: %.400s", page)
@@ -418,8 +323,8 @@ func TestHistoryRendersLensDeepLinks(t *testing.T) {
 
 	// Lens on: uuid rows link, the hostile uuid stays escaped inside
 	// the origin, the uuid-less row renders nothing.
-	onServer := newTestServerWithPhoneAPI(t, upstream.URL, func(d *Deps) { d.Config.Lens.URL = "https://lens.example/" })
-	c = signIn(t, onServer)
+	onServer := newTestServerWithPhoneAPI(t, rig.client, func(d *Deps) { d.Config.Lens.URL = "https://lens.example/" })
+	c = signInNative(t, onServer)
 	_, body = c.do(http.MethodGet, "/partials/history", nil, "")
 	page := string(body)
 	for _, want := range []string{

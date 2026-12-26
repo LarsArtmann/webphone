@@ -99,7 +99,7 @@ func TestSettingsAccountNamesTheLineForExtensionLogin(t *testing.T) {
 // authmap.Line.Display fallback), and the numbers inventory renders
 // the SAME chip shape (symmetric line naming across both sections).
 func TestAdminUserRowsLabelOwnedLines(t *testing.T) {
-	server, sessions := newAdminServer(t, "")
+	server, sessions := newAdminServer(t, nil)
 	admin := mintedClient(t, server, sessions, "1001", "boss@example.com")
 	_, body := admin.do(http.MethodGet, "/partials/admin", nil, "")
 	page := string(body)

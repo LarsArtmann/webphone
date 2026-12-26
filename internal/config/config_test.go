@@ -121,7 +121,14 @@ func TestLoadJSONFile(t *testing.T) {
 		"data_dir": "/srv/webphone",
 		"sip_domain": "pbx.example.org",
 		"websocket_path": "/wss",
-		"phone_api_url": "http://127.0.0.1:8081",
+		"phone_api": {
+			"esl_host": "127.0.0.1",
+			"esl_port": 8021,
+			"esl_password_file": "/run/secrets/fs-esl",
+			"domain": "pbx.example.org",
+			"voicemail_db": "/var/lib/freeswitch/db/voicemail_default.db",
+			"cdr_file": "/var/log/freeswitch/cdr-csv/Master.csv"
+		},
 		"session_ttl": "12h30m",
 		"ice_servers": [
 			{"urls": ["stun:stun.example.org:3478"]},
@@ -141,8 +148,11 @@ func TestLoadJSONFile(t *testing.T) {
 	if cfg.SIPDomain != "pbx.example.org" || cfg.WebsocketPath != "/wss" {
 		t.Errorf("sip config: domain %q path %q", cfg.SIPDomain, cfg.WebsocketPath)
 	}
-	if cfg.PhoneAPIURL != "http://127.0.0.1:8081" {
-		t.Errorf("phone_api_url: got %q", cfg.PhoneAPIURL)
+	if cfg.PhoneAPIURL != "" {
+		t.Errorf("phone_api_url is retired and must stay empty: got %q", cfg.PhoneAPIURL)
+	}
+	if !cfg.PhoneAPI.Configured() || cfg.PhoneAPI.ESLHost != "127.0.0.1" || cfg.PhoneAPI.ESLPort != 8021 {
+		t.Errorf("phone_api: got %+v", cfg.PhoneAPI)
 	}
 	if cfg.SessionTTL != 12*time.Hour+30*time.Minute {
 		t.Errorf("session_ttl: got %s", cfg.SessionTTL)

@@ -44,7 +44,7 @@ func routingPage(t *testing.T) *routing.Page {
 func TestRoutingPage(t *testing.T) {
 	t.Parallel()
 
-	ts := newTestServerWithPhoneAPI(t, "", func(deps *Deps) { deps.Routing = routingPage(t) })
+	ts := newTestServerWithPhoneAPI(t, nil, func(deps *Deps) { deps.Routing = routingPage(t) })
 	anonymous := clientFor(t, ts)
 
 	resp, body := anonymous.do(http.MethodGet, "/routing", nil, "")

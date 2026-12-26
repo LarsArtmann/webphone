@@ -49,7 +49,7 @@ func TestTraceSnapshotIsAbsentWhenTheSeamIsOff(t *testing.T) {
 // machine surface: plain text, no HTML, no browser affordance.
 func TestTraceSnapshotReportsTheWrittenPath(t *testing.T) {
 	fake := &fakeTraceRecorder{snapshotAt: "/var/lib/webphone/traces/snapshot-1.trace.gz"}
-	server := newTestServerWithPhoneAPI(t, "", func(d *Deps) { d.Trace = fake })
+	server := newTestServerWithPhoneAPI(t, nil, func(d *Deps) { d.Trace = fake })
 	c := signIn(t, server)
 
 	resp, body := c.do(http.MethodGet, "/internal/flightrecorder", nil, "")
@@ -69,7 +69,7 @@ func TestTraceSnapshotReportsTheWrittenPath(t *testing.T) {
 // an operator's handful of asks passes.
 func TestTraceSnapshotIsRateLimited(t *testing.T) {
 	fake := &fakeTraceRecorder{snapshotAt: "/tmp/snapshot.trace.gz"}
-	server := newTestServerWithPhoneAPI(t, "", func(d *Deps) { d.Trace = fake })
+	server := newTestServerWithPhoneAPI(t, nil, func(d *Deps) { d.Trace = fake })
 	c := signIn(t, server)
 
 	lastStatus := 0
@@ -94,7 +94,7 @@ func TestTraceSnapshotMetricsRenderWhenTheSeamIsOn(t *testing.T) {
 	metrics := platform.NewTraceSnapshotMetrics()
 	metrics.RecordWritten(4096)
 	metrics.RecordSkipped()
-	server := newTestServerWithPhoneAPI(t, "", func(d *Deps) {
+	server := newTestServerWithPhoneAPI(t, nil, func(d *Deps) {
 		d.Trace = &fakeTraceRecorder{snapshotAt: "/tmp/snapshot.trace.gz"}
 		d.TraceMetrics = metrics
 	})
@@ -133,7 +133,7 @@ func TestTraceSnapshotMetricsAbsentWhenTheSeamIsOff(t *testing.T) {
 // client saw — that is the whole contract the capture policy is built on.
 func TestTraceMiddlewareReportsEveryRequest(t *testing.T) {
 	fake := &fakeTraceRecorder{}
-	server := newTestServerWithPhoneAPI(t, "", func(d *Deps) { d.Trace = fake })
+	server := newTestServerWithPhoneAPI(t, nil, func(d *Deps) { d.Trace = fake })
 	c := signIn(t, server)
 
 	if resp, _ := c.do(http.MethodGet, "/", nil, ""); resp.StatusCode != http.StatusOK {

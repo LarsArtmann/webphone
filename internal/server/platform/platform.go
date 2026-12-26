@@ -1,12 +1,12 @@
 // Package platform holds the machine-facing and infrastructure
 // surfaces carved out of the server wiring: the embedded asset tree,
 // /metrics and its recorder types, the CSP report intake, the
-// flight-recorder snapshot seam, the /phone-api proxy, the FreeSWITCH
-// directory bridge, /config.js, and the per-extension data export. The
-// HTTP wiring (mux, middleware chain, flood budgets) stays in
-// internal/server; these handlers reach the session gate and the HTML
-// error plumbing through the narrow Server seam, and the voicemail SSE
-// nudge keeps its one home in the server package.
+// flight-recorder snapshot seam, the FreeSWITCH directory bridge,
+// /config.js, and the per-extension data export. The HTTP wiring (mux,
+// middleware chain, flood budgets) stays in internal/server; these
+// handlers reach the session gate and the HTML error plumbing through
+// the narrow Server seam. The /phone-api surface is its own package
+// (internal/server/phoneapi).
 package platform
 
 import (
@@ -18,7 +18,6 @@ import (
 	"github.com/larsartmann/webphone/internal/config"
 	"github.com/larsartmann/webphone/internal/crm"
 	"github.com/larsartmann/webphone/internal/domain"
-	"github.com/larsartmann/webphone/internal/pbx"
 	"github.com/larsartmann/webphone/internal/readmodels"
 	"github.com/larsartmann/webphone/internal/session"
 	"github.com/larsartmann/webphone/internal/textagent"
@@ -33,7 +32,8 @@ type MetricsAppender interface {
 }
 
 // Deps is the platform surfaces' narrowed dependency view: exactly what
-// the asset tree, the metrics exposition, the proxy and the export read.
+// the asset tree, the metrics exposition, /config.js and the export
+// read.
 type Deps struct {
 	// Version is the running build's display string (the composition
 	// root's DisplayVersion answer) for webphone_build_info.
@@ -50,9 +50,11 @@ type Deps struct {
 	Transcripts readmodels.TranscriptGate
 	CRM         *crm.Resolver
 	// Shared is the config contacts feed /config.js publishes.
-	Shared    []domain.SharedContact
-	PhoneAPI  *pbx.Client
-	TextAgent *textagent.Client
+	Shared []domain.SharedContact
+	// PhoneAPIOn is /config.js's phoneApi flag: whether the native phone
+	// API (internal/server/phoneapi) is configured.
+	PhoneAPIOn bool
+	TextAgent  *textagent.Client
 	// ASR drives /config.js's asr flag; nil-safe (the island renders no
 	// transcribe affordances).
 	ASR asr.Provider
@@ -91,10 +93,6 @@ type Server interface {
 	NotFound(w http.ResponseWriter, r *http.Request)
 	// InternalError logs the op and answers the terse 500.
 	InternalError(w http.ResponseWriter, r *http.Request, op string, err error)
-	// NotifyVoicemail nudges the owner's surfaces with the payload-less
-	// "voicemail" SSE event (the proxy's post-read nudge; the event
-	// vocabulary's ONE home stays in the server package).
-	NotifyVoicemail(extension domain.Extension)
 }
 
 // Hub is the platform surface hub: every file in this package hangs

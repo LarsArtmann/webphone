@@ -17,7 +17,7 @@ import (
 
 func newDialGateClient(t *testing.T) *client {
 	t.Helper()
-	server := newTestServerWithConfig(t, "", func(cfg *config.Config) {
+	server := newTestServerWithConfig(t, nil, func(cfg *config.Config) {
 		// The tweak runs before the deps wire: the window flows into
 		// api.Deps the same way the composition root's would.
 		cfg.Dial.Cooldown = time.Hour

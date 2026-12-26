@@ -18,7 +18,7 @@ func liveContextServer(t *testing.T) *testServer {
 	stub.contextJSON = `{"company":"Analytical Engines","open_deals":[{"title":"Difference engine","stage":"proposal","value_cents":250000,"currency":"EUR"}],"open_deal_count":1,"open_tasks":3,"next_task":{"title":"Send the spec","due_at":"2026-11-09T17:00:00Z","overdue":false},"last_activity_at":"2026-11-03T09:00:00Z"}`
 	stub.contextStatus = http.StatusOK
 
-	return newTestServerWithPhoneAPI(t, "", func(d *Deps) { d.CRM = crmResolverFor(t, stub) })
+	return newTestServerWithPhoneAPI(t, nil, func(d *Deps) { d.CRM = crmResolverFor(t, stub) })
 }
 
 // TestLiveContextPartialRendersTheCallersContext pins issue #10's first
@@ -79,7 +79,7 @@ func TestLiveContextPartialStaysSilentOnEveryDegradation(t *testing.T) {
 		stub := &crmStub{}
 		resolver := crmResolverFor(t, stub)
 		stub.lookupJSON = `{"results":[]}`
-		server := newTestServerWithPhoneAPI(t, "", func(d *Deps) { d.CRM = resolver })
+		server := newTestServerWithPhoneAPI(t, nil, func(d *Deps) { d.CRM = resolver })
 		c := signIn(t, server)
 
 		resp, body := c.do(http.MethodGet, "/partials/live-context?remote=%2B491700000000", nil, "")

@@ -174,7 +174,7 @@ func TestArchiveFlowViaActions(t *testing.T) {
 // with its 404, and the settings partial re-render both answers carry.
 func TestSnippetActions(t *testing.T) {
 	var snippets readmodels.SnippetGate
-	server := newTestServerWithPhoneAPI(t, "", func(d *Deps) { snippets = d.Snippets })
+	server := newTestServerWithPhoneAPI(t, nil, func(d *Deps) { snippets = d.Snippets })
 	c := signIn(t, server)
 
 	save := func(body, quick string) (*http.Response, string) {
