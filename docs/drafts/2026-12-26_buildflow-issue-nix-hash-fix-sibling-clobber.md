@@ -13,14 +13,14 @@ webphone's `nix/packages.nix` carries TWO `buildGoModule` packages in one file (
 
 Commit chain on LarsArtmann/webphone main (2026-12-26, times CET; all daemon commits):
 
-| commit | change to `nix/packages.nix` (templ block unless noted) |
-| --- | --- |
-| `9952939b` 18:59 | both `hash` AND `vendorHash` blanked to `sha256-AAAA…=` |
-| `e15476ad` 18:59 | `vendorHash := 4ARBfwLD…` — the SOURCE hash's value, wrong field |
-| `19da62b2` 18:59 | `hash := 4ARBfwLD…` (source hash restored) |
-| `8aa80521` 18:59 | `vendorHash := SI3Y7eqw…` (correct templ vendor hash restored) |
+| commit           | change to `nix/packages.nix` (templ block unless noted)                                    |
+| ---------------- | ------------------------------------------------------------------------------------------ |
+| `9952939b` 18:59 | both `hash` AND `vendorHash` blanked to `sha256-AAAA…=`                                    |
+| `e15476ad` 18:59 | `vendorHash := 4ARBfwLD…` — the SOURCE hash's value, wrong field                           |
+| `19da62b2` 18:59 | `hash := 4ARBfwLD…` (source hash restored)                                                 |
+| `8aa80521` 18:59 | `vendorHash := SI3Y7eqw…` (correct templ vendor hash restored)                             |
 | `51878b26` 19:36 | `hash` blanked AGAIN, and `vendorHash := Yu9vc…` — WEBPHONE's vendor hash (line 190 value) |
-| `06237a18` 19:39 | `hash := 4ARBfwLD…` (source hash restored) |
+| `06237a18` 19:39 | `hash := 4ARBfwLD…` (source hash restored)                                                 |
 
 End state after the run: templ `vendorHash = sha256-Yu9vc…` (wrong — it is webphone's), source hash restored. Verified correct pins empirically:
 
