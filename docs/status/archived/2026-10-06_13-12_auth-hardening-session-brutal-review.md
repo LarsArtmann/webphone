@@ -116,7 +116,7 @@ and this session's >60m manual push of `14154c5`+auth batch.
 16. ~~C5 pbx-artmann relock/re-pin.~~ done — executed repeatedly since (relock #4 for v2.6.0 and every later train per docs/release-runbook.md)
 17. C6 deploy train + passkey fail-closed drill.
 18. C7 post-sitting paper closes.
-19. C8 prod SMS 422 triage.
+19. ~~C8 prod SMS 422 triage.~~ done — the prod 422 class is the self-send rejection: gateway.SelfSendRejection refuses locally after persist (the 422 arm, AGENTS.md gateway seam); the outbound-failure diagnostics were superseded by the 2026-11-10 trunk wire-truth saga (archived)
 20. C11 announcements.
 21. C12 passkey owner-calls recording.
 22. C13 boot-contract D3 ruling.

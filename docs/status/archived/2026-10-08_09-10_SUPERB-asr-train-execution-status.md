@@ -168,7 +168,7 @@ identified), M11 (DELETE endpoint + History button), M12 (per-call cap
 
 ## f) Next up to 50 (execution order; M-numbers map to the plan)
 
-1. Triage + fix the M9 cap spec (red line in the tree — first action).
+1. ~~Triage + fix the M9 cap spec (red line in the tree — first action).~~ done — the cap-spec red was triaged and fixed in the M9 train; the transcripts cap ships pinned (AGENTS.md ASR seam: the 5000-segment per-owner cap) and the full suite is green at HEAD (2026-12-27)
 2. Re-run the 429-cooldown spec green; finish F31 (shell serialization
    - retry-once spec in `shell.test.mjs`).
 3. `nix fmt` over the train so far, then `go test ./...` + island suite

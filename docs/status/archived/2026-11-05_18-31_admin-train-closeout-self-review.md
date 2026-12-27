@@ -156,7 +156,7 @@ renders and drives, not just its absence).
 15. 404-shell Admin nav link (cosmetic, self-recovering).
 
 Ops/quality observed this session:
-16. Triage and own the nix-build-verify 86% chronic-failure stat.
+16. Triage and own the nix-build-verify 86% chronic-failure stat. **→ routed to TODO_LIST "2026-11-10 report-archive routes", the "nix-build-verify-stat" row**
 17. Re-verify the govulncheck tool_paths pin (the go1.26-build noise
 reappeared in the 06:53 run despite the ~/go/bin pin).
 18. Fix the daemon-commits-dependencies hole fleet-wide (pma unit's

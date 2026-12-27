@@ -194,7 +194,7 @@ This session's gate run caught both, repaired both, and flipped CI green.
 2. **OWNER: stack deploy train** — mod_enum/timeout diagnosis first (the
    1h-ceiling CI red is confirmed), then lock bump → gates+E2E → aarch64 →
    pbx relock/re-pin → drill → smoke.
-3. **OWNER: prod SMS 422 triage** (pack ready, §4 decision tree).
+3. ~~**OWNER: prod SMS 422 triage** (pack ready, §4 decision tree).~~ done — the prod 422 class is the self-send rejection: gateway.SelfSendRejection refuses locally after persist (the 422 arm, AGENTS.md gateway seam); the outbound-failure diagnostics were superseded by the 2026-11-10 trunk wire-truth saga (archived)
 4. Watch/subscribe **crush #3846**; re-test `mcp_qmd_get` on the next
    Crush upgrade (Standing-watches row).
 5. ~~**Post-push CI check habit** — one `gh run list` after every push~~ done at `4dc4a463` (scripts/ci-verdict.sh + the AGENTS.md check-CI-after-every-push rule)

@@ -105,7 +105,7 @@ report covers ONLY this session's run. It stops mid-train on the owner's "WAIT H
 1. Strike the six live rows in b) with evidence; re-measure `audit-all` (expect 79 ≤ 82).
 2. Commit + push the cadence drain and the strikes; `scripts/ci-verdict.sh` to green.
 3. Re-run `docs-gates.sh --check` locally before the push (md edits).
-4. Full `buildflow --fix` after the hash fix; triage what remains.
+4. ~~Full `buildflow --fix` after the hash fix; triage what remains.~~ done — landed 2026-12-26 — the nixpkgs-fallout repair train: the templ vendorHash restored (nix build .#templ + .#webphone.goModules green) and the full buildflow re-verify ran with every real gate green (the 5 'failed' steps were starvation artifacts, load 96.65); docs/lessons.md carries the story
 5. Fix the stale appkit sentence inside its `AGENTS.md` paragraph (no line growth).
 6. Move 2+ lines of `AGENTS.md` content to `docs/` to get under the 220 cap.
 7. `buildflow format` to clear the formatter-fingerprint drift warning.

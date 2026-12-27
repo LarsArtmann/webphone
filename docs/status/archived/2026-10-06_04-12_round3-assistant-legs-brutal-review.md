@@ -61,7 +61,7 @@ C1 owner sitting (briefing ready) · C3–C6/C8 owner+ssh legs · C7 (gated on C
 7. C5 pbx-artmann clean-tree → relock → re-pin.
 8. C6 deploy train (`nixos-rebuild test` → passkey fail-closed drill → `switch` → toplevel rotation → version smoke).
 9. C7 post-sitting paper closes (Q6): verdicts → briefing/TODO/ROADMAP; markdownlint posture; AGENTS within cap; registry rows for ratified 29–32.
-10. C8 prod SMS 422 triage (journal → §4 decision tree → test SMS).
+10. ~~C8 prod SMS 422 triage (journal → §4 decision tree → test SMS).~~ done — the prod 422 class is the self-send rejection: gateway.SelfSendRejection refuses locally after persist (the 422 arm, AGENTS.md gateway seam); the outbound-failure diagnostics were superseded by the 2026-11-10 trunk wire-truth saga (archived)
 11. C11 announcements (channels, v2.8.0 draft approval).
 12. C12 passkey owner-calls (runbook-only enroll; Lars-only v1 mapping; installer republish timing).
 13. C13 boot-contract D3 ruling (StartLimit caps vs ratify 5s Restart).
