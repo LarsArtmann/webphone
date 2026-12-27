@@ -1,5 +1,7 @@
 # Status — red-main repair, ginkgo bump, and one honest self-review — 2026-11-11 16:02 CET
 
+> ARCHIVED 2026-12-26 (docs-health sweep): cadence drain — all open rows adjudicated inline with evidence (see the per-file strikes); gates-first: check-rows --strict and bare-rows pass, per-cell strikes verified formatter-stable.
+
 **Snapshot-rot header:** claims verified as of **16:02 CET**, HEAD `571b89fd` local /
 `e1cb0831` pushed origin tip (the daemon and two concurrent sessions moved the tree
 continuously through this session — every sha below was read back at the time named).

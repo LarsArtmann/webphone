@@ -1,5 +1,7 @@
 # UI/UX destination Train 1 (visual craft pass) — session status and self-review
 
+> ARCHIVED 2026-12-26 (docs-health sweep): cadence drain — all open rows adjudicated inline with evidence (see the per-file strikes); gates-first: check-rows --strict and bare-rows pass, per-cell strikes verified formatter-stable.
+
 **Claims verified as of 16:44 CET, 2026-11-11** — push/CI statements rot fastest; every gate verdict below was re-read from its tool's own output this session, and the CI verdict is workflow-name-verified (`scripts/ci-verdict.sh`, rc=0 on tip `9cb5174c`).
 
 **Scope of this report.** VERIFIED: the destination document and its rulings (read back post-green-veto-correction), the Train 1 CSS implementation in both stylesheets, the artifact rebuilds, the 26-shot capture matrices on desktop 1280x900 and mobile 390x844 (captured twice, key surfaces eyeballed), the full gate battery (fmt, tsc, island tests 330/0, `go test ./internal/...`, templ via the project gate, tw-freshness, docs-gates, changelog-guard, smoke 54+restart-4+boot-failure scenarios, buildflow full findings-gate green, CI green on the pushed tip). NOT verified: the unviewed majority of the capture matrix (≈18 surfaces per theme — the harness asserts DOM markers on all 26, my eyes did not see all of them), hover/focus/reduced-motion states (no visual pass), the archive-button plate's source rule (static grep inconclusive), and `nix flake check` (buildflow covered most of its ground; the flake-level gate itself did not run).

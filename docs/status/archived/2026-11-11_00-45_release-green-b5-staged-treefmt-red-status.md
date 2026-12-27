@@ -1,5 +1,7 @@
 # Status — v2.13.0 RELEASED; B5 staged to the last byte; main red on a foreign treefmt drift
 
+> ARCHIVED 2026-12-26 (docs-health sweep): cadence drain — all open rows adjudicated inline with evidence (see the per-file strikes); gates-first: check-rows --strict and bare-rows pass, per-cell strikes verified formatter-stable.
+
 **Claims verified as of 00:40 CET, 2026-11-11.** Push/CI statements rot fastest; CI verdicts
 were read from `gh run list` minutes ago, the prod probe ran ~35 minutes ago, the aarch64
 toplevel build was still running at snapshot time.

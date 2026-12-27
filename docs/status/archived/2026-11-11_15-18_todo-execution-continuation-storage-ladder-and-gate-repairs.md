@@ -1,5 +1,7 @@
 # TODO-list execution continuation — storage-ladder first cut, gate repairs, and the honest misses — 2026-11-11 15:18 CET
 
+> ARCHIVED 2026-12-26 (docs-health sweep): cadence drain — all open rows adjudicated inline with evidence (see the per-file strikes); gates-first: check-rows --strict and bare-rows pass, per-cell strikes verified formatter-stable.
+
 **Snapshot-rot header:** claims verified as of **15:18 CET**. The tree MOVED
 after my session's last push (`e1cb0831`): two concurrent sessions landed a
 UI/UX Train 1 craft pass, their own 16-02 report, and a jscpd gate fix
