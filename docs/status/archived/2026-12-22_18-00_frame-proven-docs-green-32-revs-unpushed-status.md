@@ -1,5 +1,7 @@
 # 2026-12-22 — Frame proven, docs battery green and back at the pin, 32 revs still unpushed
 
+> ARCHIVED 2026-12-26 (docs-health sweep): cadence drain — the live count sits at the pin (76/76); this 2026-12-22 snapshot is superseded by the living docs (its open rows are struck with evidence). Archived gates-first: check-rows --strict and bare-rows both pass.
+
 > **Claims verified as of 18:00 CET 2026-12-22; repo, origin and CI re-read at 17:58 CET (working
 > tree clean, HEAD `334e2f07`, origin `f0206006`, 32 revs ahead).** This report describes HEAD
 > `334e2f07` and supersedes the 06:35 report of the same day. Other sessions' work is mentioned
