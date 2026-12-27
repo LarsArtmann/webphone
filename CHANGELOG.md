@@ -178,6 +178,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **Nix checks evaluate again after the nixpkgs lock bump**
+  (2026-12-26): the lock's sphinx 9.2.0 is broken upstream and its
+  derivation refuses evaluation, which dragged every NixOS test VM
+  (they now set `documentation.enable = false`) and killed `nix develop`
+  (the devshell's `bandit` moved to the top-level package whose closure
+  evaluates), so `nix flake check` and the VM tests run again.
+
 - **Long voicemail caller names wrap instead of truncating**
   (2026-12-18): the caller label's wrap rule was written with a child
   combinator and matched nothing, because the label sits inside the row's
