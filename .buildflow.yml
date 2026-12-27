@@ -328,6 +328,24 @@ exclude:
 # each entry.
 skip_steps:
   - pytest-test
+  # lychee + pyupgrade SKIPPED 2026-12-26 (the buildflow provisioning nixpkgs
+  # bump): both tools' provisioning shells evaluate a python3.12 package set
+  # whose sphinx-9.2.0 now REFUSES evaluation outright — nixpkgs' new
+  # problems-handler marks sphinx unsupported for python3.12 and the default
+  # handler rejects the derivation, killing the whole nix-shell eval
+  # (reproduced: `nix eval ...python312Packages.sphinx.outPath` refuses on
+  # this rev). Fleet-side BuildFlow provisioning fix pending; UNSKIP when
+  # buildflow's tool shells stop evaluating python3.12-sphinx. The lychee
+  # link gate is NOT lost: release.sh runs `nix run nixpkgs#lychee`
+  # independently of buildflow.
+  - lychee
+  - pyupgrade
+  # tc-css-check SKIPPED 2026-12-26: `tc css check` looks for a `*.css`
+  # Tailwind entry importing tailwindcss; webphone's entries are the
+  # `.css.input` convention (internal/web/assets/{tw,health,login}.css.input,
+  # built by scripts/build-tw-css.sh — never `tc css`). The tool cannot see
+  # that shape and the step is noise for this repo.
+  - tc-css-check
   # library-policy SKIPPED 2026-11-27 (deps-train T08 hit it): the tool
   # arrived as a v3 provider on 2026-11-23 with its rules COMPILED IN and
   # its crypto/sha1 ban at error severity — but webphone's one crypto/sha1

@@ -45,6 +45,9 @@ _: {
                 };
               };
               environment.systemPackages = [ pkgs.sqlite ];
+              # Test VMs need no man pages or sphinx-built docs (the
+              # python docs are broken in the current nixpkgs).
+              documentation.enable = false;
               system.stateVersion = "26.05";
             };
 
