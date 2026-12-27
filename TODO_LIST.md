@@ -2232,6 +2232,14 @@ ceiling) + markdownlint posture execution (post-sitting row-18 verdict). Plan:
 - **Release hygiene on a quiet host (22/30/31):** owner call on `.buildflow.yml`'s stale baseline file (157 accepted entries match nothing — delete or refresh deliberately); re-run `buildflow timings --regressions` on a quiet host before rebaselining the +200% race-step timing; correlate the one SQLITE_BUSY warning from attempt 2's tail if it recurs.
 - ~~**lychee redirect hints (32):**~~ partially — 0 errors at today's run (579 OK, the 5-vs-0 delta reconciles as green); the 3 redirecting URLs are UNNAMED by lychee 0.24.2 in every local output mode (-v/-vv/json/detailed carry only the count — an upstream display gap worth filing, owner-gated); no URL guessing
 
+### 2026-11-10 report-archive routes (harvested 2026-12-26 from the 16-03, 19-14 and 23-44 reports — the cross-repo open tails)
+
+- **pstn-denied-surface** (repo: pbx-artmann): the spoken denial-reason line at the next dialplan touch — memo docs/planning/2026-11-10_17-30_swiss-inbound-and-pstn-denied-memos.md; the 2026-11-30 gateway-password rewrite landed without it; no `pstn_denied` handling anywhere in webphone `internal/`
+- **inbound-health-ruling** (repo: pbx-artmann): owner ruling on six weeks of zero inbound CDR rows — coin `inbound-health-ruling` in pbx-artmann TODO_LIST
+- **stopgap-tripwire-decision** (repo: pbx-artmann): api-dial stopgap defer-until-fix vs promote now; its 2026-11-17 tripwire FIRED 2026-11-18 — see the trunk section's api-dial tripwire row above
+- **swiss-did-reqgroup** (repo: pbx-artmann): order the CH 0800 via advanced order with the DE papers, or drop the Swiss presence ask; memo docs/planning/2026-11-10_17-30_swiss-inbound-and-pstn-denied-memos.md
+- **buildflow-binary-refresh** (repo: BuildFlow): decide the binary lifecycle (assistant-routine reinstall vs owner cadence); installed e23ff3d4 vs a moving HEAD; the deliberate-non-fix record lives only in docs/status/2026-11-10_23-44
+
 ### Release-green + B5-staged — open rows (2026-11-11 harvest)
 
 - ~~**Answer the 00-45 report's §g Q1–Q3:** (1) B5 prod-switch authority + timing, (2) main's treefmt red — heal over the other session's refactor files or let them self-heal, (3) the E3 budget number.~~ → PARTLY MOOT (T06 2026-11-24): Q1 answered by events — B5 executed 2026-11-22 (v2.15.0 live @ `75913f1a`); Q2 struck below (CI green verified 2026-11-14). Q3 (the E3 budget number) stays OPEN for the owner pack.
