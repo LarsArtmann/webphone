@@ -95,8 +95,12 @@
           # The bandit triage runner, PINNED via this flake's locked
           # nixpkgs (the gate-setup residue row: a bare `bandit` PATH hunt
           # rode whatever the host had; 1.9.4 here matches BuildFlow's
-          # runner so findings agree).
-          pkgs.python312Packages.bandit
+          # runner so findings agree). The top-level attr (python3.14)
+          # rides the SAME version — the python312Packages spelling now
+          # refuses to EVALUATE: its docs closure pulls
+          # python3.12-sphinx-9.2.0, which the new nixpkgs problems
+          # handler rejects outright.
+          pkgs.bandit
           # The island type gate: `tsc -p . --noEmit` inside the shell is
           # the only authority over the island tree — editors run
           # TypeScript 5.x and report phantom errors against a project
