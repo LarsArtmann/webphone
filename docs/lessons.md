@@ -1979,3 +1979,36 @@ they are behaviour rules, not chronology:
   a rename that follows a fresh write lands when some later edit arrives.
   After such a ritual, expect the wait or make one more real edit; never
   stage around the guard.
+
+## One buildflow --fix can clobber sibling vendorHashes after a lock bump (2026-12-26, the nixpkgs-bump fallout train)
+
+The daemon bumped flake.lock's nixpkgs input (23bf3288 → cdaea047) unverified;
+the fallout arrived in three classes plus one self-inflicted wound:
+
+- **nix-hash-fix clobbered the sibling pin.** One `buildflow --fix` run blanked
+  BOTH `vendorHash` lines in nix/packages.nix and its refill passes wrote
+  WEBPHONE's vendorHash (`Yu9vc…`) into the TEMPL pin — two dependency trees
+  cannot share a vendor hash, so the templ source hash sat blank at HEAD for
+  ~40 min with every intermediate daemon-committed (unpushed). BuildFlow's own
+  multipackage/sibling/canary tests pass at HEAD, so the sequence evades its
+  tests (filed upstream: LarsArtmann/BuildFlow#150, evidence = the webphone
+  commit chain 9952939b→06237a18). The verify recipe (AGENTS.md): build BOTH
+  FODs and grep both vendorHash lines for equality after any run whose
+  summary names nix-hash-fix.
+- **The nixpkgs bump's own fallout.** NixOS `documentation.enable` defaults
+  on and drags sphinx-built python docs into every VM; sphinx 9.2.0 is broken
+  upstream (python3.14-doc ships without `tools/static/search_scorer.js`), so
+  the `webphone-oauth2` VM test red'd on a package webphone never asked for.
+  Fix: `documentation.enable = false` in all three VM tests. Separately,
+  `python312Packages.sphinx` now refuses EVALUATION outright on this nixpkgs
+  (the problems-handler rejects the derivation) — that killed `pkgs.python312Packages.bandit`
+  in the devshell, and with it `nix develop` and `nix flake check`; the
+  top-level `pkgs.bandit` is the same 1.9.4 on python3.14 and evaluates.
+  BuildFlow's lychee + pyupgrade provisioning shells evaluate that same
+  refusing sphinx, so both are skip_steps'd with dated reopen triggers
+  (.buildflow.yml; fleet-side provisioning issue: LarsArtmann/BuildFlow#151).
+- **Starvation masquerading as gate failures.** The first full re-verify ran
+  parallel to my own nix builds (load 96.65) and "failed" 5 steps — go-mod-parity,
+  govulncheck, nix-build, nix-flake-check ("waiting for another Nix process") —
+  all resource-starvation artifacts. No real gate was red. Run gates serially
+  on a quiet machine; do not chase phantom reds under load.
