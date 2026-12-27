@@ -2239,6 +2239,8 @@ ceiling) + markdownlint posture execution (post-sitting row-18 verdict). Plan:
 - **stopgap-tripwire-decision** (repo: pbx-artmann): api-dial stopgap defer-until-fix vs promote now; its 2026-11-17 tripwire FIRED 2026-11-18 — see the trunk section's api-dial tripwire row above
 - **swiss-did-reqgroup** (repo: pbx-artmann): order the CH 0800 via advanced order with the DE papers, or drop the Swiss presence ask; memo docs/planning/2026-11-10_17-30_swiss-inbound-and-pstn-denied-memos.md
 - **buildflow-binary-refresh** (repo: BuildFlow): decide the binary lifecycle (assistant-routine reinstall vs owner cadence); installed e23ff3d4 vs a moving HEAD; the deliberate-non-fix record lives only in docs/status/2026-11-10_23-44
+- lychee-redirect-display (owner-gated): recheck newer lychee for local redirect-URL naming, then file the display-gap issue (0.24.2 names none locally)
+- synctest-bubble-hazard: lessons.md row — the fax archiver spec boots a cqrs projection host inside synctest.Test; a real-timer loop hangs the bubble forever (2026-11-11 15-18 §e)
 
 ### Release-green + B5-staged — open rows (2026-11-11 harvest)
 
