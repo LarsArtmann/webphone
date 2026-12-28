@@ -233,6 +233,7 @@ export const I18N = {
     callRangFor: (dur) => `rang ${dur}`,
     callMissed: "The caller hung up before you answered.",
     callBusy: "Busy — the line is in use. Try again later.",
+    callDeclined: "Declined — the call was declined on the other side.",
     callNotFound: "Number not found — check it and try again.",
     callBlocked: "Call not allowed — the phone network blocked it.",
     callUnreachable:
@@ -485,6 +486,8 @@ export const I18N = {
     callMissed:
       "Der Anrufer hat aufgelegt, bevor Sie abgenommen haben.",
     callBusy: "Besetzt — die Leitung ist belegt. Später erneut versuchen.",
+    callDeclined:
+      "Abgelehnt — der Anruf wurde auf der Gegenseite abgelehnt.",
     callNotFound:
       "Nummer nicht gefunden — prüfen und erneut versuchen.",
     callBlocked:

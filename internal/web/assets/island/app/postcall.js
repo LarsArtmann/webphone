@@ -1,12 +1,20 @@
 // The post-call card family: everything the settled ended card offers
-// after the conversation is over — the failure-reason line, the note
-// editor, the disposition chips, and the two AI-draft affordances.
+// after the conversation is over — the outcome words (state line,
+// reason line), the call back, the note editor, the disposition chips,
+// and the two AI-draft affordances.
 // calls.js owns the settle machinery (morphToEndedCard) and imports the
 // pieces from here; this module imports only ui/auth/i18n, never calls.js.
 
 import { authedFetch } from "./auth.js";
 import { t } from "./i18n.js";
-import { announce, errorMessage, focusAfterReplace, log } from "./ui.js";
+import {
+  announce,
+  dialFromUi,
+  durationLabel,
+  errorMessage,
+  focusAfterReplace,
+  log,
+} from "./ui.js";
 
 // q850CauseOf reads the Q.850 cause out of a SIP Reason header value
 // ("Q.850;cause=21;text=...") — the carrier verdict that rides UNDER a
