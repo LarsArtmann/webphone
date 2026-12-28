@@ -86,9 +86,7 @@ globalThis.MediaStream = class {
 let fetchImpl = async () => ({ ok: true, status: 204 });
 globalThis.fetch = async (url, options = {}) => fetchImpl(url, options);
 
-const { bindSession, hangup, placeCall, renderCalls } = await import(
-  "../island/app/calls.js"
-);
+const { bindSession, hangup, placeCall, renderCalls } = await import("../island/app/calls.js");
 const { sessions, state } = await import("../island/app/state.js");
 const { els } = await import("../island/app/ui.js");
 const { readHistory } = await import("../island/app/panels.js");
@@ -133,13 +131,10 @@ async function rejectedCall(res) {
   return entry;
 }
 
-const stateText = (entry) =>
-  entry.dom.querySelector(".call-state-text")?.textContent ?? "";
-const reasonText = (entry) =>
-  entry.dom.querySelector(".call-reason-text")?.textContent ?? "";
+const stateText = (entry) => entry.dom.querySelector(".call-state-text")?.textContent ?? "";
+const reasonText = (entry) => entry.dom.querySelector(".call-reason-text")?.textContent ?? "";
 // The raw verdict beside the sentence; null when the card shows none.
-const rawText = (entry) =>
-  entry.dom.querySelector(".call-reason-raw")?.textContent ?? null;
+const rawText = (entry) => entry.dom.querySelector(".call-reason-raw")?.textContent ?? null;
 const lastToast = () => els.toasts.children.at(-1);
 
 test("a 403 that carries Q.850;cause=21 names the network rejection", async () => {
@@ -351,11 +346,7 @@ test("a wire verdict shows its raw SIP line beside the sentence, sentence first"
 test("an unknown code without a reason phrase shows the bare SIP code", async () => {
   const entry = await rejectedCall({ statusCode: 499 });
   assert.match(reasonText(entry), /network code 499/);
-  assert.equal(
-    rawText(entry),
-    " · SIP 499",
-    "no phrase and no Q.850 cause: the code alone",
-  );
+  assert.equal(rawText(entry), " · SIP 499", "no phrase and no Q.850 cause: the code alone");
 });
 
 test("a call that ended without a rejection shows no raw detail", async () => {
@@ -375,9 +366,5 @@ test("the island's own deadline is no wire verdict: no raw detail for its 408", 
   assert.equal(entry.rejectFromWire, undefined, "nothing came off the wire");
   await settle(entry);
   assert.match(reasonText(entry), /the phone network did not respond/);
-  assert.equal(
-    rawText(entry),
-    null,
-    "no SIP 408 ever arrived, so none is shown",
-  );
+  assert.equal(rawText(entry), null, "no SIP 408 ever arrived, so none is shown");
 });
