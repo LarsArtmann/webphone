@@ -349,7 +349,7 @@ CALL_STEPS: dict[str, str] = {
     # ring cap ended it — the "No answer · rang 0:58" card with its Call again.
     "call-no-answer": (
         f'calls.bindSession(fake("cap-noanswer", "{CALL_KNOWN}", "Establishing", true), "{CALL_KNOWN}");'
-        "Object.assign(stateMod.sessions.get(\"cap-noanswer\"), { progress: true, ringTimedOut: true, dialedAt: Date.now() - 58000 });"
+        'Object.assign(stateMod.sessions.get("cap-noanswer"), { progress: true, ringTimedOut: true, dialedAt: Date.now() - 58000 });'
         "calls.renderCalls();"
         'calls.settleEndedCall("cap-noanswer");'
     ),
