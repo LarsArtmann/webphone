@@ -451,7 +451,7 @@ export function callOutcome(entry) {
    * An outcome a person caused (a busy line, a declined call): named as
    * what it is, announced as news rather than as a fault.
    * @param {"busy" | "declined"} kind
-   * @param {string} stateKey
+   * @param {Parameters<typeof t>[0]} stateKey
    * @param {string} reason
    * @returns {IslandCallOutcome}
    */
