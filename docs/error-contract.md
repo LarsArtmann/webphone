@@ -764,9 +764,10 @@ side of that bar:
   (`calls.js` `NO_PROGRESS_MS`; a ringing call is never cut by it) ·
   401/407 → sign-in refused · any other code → `callFailedCode` with the
   code · inbound non-established → missed · established → no reason line.
-  The state line names the outcome ("No answer · rang m:ss", "Missed call",
-  "Cancelled", "Call failed"); no answer, missed and cancelled announce as
-  info, a failure as a warning. Rendered on the ended card
+  The state line names the outcome ("No answer · rang m:ss", "Busy",
+  "Declined", "Missed call", "Cancelled", "Call failed"); no answer, busy,
+  declined, missed and cancelled announce as info (outcomes a person caused),
+  a failure as a warning. Rendered on the ended card
   (`call-reason-text`) + announced once; the cause is captured from the INVITE
   `requestDelegate.onReject` (sip.js 0.21.2 resolves `invite()` on send — the
   verdict never rejects the promise).
