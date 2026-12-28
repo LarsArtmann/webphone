@@ -330,7 +330,13 @@ _CALL_BIND = (
     f'calls.bindSession(fake("cap-live", "{CALL_KNOWN}", established), "{CALL_KNOWN}");'
 )
 CALL_STEPS: dict[str, str] = {
-    "call-ringing": f'calls.bindSession(fake("cap-ring", "{CALL_KNOWN}", "Establishing", true), "{CALL_KNOWN}");',
+    # The far end is ringing: its first 180 arrived 12s ago, so the card reads
+    # "Ringing · 0:12" (a call with no 180 yet is the "calling" state).
+    "call-ringing": (
+        f'calls.bindSession(fake("cap-ring", "{CALL_KNOWN}", "Establishing", true), "{CALL_KNOWN}");'
+        'Object.assign(stateMod.sessions.get("cap-ring"), { progress: true, dialedAt: Date.now() - 12000 });'
+        "calls.renderCalls();"
+    ),
     "call-established": _CALL_BIND,
     "call-keypad": _CALL_BIND
     + 'document.querySelector(".call-card .keypad-btn").click();',
@@ -339,6 +345,14 @@ CALL_STEPS: dict[str, str] = {
     "call-dock": _CALL_BIND
     + f'calls.bindSession(fake("cap-wait", "{CALL_SECOND}", established), "{CALL_SECOND}");',
     "call-ended": _CALL_BIND + 'calls.settleEndedCall("cap-live");',
+    # An outbound call nobody picked up: it rang for 58s before the island's
+    # ring cap ended it — the "No answer · rang 0:58" card with its Call again.
+    "call-no-answer": (
+        f'calls.bindSession(fake("cap-noanswer", "{CALL_KNOWN}", "Establishing", true), "{CALL_KNOWN}");'
+        "Object.assign(stateMod.sessions.get(\"cap-noanswer\"), { progress: true, ringTimedOut: true, dialedAt: Date.now() - 58000 });"
+        "calls.renderCalls();"
+        'calls.settleEndedCall("cap-noanswer");'
+    ),
     "incoming": (
         f"stateMod.state.incomingSessions.push("
         f'{{ invitation: {{ id: "cap-in", reject() {{}} }}, from: "{CALL_KNOWN}" }});'
@@ -364,7 +378,10 @@ CALL_CLEANUP = """
 CALL_SURFACES: list[tuple[str, str]] = [(name, "/") for name in CALL_STEPS]
 SURFACE_MARKERS.update(
     {
-        "call-ringing": ('.call-card[data-state="calling"][data-dir="out"]', "Calling"),
+        "call-ringing": (
+            '.call-card[data-state="ringing"][data-dir="out"]',
+            "Ringing",
+        ),
         "call-established": (
             '.call-card[data-state="established"]',
             "Hold",
@@ -373,6 +390,10 @@ SURFACE_MARKERS.update(
         "call-transfer": (".call-card .wp-call-sheet .transfer-row", "Blind"),
         "call-dock": "#wp-call-dock .wp-dock-chip",
         "call-ended": (".call-card.wp-ended-card", "Close"),
+        "call-no-answer": (
+            ".call-card.wp-ended-card .wp-call-redial",
+            "Call again",
+        ),
         "incoming": "#incoming-call.wp-incoming:not([hidden])",
         "incoming-queue": "#incoming-queue .wp-incoming-slot .wp-incoming-slot-from",
     }
@@ -710,6 +731,7 @@ GEOMETRY_PINS: dict[str, tuple[str, ...]] = {
     "call-established": (JS_CALLOUT_KEYS_VISIBLE,),
     "call-transfer": (JS_CALLOUT_KEYS_VISIBLE,),
     "call-ended": (JS_CALLOUT_KEYS_VISIBLE,),
+    "call-no-answer": (JS_CALLOUT_KEYS_VISIBLE,),
     "call-keypad": (JS_KEYPAD_KEYS_SIZED,),
 }
 
