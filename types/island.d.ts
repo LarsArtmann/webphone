@@ -88,6 +88,13 @@ interface IslandCallEntry {
   /** The far end answered 180 Ringing (outbound only): "Ringing", not "Calling". */
   progress?: boolean;
   startedAt: number;
+  /**
+   * When the card was born (the INVITE went out, or the user accepted the
+   * inbound ring). Unlike startedAt it is never reset: it is the clock the
+   * Calling/Ringing line ticks against and the "rang" time an unanswered
+   * call reports.
+   */
+  dialedAt: number;
   timer: ReturnType<typeof setInterval> | null;
   dom: HTMLElement;
   volume?: number;
@@ -96,6 +103,8 @@ interface IslandCallEntry {
   rejectCause?: number;
   /** The Q.850 cause parsed from that rejection's Reason header (0 = none). */
   rejectQ850?: number;
+  /** The island's own ring cap ended this call: it rang, nobody picked up. */
+  ringTimedOut?: boolean;
   endedReasonShown?: boolean;
   announcedState?: IslandCallDockState;
   captionUnsub?: () => void;
