@@ -54,7 +54,6 @@ import {
   dispatchAutoReview,
   dispositionRow,
   endedActions,
-  flushPendingCallNotes,
   noteRow,
   q850CauseOf,
   showEndedReason,
