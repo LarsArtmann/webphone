@@ -67,8 +67,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   reason and the tone, so they cannot disagree; the Reason header's
   Q.850 causes 18/19/20 and a 480 that follows a ring all read as no
   answer. The Calling and Ringing lines show the time since the dial
-  ("Ringing · 0:23"), the settled rows stack (call back and Close, then
-  the note), and a call that never connected records no talk time in
+  ("Ringing · 0:23"), the tab title ticks the same line while an
+  outbound call waits in a background tab ("● Ringing · 0:23"), the
+  settled rows stack (call back and Close, then the note), and a call
+  that never connected records no talk time in
   Recent calls or the CRM journal. The capture matrix gains the
   `call-no-answer` surface and shoots `call-ringing` as a real ring.
 - **The ended card shows the wire's verdict beside its sentence**
