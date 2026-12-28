@@ -416,6 +416,7 @@ interface IslandServerHistoryRow {
   destination_number?: string;
   start?: string;
   billsec?: number;
+  hangup_cause?: string;
 }
 
 /** One personal contact as the server store renders it (Contacts tab and
