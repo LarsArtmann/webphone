@@ -752,15 +752,24 @@ side of that bar:
 - `summarizeCall` failure classes are DISTINCT: 404 = "no transcript",
   network-dead (status 0) = `summarizeOffline`, other HTTP = `summarizeFailed`.
   A conflated toast is a bug of the same class.
-- **THE call-failure reason mapping** (the one TODO_LIST #6's disposition work
-  must align with; unknown stays a FAILURE class, never "answered"):
-  486/600/603 → busy · 404 → number does not exist · 403/604 → blocked ·
-  480/488/502/503/504 → far end did not answer · 487 → cancelled · 408 → no
-  answer in time · any other code → `callFailedCode` with the code · inbound
-  non-established → missed class · established → no reason line. Rendered on
-  the ended card (`call-reason-text`) + announced once; the cause is captured
-  from the INVITE `requestDelegate.onReject` (sip.js 0.21.2 resolves `invite()`
-  on send — the verdict never rejects the promise).
+- **THE call-outcome mapping** (`island/app/postcall.js` `callOutcome`, the
+  ONE derivation behind the ended card's state line, its reason line and the
+  announcement; a call that never connected is never "answered"): the Q.850
+  cause under a wrapper outranks the SIP code — 17 → busy · 21 → rejected by
+  the network · 18/19 → no answer · 20 → no answer, phone off or out of
+  range; then the SIP code — 486/600 → busy · 603 → declined · 404 → number
+  not found · 403/604 → blocked by the network · 488 → audio format · 480 →
+  no answer once it rang, else unavailable · 502/503/504 → unavailable ·
+  487 → the user's own hang-up · 408 → the island's no-progress deadline
+  (`calls.js` `NO_PROGRESS_MS`; a ringing call is never cut by it) ·
+  401/407 → sign-in refused · any other code → `callFailedCode` with the
+  code · inbound non-established → missed · established → no reason line.
+  The state line names the outcome ("No answer · rang m:ss", "Missed call",
+  "Cancelled", "Call failed"); no answer, missed and cancelled announce as
+  info, a failure as a warning. Rendered on the ended card
+  (`call-reason-text`) + announced once; the cause is captured from the INVITE
+  `requestDelegate.onReject` (sip.js 0.21.2 resolves `invite()` on send — the
+  verdict never rejects the promise).
 - The readable `htmx:sseError` log line (failure counter + retry note) is the
   operator record; the ext's own `console.error("[object Event]")` spam is an
   upstream defect (draft note:
