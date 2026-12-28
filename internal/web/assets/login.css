@@ -5327,6 +5327,25 @@
   .island .call-card.wp-ended-card {
     opacity: 0.85;
   }
+  .island .call-card.wp-ended-card .wp-call-controls {
+    flex-wrap: wrap;
+    row-gap: 10px;
+  }
+  .island .call-card.wp-ended-card .wp-ended-actions {
+    display: flex;
+    flex: 1 1 100%;
+    align-items: center;
+    gap: 8px;
+  }
+  .island .call-card.wp-ended-card .wp-ended-actions .wp-call-redial {
+    width: auto;
+    min-height: 40px;
+    padding: 8px 18px;
+    font-weight: 600;
+  }
+  .island .call-card.wp-ended-card .wp-ended-actions .close-ended-btn {
+    margin-inline-start: auto;
+  }
   .island .disposition-row {
     display: flex;
     flex-wrap: wrap;
