@@ -65,9 +65,7 @@ interface SipSession {
   readonly sessionDescriptionHandler: SipSessionDescriptionHandler | null;
   /** The far end as sip.js parsed the From header: the uri user part and
    * the (unquoted) display name, "" when the From carried none. */
-  readonly remoteIdentity:
-    | { uri?: { user?: string }; displayName?: string }
-    | undefined;
+  readonly remoteIdentity: { uri?: { user?: string }; displayName?: string } | undefined;
   invite(options?: unknown): Promise<void>;
   accept(options?: unknown): Promise<void>;
   reject(options?: unknown): Promise<void>;
