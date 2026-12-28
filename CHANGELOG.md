@@ -51,6 +51,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **A call that is not answered says so, and offers the call back**
+  (2026-12-28): the ended card no longer ends every unanswered call
+  with "Ended" and a system phrase. It names the outcome in the
+  person's words — "No answer · rang 0:58", "Missed call", "Cancelled",
+  "Call failed" — with one reason line that says what happened and what
+  to do ("No answer — nobody picked up.", "You hung up before the call
+  connected.", "Number not found — check it and try again."), a plain
+  **Call again** (or **Call back** for a missed caller) that rides the
+  dial form like every click-to-dial button, and a quieter announcement:
+  no answer and missed are outcomes, not faults. One mapping
+  (`island/app/postcall.js` `callOutcome`) decides the state line, the
+  reason and the tone, so they cannot disagree; the Reason header's
+  Q.850 causes 18/19/20 and a 480 that follows a ring all read as no
+  answer. The Calling and Ringing lines show the time since the dial
+  ("Ringing · 0:23"), the settled rows stack (call back and Close, then
+  the note), and a call that never connected records no talk time in
+  Recent calls or the CRM journal. The capture matrix gains the
+  `call-no-answer` surface and shoots `call-ringing` as a real ring.
 - **Shared row and filter markup render from one home each** (2026-12-21):
   the dedup sweep completed the settings-group headings (`sectionHead`
   now also renders the account, push and snippets heads), moved the
@@ -178,6 +196,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **A ringing call is no longer cut off after 32 seconds** (2026-12-28):
+  the island's own dial deadline treated "no answer yet" like a dead
+  network and cancelled the INVITE at 32 s even while the far end's
+  phone was ringing, so a call that was still being rung ended with
+  "No answer in time." (the owner's call to Poland on 2026-12-28 was
+  cut at exactly 32.0 s while it rang). The deadline now guards only a
+  call that got no 180/183 at all (`calls.js` `NO_PROGRESS_MS`, 32 s);
+  a ringing call is the user's to end, and a five-minute ring cap
+  (`RING_CAP_MS`) only makes sure "Ringing" can never last forever.
 - **Nix checks evaluate again after the nixpkgs lock bump**
   (2026-12-26): the lock's sphinx 9.2.0 is broken upstream and its
   derivation refuses evaluation, which dragged every NixOS test VM
