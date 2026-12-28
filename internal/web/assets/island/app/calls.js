@@ -50,8 +50,10 @@ import {
 } from "./panels.js";
 import { restoreTitle, titleFlashStop } from "./notify.js";
 import {
+  callOutcome,
   dispatchAutoReview,
   dispositionRow,
+  endedActions,
   flushPendingCallNotes,
   noteRow,
   q850CauseOf,
@@ -73,6 +75,7 @@ import {
 } from "./transcribe.js";
 import {
   announce,
+  durationLabel,
   els,
   errorMessage,
   focusAfterReplace,
@@ -311,11 +314,11 @@ function morphToEndedCard(id, entry) {
   card.classList.add("wp-ended-card");
   card.dataset.callId = id;
   const stateEl = card.querySelector(".call-state-text");
-  if (stateEl) {
-    stateEl.textContent = entry.established
-      ? `${t("ended")} · ${durationLabel(entry.startedAt)}`
-      : t("ended");
-  }
+  // The outcome words (postcall.js callOutcome). A connected call is
+  // final here; a call that never connected may not know its cause yet
+  // (the library fires the cause delegate after the state change), so
+  // showEndedReason writes the settled line one microtask later.
+  if (stateEl) stateEl.textContent = callOutcome(entry).state;
   const controls = card.querySelector(".wp-call-controls");
   if (!controls) return;
   focusAfterReplace(
@@ -327,6 +330,11 @@ function morphToEndedCard(id, entry) {
       ),
     () => {
       controls.replaceChildren();
+      // A call that never connected puts the call back FIRST: "no
+      // answer" and "missed" end in a redial far more often than in a
+      // note. A conversation that took place keeps the note on top and
+      // the call back at the end.
+      if (!entry.established) controls.append(endedActions(card, entry));
       controls.append(noteRow(id));
       if (crmEnabled) {
         controls.append(dispositionRow(id, entry));
@@ -336,42 +344,28 @@ function morphToEndedCard(id, entry) {
       if (agentEnabled && asrEnabled && entry.established) {
         controls.append(summarizeButton(id));
       }
-      const close = document.createElement("button");
-      close.className = "ghost close-ended-btn";
-      close.textContent = t("close");
-      // The settle path already emptied the session table and dispatched
-      // wp:calls-changed; Close is pure DOM removal PLUS a re-dispatch —
-      // a bare remove() would strand the live-call badge and the CRM
-      // context slot on a call the shell can no longer see.
-      close.addEventListener("click", () => {
-        // A note typed in the last 250ms has not flown yet — flush the
-        // autosave tail BEFORE the editor's DOM goes away (hand-written
-        // content is never silently expunged).
-        flushPendingCallNotes();
-        card.remove();
-        document.dispatchEvent(new CustomEvent("wp:calls-changed"));
-      });
-      controls.append(close);
+      if (entry.established) controls.append(endedActions(card, entry));
     },
   );
 }
 
-// DIAL_TIMEOUT_MS is the island's own no-verdict deadline: sip.js 0.21
-// has no INVITE timeout of its own in the browser, so a silent far end
-// would leave the card in Calling forever and the cause mapping would
-// never see a cause at all. 32s is Timer B's shape.
-const DIAL_TIMEOUT_MS = 32000;
+// The island's own setup deadlines. sip.js 0.21 has no INVITE timeout
+// in the browser, so without them a dead far end leaves the card
+// "Calling" forever and the cause mapping never sees a cause at all.
+//
+//   NO_PROGRESS_MS — the far end gave no 180/183 at all. The INVITE is
+//   cancelled and recorded as 408 (32s is Timer B's shape).
+//   RING_CAP_MS — the far end IS ringing but nobody picks up. A ringing
+//   call is the USER's to end (a phone keeps ringing while the caller
+//   waits); the network's own no-answer timer normally ends it first.
+//   This cap only makes sure "Ringing" can never last forever.
+const NO_PROGRESS_MS = 32000;
+const RING_CAP_MS = 300000;
 
 export function teardownAll() {
   [...sessions.keys()].forEach(teardownSession);
   state.focusedId = null;
   keypadOpen = false;
-}
-
-/** @param {number} startedAt @returns {string} */
-function durationLabel(startedAt) {
-  const sec = Math.max(0, Math.floor((Date.now() - startedAt) / 1000));
-  return `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, "0")}`;
 }
 
 // liveStateLine derives the card/chip state line for one entry — the
@@ -398,10 +392,17 @@ function liveStateLine(entry) {
     return { dataState, text };
   }
   if (sessionState === SIP.SessionState.Establishing) {
+    // The clock starts with the dial: waiting is time, and a person
+    // waiting for an answer wants to see it pass (tabular digits, the
+    // same m:ss the connected line ticks).
+    const waited = durationLabel(entry.dialedAt);
     if (entry.progress || entry.direction === "in") {
-      return { dataState: "ringing", text: t("callProgress") };
+      return {
+        dataState: "ringing",
+        text: `${t("callProgress")} · ${waited}`,
+      };
     }
-    return { dataState: "calling", text: t("callDialing") };
+    return { dataState: "calling", text: `${t("callDialing")} · ${waited}` };
   }
   return { dataState: "ending", text: t("ending") };
 }
@@ -1269,6 +1270,7 @@ export function bindSession(newSession, target, options = {}) {
     established: false,
     direction: newSession instanceof SIP.Inviter ? "out" : "in",
     startedAt: Date.now(),
+    dialedAt: Date.now(),
     timer: null,
     dom: addCallCard(id, target),
   };
@@ -1287,6 +1289,9 @@ export function bindSession(newSession, target, options = {}) {
     };
   }
   sessions.set(id, entry);
+  // The 1s tick starts with the card, not with the connection: the
+  // Calling and Ringing lines tick too (the settle clears it).
+  entry.timer = setInterval(renderCalls, 1000);
   state.focusedId = state.focusedId || id;
   if (newSession instanceof SIP.Inviter) ringbackStart();
   // The caption strip rides the per-call segment subscription: new
@@ -1383,7 +1388,12 @@ export function bindSession(newSession, target, options = {}) {
       // (the watchdog-rebuild teardown lands here too).
       live.holdPending = null;
       live.holdQueued = undefined;
-      const dur = Math.floor((Date.now() - live.startedAt) / 1000);
+      // Talk time only: a call that never connected has no duration,
+      // however long it rang (the history row and the CRM journal both
+      // read this number).
+      const dur = live.established
+        ? Math.max(0, Math.floor((Date.now() - live.startedAt) / 1000))
+        : 0;
       if (live.established) {
         announce(t("callEnded")(durationLabel(live.startedAt)));
       }
@@ -1717,22 +1727,41 @@ export async function placeCall(raw, { force = false, latencyT0 } = {}) {
     if (sent && sent.latency && !sent.latency.invitedAt) {
       sent.latency.invitedAt = Date.now();
     }
-    // The island owns the no-verdict deadline (DIAL_TIMEOUT_MS): the
-    // timer self-guards (only a call that is neither established nor
-    // already failed acts) so no explicit clear is needed; a settled
-    // call just lets it no-op 32s later. The cause is recorded BEFORE
-    // cancel() because a synchronous Terminated teardown could remove
-    // the entry out from under the assignment.
-    setTimeout(() => {
-      const waiting = sessions.get(inviter.id);
-      if (!waiting || waiting.established || waiting.rejectCause) return;
-      waiting.rejectCause = waiting.rejectCause || 408;
-      try {
-        inviter.cancel();
-      } catch {
-        // Already terminating — the verdict line below still lands.
-      }
-    }, DIAL_TIMEOUT_MS);
+    // The island's two setup deadlines (NO_PROGRESS_MS, RING_CAP_MS).
+    // Each timer self-guards (only a call that is neither established
+    // nor already failed acts), so no explicit clear is needed; a
+    // settled call just lets them no-op later. The verdict is recorded
+    // BEFORE cancel() because a synchronous Terminated teardown could
+    // remove the entry out from under the assignment. A verdict returns
+    // whether the INVITE is to be cancelled at all.
+    /**
+     * @param {number} ms
+     * @param {(waiting: IslandCallEntry) => boolean} verdict
+     */
+    const deadline = (ms, verdict) => {
+      setTimeout(() => {
+        const waiting = sessions.get(inviter.id);
+        if (!waiting || waiting.established || waiting.rejectCause) return;
+        if (!verdict(waiting)) return;
+        try {
+          inviter.cancel();
+        } catch {
+          // Already terminating — the verdict line below still lands.
+        }
+      }, ms);
+    };
+    deadline(NO_PROGRESS_MS, (waiting) => {
+      // The far end is ringing: from here the call is the user's to end.
+      if (waiting.progress) return false;
+      waiting.rejectCause = 408;
+      return true;
+    });
+    deadline(RING_CAP_MS, (waiting) => {
+      log(`ring cap: no answer after ${RING_CAP_MS / 1000}s — cancelling`, "warn");
+      waiting.ringTimedOut = true;
+      waiting.rejectCause = 408;
+      return true;
+    });
     return true;
   } catch (err) {
     log(`invite failed: ${errorMessage(err)}`, "error");
