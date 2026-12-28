@@ -250,8 +250,7 @@ export const I18N = {
     callAuthFailed:
       "Call refused — the phone system did not accept the sign-in. Sign out and sign in again.",
     callFailedCode: (code) => `Call failed — network code ${code}. Try again.`,
-    callFailedUnknown:
-      "The call failed before it connected. Try again.",
+    callFailedUnknown: "The call failed before it connected. Try again.",
     callAgain: "Call again",
     callBack: "Call back",
     summarizeSettled: "Draft in Messages",
@@ -483,19 +482,14 @@ export const I18N = {
     callStateCancelled: "Abgebrochen",
     callStateFailed: "Anruf fehlgeschlagen",
     callRangFor: (dur) => `klingelte ${dur}`,
-    callMissed:
-      "Der Anrufer hat aufgelegt, bevor Sie abgenommen haben.",
+    callMissed: "Der Anrufer hat aufgelegt, bevor Sie abgenommen haben.",
     callBusy: "Besetzt — die Leitung ist belegt. Später erneut versuchen.",
-    callDeclined:
-      "Abgelehnt — der Anruf wurde auf der Gegenseite abgelehnt.",
-    callNotFound:
-      "Nummer nicht gefunden — prüfen und erneut versuchen.",
-    callBlocked:
-      "Anruf nicht erlaubt — das Telefonnetz hat ihn gesperrt.",
+    callDeclined: "Abgelehnt — der Anruf wurde auf der Gegenseite abgelehnt.",
+    callNotFound: "Nummer nicht gefunden — prüfen und erneut versuchen.",
+    callBlocked: "Anruf nicht erlaubt — das Telefonnetz hat ihn gesperrt.",
     callUnreachable:
       "Nicht erreichbar — das Telefonnetz antwortet gerade nicht. Erneut versuchen.",
-    callCancelled:
-      "Sie haben aufgelegt, bevor die Verbindung zustande kam.",
+    callCancelled: "Sie haben aufgelegt, bevor die Verbindung zustande kam.",
     callNoAnswer:
       "Keine Antwort — das Telefonnetz hat nicht reagiert. Nummer prüfen und erneut versuchen.",
     callNoAnswerRing: "Keine Antwort — es ist niemand rangegangen.",

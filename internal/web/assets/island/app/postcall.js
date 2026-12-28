@@ -421,8 +421,13 @@ export function callOutcome(entry) {
       tone: "info",
     };
   }
-  /** @param {string} reason @returns {IslandCallOutcome} */
-  const noAnswer = (reason) => ({
+  /**
+   * @param {string} reason
+   * @param {IslandToastKind} [tone] - an outcome reads as info; a network that
+   *   did not respond at all is abnormal and announces as a warning
+   * @returns {IslandCallOutcome}
+   */
+  const noAnswer = (reason, tone = "info") => ({
     kind: "no-answer",
     // "No answer · rang m:ss" once the far end's phone actually rang;
     // a call that never got that far carries no ring time to report.
@@ -431,7 +436,7 @@ export function callOutcome(entry) {
         ? `${t("callStateNoAnswer")} · ${t("callRangFor")(durationLabel(entry.dialedAt))}`
         : t("callStateNoAnswer"),
     reason,
-    tone: "info",
+    tone,
   });
   /** @param {string} reason @returns {IslandCallOutcome} */
   const failed = (reason) => ({
@@ -487,13 +492,15 @@ export function callOutcome(entry) {
       // cut by it — see calls.js NO_PROGRESS_MS).
       return entry.progress
         ? noAnswer(t("callNoAnswerRing"))
-        : failed(t("callNoAnswer"));
+        : noAnswer(t("callNoAnswer"), "warn");
     case 401:
     case 407:
       return failed(t("callAuthFailed"));
     default: {
       const cause = entry.rejectCause || 0;
-      return failed(cause ? t("callFailedCode")(cause) : t("callFailedUnknown"));
+      return failed(
+        cause ? t("callFailedCode")(cause) : t("callFailedUnknown"),
+      );
     }
   }
 }
@@ -512,7 +519,8 @@ export function showEndedReason(id, entry) {
     const outcome = callOutcome(entry);
     const card = entry.dom;
     const stateEl =
-      card && /** @type {HTMLElement | null} */ (
+      card &&
+      /** @type {HTMLElement | null} */ (
         card.querySelector(".call-state-text")
       );
     if (stateEl) stateEl.textContent = outcome.state;
@@ -543,7 +551,7 @@ export function endedActions(card, entry) {
   /** @type {Array<[string, string, () => void]>} */
   const buttons = [
     [
-      "wp-primary wp-call-redial",
+      "primary wp-call-redial",
       t(entry.direction === "out" ? "callAgain" : "callBack"),
       () => {
         dismissEndedCard(card);

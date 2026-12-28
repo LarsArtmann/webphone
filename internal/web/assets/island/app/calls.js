@@ -1756,7 +1756,10 @@ export async function placeCall(raw, { force = false, latencyT0 } = {}) {
       return true;
     });
     deadline(RING_CAP_MS, (waiting) => {
-      log(`ring cap: no answer after ${RING_CAP_MS / 1000}s — cancelling`, "warn");
+      log(
+        `ring cap: no answer after ${RING_CAP_MS / 1000}s — cancelling`,
+        "warn",
+      );
       waiting.ringTimedOut = true;
       waiting.rejectCause = 408;
       return true;
