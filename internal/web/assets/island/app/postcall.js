@@ -374,75 +374,194 @@ function collapseNoteRow(row) {
   );
 }
 
-// failureReasonOf maps one call's outcome to a human reason line for
-// the ended card: the SIP cause first, then the missed-call class for
-// an inbound call that never connected. Established calls ended
-// normally and carry no reason. THE mapping (unknown stays a failure
-// class, never "answered") is the one TODO_LIST #6's disposition work
-// must align with.
-/** @param {IslandCallEntry} entry @returns {string | null} */
-function failureReasonOf(entry) {
-  if (entry.established) return null;
-  if (!(entry.session instanceof SIP.Inviter)) return t("callMissed");
-  // The Reason header's Q.850 cause outranks the SIP code: the trunk's
-  // live failure is a 403 that carries Q.850;cause=21 (the carrier
-  // rejected the call after a successful registration) — "blocked"
-  // would blame the wrong side.
+/**
+ * How one ended call reads to the person who made or took it.
+ * @typedef {Object} IslandCallOutcome
+ * @property {"connected" | "no-answer" | "missed" | "cancelled" | "failed"} kind
+ * @property {string} state - the card's short state line
+ * @property {string | null} reason - what happened and what to do; null once a call connected
+ * @property {IslandToastKind} tone - how the reason is announced
+ */
+
+// callOutcome maps one call's end to what it MEANS for the user — the
+// ONE derivation the ended card's state line, its reason line and the
+// announcement read, so they can never disagree. It is written from the
+// person's side, not the network's: a call that rang and was never
+// picked up is "No answer" whether the island's own ring cap, the
+// network's ring timeout (480 after it rang) or the carrier's Q.850
+// cause 18/19 ended it; only a call that got no response at all reads
+// as a failure. The SIP cause decides; the Q.850 cause under a wrapper
+// outranks it (the trunk's live failure is a 403 that carries
+// Q.850;cause=21 — "blocked" would blame the wrong side).
+/** @param {IslandCallEntry} entry @returns {IslandCallOutcome} */
+export function callOutcome(entry) {
+  if (entry.established) {
+    return {
+      kind: "connected",
+      state: `${t("ended")} · ${durationLabel(entry.startedAt)}`,
+      reason: null,
+      tone: "ok",
+    };
+  }
+  if (!(entry.session instanceof SIP.Inviter)) {
+    // Inbound call that never carried media: the caller hung up before
+    // the user answered, or the accepted call died in setup.
+    return {
+      kind: "missed",
+      state: t("callStateMissed"),
+      reason: t("callMissed"),
+      tone: "info",
+    };
+  }
+  /** @param {string} reason @returns {IslandCallOutcome} */
+  const noAnswer = (reason) => ({
+    kind: "no-answer",
+    // "No answer · rang m:ss" once the far end's phone actually rang;
+    // a call that never got that far carries no ring time to report.
+    state:
+      entry.progress && entry.dialedAt > 0
+        ? `${t("callStateNoAnswer")} · ${t("callRangFor")(durationLabel(entry.dialedAt))}`
+        : t("callStateNoAnswer"),
+    reason,
+    tone: "info",
+  });
+  /** @param {string} reason @returns {IslandCallOutcome} */
+  const failed = (reason) => ({
+    kind: "failed",
+    state: t("callStateFailed"),
+    reason,
+    tone: "warn",
+  });
+  // The island's own ring cap: it rang, nobody picked up.
+  if (entry.ringTimedOut) return noAnswer(t("callNoAnswerRing"));
   switch (entry.rejectQ850 || 0) {
     case 17:
-      return t("callBusy");
+      return failed(t("callBusy"));
     case 21:
-      return t("callRejectedRemote");
+      return failed(t("callRejectedRemote"));
+    case 18:
+    case 19:
+      return noAnswer(t("callNoAnswerRing"));
+    case 20:
+      return noAnswer(t("callAbsent"));
   }
-  const cause = entry.rejectCause || 0;
-  switch (cause) {
+  switch (entry.rejectCause || 0) {
     case 486:
     case 600:
+      return failed(t("callBusy"));
     case 603:
-      return t("callBusy");
+      return failed(t("callDeclined"));
     case 404:
-      return t("callNotFound");
+      return failed(t("callNotFound"));
     case 403:
     case 604:
-      return t("callBlocked");
+      return failed(t("callBlocked"));
     case 488:
-      return t("callNotAcceptable");
+      return failed(t("callNotAcceptable"));
     case 480:
+      // 480 after the far end rang is the network's own ring timeout.
+      return entry.progress
+        ? noAnswer(t("callNoAnswerRing"))
+        : failed(t("callUnreachable"));
     case 502:
     case 503:
     case 504:
-      return t("callUnreachable");
+      return failed(t("callUnreachable"));
     case 487:
-      return t("callCancelled");
+      return {
+        kind: "cancelled",
+        state: t("callStateCancelled"),
+        reason: t("callCancelled"),
+        tone: "info",
+      };
     case 408:
-      return t("callNoAnswer");
+      // The island's own no-progress deadline (a RINGING call is never
+      // cut by it — see calls.js NO_PROGRESS_MS).
+      return entry.progress
+        ? noAnswer(t("callNoAnswerRing"))
+        : failed(t("callNoAnswer"));
     case 401:
     case 407:
-      return t("callAuthFailed");
-    default:
-      return cause ? t("callFailedCode")(cause) : t("callFailedUnknown");
+      return failed(t("callAuthFailed"));
+    default: {
+      const cause = entry.rejectCause || 0;
+      return failed(cause ? t("callFailedCode")(cause) : t("callFailedUnknown"));
+    }
   }
 }
 
-// showEndedReason renders the failure reason line on the settled card
-// and announces it once. It runs one microtask after the Terminated
-// state change because the library fires the cause delegate
-// synchronously AFTER the state change this card settled in.
+// showEndedReason settles the ended card's words: the reason line and
+// its announcement, and the state line the outcome decides ("No answer
+// · rang 0:58", "Missed call", "Cancelled", "Call failed"). It runs one
+// microtask after the Terminated state change because the library
+// fires the cause delegate synchronously AFTER the state change this
+// card settled in — the cause decides the outcome, so the state line
+// morphToEndedCard wrote from the pre-cause entry is replaced here.
 /** @param {string} id @param {IslandCallEntry} entry */
 export function showEndedReason(id, entry) {
   queueMicrotask(() => {
     if (entry.endedReasonShown) return;
-    const reason = failureReasonOf(entry);
-    if (!reason) return;
+    const outcome = callOutcome(entry);
+    const card = entry.dom;
+    const stateEl =
+      card && /** @type {HTMLElement | null} */ (
+        card.querySelector(".call-state-text")
+      );
+    if (stateEl) stateEl.textContent = outcome.state;
+    if (!outcome.reason) return;
     entry.endedReasonShown = true;
-    announce(reason, "warn");
-    const stateEl = entry.dom && entry.dom.querySelector(".call-state-text");
+    announce(outcome.reason, outcome.tone);
     if (!stateEl || !stateEl.parentElement) return;
     const line = document.createElement("div");
     line.className = "call-reason-text";
-    line.textContent = reason;
+    line.textContent = outcome.reason;
     stateEl.parentElement.insertBefore(line, stateEl.nextSibling);
   });
+}
+
+// endedActions is the settled card's last row: the one call back (a new
+// outbound call, or a return call to a missed caller) and the way out.
+// The redial rides the dial form like every click-to-dial button, so the
+// dial gate, the typed-number check and the latency t0 apply to it
+// exactly as to a hand-typed dial. Close is pure DOM removal PLUS a
+// re-dispatch — a bare remove() would strand the live-call badge and the
+// CRM context slot on a call the shell can no longer see. Both flush an
+// unsaved note tail first (hand-written content is never silently
+// expunged).
+/** @param {HTMLElement} card @param {IslandCallEntry} entry @returns {HTMLDivElement} */
+export function endedActions(card, entry) {
+  const row = document.createElement("div");
+  row.className = "wp-ended-actions";
+  /** @type {Array<[string, string, () => void]>} */
+  const buttons = [
+    [
+      "wp-primary wp-call-redial",
+      t(entry.direction === "out" ? "callAgain" : "callBack"),
+      () => {
+        dismissEndedCard(card);
+        dialFromUi(entry.target);
+      },
+    ],
+    ["ghost close-ended-btn", t("close"), () => dismissEndedCard(card)],
+  ];
+  for (const [className, label, onClick] of buttons) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = className;
+    button.textContent = label;
+    button.addEventListener("click", onClick);
+    row.append(button);
+  }
+  return row;
+}
+
+/** @param {HTMLElement} card */
+function dismissEndedCard(card) {
+  // A note typed in the last 250ms has not flown yet — flush the
+  // autosave tail BEFORE the editor's DOM goes away.
+  flushPendingCallNotes();
+  card.remove();
+  document.dispatchEvent(new CustomEvent("wp:calls-changed"));
 }
 
 // summarizeButton is the ended card's one AI affordance: the ask is
