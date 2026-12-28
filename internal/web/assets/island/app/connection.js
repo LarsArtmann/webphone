@@ -325,10 +325,12 @@ function partyOfHeader(header) {
     .split(":")[0]
     .trim();
   if (!number) return null;
+  // A value with no display name leaves BOTH name groups undefined
+  // (the optional group is skipped when it would match empty).
   const name = match
     ? match[1] !== undefined
       ? match[1].replace(/\\(.)/g, "$1")
-      : match[2]
+      : match[2] || ""
     : "";
   return { number, name: name.trim() };
 }
