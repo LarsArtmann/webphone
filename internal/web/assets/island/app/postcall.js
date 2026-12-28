@@ -385,7 +385,8 @@ function collapseNoteRow(row) {
 /**
  * How one ended call reads to the person who made or took it.
  * @typedef {Object} IslandCallOutcome
- * @property {"connected" | "no-answer" | "missed" | "cancelled" | "failed"} kind
+ * @property {"connected" | "no-answer" | "busy" | "declined" | "missed"
+ *   | "cancelled" | "failed"} kind
  * @property {string} state - the card's short state line
  * @property {string | null} reason - what happened and what to do; null once a call connected
  * @property {IslandToastKind} tone - how the reason is announced
@@ -397,10 +398,11 @@ function collapseNoteRow(row) {
 // person's side, not the network's: a call that rang and was never
 // picked up is "No answer" whether the island's own ring cap, the
 // network's ring timeout (480 after it rang) or the carrier's Q.850
-// cause 18/19 ended it; only a call that got no response at all reads
-// as a failure. The SIP cause decides; the Q.850 cause under a wrapper
-// outranks it (the trunk's live failure is a 403 that carries
-// Q.850;cause=21 — "blocked" would blame the wrong side).
+// cause 18/19 ended it, and a busy line or a person who declined are
+// outcomes a person caused, not faults; only a call that got no
+// response at all reads as a failure. The SIP cause decides; the Q.850
+// cause under a wrapper outranks it (the trunk's live failure is a 403
+// that carries Q.850;cause=21 — "blocked" would blame the wrong side).
 /** @param {IslandCallEntry} entry @returns {IslandCallOutcome} */
 export function callOutcome(entry) {
   if (entry.established) {
@@ -445,11 +447,28 @@ export function callOutcome(entry) {
     reason,
     tone: "warn",
   });
+  /**
+   * An outcome a person caused (a busy line, a declined call): named as
+   * what it is, announced as news rather than as a fault.
+   * @param {"busy" | "declined"} kind
+   * @param {string} stateKey
+   * @param {string} reason
+   * @returns {IslandCallOutcome}
+   */
+  const personOutcome = (kind, stateKey, reason) => ({
+    kind,
+    state: t(stateKey),
+    reason,
+    tone: "info",
+  });
+  const busy = () => personOutcome("busy", "callStateBusy", t("callBusy"));
+  const declined = () =>
+    personOutcome("declined", "callStateDeclined", t("callDeclined"));
   // The island's own ring cap: it rang, nobody picked up.
   if (entry.ringTimedOut) return noAnswer(t("callNoAnswerRing"));
   switch (entry.rejectQ850 || 0) {
     case 17:
-      return failed(t("callBusy"));
+      return busy();
     case 21:
       return failed(t("callRejectedRemote"));
     case 18:
@@ -461,9 +480,9 @@ export function callOutcome(entry) {
   switch (entry.rejectCause || 0) {
     case 486:
     case 600:
-      return failed(t("callBusy"));
+      return busy();
     case 603:
-      return failed(t("callDeclined"));
+      return declined();
     case 404:
       return failed(t("callNotFound"));
     case 403:
