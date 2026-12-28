@@ -8,7 +8,9 @@
 // still name themselves. The setup deadlines are pinned here too: a
 // RINGING call survives the no-progress deadline. Driven through the
 // real placeCall path (onProgress/onReject → Terminated → settled
-// card), never by poking private helpers.
+// card), never by poking private helpers. Beside the sentence the card
+// carries the wire's raw verdict (SIP code + reason phrase, Q.850 cause)
+// and nothing for a verdict the island made up itself.
 import test from "node:test";
 import assert from "node:assert/strict";
 
@@ -135,6 +137,9 @@ const stateText = (entry) =>
   entry.dom.querySelector(".call-state-text")?.textContent ?? "";
 const reasonText = (entry) =>
   entry.dom.querySelector(".call-reason-text")?.textContent ?? "";
+// The raw verdict beside the sentence; null when the card shows none.
+const rawText = (entry) =>
+  entry.dom.querySelector(".call-reason-raw")?.textContent ?? null;
 const lastToast = () => els.toasts.children.at(-1);
 
 test("a 403 that carries Q.850;cause=21 names the network rejection", async () => {
@@ -321,4 +326,58 @@ test("an inbound call that never connected reads as a missed call with a Call ba
   assert.equal(stateText(entry), "Missed call");
   assert.match(reasonText(entry), /hung up before you answered/);
   assert.equal(entry.dom.querySelector(".wp-call-redial")?.textContent, "Call back");
+});
+
+test("a wire verdict shows its raw SIP line beside the sentence, sentence first", async () => {
+  const entry = await rejectedCall({
+    statusCode: 403,
+    reasonPhrase: "Rejected",
+    message: {
+      getHeader: (name) => (name === "Reason" ? 'Q.850;cause=21;text="Call rejected"' : undefined),
+    },
+  });
+  const sentence = "Call rejected by the phone network. Check the number and try again.";
+  const line = entry.dom.querySelector(".call-reason-text");
+  assert.equal(line.textContent, sentence, "the sentence stays the line's own text");
+  const detail = entry.dom.querySelector(".call-reason-raw");
+  assert.equal(line.children[0], detail, "the raw detail follows the sentence");
+  assert.equal(detail.textContent, " · SIP 403 Rejected, Q.850 cause 21");
+  assert.match(detail.className, /\bhint\b/, "the detail rides the quiet hint style");
+  assert.equal(lastToast().textContent, sentence, "only the sentence is announced");
+  assert.equal(entry.rejectPhrase, "Rejected");
+  assert.equal(entry.rejectFromWire, true);
+});
+
+test("an unknown code without a reason phrase shows the bare SIP code", async () => {
+  const entry = await rejectedCall({ statusCode: 499 });
+  assert.match(reasonText(entry), /network code 499/);
+  assert.equal(
+    rawText(entry),
+    " · SIP 499",
+    "no phrase and no Q.850 cause: the code alone",
+  );
+});
+
+test("a call that ended without a rejection shows no raw detail", async () => {
+  const entry = await waitingCall(9);
+  await hangup("call-s1");
+  await settle(entry);
+  assert.equal(entry.rejectCause, undefined, "no verdict was captured");
+  assert.match(reasonText(entry), /failed before it connected/);
+  assert.equal(rawText(entry), null, "no raw detail element");
+});
+
+test("the island's own deadline is no wire verdict: no raw detail for its 408", async (t) => {
+  t.mock.timers.enable({ apis: ["setTimeout", "Date"], now: Date.now() });
+  const entry = await waitingCall();
+  t.mock.timers.tick(32000);
+  assert.equal(entry.rejectCause, 408, "the deadline recorded its code");
+  assert.equal(entry.rejectFromWire, undefined, "nothing came off the wire");
+  await settle(entry);
+  assert.match(reasonText(entry), /the phone network did not respond/);
+  assert.equal(
+    rawText(entry),
+    null,
+    "no SIP 408 ever arrived, so none is shown",
+  );
 });

@@ -505,6 +505,21 @@ export function callOutcome(entry) {
   }
 }
 
+// rawVerdict is the wire's own verdict, built only from what was captured
+// and only when a SIP line really ended the call: "SIP 403 Forbidden",
+// "SIP 403 Forbidden, Q.850 cause 21". Data, not copy — it is never
+// translated and never announced (the reason line's sentence is). The
+// island's own deadlines record a bare 408 no SIP line carried: no detail.
+/** @param {IslandCallEntry} entry @returns {string} */
+function rawVerdict(entry) {
+  if (!entry.rejectFromWire) return "";
+  const parts = [
+    `SIP ${entry.rejectCause}${entry.rejectPhrase ? ` ${entry.rejectPhrase}` : ""}`,
+  ];
+  if (entry.rejectQ850) parts.push(`Q.850 cause ${entry.rejectQ850}`);
+  return parts.join(", ");
+}
+
 // showEndedReason settles the ended card's words: the reason line and
 // its announcement, and the state line the outcome decides ("No answer
 // · rang 0:58", "Missed call", "Cancelled", "Call failed"). It runs one
@@ -531,6 +546,16 @@ export function showEndedReason(id, entry) {
     const line = document.createElement("div");
     line.className = "call-reason-text";
     line.textContent = outcome.reason;
+    // The raw verdict follows the sentence as quiet plain text inside the
+    // same line (the card's " · " separator); the sentence stays the first
+    // thing read and the only thing announced.
+    const raw = rawVerdict(entry);
+    if (raw) {
+      const detail = document.createElement("span");
+      detail.className = "call-reason-raw hint";
+      detail.textContent = ` · ${raw}`;
+      line.append(detail);
+    }
     stateEl.parentElement.insertBefore(line, stateEl.nextSibling);
   });
 }

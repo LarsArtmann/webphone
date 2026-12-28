@@ -1701,15 +1701,23 @@ export async function placeCall(raw, { force = false, latencyT0 } = {}) {
           renderCalls();
         },
         onReject: (
-          /** @type {{statusCode?: number, message?: {getHeader?: (name: string) => string | undefined}} | null | undefined} */ res,
+          /** @type {{statusCode?: number, reasonPhrase?: string, message?: {getHeader?: (name: string) => string | undefined}} | null | undefined} */ res,
         ) => {
           const entry = sessions.get(inviter.id);
           if (!entry) return;
           // First verdict wins: the watchdog's 408 (the island's own
           // deadline) must not be overwritten by the far end's 487 to
           // the CANCEL it caused.
-          if (res && res.statusCode && !entry.rejectCause)
+          if (res && res.statusCode && !entry.rejectCause) {
             entry.rejectCause = res.statusCode;
+            // The wire's own words for that code ("403 Forbidden") stay
+            // beside it for the ended card's raw verdict (postcall.js
+            // rawVerdict). Only a verdict that really arrived as a SIP
+            // line is marked as from the wire: the deadlines below record
+            // a bare code that no SIP line ever carried.
+            entry.rejectFromWire = true;
+            if (res.reasonPhrase) entry.rejectPhrase = res.reasonPhrase;
+          }
           const q850 = q850CauseOf(
             res && res.message && typeof res.message.getHeader === "function"
               ? res.message.getHeader("Reason")
