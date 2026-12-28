@@ -144,7 +144,12 @@ type IslandLatencyInterval = "dial_to_audio" | "asr_round_trip";
 /** One unanswered inbound INVITE in the ringing queue. */
 interface IslandIncomingSession {
   invitation: SipInvitation;
+  /** The caller's number: the E.164 a carrier header carried, else the
+   * From user part. The key for contacts, callbacks and history. */
   from: string;
+  /** The caller's name as connection.js callerIdentityOf resolved it: the
+   * contact's, else the network's, else the number. */
+  name: string;
 }
 
 /** The island's shared mutable state (state.js). */

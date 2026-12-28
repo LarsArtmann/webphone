@@ -63,7 +63,11 @@ interface SipSession {
   readonly state: SipSessionStateName;
   readonly stateChange: SipStateChange<SipSessionStateName>;
   readonly sessionDescriptionHandler: SipSessionDescriptionHandler | null;
-  readonly remoteIdentity: { uri?: { user?: string } } | undefined;
+  /** The far end as sip.js parsed the From header: the uri user part and
+   * the (unquoted) display name, "" when the From carried none. */
+  readonly remoteIdentity:
+    | { uri?: { user?: string }; displayName?: string }
+    | undefined;
   invite(options?: unknown): Promise<void>;
   accept(options?: unknown): Promise<void>;
   reject(options?: unknown): Promise<void>;
@@ -89,7 +93,12 @@ interface SipInviter extends SipSession {
 }
 
 /** An inbound dialog. */
-interface SipInvitation extends SipSession {}
+interface SipInvitation extends SipSession {
+  /** The received INVITE. getHeader answers the first value of a header,
+   * "" when the request carries none (connection.js reads the carrier
+   * identity headers Remote-Party-ID / P-Asserted-Identity off it). */
+  readonly request: { getHeader(name: string): string };
+}
 
 /** One registration transport. */
 interface SipRegisterer {
