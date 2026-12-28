@@ -107,10 +107,13 @@ export const I18N = {
     historyCauseCallRejected: "The other side refused the call.",
     historyCauseNoAnswer: "The other side did not pick up.",
     historyCauseUserBusy: "The other side was on another call.",
-    historyCauseOriginatorCancel: "The caller hung up before the call connected.",
+    historyCauseOriginatorCancel:
+      "The caller hung up before the call connected.",
     historyCauseDestinationOutOfOrder: "The other side's line is out of order.",
-    historyCauseNetworkOutOfOrder: "The phone network could not complete the call.",
-    historyCauseExchangeRoutingError: "The phone network could not route the call.",
+    historyCauseNetworkOutOfOrder:
+      "The phone network could not complete the call.",
+    historyCauseExchangeRoutingError:
+      "The phone network could not route the call.",
     historyCauseUnspecified: "The call ended without a stated reason.",
     contactsLoadFailed: (detail) => `could not load contacts: ${detail}`,
     vmNewCount: (n) => `${n} new`,
@@ -377,7 +380,8 @@ export const I18N = {
     historyCauseUserBusy: "Die Gegenseite führt bereits ein anderes Gespräch.",
     historyCauseOriginatorCancel:
       "Der Anrufer hat aufgelegt, bevor die Verbindung zustande kam.",
-    historyCauseDestinationOutOfOrder: "Der Anschluss der Gegenseite ist gestört.",
+    historyCauseDestinationOutOfOrder:
+      "Der Anschluss der Gegenseite ist gestört.",
     historyCauseNetworkOutOfOrder:
       "Das Telefonnetz konnte den Anruf nicht abschließen.",
     historyCauseExchangeRoutingError:

@@ -60,7 +60,11 @@ const CONTACTS_MAX = 50;
 // stays as quiet as it was. Any other cause is the leg's real fate: a
 // rejected or failed call used to read exactly like one that was never
 // answered, because the island dropped the field the server sends.
-const HANGUP_CAUSE_NORMAL = new Set(["", "NORMAL_CLEARING", "NORMAL_UNSPECIFIED"]);
+const HANGUP_CAUSE_NORMAL = new Set([
+  "",
+  "NORMAL_CLEARING",
+  "NORMAL_UNSPECIFIED",
+]);
 
 // The causes the island can explain, keyed by FreeSWITCH's own token.
 // The row shows the token either way (diagnostic data, and the vendor's
@@ -196,7 +200,14 @@ function makeCauseEl(cause) {
  * @param {{dir: string, target: string, whenText: string, durText: string, number: string, cause?: string}} row
  * @returns {HTMLLIElement}
  */
-function makeHistoryRow({ dir, target, whenText, durText, number, cause = "" }) {
+function makeHistoryRow({
+  dir,
+  target,
+  whenText,
+  durText,
+  number,
+  cause = "",
+}) {
   const li = document.createElement("li");
   const dirEl = document.createElement("span");
   dirEl.className = "dir";
