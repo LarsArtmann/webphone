@@ -12,6 +12,7 @@
 import { setCredentials, clearCredentials, getCredentials } from "./auth.js";
 import {
   callerDisplay,
+  contactName,
   iceServers,
   sipDomain,
   websocketUrl,
@@ -284,6 +285,96 @@ async function attemptReconnect() {
   }
 }
 
+// --- inbound caller identity ----------------------------------------------
+
+// The caller of an inbound INVITE. On a trunk the From user part is the
+// carrier's credential-connection username, not the caller ("incoming
+// call from artmannpbxtrial01" for every external call), so the
+// network's own statement wins, per field, in this order: the
+// Remote-Party-ID header, the P-Asserted-Identity header, the From
+// display name; the From user part stays the last resort for the
+// number. A display name that is empty, equals the user part or equals
+// the number is ignored, so extension-to-extension calls read exactly
+// as before.
+const CALLER_IDENTITY_HEADERS = ["Remote-Party-ID", "P-Asserted-Identity"];
+
+// One name-addr header value: `"Name" <sip:+49…@host>;party=calling`,
+// `<tel:+49…>` or a bare `sip:+49…@host`. Parsed here rather than with
+// SIP.Grammar.nameAddrHeaderParse: the pinned 0.21.2 parser answers
+// undefined for tel: URIs and for the bare addr-spec, both common
+// carrier shapes.
+const NAME_ADDR = /^(?:"((?:[^"\\]|\\.)*)"|([^"<]*))?\s*<([^<>]*)>/;
+
+/**
+ * @param {string} header the raw header value, "" when absent
+ * @returns {{ number: string, name: string } | null} null when the value
+ *   carries no sip:/sips:/tel: URI
+ */
+function partyOfHeader(header) {
+  const value = String(header || "").trim();
+  if (!value) return null;
+  const match = NAME_ADDR.exec(value);
+  const uri = (match ? match[3] : value.split(/[;,]/)[0]).trim();
+  const colon = uri.indexOf(":");
+  const scheme = colon === -1 ? "" : uri.slice(0, colon).toLowerCase();
+  if (!(["sip", "sips", "tel"].includes(scheme))) return null;
+  const number = uri
+    .slice(colon + 1)
+    .split("@")[0]
+    .split(";")[0]
+    .split(":")[0]
+    .trim();
+  if (!number) return null;
+  const name = match
+    ? match[1] !== undefined
+      ? match[1].replace(/\\(.)/g, "$1")
+      : match[2]
+    : "";
+  return { number, name: name.trim() };
+}
+
+/** @param {SipInvitation} invitation @param {string} header */
+function inviteHeader(invitation, header) {
+  const request = invitation.request;
+  return request && typeof request.getHeader === "function"
+    ? request.getHeader(header)
+    : "";
+}
+
+/**
+ * The caller of an inbound INVITE. `number` is what contacts, callbacks
+ * and history key on (the E.164 a carrier header carries, else the From
+ * user part); `name` is the matching contact's name, else the network's
+ * display name, else the number. Pure: it reads `remoteIdentity.{uri.user,
+ * displayName}` and `request.getHeader(name)` and touches nothing else
+ * (a stub invitation may omit `request`).
+ * @param {SipInvitation} invitation
+ * @returns {{ number: string, name: string }}
+ */
+export function callerIdentityOf(invitation) {
+  const identity = invitation.remoteIdentity;
+  const user = String(
+    (identity && identity.uri && identity.uri.user) || "",
+  ).trim();
+  let number = "";
+  let presented = "";
+  for (const header of CALLER_IDENTITY_HEADERS) {
+    const party = partyOfHeader(inviteHeader(invitation, header));
+    if (!party) continue;
+    if (!number) number = party.number;
+    if (!presented) presented = party.name;
+  }
+  number = number || user;
+  if (!presented && identity && identity.displayName) {
+    presented = String(identity.displayName).trim();
+  }
+  if (!presented || presented === user || presented === number) {
+    presented = "";
+  }
+  if (!number) number = "unknown";
+  return { number, name: contactName(number) || presented || number };
+}
+
 async function buildConnection() {
   const credentials = getCredentials();
   if (!credentials) throw new Error("not signed in");
@@ -339,14 +430,14 @@ async function buildConnection() {
         // the agent the PBX should be talking to.
         if (state.userAgent !== agent) return;
         warmMic();
-        const from = (invitation.remoteIdentity &&
-          invitation.remoteIdentity.uri) || {
-          user: "unknown",
-        };
-        const caller = from.user || "unknown";
+        const caller = callerIdentityOf(invitation);
         // The ringing queue (N-deep): every invite takes a slot answered
         // oldest-first. A second ring never rejects itself.
-        state.incomingSessions.push({ invitation, from: caller });
+        state.incomingSessions.push({
+          invitation,
+          from: caller.number,
+          name: caller.name,
+        });
         renderIncomingSlots();
         // A6 incoming focus: a ringing phone moves focus to Accept —
         // unless the user is mid-type somewhere (the assertive
@@ -364,12 +455,13 @@ async function buildConnection() {
         // banner is invisible to screen readers — the ringing call is
         // the one message allowed to interrupt (role=alert). Per invite:
         // N simultaneous callers are N announcements.
-        announce(t("incomingCall")(callerDisplay(caller)), "info", {
+        const label = callerDisplay(caller.number, caller.name);
+        announce(t("incomingCall")(label), "info", {
           assertive: true,
         });
         // Incoming-call UX: system notification (per caller, so N callers
         // are N notifications), audible ring, tab flash.
-        notifyIncoming(caller);
+        notifyIncoming(label);
         ringToneStart();
         titleFlashStart();
         invitation.stateChange.addListener(
@@ -394,23 +486,25 @@ async function buildConnection() {
             }
             // The far end gave up before the user answered: say so and
             // keep the attempt in Recent calls (dir in, no duration).
-            log(`missed call from ${caller}`, "warn");
-            announce(t("missedCall")(callerDisplay(caller)), "warn");
+            log(`missed call from ${caller.number}`, "warn");
+            announce(t("missedCall")(label), "warn");
             // shell.js mirrors this into the missed-call header badge; a
             // deliberate REJECT empties the queue slot first and never
             // lands here (the queue-membership check above).
             document.dispatchEvent(
-              new CustomEvent("wp:call-missed", { detail: { target: caller } }),
+              new CustomEvent("wp:call-missed", {
+                detail: { target: caller.number },
+              }),
             );
             recordHistory({
               dir: "in",
-              target: caller,
+              target: caller.number,
               at: Date.now(),
               dur: 0,
             });
           },
         );
-        log(`incoming call from ${caller}`);
+        log(`incoming call from ${caller.number}`);
       },
     },
   });
