@@ -101,6 +101,10 @@ interface IslandCallEntry {
   transferring?: boolean;
   /** The SIP status code that ended a failed outbound INVITE (0 = none). */
   rejectCause?: number;
+  /** That code came off the wire (onReject); the island's own deadlines set the code alone. */
+  rejectFromWire?: boolean;
+  /** The reason phrase the wire sent with that code ("Forbidden"); absent when it carried none. */
+  rejectPhrase?: string;
   /** The Q.850 cause parsed from that rejection's Reason header (0 = none). */
   rejectQ850?: number;
   /** The island's own ring cap ended this call: it rang, nobody picked up. */
