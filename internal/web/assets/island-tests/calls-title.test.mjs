@@ -36,6 +36,22 @@ const establishedEntry = (id, ageMs) => {
   return entry;
 };
 
+// An outbound call still waiting for an answer; `progress` says the far
+// end's phone already rang (180/183).
+const waitingEntry = (id, ageMs, progress) => {
+  const entry = {
+    session: new globalThis.SIP.Inviter(),
+    target: "+493012345678",
+    direction: "out",
+    dialedAt: Date.now() - ageMs,
+    progress,
+    dom: makeCallCard(doc),
+  };
+  entry.session.state = globalThis.SIP.SessionState.Establishing;
+  sessions.set(id, entry);
+  return entry;
+};
+
 test("the render tick carries the established call into the tab title", () => {
   establishedEntry("title-1", 65_000);
   renderCalls();
@@ -46,6 +62,37 @@ test("the render tick carries the established call into the tab title", () => {
   sessions.clear();
   renderCalls();
   assert.equal(document.title, "Webphone", "the idle title is handed back");
+});
+
+test("an outbound call that is still waiting holds the tab title with its clock", () => {
+  const entry = waitingEntry("title-wait", 4_000, false);
+  renderCalls();
+  assert.ok(
+    document.title.startsWith(`● ${t("callDialing")} · 0:0`),
+    `title reads "● Calling · 0:04", got ${document.title}`,
+  );
+  entry.progress = true;
+  entry.dialedAt = Date.now() - 23_000;
+  renderCalls();
+  assert.ok(
+    document.title.startsWith(`● ${t("callProgress")} · 0:2`),
+    `a ringing call reads "● Ringing · 0:23", got ${document.title}`,
+  );
+  sessions.clear();
+  renderCalls();
+  assert.equal(document.title, "Webphone", "the idle title is handed back");
+});
+
+test("an established call outranks a waiting one in the tab title", () => {
+  waitingEntry("title-wait-2", 50_000, true);
+  establishedEntry("title-est", 5_000);
+  renderCalls();
+  assert.ok(
+    document.title.startsWith(`● ${t("inCall")} ·`),
+    `the connected call owns the title, got ${document.title}`,
+  );
+  sessions.clear();
+  renderCalls();
 });
 
 test("the oldest established call owns the title's clock", () => {
