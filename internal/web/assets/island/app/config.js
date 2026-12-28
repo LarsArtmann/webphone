@@ -145,13 +145,19 @@ export function contactName(number) {
  * one shape every ring surface (banner, queue slots, the assertive
  * announce, the missed-call toast, dock chips) shows. The digits shown
  * are the CONTACT's stored form: it is the display the user wrote.
+ * `name` is the network's own statement for an UNKNOWN caller (what
+ * connection.js callerIdentityOf read off the INVITE): it never outranks
+ * a contact, and a name equal to the digits adds nothing.
  * @param {string} number
+ * @param {string} [name]
  * @returns {string}
  */
-export function callerDisplay(number) {
+export function callerDisplay(number, name = "") {
   const wanted = String(number || "").trim();
   if (!wanted) return "";
   const contact = findContact(wanted);
   if (contact && contact.name) return `${contact.name} (${contact.number})`;
+  const presented = String(name || "").trim();
+  if (presented && presented !== wanted) return `${presented} (${wanted})`;
   return wanted;
 }

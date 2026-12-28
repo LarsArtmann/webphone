@@ -272,7 +272,7 @@ export function renderIncomingSlots() {
   if (!queue.length) return;
   els.incoming.hidden = false;
   setIncomingFocusMode(true);
-  els.incomingFrom.textContent = callerDisplay(queue[0].from);
+  els.incomingFrom.textContent = callerDisplay(queue[0].from, queue[0].name);
   renderIncomingAvatar(queue[0].from);
   if (!els.incomingQueue) return;
   let heldSlotId = "";
@@ -305,7 +305,7 @@ export function renderIncomingSlots() {
         row.id = `wp-incoming-slot-${i}`;
         const label = document.createElement("span");
         label.className = "wp-incoming-slot-from";
-        label.textContent = callerDisplay(entry.from);
+        label.textContent = callerDisplay(entry.from, entry.name);
         const answer = callKey({
           icon: "phone",
           cls: "wp-call-accept",
