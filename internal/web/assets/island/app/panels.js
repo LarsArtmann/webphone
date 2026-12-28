@@ -66,7 +66,7 @@ const HANGUP_CAUSE_NORMAL = new Set(["", "NORMAL_CLEARING", "NORMAL_UNSPECIFIED"
 // The row shows the token either way (diagnostic data, and the vendor's
 // vocabulary when the operator asks for support); the sentence rides the
 // title. A token missing here keeps the token as its title.
-/** @type {Map<string, IslandI18nKey>} */
+/** @type {Map<string, IslandMessageKey>} */
 const HANGUP_CAUSE_EXPLAIN = new Map([
   ["CALL_REJECTED", "historyCauseCallRejected"],
   ["NO_ANSWER", "historyCauseNoAnswer"],
