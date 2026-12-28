@@ -166,7 +166,7 @@ test("the banner and the queue slots show the name beside the number", () => {
       "+441632960111",
       "a number-only identity stays the number",
     );
-    assert.equal(row.children[0].textContent, "JD", "the avatar carries the name's initials");
+    assert.equal(row.children[0].textContent, "11", "the avatar stays keyed on the number");
   } finally {
     queue.length = 0;
     ui.hideIncomingBanner();
