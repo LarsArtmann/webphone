@@ -4106,6 +4106,34 @@
     opacity: 0.85;
   }
 
+  /* The settled card stacks rows where the live card keeps one key row:
+   * the outcome's action line (call back + the way out), then the note
+   * editor, each on their own line. */
+  .island .call-card.wp-ended-card .wp-call-controls {
+    flex-wrap: wrap;
+    row-gap: 10px;
+  }
+
+  .island .call-card.wp-ended-card .wp-ended-actions {
+    display: flex;
+    flex: 1 1 100%;
+    align-items: center;
+    gap: 8px;
+  }
+
+  /* The call back is the one filled key on a settled card: a real
+   * target for a thumb, not a mini. */
+  .island .call-card.wp-ended-card .wp-ended-actions .wp-call-redial {
+    width: auto;
+    min-height: 40px;
+    padding: 8px 18px;
+    font-weight: 600;
+  }
+
+  .island .call-card.wp-ended-card .wp-ended-actions .close-ended-btn {
+    margin-inline-start: auto;
+  }
+
   /* Operator disposition confirm (issue #6): the ask line plus the three
    verdict chips ride the .controls flex row; the ask is muted copy. */
   .island .disposition-row {
