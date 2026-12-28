@@ -389,7 +389,14 @@ share ONE grammar (`callui.js` builds it, the PHONE ISLAND section of
   under it through `html.wp-incoming-focus`. Renamed 2026-12-02, class only:
   `controls` → `wp-call-controls`, `call-state` → `wp-call-state`, `target` →
   `wp-call-target`, `incoming` → `wp-incoming`. `.call-card`, its
-  `data-state` values and every id are unchanged.
+  `data-state` values and every id are unchanged. The settled card
+  (`.call-card.wp-ended-card`, built by `calls.js` `morphToEndedCard` from
+  `postcall.js`) replaces `.wp-call-controls`' children with rows: the
+  outcome's action line `.wp-ended-actions` > `button.wp-call-redial` (Call
+  again / Call back: first on a card that never connected, last on a card
+  that did) + `.close-ended-btn`; `.call-note-row`; `.disposition-row`;
+  `.summarize-btn`; the reason line `.call-reason-text` follows the state
+  line (2026-12-28).
 
 ### Greppable SSE row classes on the templ-components v1.20.1 tree (2026-10-06)
 
