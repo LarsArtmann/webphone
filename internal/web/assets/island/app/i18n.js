@@ -101,6 +101,17 @@ export const I18N = {
     vmAuthFailed: "voicemail needs the operator API (not reachable)",
     vmLoadFailed: (detail) => `could not load voicemail: ${detail}`,
     historyLoadFailed: (detail) => `could not load call history: ${detail}`,
+    // How a call in the history ended when it did not end normally. The
+    // row shows the raw hangup cause beside the duration; one of these
+    // sentences is the tooltip over it.
+    historyCauseCallRejected: "The other side refused the call.",
+    historyCauseNoAnswer: "The other side did not pick up.",
+    historyCauseUserBusy: "The other side was on another call.",
+    historyCauseOriginatorCancel: "The caller hung up before the call connected.",
+    historyCauseDestinationOutOfOrder: "The other side's line is out of order.",
+    historyCauseNetworkOutOfOrder: "The phone network could not complete the call.",
+    historyCauseExchangeRoutingError: "The phone network could not route the call.",
+    historyCauseUnspecified: "The call ended without a stated reason.",
     contactsLoadFailed: (detail) => `could not load contacts: ${detail}`,
     vmNewCount: (n) => `${n} new`,
     connectionQuality: "Connection quality",
@@ -359,6 +370,17 @@ export const I18N = {
     vmLoadFailed: (detail) => `Mailbox konnte nicht geladen werden: ${detail}`,
     historyLoadFailed: (detail) =>
       `Anruferliste konnte nicht geladen werden: ${detail}`,
+    historyCauseCallRejected: "Die Gegenseite hat den Anruf abgelehnt.",
+    historyCauseNoAnswer: "Die Gegenseite ist nicht rangegangen.",
+    historyCauseUserBusy: "Die Gegenseite führt bereits ein anderes Gespräch.",
+    historyCauseOriginatorCancel:
+      "Der Anrufer hat aufgelegt, bevor die Verbindung zustande kam.",
+    historyCauseDestinationOutOfOrder: "Der Anschluss der Gegenseite ist gestört.",
+    historyCauseNetworkOutOfOrder:
+      "Das Telefonnetz konnte den Anruf nicht abschließen.",
+    historyCauseExchangeRoutingError:
+      "Das Telefonnetz konnte den Anruf nicht weiterleiten.",
+    historyCauseUnspecified: "Der Anruf wurde ohne genannten Grund beendet.",
     contactsLoadFailed: (detail) =>
       `Kontakte konnten nicht geladen werden: ${detail}`,
     vmNewCount: (n) => `${n} neu`,

@@ -55,6 +55,29 @@ const HISTORY_MAX = 20;
 const CONTACTS_KEY = "pbx-contacts";
 const CONTACTS_MAX = 50;
 
+// Hangup causes that only say "the call ended". A row carrying one of
+// them (or no cause at all) shows no cause detail, so the common row
+// stays as quiet as it was. Any other cause is the leg's real fate: a
+// rejected or failed call used to read exactly like one that was never
+// answered, because the island dropped the field the server sends.
+const HANGUP_CAUSE_NORMAL = new Set(["", "NORMAL_CLEARING", "NORMAL_UNSPECIFIED"]);
+
+// The causes the island can explain, keyed by FreeSWITCH's own token.
+// The row shows the token either way (diagnostic data, and the vendor's
+// vocabulary when the operator asks for support); the sentence rides the
+// title. A token missing here keeps the token as its title.
+/** @type {Map<string, IslandI18nKey>} */
+const HANGUP_CAUSE_EXPLAIN = new Map([
+  ["CALL_REJECTED", "historyCauseCallRejected"],
+  ["NO_ANSWER", "historyCauseNoAnswer"],
+  ["USER_BUSY", "historyCauseUserBusy"],
+  ["ORIGINATOR_CANCEL", "historyCauseOriginatorCancel"],
+  ["DESTINATION_OUT_OF_ORDER", "historyCauseDestinationOutOfOrder"],
+  ["NETWORK_OUT_OF_ORDER", "historyCauseNetworkOutOfOrder"],
+  ["EXCHANGE_ROUTING_ERROR", "historyCauseExchangeRoutingError"],
+  ["UNSPECIFIED", "historyCauseUnspecified"],
+]);
+
 // Server-backed rows (CDR), fetched when the phone API is enabled; kept
 // separate from the local session history so reloads never lose either.
 /** @type {IslandServerHistoryRow[]} */
@@ -137,10 +160,43 @@ export async function refreshServerHistory() {
 }
 
 /**
- * @param {{dir: string, target: string, whenText: string, durText: string, number: string}} row
+ * The hangup cause a history row shows: empty for a normal end or a row
+ * that carries none. The proxy forwards the CDR fields verbatim, so the
+ * cause can be absent like any other field.
+ * @param {IslandServerHistoryRow} row
+ * @returns {string}
+ */
+function shownHangupCause(row) {
+  const cause = row.hangup_cause || "";
+  return HANGUP_CAUSE_NORMAL.has(cause) ? "" : cause;
+}
+
+/**
+ * The cause detail of a history row: the raw token as quiet secondary
+ * text beside the duration, the explanation as its title. Underscores
+ * become soft break opportunities, so a long token wraps inside the
+ * narrow island instead of pushing the row's buttons out of the card;
+ * the text content stays the verbatim token.
+ * @param {string} cause
+ * @returns {HTMLSpanElement}
+ */
+function makeCauseEl(cause) {
+  const el = document.createElement("span");
+  el.className = "when cause";
+  const key = HANGUP_CAUSE_EXPLAIN.get(cause);
+  el.title = key ? t(key) : cause;
+  cause.split(/(?=_)/).forEach((part, index) => {
+    if (index > 0) el.append(document.createElement("wbr"));
+    el.append(document.createTextNode(part));
+  });
+  return el;
+}
+
+/**
+ * @param {{dir: string, target: string, whenText: string, durText: string, number: string, cause?: string}} row
  * @returns {HTMLLIElement}
  */
-function makeHistoryRow({ dir, target, whenText, durText, number }) {
+function makeHistoryRow({ dir, target, whenText, durText, number, cause = "" }) {
   const li = document.createElement("li");
   const dirEl = document.createElement("span");
   dirEl.className = "dir";
@@ -154,6 +210,9 @@ function makeHistoryRow({ dir, target, whenText, durText, number }) {
   dur.className = "when";
   dur.textContent = durText;
   li.append(dirEl, targetEl, when, dur);
+  // A call that did not end normally says why, right where the duration
+  // lives; a normal end adds nothing.
+  if (cause) li.append(makeCauseEl(cause));
   // Redial + save-as-contact: dialing gets fast, contacts stay local.
   const redial = document.createElement("button");
   redial.className = "ghost small redial";
@@ -205,6 +264,7 @@ export function renderHistory() {
           ? `${Math.floor(billsec / 60)}:${String(billsec % 60).padStart(2, "0")}`
           : "—",
       number,
+      cause: shownHangupCause(row),
     });
   });
   els.history.replaceChildren(...localRows, ...serverRows);
