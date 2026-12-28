@@ -223,19 +223,36 @@ export const I18N = {
     summarizeFailed: "The AI agent is unreachable right now.",
     summarizeOffline:
       "You are offline — the draft request never left the browser.",
-    callMissed: "Missed call — the caller gave up before it was answered.",
-    callBusy: "Busy — the line was not free.",
-    callNotFound: "Not reachable — the number does not exist.",
-    callBlocked: "Call not allowed — blocked by the far end.",
-    callUnreachable: "Unavailable — the far end did not answer.",
-    callCancelled: "Cancelled before it connected.",
-    callNoAnswer: "No answer in time.",
-    callRejectedRemote: "Rejected by the network before it connected.",
+    // How a call that never connected reads to the person who made or
+    // took it (postcall.js callOutcome): the card's short state line
+    // first, then the reason that says what happened and what to do.
+    callStateNoAnswer: "No answer",
+    callStateMissed: "Missed call",
+    callStateCancelled: "Cancelled",
+    callStateFailed: "Call failed",
+    callRangFor: (dur) => `rang ${dur}`,
+    callMissed: "The caller hung up before you answered.",
+    callBusy: "Busy — the line is in use. Try again later.",
+    callNotFound: "Number not found — check it and try again.",
+    callBlocked: "Call not allowed — the phone network blocked it.",
+    callUnreachable:
+      "Unavailable — the phone network is not answering right now. Try again.",
+    callCancelled: "You hung up before the call connected.",
+    callNoAnswer:
+      "No answer — the phone network did not respond. Check the number and try again.",
+    callNoAnswerRing: "No answer — nobody picked up.",
+    callAbsent: "No answer — the phone is switched off or out of range.",
+    callRejectedRemote:
+      "Call rejected by the phone network. Check the number and try again.",
     callNotAcceptable:
-      "No compatible audio path — the far end cannot take the call.",
-    callAuthFailed: "Sign-in refused — the credentials did not authenticate.",
-    callFailedCode: (code) => `Call failed (code ${code}).`,
-    callFailedUnknown: "The call failed before it connected.",
+      "Couldn't connect — the other side needs an audio format this phone doesn't support.",
+    callAuthFailed:
+      "Call refused — the phone system did not accept the sign-in. Sign out and sign in again.",
+    callFailedCode: (code) => `Call failed — network code ${code}. Try again.`,
+    callFailedUnknown:
+      "The call failed before it connected. Try again.",
+    callAgain: "Call again",
+    callBack: "Call back",
     summarizeSettled: "Draft in Messages",
     reviewQueued: "Review queued",
     dispositionAsk: "How did this call end?",
@@ -460,21 +477,39 @@ export const I18N = {
     summarizeFailed: "Der KI-Agent ist gerade nicht erreichbar.",
     summarizeOffline:
       "Sie sind offline — die Entwurfsanfrage hat den Browser nie verlassen.",
+    callStateNoAnswer: "Keine Antwort",
+    callStateMissed: "Verpasster Anruf",
+    callStateCancelled: "Abgebrochen",
+    callStateFailed: "Anruf fehlgeschlagen",
+    callRangFor: (dur) => `klingelte ${dur}`,
     callMissed:
-      "Verpasster Anruf — der Anrufer hat aufgelegt, bevor jemand geantwortet hat.",
-    callBusy: "Besetzt — die Leitung war nicht frei.",
-    callNotFound: "Nicht erreichbar — die Nummer existiert nicht.",
-    callBlocked: "Anruf nicht erlaubt — von der Gegenseite blockiert.",
-    callUnreachable: "Nicht verfügbar — die Gegenseite hat nicht geantwortet.",
-    callCancelled: "Abgebrochen, bevor die Verbindung stand.",
-    callNoAnswer: "Keine rechtzeitige Antwort.",
-    callRejectedRemote: "Vom Netz abgelehnt, bevor die Verbindung stand.",
+      "Der Anrufer hat aufgelegt, bevor Sie abgenommen haben.",
+    callBusy: "Besetzt — die Leitung ist belegt. Später erneut versuchen.",
+    callNotFound:
+      "Nummer nicht gefunden — prüfen und erneut versuchen.",
+    callBlocked:
+      "Anruf nicht erlaubt — das Telefonnetz hat ihn gesperrt.",
+    callUnreachable:
+      "Nicht erreichbar — das Telefonnetz antwortet gerade nicht. Erneut versuchen.",
+    callCancelled:
+      "Sie haben aufgelegt, bevor die Verbindung zustande kam.",
+    callNoAnswer:
+      "Keine Antwort — das Telefonnetz hat nicht reagiert. Nummer prüfen und erneut versuchen.",
+    callNoAnswerRing: "Keine Antwort — es ist niemand rangegangen.",
+    callAbsent:
+      "Keine Antwort — das Telefon ist ausgeschaltet oder hat keinen Empfang.",
+    callRejectedRemote:
+      "Anruf vom Telefonnetz abgelehnt — Nummer prüfen und erneut versuchen.",
     callNotAcceptable:
-      "Kein kompatibler Audiopfad — die Gegenseite kann den Anruf nicht annehmen.",
+      "Keine Verbindung — die Gegenseite braucht ein Audioformat, das dieses Telefon nicht unterstützt.",
     callAuthFailed:
-      "Anmeldung abgelehnt — die Zugangsdaten wurden nicht akzeptiert.",
-    callFailedCode: (code) => `Anruf fehlgeschlagen (Code ${code}).`,
-    callFailedUnknown: "Der Anruf ist vor dem Verbinden fehlgeschlagen.",
+      "Anruf abgelehnt — die Anmeldung wurde nicht akzeptiert. Ab- und wieder anmelden.",
+    callFailedCode: (code) =>
+      `Anruf fehlgeschlagen — Netzcode ${code}. Erneut versuchen.`,
+    callFailedUnknown:
+      "Der Anruf ist vor dem Verbinden fehlgeschlagen. Erneut versuchen.",
+    callAgain: "Erneut anrufen",
+    callBack: "Zurückrufen",
     summarizeSettled: "Entwurf in Nachrichten",
     reviewQueued: "Einschätzung vorgemerkt",
     dispositionAsk: "Wie endete dieses Gespräch?",
