@@ -95,6 +95,23 @@ export function errorMessage(err) {
   return String(err);
 }
 
+// --- call time --------------------------------------------------------------
+//
+// ONE home for a call's m:ss: the live card's ticking line, the tab
+// title, the hang-up announcement and the ended card all read it, so
+// the same call can never show two durations.
+
+/** @param {number} seconds @returns {string} */
+export function clockLabel(seconds) {
+  const sec = Math.max(0, Math.floor(seconds));
+  return `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, "0")}`;
+}
+
+/** @param {number} startedAt @returns {string} */
+export function durationLabel(startedAt) {
+  return clockLabel((Date.now() - startedAt) / 1000);
+}
+
 // --- toasts: action feedback visible without opening the event log -------
 
 const TOAST_MAX = 4;
