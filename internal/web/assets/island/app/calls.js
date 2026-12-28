@@ -613,13 +613,18 @@ export function renderCalls() {
 
 // M18: the tab title carries the live call — "what is my phone doing"
 // is answerable from any other tab. The 1s render tick IS the clock
-// (mm:ss from the oldest established call's start); notify.js's ring
-// flash owns the title while ringing, so this takes over only once
-// established and hands it back when the last call ends.
+// (mm:ss from the oldest established call's start). An outbound call
+// that is still waiting for an answer holds the title with the same
+// line its card shows ("● Ringing · 0:23"): a person who tabs away while
+// the phone rings still sees the time pass. notify.js's ring flash owns
+// an INCOMING call's title, so inbound calls stay out of this; the title
+// is handed back when the last call ends.
 let inCallTitle = false;
 function renderInCallTitle() {
   /** @type {IslandCallEntry | undefined} */
   let oldest;
+  /** @type {IslandCallEntry | undefined} */
+  let waiting;
   sessions.forEach((entry) => {
     if (
       entry.session.state === SIP.SessionState.Established &&
@@ -627,9 +632,19 @@ function renderInCallTitle() {
     ) {
       oldest = entry;
     }
+    if (
+      entry.direction === "out" &&
+      entry.session.state === SIP.SessionState.Establishing &&
+      (!waiting || entry.dialedAt < waiting.dialedAt)
+    ) {
+      waiting = entry;
+    }
   });
   if (oldest) {
     document.title = `● ${t("inCall")} · ${durationLabel(oldest.startedAt)}`;
+    inCallTitle = true;
+  } else if (waiting) {
+    document.title = `● ${liveStateLine(waiting).text}`;
     inCallTitle = true;
   } else if (inCallTitle) {
     restoreTitle();
