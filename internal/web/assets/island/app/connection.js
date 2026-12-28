@@ -317,7 +317,7 @@ function partyOfHeader(header) {
   const uri = (match ? match[3] : value.split(/[;,]/)[0]).trim();
   const colon = uri.indexOf(":");
   const scheme = colon === -1 ? "" : uri.slice(0, colon).toLowerCase();
-  if (!(["sip", "sips", "tel"].includes(scheme))) return null;
+  if (!["sip", "sips", "tel"].includes(scheme)) return null;
   const number = uri
     .slice(colon + 1)
     .split("@")[0]
