@@ -71,7 +71,8 @@ const SHAPE_BEFORE = [
   ["ghost small redial", ""],
   ["ghost small save", ""],
 ];
-const causeOf = (li) => li.children.find((child) => child.className.split(" ").includes("cause"));
+const isCause = (child) => child.className.split(" ").includes("cause");
+const causeOf = (li) => li.children.find(isCause);
 
 test("a rejected call shows CALL_REJECTED with its explanation", async () => {
   const li = await renderRow(cdr("CALL_REJECTED"));
@@ -137,16 +138,13 @@ test("a normal end shows no cause detail", async () => {
 test("an unknown token shows the raw token alone", async () => {
   // Answered first, then it died: the cause joins the duration, it never
   // replaces it.
-  const cause = causeOf(await renderRow(cdr("LOSE_RACE", 42)));
+  const li = await renderRow(cdr("LOSE_RACE", 42));
+  const cause = causeOf(li);
   assert.ok(cause, "an unknown cause is still shown, never hidden");
   assert.equal(cause.textContent, "LOSE_RACE");
   assert.equal(cause.title, "LOSE_RACE", "no explanation is invented for it");
-  assert.equal(li_siblingDuration(cause), "0:42");
+  assert.equal(li.children[li.children.indexOf(cause) - 1].textContent, "0:42");
 });
-
-function li_siblingDuration(cause) {
-  return cause.parent.children[cause.parent.children.indexOf(cause) - 1].textContent;
-}
 
 test("a row without the field renders as before", async () => {
   const li = await renderRow(cdr(undefined));
