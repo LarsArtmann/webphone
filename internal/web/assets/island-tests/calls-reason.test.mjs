@@ -185,7 +185,7 @@ test("an unknown code still names itself", async () => {
 });
 
 test("the island's own no-progress deadline records 408, cancels, and says so", async (t) => {
-  t.mock.timers.enable({ apis: ["setTimeout", "Date"] });
+  t.mock.timers.enable({ apis: ["setTimeout", "Date"], now: Date.now() });
   const entry = await waitingCall();
   const inviter = entry.session;
   assert.equal(entry.rejectCause, undefined, "no verdict yet");
@@ -195,12 +195,13 @@ test("the island's own no-progress deadline records 408, cancels, and says so", 
   await settle(entry);
   assert.equal(stateText(entry), "No answer", "it never rang, so there is no ring time");
   assert.match(reasonText(entry), /the phone network did not respond/);
+  assert.match(lastToast().className, /toast-warn/, "an unresponsive network is a warning");
   assert.equal(sessions.has("call-s1"), false, "the session table is clean");
   assert.equal(readHistory()[0]?.dur, 0, "a call that never connected has no talk time");
 });
 
 test("a RINGING call survives the no-progress deadline and rings until the ring cap", async (t) => {
-  t.mock.timers.enable({ apis: ["setTimeout", "Date"] });
+  t.mock.timers.enable({ apis: ["setTimeout", "Date"], now: Date.now() });
   const entry = await waitingCall(10);
   const inviter = entry.session;
   t.mock.timers.tick(32000);
