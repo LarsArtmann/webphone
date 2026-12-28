@@ -54,13 +54,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **A call that is not answered says so, and offers the call back**
   (2026-12-28): the ended card no longer ends every unanswered call
   with "Ended" and a system phrase. It names the outcome in the
-  person's words — "No answer · rang 0:58", "Missed call", "Cancelled",
-  "Call failed" — with one reason line that says what happened and what
+  person's words — "No answer · rang 0:58", "Busy", "Declined", "Missed
+  call", "Cancelled", "Call failed" — with one reason line that says what
+  happened and what
   to do ("No answer — nobody picked up.", "You hung up before the call
   connected.", "Number not found — check it and try again."), a plain
   **Call again** (or **Call back** for a missed caller) that rides the
   dial form like every click-to-dial button, and a quieter announcement:
-  no answer and missed are outcomes, not faults. One mapping
+  no answer, a busy line, a declined call and a missed call are outcomes,
+  not faults. One mapping
   (`island/app/postcall.js` `callOutcome`) decides the state line, the
   reason and the tone, so they cannot disagree; the Reason header's
   Q.850 causes 18/19/20 and a 480 that follows a ring all read as no
