@@ -69,6 +69,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   the note), and a call that never connected records no talk time in
   Recent calls or the CRM journal. The capture matrix gains the
   `call-no-answer` surface and shoots `call-ringing` as a real ring.
+- **The ended card shows the wire's verdict beside its sentence**
+  (2026-12-28): a mapped verdict used to hide the SIP status code and
+  the Q.850 cause behind its canned sentence, and the SIP reason
+  phrase was never read. The rejection now keeps what actually
+  arrived (`island/app/calls.js` `onReject` captures the code, the
+  reason phrase and the Q.850 cause) and the reason line appends it as
+  quiet plain text — " · SIP 403 Rejected, Q.850 cause 21" after the
+  sentence (`island/app/postcall.js` `rawVerdict` inside
+  `showEndedReason`) — so "Call failed" can be told from a carrier's
+  refusal without reading logs. The screen reader announces the
+  sentence only, and the island's own 408 deadline sets no raw detail
+  (no SIP line ever carried it).
 - **Shared row and filter markup render from one home each** (2026-12-21):
   the dedup sweep completed the settings-group headings (`sectionHead`
   now also renders the account, push and snippets heads), moved the
@@ -205,6 +217,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   call that got no 180/183 at all (`calls.js` `NO_PROGRESS_MS`, 32 s);
   a ringing call is the user's to end, and a five-minute ring cap
   (`RING_CAP_MS`) only makes sure "Ringing" can never last forever.
+- **An incoming external call names its caller, not the carrier's
+  connection username** (2026-12-28): the banner read the From user
+  part, so an outside caller was announced as "incoming call from
+  artmannpbxtrial01". The island now derives the caller from the
+  INVITE's `Remote-Party-ID`, then `P-Asserted-Identity`, then the
+  From display name, then the user part (`island/app/connection.js`
+  `callerIdentityOf`), and `callerDisplay` renders "Name (number)" for
+  an unknown caller and the contact's name for a known one — in the
+  banner, the assertive announce, the missed-call toast and the system
+  notification's title. The number stays the E.164 the carrier header
+  carries, so contacts, callbacks and history key on it exactly as
+  before; internal extension-to-extension calls are unchanged.
 - **Nix checks evaluate again after the nixpkgs lock bump**
   (2026-12-26): the lock's sphinx 9.2.0 is broken upstream and its
   derivation refuses evaluation, which dragged every NixOS test VM
