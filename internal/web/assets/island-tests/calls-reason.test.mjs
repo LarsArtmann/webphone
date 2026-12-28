@@ -159,6 +159,21 @@ test("Q.850 cause 17 reads as busy", async () => {
     message: { getHeader: (name) => (name === "Reason" ? "Q.850;cause=17" : undefined) },
   });
   assert.match(reasonText(entry), /Busy/);
+  assert.equal(stateText(entry), "Busy", "a busy line is named, not filed as a failure");
+  assert.match(lastToast().className, /toast-info/, "news, not a fault");
+});
+
+test("a 486 says Busy and a 603 says Declined, both as outcomes", async () => {
+  const busy = await rejectedCall({ statusCode: 486, reasonPhrase: "Busy Here" });
+  assert.equal(stateText(busy), "Busy");
+  assert.match(reasonText(busy), /line is in use/);
+  assert.match(lastToast().className, /toast-info/);
+
+  const declined = await rejectedCall({ statusCode: 603, reasonPhrase: "Decline" });
+  assert.equal(stateText(declined), "Declined");
+  assert.match(reasonText(declined), /declined on the other side/);
+  assert.match(lastToast().className, /toast-info/);
+  assert.match(declined.dom.querySelector(".wp-call-redial").textContent, /Call again/);
 });
 
 test("a plain 403 without a Reason header stays a network block", async () => {
