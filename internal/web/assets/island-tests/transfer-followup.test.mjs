@@ -94,6 +94,8 @@ globalThis.MediaStream = class {
   addTrack() {}
 };
 
+// `t` is node:test's context under mock timers, so the island's own t()
+// rides another name here.
 const { placeCall, teardownAll, toggleTransferRow } = await import(
   "../island/app/calls.js"
 );
@@ -109,6 +111,18 @@ setCredentials("1001", "pw");
 const flush = async (rounds = 12) => {
   while (rounds--) await new Promise((resolve) => setImmediate(resolve));
 };
+
+// Every toast the island appends, in order. The stub host keeps toasts
+// from earlier tests (their expiry died with their mock clocks) and a
+// tick expires newer ones, so "the newest toast" proves nothing across
+// a tick; what a step announced is what was appended since a mark.
+const appended = [];
+const appendToHost = els.toasts.append.bind(els.toasts);
+els.toasts.append = (...toasts) => {
+  appended.push(...toasts);
+  return appendToHost(...toasts);
+};
+const announcedSince = (mark) => appended.slice(mark);
 
 // What the next /phone-api/history answers. Only history fetches are
 // counted: the poll count is the observable for "no timer left".
@@ -147,8 +161,8 @@ function legRow(cause, overrides = {}) {
   };
 }
 
-const lastToast = () => els.toasts.children.at(-1);
-const stateText = (entry) => entry.dom.querySelector(".call-state-text").textContent;
+const stateText = (entry) =>
+  entry.dom.querySelector(".call-state-text").textContent;
 
 // One established outbound call: the call the operator transfers.
 async function establishedCall() {
@@ -168,7 +182,9 @@ async function blindTransferredCall() {
   const entry = await establishedCall();
   const row = toggleTransferRow(entry.dom, "call-t1");
   row.querySelector(".transfer-dest").value = TARGET;
-  row.children.find((el) => el.textContent === translate("transferBlind")).click();
+  row.children
+    .find((el) => el.textContent === translate("transferBlind"))
+    .click();
   await flush();
   assert.ok(entry.session.referOptions, "the REFER went out");
   assert.equal(entry.transferring, true, "the card is transferring");
@@ -199,7 +215,11 @@ test("a 2xx NOTIFY followed by a CALL_REJECTED row warns with the explanation an
   const entry = await blindTransferredCall();
   notify(entry, "SIP/2.0 200 OK");
   await farEndReleases(entry);
-  assert.equal(sessions.has("call-t1"), false, "the transferor's own leg is gone by the poll");
+  assert.equal(
+    sessions.has("call-t1"),
+    false,
+    "the transferor's own leg is gone by the poll",
+  );
   assert.match(stateText(entry), /^Ended/, "the card settled as an ordinary ended call");
   // An older call to the same number is not the leg: only the newest row
   // that started with the transfer is.
@@ -208,12 +228,16 @@ test("a 2xx NOTIFY followed by a CALL_REJECTED row warns with the explanation an
     legRow("CALL_REJECTED"),
   ];
   historyFetches.length = 0;
-  const previousLast = lastToast();
+  const mark = appended.length;
   t.mock.timers.tick(8_000);
   await flush();
-  assert.deepEqual(historyFetches, ["/phone-api/history?limit=20"], "the poll rides the one history fetch");
-  const toast = lastToast();
-  assert.notEqual(toast, previousLast, "the verdict is announced");
+  assert.deepEqual(
+    historyFetches,
+    ["/phone-api/history?limit=20"],
+    "the poll rides the one history fetch",
+  );
+  const [toast, ...more] = announcedSince(mark);
+  assert.equal(more.length, 0, "exactly one toast for the verdict");
   assert.match(toast.className, /toast-warn/, "the follow-up is a warning");
   assert.equal(
     toast.textContent,
@@ -231,9 +255,14 @@ test("a cause the island cannot explain is said once, as its token", async (t) =
   notify(entry, "SIP/2.0 200 OK");
   await farEndReleases(entry);
   historyRows = [legRow("LOSE_RACE")];
+  const mark = appended.length;
   t.mock.timers.tick(8_000);
   await flush();
-  assert.equal(lastToast().textContent, `The transferred call to ${TARGET} ended early: LOSE_RACE`);
+  const [toast] = announcedSince(mark);
+  assert.equal(
+    toast.textContent,
+    `The transferred call to ${TARGET} ended early: LOSE_RACE`,
+  );
 });
 
 test("a normal end of the transferred leg ends the watch silently and clears the transferring card", async (t) => {
@@ -243,18 +272,18 @@ test("a normal end of the transferred leg ends the watch silently and clears the
   // The far end has not released the transferor's leg yet (no BYE): the
   // live card is still the one reading "transferring".
   assert.equal(stateText(entry), translate("transferring"));
-  const previousLast = lastToast();
+  const mark = appended.length;
   historyRows = [legRow("NORMAL_CLEARING")];
   t.mock.timers.tick(8_000);
   await flush();
   assert.equal(entry.transferring, false, "the first poll clears the transferring state");
   assert.notEqual(stateText(entry), translate("transferring"));
   assert.match(stateText(entry), liveCallLine, "a lingering leg is the live call again");
-  assert.equal(lastToast(), previousLast, "a normal end announces nothing");
   historyFetches.length = 0;
   t.mock.timers.tick(300_000);
   await flush();
   assert.deepEqual(historyFetches, [], "the normal end ended the watch");
+  assert.deepEqual(announcedSince(mark), [], "a normal end announces nothing");
   await farEndReleases(entry);
 });
 
@@ -263,11 +292,11 @@ test("no row after both polls ends the watch quietly: no timer, no toast", async
   const entry = await blindTransferredCall();
   notify(entry, "SIP/2.0 200 OK");
   await farEndReleases(entry);
-  const previousLast = lastToast();
   // The transferor's own row is in the history; the transferred leg's
   // is not (the PBX has not written it yet).
   historyRows = [legRow("NORMAL_CLEARING", { destination_number: "1002" })];
   historyFetches.length = 0;
+  const mark = appended.length;
   t.mock.timers.tick(8_000);
   await flush();
   assert.equal(historyFetches.length, 1, "the first poll, after the grace");
@@ -280,7 +309,7 @@ test("no row after both polls ends the watch quietly: no timer, no toast", async
   t.mock.timers.tick(600_000);
   await flush();
   assert.equal(historyFetches.length, 2, "no timer survives the last poll");
-  assert.equal(lastToast(), previousLast, "nothing to announce");
+  assert.deepEqual(announcedSince(mark), [], "nothing to announce");
 });
 
 test("the island's teardown takes a pending watch along: no poll afterwards", async (t) => {
@@ -293,17 +322,23 @@ test("the island's teardown takes a pending watch along: no poll afterwards", as
   teardownAll();
   t.mock.timers.tick(600_000);
   await flush();
-  assert.deepEqual(historyFetches, [], "sign-out ended the watch: no timer leaks across calls");
+  assert.deepEqual(
+    historyFetches,
+    [],
+    "sign-out ended the watch: no timer leaks across calls",
+  );
 });
 
 test("a refused transfer NOTIFY returns the card to the live call and starts no watch", async (t) => {
   t.mock.timers.enable({ apis: ["setTimeout", "Date"], now: Date.now() });
   const entry = await blindTransferredCall();
+  const mark = appended.length;
   notify(entry, "SIP/2.0 503 Service Unavailable");
   await flush();
   assert.equal(entry.transferring, false, "the refusal ends the transferring state");
   assert.match(stateText(entry), liveCallLine, "the network bridged the far end back");
-  assert.match(lastToast().className, /toast-error/);
+  const [toast] = announcedSince(mark);
+  assert.match(toast.className, /toast-error/);
   historyFetches.length = 0;
   t.mock.timers.tick(600_000);
   await flush();
@@ -314,11 +349,13 @@ test("a refused transfer NOTIFY returns the card to the live call and starts no 
 test("the attended refusal without a consult leg names the next step with the button's label", async () => {
   const entry = await establishedCall();
   const row = toggleTransferRow(entry.dom, "call-t1");
-  const previousLast = lastToast();
-  row.children.find((el) => el.textContent === translate("transferAttended")).click();
+  const mark = appended.length;
+  row.children
+    .find((el) => el.textContent === translate("transferAttended"))
+    .click();
   await flush();
-  const toast = lastToast();
-  assert.notEqual(toast, previousLast, "the refusal is announced");
+  const [toast, ...more] = announcedSince(mark);
+  assert.equal(more.length, 0, "the refusal is the one announcement");
   assert.match(toast.className, /toast-warn/);
   assert.equal(toast.textContent, I18N.en.transferNoPartner(I18N.en.transferAttended));
   assert.match(toast.textContent, /^No second call yet\. Dial the person/);
@@ -326,19 +363,29 @@ test("the attended refusal without a consult leg names the next step with the bu
     toast.textContent.includes(`“${translate("transferAttended")}”`),
     `names the Attended button by its real label, got ${toast.textContent}`,
   );
-  assert.equal(entry.session.referOptions, undefined, "nothing went out: there is nothing to merge");
+  assert.equal(
+    entry.session.referOptions,
+    undefined,
+    "nothing went out: there is nothing to merge",
+  );
   await farEndReleases(entry);
 });
 
 test("both new sentences follow the UI language", () => {
   const german = I18N.de.transferNoPartner(I18N.de.transferAttended);
   assert.match(german, /^Noch kein zweiter Anruf\. /);
-  assert.ok(german.includes("„Rückfrage“"), `the German sentence names its button: ${german}`);
+  assert.ok(
+    german.includes("„Rückfrage“"),
+    `the German sentence names its button: ${german}`,
+  );
   assert.equal(german.includes("Attended"), false, "never the English button name");
   for (const lang of ["en", "de"]) {
     const sentence = I18N[lang].transferFollowup("+491700123456", "Weil (TOKEN)");
     assert.ok(sentence.includes("+491700123456"), `${lang}: names the target`);
-    assert.ok(sentence.includes("Weil (TOKEN)"), `${lang}: carries the explanation and the token`);
+    assert.ok(
+      sentence.includes("Weil (TOKEN)"),
+      `${lang}: carries the explanation and the token`,
+    );
   }
   assert.notEqual(
     I18N.en.transferFollowup("x", "y"),
