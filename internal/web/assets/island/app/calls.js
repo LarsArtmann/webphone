@@ -1228,7 +1228,7 @@ function scheduleTransferFollowup(watch) {
   watch.timer = setTimeout(() => {
     watch.timer = null;
     pollTransferredLeg(watch);
-  }, Math.max(0, due - (Date.now() - watch.at)));
+  }, Math.max(0, due - (Date.now() - watch.leg.at)));
 }
 
 /**
