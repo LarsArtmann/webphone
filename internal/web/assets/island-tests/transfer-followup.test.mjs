@@ -96,9 +96,7 @@ globalThis.MediaStream = class {
 
 // `t` is node:test's context under mock timers, so the island's own t()
 // rides another name here.
-const { placeCall, teardownAll, toggleTransferRow } = await import(
-  "../island/app/calls.js"
-);
+const { placeCall, teardownAll, toggleTransferRow } = await import("../island/app/calls.js");
 const { sessions, state } = await import("../island/app/state.js");
 const { setCredentials } = await import("../island/app/auth.js");
 const { I18N, t: translate } = await import("../island/app/i18n.js");
@@ -161,8 +159,7 @@ function legRow(cause, overrides = {}) {
   };
 }
 
-const stateText = (entry) =>
-  entry.dom.querySelector(".call-state-text").textContent;
+const stateText = (entry) => entry.dom.querySelector(".call-state-text").textContent;
 
 // One established outbound call: the call the operator transfers.
 async function establishedCall() {
@@ -182,9 +179,7 @@ async function blindTransferredCall() {
   const entry = await establishedCall();
   const row = toggleTransferRow(entry.dom, "call-t1");
   row.querySelector(".transfer-dest").value = TARGET;
-  row.children
-    .find((el) => el.textContent === translate("transferBlind"))
-    .click();
+  row.children.find((el) => el.textContent === translate("transferBlind")).click();
   await flush();
   assert.ok(entry.session.referOptions, "the REFER went out");
   assert.equal(entry.transferring, true, "the card is transferring");
@@ -215,11 +210,7 @@ test("a 2xx NOTIFY followed by a CALL_REJECTED row warns with the explanation an
   const entry = await blindTransferredCall();
   notify(entry, "SIP/2.0 200 OK");
   await farEndReleases(entry);
-  assert.equal(
-    sessions.has("call-t1"),
-    false,
-    "the transferor's own leg is gone by the poll",
-  );
+  assert.equal(sessions.has("call-t1"), false, "the transferor's own leg is gone by the poll");
   assert.match(stateText(entry), /^Ended/, "the card settled as an ordinary ended call");
   // An older call to the same number is not the leg: only the newest row
   // that started with the transfer is.
@@ -259,10 +250,7 @@ test("a cause the island cannot explain is said once, as its token", async (t) =
   t.mock.timers.tick(8_000);
   await flush();
   const [toast] = announcedSince(mark);
-  assert.equal(
-    toast.textContent,
-    `The transferred call to ${TARGET} ended early: LOSE_RACE`,
-  );
+  assert.equal(toast.textContent, `The transferred call to ${TARGET} ended early: LOSE_RACE`);
 });
 
 test("a normal end of the transferred leg ends the watch silently and clears the transferring card", async (t) => {
@@ -322,11 +310,7 @@ test("the island's teardown takes a pending watch along: no poll afterwards", as
   teardownAll();
   t.mock.timers.tick(600_000);
   await flush();
-  assert.deepEqual(
-    historyFetches,
-    [],
-    "sign-out ended the watch: no timer leaks across calls",
-  );
+  assert.deepEqual(historyFetches, [], "sign-out ended the watch: no timer leaks across calls");
 });
 
 test("a refused transfer NOTIFY returns the card to the live call and starts no watch", async (t) => {
@@ -350,9 +334,7 @@ test("the attended refusal without a consult leg names the next step with the bu
   const entry = await establishedCall();
   const row = toggleTransferRow(entry.dom, "call-t1");
   const mark = appended.length;
-  row.children
-    .find((el) => el.textContent === translate("transferAttended"))
-    .click();
+  row.children.find((el) => el.textContent === translate("transferAttended")).click();
   await flush();
   const [toast, ...more] = announcedSince(mark);
   assert.equal(more.length, 0, "the refusal is the one announcement");
@@ -374,18 +356,12 @@ test("the attended refusal without a consult leg names the next step with the bu
 test("both new sentences follow the UI language", () => {
   const german = I18N.de.transferNoPartner(I18N.de.transferAttended);
   assert.match(german, /^Noch kein zweiter Anruf\. /);
-  assert.ok(
-    german.includes("„Rückfrage“"),
-    `the German sentence names its button: ${german}`,
-  );
+  assert.ok(german.includes("„Rückfrage“"), `the German sentence names its button: ${german}`);
   assert.equal(german.includes("Attended"), false, "never the English button name");
   for (const lang of ["en", "de"]) {
     const sentence = I18N[lang].transferFollowup("+491700123456", "Weil (TOKEN)");
     assert.ok(sentence.includes("+491700123456"), `${lang}: names the target`);
-    assert.ok(
-      sentence.includes("Weil (TOKEN)"),
-      `${lang}: carries the explanation and the token`,
-    );
+    assert.ok(sentence.includes("Weil (TOKEN)"), `${lang}: carries the explanation and the token`);
   }
   assert.notEqual(
     I18N.en.transferFollowup("x", "y"),

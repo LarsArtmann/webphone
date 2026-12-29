@@ -1225,10 +1225,13 @@ function cancelTransferFollowup(id) {
  */
 function scheduleTransferFollowup(watch) {
   const due = TRANSFER_FOLLOWUP_POLLS_MS[watch.polls];
-  watch.timer = setTimeout(() => {
-    watch.timer = null;
-    pollTransferredLeg(watch);
-  }, Math.max(0, due - (Date.now() - watch.leg.at)));
+  watch.timer = setTimeout(
+    () => {
+      watch.timer = null;
+      pollTransferredLeg(watch);
+    },
+    Math.max(0, due - (Date.now() - watch.leg.at)),
+  );
 }
 
 /**
