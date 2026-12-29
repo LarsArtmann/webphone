@@ -83,8 +83,15 @@ export const I18N = {
     transferring: "transferring…",
     transferEmpty: "enter a destination to transfer to",
     transferFailed: (detail) => `transfer failed: ${detail}`,
-    transferNoPartner: "no second established call for an attended transfer",
+    // Names the next step AND the button the operator just pressed: the
+    // consult leg has to exist before Attended has anything to merge.
+    transferNoPartner: (attended) =>
+      `No second call yet. Dial the person to consult, wait for them to pick up, then press “${attended}” on either call to merge the two.`,
     transferComplete: "transfer completed by the network",
+    // The blind transfer's second verdict: the network took the transfer,
+    // but the leg it created ended abnormally (the CDR's hangup cause).
+    transferFollowup: (target, detail) =>
+      `The transferred call to ${target} ended early: ${detail}`,
     reconnectPreserved: (n) => `re-registered; ${n} call(s) preserved`,
     contacts: "Contacts",
     contactShared: "shared",
@@ -352,9 +359,11 @@ export const I18N = {
     transferring: "wird weitergeleitet…",
     transferEmpty: "geben Sie ein Weiterleitungsziel ein",
     transferFailed: (detail) => `Weiterleitung fehlgeschlagen: ${detail}`,
-    transferNoPartner:
-      "kein zweiter bestehender Anruf für Rückfrage-Weiterleitung",
+    transferNoPartner: (attended) =>
+      `Noch kein zweiter Anruf. Wählen Sie die Person an, die Sie fragen möchten, warten Sie, bis sie abnimmt, und drücken Sie dann bei einem der beiden Anrufe auf „${attended}“, um beide Anrufe zu verbinden.`,
     transferComplete: "Weiterleitung vom Netz bestätigt",
+    transferFollowup: (target, detail) =>
+      `Der weitergeleitete Anruf an ${target} endete vorzeitig: ${detail}`,
     reconnectPreserved: (n) => `neu registriert; ${n} Gespräch(e) erhalten`,
     contacts: "Kontakte",
     contactShared: "gemeinsam",
