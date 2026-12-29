@@ -1184,11 +1184,22 @@ const TRANSFER_FOLLOWUP_POLLS_MS = [8_000, 30_000];
 // this long "before" the transfer still counts as the transferred leg.
 const TRANSFER_FOLLOWUP_SLACK_MS = 60_000;
 
-/** The blind transfer a NOTIFY answers; the follow-up's seed. */
-/** @typedef {{id: string, target: string, at: number}} TransferRefer */
+/** The leg a blind transfer creates: its number and the REFER's moment. */
+/** @typedef {{target: string, at: number}} TransferredLeg */
 
 /**
- * @typedef {TransferRefer & {polls: number, timer: ReturnType<typeof setTimeout> | null}} TransferFollowup
+ * The transfer a NOTIFY answers: the call that sent the REFER, plus for
+ * a blind transfer the leg the REFER creates. An attended transfer
+ * creates no new leg and carries the id alone.
+ * @typedef {{id: string, leg?: TransferredLeg}} TransferSent
+ */
+
+/**
+ * @typedef {object} TransferFollowup
+ * @property {string} id The call that sent the REFER (its instant teardown cancels the watch).
+ * @property {TransferredLeg} leg
+ * @property {number} polls The polls that have run.
+ * @property {ReturnType<typeof setTimeout> | null} timer The pending poll.
  */
 
 /** @type {TransferFollowup | null} */
@@ -1221,12 +1232,13 @@ function scheduleTransferFollowup(watch) {
 }
 
 /**
- * @param {TransferRefer} refer
+ * @param {string} id
+ * @param {TransferredLeg} leg
  * @returns {void}
  */
-function startTransferFollowup(refer) {
+function startTransferFollowup(id, leg) {
   cancelTransferFollowup();
-  transferFollowup = { ...refer, polls: 0, timer: null };
+  transferFollowup = { id, leg, polls: 0, timer: null };
   scheduleTransferFollowup(transferFollowup);
 }
 
@@ -1234,22 +1246,22 @@ function startTransferFollowup(refer) {
  * The newest history row of the leg a blind transfer created: the last
  * call to the transfer target that started no earlier than the transfer.
  * @param {IslandServerHistoryRow[] | null} rows
- * @param {TransferRefer} refer
+ * @param {TransferredLeg} leg
  * @returns {IslandServerHistoryRow | null}
  */
-function transferredLegRow(rows, refer) {
+function transferredLegRow(rows, leg) {
   if (!rows) return null;
   /** @type {IslandServerHistoryRow | null} */
   let newest = null;
   let newestStarted = -Infinity;
   for (const row of rows) {
-    if (row.destination_number !== refer.target) continue;
+    if (row.destination_number !== leg.target) continue;
     // The CDR's start is "YYYY-MM-DD HH:MM:SS" on the PBX host's clock.
     // The ISO-shaped rewrite reads as local time everywhere (a date-time
     // without an offset is local time), and an unparsable stamp never
     // qualifies (NaN fails the comparison).
     const started = Date.parse(String(row.start || "").replace(" ", "T"));
-    if (!(started >= refer.at - TRANSFER_FOLLOWUP_SLACK_MS)) continue;
+    if (!(started >= leg.at - TRANSFER_FOLLOWUP_SLACK_MS)) continue;
     if (started > newestStarted) {
       newest = row;
       newestStarted = started;
@@ -1276,7 +1288,7 @@ async function pollTransferredLeg(watch) {
     entry.transferring = false;
     renderCalls();
   }
-  const row = transferredLegRow(rows, watch);
+  const row = transferredLegRow(rows, watch.leg);
   if (row) {
     const cause = shownHangupCause(row);
     if (cause) {
@@ -1285,8 +1297,8 @@ async function pollTransferredLeg(watch) {
       const explanation = hangupCauseExplanation(cause);
       const detail =
         explanation === cause ? cause : `${explanation} (${cause})`;
-      log(t("transferFollowup")(watch.target, detail), "warn");
-      announce(t("transferFollowup")(watch.target, detail), "warn");
+      log(t("transferFollowup")(watch.leg.target, detail), "warn");
+      announce(t("transferFollowup")(watch.leg.target, detail), "warn");
     }
     cancelTransferFollowup();
     return;
@@ -1300,11 +1312,10 @@ async function pollTransferredLeg(watch) {
 
 /**
  * @param {SipNotification} notification
- * @param {TransferRefer} [refer] The blind transfer this NOTIFY answers.
- *   An attended transfer creates no new leg to watch and passes nothing.
+ * @param {TransferSent} [transfer] The transfer this NOTIFY answers.
  * @returns {void}
  */
-function referOnNotify(notification, refer) {
+function referOnNotify(notification, transfer) {
   const body = (notification.request && notification.request.body) || "";
   const status = body.match(/^SIP\/2\.0 (\d{3})/m);
   // accept() rejects only on prompt dismissal; the transfer verdict
@@ -1313,15 +1324,22 @@ function referOnNotify(notification, refer) {
     // Prompt dismissal is the user's answer — the NOTIFY verdict below
     // is the surface, so the rejection itself is deliberately unobserved.
   });
+  const entry = transfer && sessions.get(transfer.id);
   if (status && /^2/.test(status[1])) {
     log(t("transferComplete"));
     announce(t("transferComplete"), "ok");
-    if (refer) startTransferFollowup(refer);
+    if (transfer?.leg) startTransferFollowup(transfer.id, transfer.leg);
     return;
   }
   const detail = status ? status[1] : "no final NOTIFY";
   log(t("transferFailed")(detail), "error");
   announce(t("transferFailed")(detail), "error");
+  // A refused transfer leaves the call in place (the network bridges the
+  // far end back): the card is the live call again, never "transferring".
+  if (entry) {
+    entry.transferring = false;
+    renderCalls();
+  }
 }
 
 /** @param {string} id @param {string} destination @returns {Promise<void>} */
@@ -1339,10 +1357,13 @@ async function blindTransfer(id, destination) {
   renderCalls();
   // The leg the network creates starts with this REFER: its number and
   // this moment are what the follow-up looks for in the history.
-  const refer = { id, target, at: Date.now() };
+  const transfer = {
+    id,
+    leg: { target, at: Date.now() },
+  };
   try {
     await entry.session.refer(uri, {
-      onNotify: (notification) => referOnNotify(notification, refer),
+      onNotify: (notification) => referOnNotify(notification, transfer),
     });
     log(`blind transfer ${entry.target} → ${target} sent`);
   } catch (err) {
@@ -1382,7 +1403,9 @@ async function attendedTransfer(id) {
   entry.transferring = true;
   renderCalls();
   try {
-    await entry.session.refer(other.session, { onNotify: referOnNotify });
+    await entry.session.refer(other.session, {
+      onNotify: (notification) => referOnNotify(notification, { id }),
+    });
     log(`attended transfer ${entry.target} ↔ ${other.target} sent`);
   } catch (err) {
     entry.transferring = false;
