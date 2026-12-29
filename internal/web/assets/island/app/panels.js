@@ -145,34 +145,54 @@ export async function recordCrmCall({ dir, target, dur, established }) {
   }
 }
 
+// Re-reads the server history through the ONE fetch path. Resolves to the
+// rows the server answered, or null when the history was unavailable at
+// all (phone API off, no credentials, a failed request), so a caller
+// scanning for one row never mistakes the stale list for a fresh answer.
+/** @returns {Promise<IslandServerHistoryRow[] | null>} */
 export async function refreshServerHistory() {
-  if (!phoneApiEnabled || !authHeaderValue()) return;
+  if (!phoneApiEnabled || !authHeaderValue()) return null;
   try {
     const res = await authedFetch("/phone-api/history?limit=20");
     if (!res.ok) {
       log(`server history unavailable: HTTP ${res.status}`, "error");
       announce(t("historyLoadFailed")(res.status), "warn");
-      return;
+      return null;
     }
     const data = await res.json();
     serverHistory = Array.isArray(data.entries) ? data.entries : [];
     renderHistory();
+    return serverHistory;
   } catch (err) {
     log(`server history unavailable: ${errorMessage(err)}`, "error");
     announce(t("historyLoadFailed")(errorMessage(err)), "warn");
+    return null;
   }
 }
 
 /**
  * The hangup cause a history row shows: empty for a normal end or a row
  * that carries none. The proxy forwards the CDR fields verbatim, so the
- * cause can be absent like any other field.
+ * cause can be absent like any other field. The transfer follow-up
+ * (calls.js) reads a transferred leg's fate through this same rule.
  * @param {IslandServerHistoryRow} row
  * @returns {string}
  */
-function shownHangupCause(row) {
+export function shownHangupCause(row) {
   const cause = row.hangup_cause || "";
   return HANGUP_CAUSE_NORMAL.has(cause) ? "" : cause;
+}
+
+/**
+ * The sentence a cause explains itself with: the translated explanation
+ * when the island has one, the raw token otherwise. The history row's
+ * title and the transfer follow-up toast share this one home.
+ * @param {string} cause
+ * @returns {string}
+ */
+export function hangupCauseExplanation(cause) {
+  const key = HANGUP_CAUSE_EXPLAIN.get(cause);
+  return key ? t(key) : cause;
 }
 
 /**
@@ -187,8 +207,7 @@ function shownHangupCause(row) {
 function makeCauseEl(cause) {
   const el = document.createElement("span");
   el.className = "when cause";
-  const key = HANGUP_CAUSE_EXPLAIN.get(cause);
-  el.title = key ? t(key) : cause;
+  el.title = hangupCauseExplanation(cause);
   cause.split(/(?=_)/).forEach((part, index) => {
     if (index > 0) el.append(document.createElement("wbr"));
     el.append(document.createTextNode(part));
