@@ -212,6 +212,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **A blind transfer no longer ends in a silent "Transferring…"**
+  (2026-12-29): after the network's 2xx NOTIFY the call card stayed at
+  "transferring" and nothing watched the transferred leg. The island now
+  watches it through the call-history read (polls at 8 s and 30 s, the
+  newest row to the transfer target): a non-normal hangup cause warns
+  "The transferred call to <target> ended early: <cause sentence>
+  (<TOKEN>)", a normal end clears quietly, and a refused NOTIFY returns
+  the card to the live call. The attended transfer's "no second call"
+  refusal now names the next step (dial the consult partner, wait for
+  them to pick up, press Attended on either call to merge). 8 island
+  tests (`transfer-followup.test.mjs`).
 - **A ringing call is no longer cut off after 32 seconds** (2026-12-28):
   the island's own dial deadline treated "no answer yet" like a dead
   network and cancelled the INVITE at 32 s even while the far end's
