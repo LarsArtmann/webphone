@@ -99,7 +99,7 @@ const { placeCall, teardownAll, toggleTransferRow } = await import(
 );
 const { sessions, state } = await import("../island/app/state.js");
 const { setCredentials } = await import("../island/app/auth.js");
-const { I18N, t } = await import("../island/app/i18n.js");
+const { I18N, t: translate } = await import("../island/app/i18n.js");
 const { els } = await import("../island/app/ui.js");
 
 els.remoteAudio.play = () => Promise.resolve();
@@ -168,7 +168,7 @@ async function blindTransferredCall() {
   const entry = await establishedCall();
   const row = toggleTransferRow(entry.dom, "call-t1");
   row.querySelector(".transfer-dest").value = TARGET;
-  row.children.find((el) => el.textContent === t("transferBlind")).click();
+  row.children.find((el) => el.textContent === translate("transferBlind")).click();
   await flush();
   assert.ok(entry.session.referOptions, "the REFER went out");
   assert.equal(entry.transferring, true, "the card is transferring");
@@ -192,7 +192,7 @@ async function farEndReleases(entry) {
   await flush();
 }
 
-const liveCallLine = new RegExp(`^${t("inCall")} · `);
+const liveCallLine = new RegExp(`^${translate("inCall")} · `);
 
 test("a 2xx NOTIFY followed by a CALL_REJECTED row warns with the explanation and the token", async (t) => {
   t.mock.timers.enable({ apis: ["setTimeout", "Date"], now: Date.now() });
@@ -242,13 +242,13 @@ test("a normal end of the transferred leg ends the watch silently and clears the
   notify(entry, "SIP/2.0 200 OK");
   // The far end has not released the transferor's leg yet (no BYE): the
   // live card is still the one reading "transferring".
-  assert.equal(stateText(entry), t("transferring"));
+  assert.equal(stateText(entry), translate("transferring"));
   const previousLast = lastToast();
   historyRows = [legRow("NORMAL_CLEARING")];
   t.mock.timers.tick(8_000);
   await flush();
   assert.equal(entry.transferring, false, "the first poll clears the transferring state");
-  assert.notEqual(stateText(entry), t("transferring"));
+  assert.notEqual(stateText(entry), translate("transferring"));
   assert.match(stateText(entry), liveCallLine, "a lingering leg is the live call again");
   assert.equal(lastToast(), previousLast, "a normal end announces nothing");
   historyFetches.length = 0;
@@ -315,7 +315,7 @@ test("the attended refusal without a consult leg names the next step with the bu
   const entry = await establishedCall();
   const row = toggleTransferRow(entry.dom, "call-t1");
   const previousLast = lastToast();
-  row.children.find((el) => el.textContent === t("transferAttended")).click();
+  row.children.find((el) => el.textContent === translate("transferAttended")).click();
   await flush();
   const toast = lastToast();
   assert.notEqual(toast, previousLast, "the refusal is announced");
@@ -323,7 +323,7 @@ test("the attended refusal without a consult leg names the next step with the bu
   assert.equal(toast.textContent, I18N.en.transferNoPartner(I18N.en.transferAttended));
   assert.match(toast.textContent, /^No second call yet\. Dial the person/);
   assert.ok(
-    toast.textContent.includes(`“${t("transferAttended")}”`),
+    toast.textContent.includes(`“${translate("transferAttended")}”`),
     `names the Attended button by its real label, got ${toast.textContent}`,
   );
   assert.equal(entry.session.referOptions, undefined, "nothing went out: there is nothing to merge");
