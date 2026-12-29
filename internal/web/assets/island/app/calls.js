@@ -43,10 +43,12 @@ import { getLang, t } from "./i18n.js";
 import { sendLatencyBeacon } from "./latency.js";
 import { releaseWarmMic, warmMic } from "./mic.js";
 import {
+  hangupCauseExplanation,
   recordCrmCall,
   recordHistory,
   refreshServerHistory,
   scheduleVoicemailRefresh,
+  shownHangupCause,
 } from "./panels.js";
 import { restoreTitle, titleFlashStop } from "./notify.js";
 import {
@@ -236,6 +238,9 @@ export function teardownSession(id) {
   // background; a still-failing save stays logged, never blocking).
   flushTranscriptSaves(entry);
   if (entry.timer) clearInterval(entry.timer);
+  // An instantly removed call takes its transfer follow-up with it; the
+  // normal end path (settleEndedCall) deliberately keeps it.
+  cancelTransferFollowup(id);
   if (entry.dom) entry.dom.remove();
   sessions.delete(id);
   if (state.focusedId === id) {
@@ -278,6 +283,9 @@ export function settleEndedCall(id) {
   closeCallSegments(id);
   flushTranscriptSaves(entry);
   if (entry.timer) clearInterval(entry.timer);
+  // The transfer follow-up is NOT cancelled here, on purpose: it watches
+  // the leg the transfer CREATED, not this session, and this end (the BYE
+  // that follows the NOTIFY) is what a completed blind transfer looks like.
   morphToEndedCard(id, entry);
   showEndedReason(id, entry);
   // The AUTOMATIC review (issue #8): a media call's settle dispatches
@@ -363,6 +371,9 @@ const RING_CAP_MS = 300000;
 
 export function teardownAll() {
   [...sessions.keys()].forEach(teardownSession);
+  // A settled call is gone from the table, so a follow-up outlives the
+  // loop above; the island is going away (sign-out) and takes it along.
+  cancelTransferFollowup();
   state.focusedId = null;
   keypadOpen = false;
 }
@@ -1150,8 +1161,150 @@ export function toggleTransferRow(card, id) {
   return row;
 }
 
-/** @param {SipNotification} notification */
-function referOnNotify(notification) {
+// --- the transferred leg's follow-up -----------------------------------------
+//
+// A 2xx NOTIFY says the network TOOK the transfer; the leg it created
+// has its own fate, and it can still die at a screened gateway seconds
+// later (2026-12-28: a blind transfer to an external number whose CDR
+// read CALL_REJECTED 25 s after the transfer). The island never holds
+// that leg, but the server's CDR history does: after a short grace the
+// watch re-reads it through the ONE history fetch and looks for the
+// newest row to the transfer target that started no earlier than the
+// transfer. A non-normal hangup cause is worth a warn toast; a normal
+// end ends the watch silently, and so does a last poll that saw no row.
+// The last poll sits past the 25 s evidence above on purpose.
+//
+// One watch at a time (the newest transfer wins). It describes a leg the
+// session table never held, so it OUTLIVES the transferor's own card
+// settling (the BYE that follows the NOTIFY) and is cancelled by the
+// island's teardown, by an instant teardown of its call, by a newer
+// transfer, or by its own last poll.
+const TRANSFER_FOLLOWUP_POLLS_MS = [8_000, 30_000];
+// The PBX host stamps `start` on its own clock: a row that started up to
+// this long "before" the transfer still counts as the transferred leg.
+const TRANSFER_FOLLOWUP_SLACK_MS = 60_000;
+
+/** The blind transfer a NOTIFY answers; the follow-up's seed. */
+/** @typedef {{id: string, target: string, at: number}} TransferRefer */
+
+/**
+ * @typedef {TransferRefer & {polls: number, timer: ReturnType<typeof setTimeout> | null}} TransferFollowup
+ */
+
+/** @type {TransferFollowup | null} */
+let transferFollowup = null;
+
+/**
+ * Cancels the watch of one call, or of every call when `id` is omitted.
+ * @param {string} [id]
+ * @returns {void}
+ */
+function cancelTransferFollowup(id) {
+  if (!transferFollowup || (id !== undefined && transferFollowup.id !== id))
+    return;
+  if (transferFollowup.timer) clearTimeout(transferFollowup.timer);
+  transferFollowup = null;
+}
+
+/**
+ * Arms the next poll from the transfer moment, so a slow fetch never
+ * pushes the schedule.
+ * @param {TransferFollowup} watch
+ * @returns {void}
+ */
+function scheduleTransferFollowup(watch) {
+  const due = TRANSFER_FOLLOWUP_POLLS_MS[watch.polls];
+  watch.timer = setTimeout(() => {
+    watch.timer = null;
+    pollTransferredLeg(watch);
+  }, Math.max(0, due - (Date.now() - watch.at)));
+}
+
+/**
+ * @param {TransferRefer} refer
+ * @returns {void}
+ */
+function startTransferFollowup(refer) {
+  cancelTransferFollowup();
+  transferFollowup = { ...refer, polls: 0, timer: null };
+  scheduleTransferFollowup(transferFollowup);
+}
+
+/**
+ * The newest history row of the leg a blind transfer created: the last
+ * call to the transfer target that started no earlier than the transfer.
+ * @param {IslandServerHistoryRow[] | null} rows
+ * @param {TransferRefer} refer
+ * @returns {IslandServerHistoryRow | null}
+ */
+function transferredLegRow(rows, refer) {
+  if (!rows) return null;
+  /** @type {IslandServerHistoryRow | null} */
+  let newest = null;
+  let newestStarted = -Infinity;
+  for (const row of rows) {
+    if (row.destination_number !== refer.target) continue;
+    // The CDR's start is "YYYY-MM-DD HH:MM:SS" on the PBX host's clock.
+    // The ISO-shaped rewrite reads as local time everywhere (a date-time
+    // without an offset is local time), and an unparsable stamp never
+    // qualifies (NaN fails the comparison).
+    const started = Date.parse(String(row.start || "").replace(" ", "T"));
+    if (!(started >= refer.at - TRANSFER_FOLLOWUP_SLACK_MS)) continue;
+    if (started > newestStarted) {
+      newest = row;
+      newestStarted = started;
+    }
+  }
+  return newest;
+}
+
+/**
+ * One poll: the history fetch, then the verdict on the transferred leg.
+ * @param {TransferFollowup} watch
+ * @returns {Promise<void>}
+ */
+async function pollTransferredLeg(watch) {
+  const rows = await refreshServerHistory();
+  // The watch may have been cancelled while the fetch was in flight (a
+  // teardown, a newer transfer): its verdict then belongs to no one.
+  if (transferFollowup !== watch) return;
+  watch.polls++;
+  // Never a card stuck on "transferring": the leg is normally gone by
+  // this poll; one that lingers is an ordinary established call again.
+  const entry = sessions.get(watch.id);
+  if (entry?.transferring) {
+    entry.transferring = false;
+    renderCalls();
+  }
+  const row = transferredLegRow(rows, watch);
+  if (row) {
+    const cause = shownHangupCause(row);
+    if (cause) {
+      // An explanation the island does not have is the token itself
+      // (hangupCauseExplanation's fallback): it is said once, not twice.
+      const explanation = hangupCauseExplanation(cause);
+      const detail =
+        explanation === cause ? cause : `${explanation} (${cause})`;
+      log(t("transferFollowup")(watch.target, detail), "warn");
+      announce(t("transferFollowup")(watch.target, detail), "warn");
+    }
+    cancelTransferFollowup();
+    return;
+  }
+  if (watch.polls >= TRANSFER_FOLLOWUP_POLLS_MS.length) {
+    cancelTransferFollowup();
+    return;
+  }
+  scheduleTransferFollowup(watch);
+}
+
+/**
+ * @param {SipNotification} notification
+ * @param {TransferRefer} [refer] The blind transfer this NOTIFY answers.
+ *   An attended transfer creates no new leg to watch and passes nothing.
+ * @returns {void}
+ */
+function referOnNotify(notification, refer) {
   const body = (notification.request && notification.request.body) || "";
   const status = body.match(/^SIP\/2\.0 (\d{3})/m);
   // accept() rejects only on prompt dismissal; the transfer verdict
@@ -1163,6 +1316,7 @@ function referOnNotify(notification) {
   if (status && /^2/.test(status[1])) {
     log(t("transferComplete"));
     announce(t("transferComplete"), "ok");
+    if (refer) startTransferFollowup(refer);
     return;
   }
   const detail = status ? status[1] : "no final NOTIFY";
@@ -1183,8 +1337,13 @@ async function blindTransfer(id, destination) {
   }
   entry.transferring = true;
   renderCalls();
+  // The leg the network creates starts with this REFER: its number and
+  // this moment are what the follow-up looks for in the history.
+  const refer = { id, target, at: Date.now() };
   try {
-    await entry.session.refer(uri, { onNotify: referOnNotify });
+    await entry.session.refer(uri, {
+      onNotify: (notification) => referOnNotify(notification, refer),
+    });
     log(`blind transfer ${entry.target} → ${target} sent`);
   } catch (err) {
     entry.transferring = false;
@@ -1214,8 +1373,10 @@ async function attendedTransfer(id) {
   // initializer (`null`) here — the cast names what the closure wrote.
   const other = /** @type {IslandCallEntry | null} */ (partner);
   if (!other) {
-    log(t("transferNoPartner"), "warn");
-    announce(t("transferNoPartner"), "warn");
+    // Names the Attended button by its own label, in the UI language.
+    const nextStep = t("transferNoPartner")(t("transferAttended"));
+    log(nextStep, "warn");
+    announce(nextStep, "warn");
     return;
   }
   entry.transferring = true;
