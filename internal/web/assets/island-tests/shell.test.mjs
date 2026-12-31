@@ -2655,7 +2655,7 @@ test("pagehide flushes the pending note tail with keepalive", async () => {
     box.value = "typed right before leaving";
     doc.dispatch("input", { target: box });
     // No wait: the flush is the point.
-    doc.dispatch("pagehide");
+    globalThis.window.dispatchWindow("pagehide");
     await settle();
     const mine = puts.filter((p) => p.url.includes("/call-s5/"));
     assert.equal(mine.length, 1, "the tail flew without the debounce");

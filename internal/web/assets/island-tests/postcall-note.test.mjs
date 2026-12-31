@@ -271,7 +271,7 @@ test("flushPendingCallNotes sends the unsaved tail without waiting", async () =>
       // away, the browser must finish the PUT past teardown.
       input.value = "and one more word";
       fireInput(input);
-      doc.dispatch("pagehide");
+      globalThis.window.dispatchWindow("pagehide");
       await new Promise((resolve) => setTimeout(resolve, 0));
       assert.equal(mine().length, 2);
       assert.equal(mine()[1].init.keepalive, true, "pagehide keeps the PUT alive");

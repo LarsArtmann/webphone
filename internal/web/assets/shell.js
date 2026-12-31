@@ -725,7 +725,7 @@
     });
     // The page is going away: send the unsaved tail now, with
     // keepalive so the browser finishes the PUT past teardown.
-    document.addEventListener("pagehide", function () {
+    window.addEventListener("pagehide", function () {
       Object.keys(noteAutosaveState).forEach(function (callId) {
         var state = noteAutosaveState[callId];
         if (state.timer) {

@@ -164,7 +164,7 @@ export function flushPendingCallNotes(keepalive = false) {
   }
 }
 
-document.addEventListener("pagehide", () => flushPendingCallNotes(true));
+window.addEventListener("pagehide", () => flushPendingCallNotes(true));
 
 /**
  * @param {HTMLElement} row
