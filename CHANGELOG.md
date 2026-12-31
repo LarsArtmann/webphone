@@ -212,6 +212,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- History and post-call notes now send pending edits when you leave the
+  page before autosave runs.
 - **A blind transfer no longer ends in a silent "Transferring…"**
   (2026-12-29): after the network's 2xx NOTIFY the call card stayed at
   "transferring" and nothing watched the transferred leg. The island now
