@@ -3,10 +3,16 @@
 // reason line), the call back, the note editor, the disposition chips,
 // and the two AI-draft affordances.
 // calls.js owns the settle machinery (morphToEndedCard) and imports the
-// pieces from here; this module imports only ui/auth/i18n, never calls.js.
+// pieces from here; this module imports only ui/auth/i18n/panels, never
+// calls.js.
 
 import { authedFetch } from "./auth.js";
 import { t } from "./i18n.js";
+import {
+  hangupCauseExplanation,
+  refreshServerHistory,
+  shownHangupCause,
+} from "./panels.js";
 import {
   announce,
   dialFromUi,
