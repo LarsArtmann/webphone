@@ -188,11 +188,15 @@ function deferred() {
 function stamp(ms) {
   const pad = (part) => String(part).padStart(2, "0");
   const date = new Date(ms);
-  const [date_ddd, time] = [
-    [date.getFullYear(), pad(date.getMonth() + 1), pad(date.getDate())],
-    [pad(date.getHours()), pad(date.getMinutes()), pad(date.getSeconds())],
+  const [year, month, day, hour, minute, second] = [
+    date.getFullYear(),
+    pad(date.getMonth() + 1),
+    pad(date.getDate()),
+    pad(date.getHours()),
+    pad(date.getMinutes()),
+    pad(date.getSeconds()),
   ];
-  return `${date_ddd.join("-")} ${time.join(":")}`;
+  return `${year}-${month}-${day} ${hour}:${minute}:${second}`;
 }
 
 // One CDR row of the call that just ended, with FreeSWITCH's field names.
@@ -439,8 +443,10 @@ test("an unknown code without a reason phrase shows the bare SIP code", async ()
 test("a call that ended without a rejection shows no raw detail", async () => {
   const entry = await waitingCall(9);
   await hangup("call-s1");
-  await settle(entry);
+  // The switch's record carries no row for this call either.
+  await withHistory([], () => settle(entry));
   assert.equal(entry.rejectCause, undefined, "no verdict was captured");
+  assert.equal(entry.bridgeCause, undefined, "and no CDR cause names the end");
   assert.match(reasonText(entry), /failed before it connected/);
   assert.equal(rawText(entry), null, "no raw detail element");
 });
