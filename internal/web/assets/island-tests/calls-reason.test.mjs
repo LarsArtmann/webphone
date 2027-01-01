@@ -479,6 +479,16 @@ test("a failed call whose CDR row says CALL_REJECTED names the carrier's verdict
   assert.equal(stateText(entry), "Call failed", "the state line is not the upgrade's");
 });
 
+test("a token the island cannot explain is said once, not twice", async () => {
+  const entry = await waitingCall();
+  await withHistory([cdrRow(entry, "LOSE_RACE")], () => settle(entry));
+  assert.equal(
+    reasonText(entry),
+    "The call failed before it connected: the carrier ended it with LOSE_RACE.",
+  );
+  assert.equal(rawText(entry), " · CDR LOSE_RACE");
+});
+
 test("the carrier verdict follows the UI language; the token never does", async () => {
   const entry = await waitingCall();
   setLang("de");
@@ -594,8 +604,8 @@ test("an answer that no longer belongs to the entry's dial is dropped", async ()
     async () => {
       await settle(entry);
       // The entry now describes another dial than the one the lookup was
-      // asked for: the answer belongs to no card.
-      entry.dialedAt += 60_000;
+      // asked for (the row would still match inside the clock slack).
+      entry.dialedAt += 30_000;
       gate.open();
       await flush();
       assert.equal(entry.bridgeCause, undefined, "the stale answer names nothing");
