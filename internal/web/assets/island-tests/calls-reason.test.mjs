@@ -461,3 +461,127 @@ test("the island's own deadline is no wire verdict: no raw detail for its 408", 
   assert.match(reasonText(entry), /the phone network did not respond/);
   assert.equal(rawText(entry), null, "no SIP 408 ever arrived, so none is shown");
 });
+
+// A failed call's reason line is upgraded ONCE from the switch's own
+// record: the hangup_cause of the call's CDR row, read through the real
+// history fetch. Anything that is not the carrier's verdict keeps the
+// sentence the wire's outcome wrote.
+test("a failed call whose CDR row says CALL_REJECTED names the carrier's verdict", async () => {
+  const entry = await waitingCall();
+  await withHistory([cdrRow(entry, "CALL_REJECTED")], () => settle(entry));
+  assert.equal(entry.bridgeCause, "CALL_REJECTED", "the cause is kept on the entry");
+  assert.equal(
+    reasonText(entry),
+    "The call failed before it connected: the carrier ended it with CALL_REJECTED. The other side refused the call.",
+    "the token and its explanation replace the generic sentence",
+  );
+  assert.equal(rawText(entry), " · CDR CALL_REJECTED", "the token rides the raw detail");
+  assert.equal(stateText(entry), "Call failed", "the state line is not the upgrade's");
+});
+
+test("the carrier verdict follows the UI language; the token never does", async () => {
+  const entry = await waitingCall();
+  setLang("de");
+  try {
+    await withHistory([cdrRow(entry, "CALL_REJECTED")], () => settle(entry));
+    assert.equal(
+      reasonText(entry),
+      I18N.de.callFailedBridgeCause("CALL_REJECTED", I18N.de.historyCauseCallRejected),
+    );
+    assert.match(
+      reasonText(entry),
+      /^Der Anruf ist vor dem Verbinden fehlgeschlagen: /,
+      "the sentence is German copy, not the English one",
+    );
+    assert.match(reasonText(entry), /mit CALL_REJECTED beendet\. Die Gegenseite/);
+  } finally {
+    setLang("en");
+  }
+});
+
+test("a failed call whose CDR row ended normally keeps the generic sentence", async () => {
+  for (const [label, cause] of [
+    ["NORMAL_CLEARING", "NORMAL_CLEARING"],
+    ["no cause field", undefined],
+  ]) {
+    const entry = await waitingCall();
+    await withHistory([cdrRow(entry, cause)], () => settle(entry));
+    assert.equal(
+      reasonText(entry),
+      "The call failed before it connected. Try again.",
+      `${label}: the generic sentence stays`,
+    );
+    assert.equal(entry.bridgeCause, undefined, `${label}: nothing is kept`);
+    assert.equal(rawText(entry), null, `${label}: no raw detail`);
+  }
+});
+
+test("a failed call with no CDR row of its own keeps the generic sentence", async () => {
+  const entry = await waitingCall();
+  // Another number's row, and an earlier call to this number: neither
+  // is this dial.
+  const rows = [
+    cdrRow(entry, "CALL_REJECTED", { destination_number: "+498001234567" }),
+    cdrRow(entry, "CALL_REJECTED", { start: stamp(entry.dialedAt - 120_000) }),
+  ];
+  await withHistory(rows, () => settle(entry));
+  assert.equal(reasonText(entry), "The call failed before it connected. Try again.");
+  assert.equal(entry.bridgeCause, undefined, "a row that is not this call's names nothing");
+  assert.equal(rawText(entry), null, "no raw detail");
+});
+
+test("the upgrade rewrites the line that is there, never a second one", async () => {
+  const gate = deferred();
+  const entry = await waitingCall();
+  await withHistory(
+    [cdrRow(entry, "CALL_REJECTED")],
+    async () => {
+      await settle(entry, { statusCode: 499 });
+      const line = entry.dom.querySelector(".call-reason-text");
+      assert.match(line.textContent, /network code 499/, "the wire's verdict is written first");
+      assert.equal(rawText(entry), " · SIP 499");
+      gate.open();
+      await flush();
+      const lines = entry.dom.querySelectorAll(".call-reason-text");
+      assert.equal(lines.length, 1, "still exactly one reason line");
+      assert.equal(lines[0], line, "the same element, its text replaced");
+      assert.match(line.textContent, /carrier ended it with CALL_REJECTED/);
+      assert.equal(
+        rawText(entry),
+        " · SIP 499, CDR CALL_REJECTED",
+        "the token joins the wire's verdict",
+      );
+    },
+    gate,
+  );
+});
+
+test("a slow history answer for an earlier call lands on that call's card only", async () => {
+  const gate = deferred();
+  const earlier = await waitingCall();
+  let later = null;
+  setCredentials("1000", "pw");
+  fetchImpl = async (url) => {
+    if (!String(url).includes("/phone-api/history?")) return stubFetch();
+    // The earlier call's answer is slow and old; the later call's is quick.
+    const rows = later ? [cdrRow(later, "USER_BUSY")] : [cdrRow(earlier, "CALL_REJECTED")];
+    if (!later) await gate.promise;
+    return historyAnswer(rows);
+  };
+  try {
+    const generic = "The call failed before it connected. Try again.";
+    await settle(earlier);
+    assert.equal(reasonText(earlier), generic, "the answer is still out");
+    later = await waitingCall();
+    await settle(later);
+    assert.match(reasonText(later), /ended it with USER_BUSY/);
+    assert.equal(reasonText(earlier), generic, "untouched by the later call's answer");
+    gate.open();
+    await flush();
+    assert.match(reasonText(earlier), /ended it with CALL_REJECTED/, "its own answer, late");
+    assert.match(reasonText(later), /ended it with USER_BUSY/, "the later card keeps its verdict");
+  } finally {
+    fetchImpl = stubFetch;
+    clearCredentials();
+  }
+});
