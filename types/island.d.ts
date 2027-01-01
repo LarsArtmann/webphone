@@ -109,6 +109,11 @@ interface IslandCallEntry {
   rejectQ850?: number;
   /** The island's own ring cap ended this call: it rang, nobody picked up. */
   ringTimedOut?: boolean;
+  /**
+   * The switch's own record of a failed call: the hangup_cause of its CDR row,
+   * set only when that cause names a non-normal end (CALL_REJECTED).
+   */
+  bridgeCause?: string;
   endedReasonShown?: boolean;
   announcedState?: IslandCallDockState;
   captionUnsub?: () => void;
