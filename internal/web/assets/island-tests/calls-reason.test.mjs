@@ -160,7 +160,7 @@ const historyAnswer = (rows) => ({
 // other route keeps the stub above); `gate` holds the answer until opened.
 async function withHistory(rows, run, gate = null) {
   setCredentials("1000", "pw");
-  fetchImpl = async (url, options) => {
+  fetchImpl = async (url) => {
     if (!String(url).includes("/phone-api/history?")) return stubFetch();
     if (gate) await gate.promise;
     return historyAnswer(rows);
@@ -463,9 +463,7 @@ test("the island's own deadline is no wire verdict: no raw detail for its 408", 
 });
 
 // A failed call's reason line is upgraded ONCE from the switch's own
-// record: the hangup_cause of the call's CDR row, read through the real
-// history fetch. Anything that is not the carrier's verdict keeps the
-// sentence the wire's outcome wrote.
+// record: the hangup_cause of the call's CDR row (the real history fetch).
 test("a failed call whose CDR row says CALL_REJECTED names the carrier's verdict", async () => {
   const entry = await waitingCall();
   await withHistory([cdrRow(entry, "CALL_REJECTED")], () => settle(entry));
