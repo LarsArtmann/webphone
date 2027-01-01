@@ -89,11 +89,16 @@ globalThis.MediaStream = class {
   addTrack() {}
 };
 
-let fetchImpl = async () => ({ ok: true, status: 204 });
+const stubFetch = async () => ({ ok: true, status: 204 });
+let fetchImpl = stubFetch;
 globalThis.fetch = async (url, options = {}) => fetchImpl(url, options);
 
 const { bindSession, hangup, placeCall, renderCalls } = await import("../island/app/calls.js");
 const { sessions, state } = await import("../island/app/state.js");
+const { clearCredentials, setCredentials } = await import("../island/app/auth.js");
+// i18n.js without a query string: the spec switches the language on the
+// SAME instance the ended card reads its sentences from.
+const { I18N, setLang } = await import("../island/app/i18n.js");
 const { els } = await import("../island/app/ui.js");
 const { readHistory } = await import("../island/app/panels.js");
 
@@ -142,6 +147,67 @@ const reasonText = (entry) => entry.dom.querySelector(".call-reason-text")?.text
 // The raw verdict beside the sentence; null when the card shows none.
 const rawText = (entry) => entry.dom.querySelector(".call-reason-raw")?.textContent ?? null;
 const lastToast = () => els.toasts.children.at(-1);
+
+// What /phone-api/history answers while a test has a phone-API session.
+const historyAnswer = (rows) => ({
+  ok: true,
+  status: 200,
+  headers: new Headers(),
+  json: async () => ({ entries: rows }),
+});
+
+// Runs `run` with a phone-API session (the history answers `rows`, every
+// other route keeps the stub above); `gate` holds the answer until opened.
+async function withHistory(rows, run, gate = null) {
+  setCredentials("1000", "pw");
+  fetchImpl = async (url, options) => {
+    if (!String(url).includes("/phone-api/history?")) return stubFetch();
+    if (gate) await gate.promise;
+    return historyAnswer(rows);
+  };
+  try {
+    await run();
+    await flush();
+  } finally {
+    fetchImpl = stubFetch;
+    clearCredentials();
+  }
+}
+
+// A promise the test resolves when a held history fetch may answer.
+function deferred() {
+  let open = () => {};
+  const promise = new Promise((resolve) => {
+    open = resolve;
+  });
+  return { promise, open };
+}
+
+// The CDR's start stamp: "YYYY-MM-DD HH:MM:SS" in the browser's zone,
+// the shape mod_cdr_csv writes.
+function stamp(ms) {
+  const pad = (part) => String(part).padStart(2, "0");
+  const date = new Date(ms);
+  const [date_ddd, time] = [
+    [date.getFullYear(), pad(date.getMonth() + 1), pad(date.getDate())],
+    [pad(date.getHours()), pad(date.getMinutes()), pad(date.getSeconds())],
+  ];
+  return `${date_ddd.join("-")} ${time.join(":")}`;
+}
+
+// One CDR row of the call that just ended, with FreeSWITCH's field names.
+// `cause === undefined` leaves hangup_cause off the wire shape entirely.
+function cdrRow(entry, cause, overrides = {}) {
+  return {
+    context: "default",
+    caller_id_number: "1000",
+    destination_number: entry.target,
+    start: stamp(entry.dialedAt),
+    billsec: 0,
+    ...(cause === undefined ? {} : { hangup_cause: cause }),
+    ...overrides,
+  };
+}
 
 test("a 403 that carries Q.850;cause=21 names the network rejection", async () => {
   const entry = await rejectedCall({
