@@ -274,6 +274,12 @@ export const I18N = {
       "Call refused — the phone system did not accept the sign-in. Sign out and sign in again.",
     callFailedCode: (code) => `Call failed — network code ${code}. Try again.`,
     callFailedUnknown: "The call failed before it connected. Try again.",
+    // The switch's own record (the CDR's hangup_cause) named the failure
+    // (postcall.js); a token without an explanation is said once.
+    callFailedBridgeCause: (cause, explanation) =>
+      explanation === cause
+        ? `The call failed before it connected: the carrier ended it with ${cause}.`
+        : `The call failed before it connected: the carrier ended it with ${cause}. ${explanation}`,
     callAgain: "Call again",
     callBack: "Call back",
     summarizeSettled: "Draft in Messages",
@@ -544,6 +550,10 @@ export const I18N = {
       `Anruf fehlgeschlagen — Netzcode ${code}. Erneut versuchen.`,
     callFailedUnknown:
       "Der Anruf ist vor dem Verbinden fehlgeschlagen. Erneut versuchen.",
+    callFailedBridgeCause: (cause, explanation) =>
+      explanation === cause
+        ? `Der Anruf ist vor dem Verbinden fehlgeschlagen: Der Netzbetreiber hat ihn mit ${cause} beendet.`
+        : `Der Anruf ist vor dem Verbinden fehlgeschlagen: Der Netzbetreiber hat ihn mit ${cause} beendet. ${explanation}`,
     callAgain: "Erneut anrufen",
     callBack: "Zurückrufen",
     summarizeSettled: "Entwurf in Nachrichten",
