@@ -605,7 +605,7 @@ function writeReasonLine(line, sentence, raw) {
 async function upgradeEndedReason(entry, line) {
   const dialAt = entry.dialedAt;
   // settleEndedCall fires the history fetch without awaiting it, so the
-  // lookup repeats it once; it resolves to the rows, or null when unavailable.
+  // lookup repeats it once; it answers the rows, or null when unavailable.
   const rows = await refreshServerHistory();
   // The answer belongs to the dial it was asked for, and lands on the
   // line captured for it: never on a later call's card.

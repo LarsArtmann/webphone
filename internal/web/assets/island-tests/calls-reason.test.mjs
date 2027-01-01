@@ -17,7 +17,13 @@ import assert from "node:assert/strict";
 import { installBrowserGlobals } from "./helpers.mjs";
 
 installBrowserGlobals();
-globalThis.window.PBX_CONFIG = { agent: true, sipDomain: "sip.test" };
+// The phone API is on: a failed call's reason line is upgraded from the
+// switch's own record, which only a phone-API session can read (auth.js).
+globalThis.window.PBX_CONFIG = {
+  agent: true,
+  sipDomain: "sip.test",
+  phoneApi: true,
+};
 
 globalThis.SIP = {
   SessionState: {
