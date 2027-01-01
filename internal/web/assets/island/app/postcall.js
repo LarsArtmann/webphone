@@ -537,12 +537,90 @@ export function callOutcome(entry) {
 // island's own deadlines record a bare 408 no SIP line carried: no detail.
 /** @param {IslandCallEntry} entry @returns {string} */
 function rawVerdict(entry) {
-  if (!entry.rejectFromWire) return "";
-  const parts = [
-    `SIP ${entry.rejectCause}${entry.rejectPhrase ? ` ${entry.rejectPhrase}` : ""}`,
-  ];
-  if (entry.rejectQ850) parts.push(`Q.850 cause ${entry.rejectQ850}`);
+  /** @type {string[]} */
+  const parts = [];
+  if (entry.rejectFromWire) {
+    parts.push(
+      `SIP ${entry.rejectCause}${entry.rejectPhrase ? ` ${entry.rejectPhrase}` : ""}`,
+    );
+    if (entry.rejectQ850) parts.push(`Q.850 cause ${entry.rejectQ850}`);
+  }
+  // The switch's record (bridgeCause) stands beside the wire's verdict,
+  // or alone when no SIP line was captured.
+  const cause = entry.bridgeCause || "";
+  if (cause && !parts.some((part) => part.includes(cause))) {
+    parts.push(`CDR ${cause}`);
+  }
   return parts.join(", ");
+}
+
+// The PBX host stamps a CDR's `start` on its own clock: a row that
+// started up to this long "before" the dial is still the dial's own row.
+const HISTORY_DIAL_SLACK_MS = 60_000;
+
+// The switch's record of one ended outbound call: the freshest history
+// row to the dialled destination, started no earlier than the dial.
+/**
+ * @param {IslandServerHistoryRow[] | null} rows
+ * @param {IslandCallEntry} entry
+ * @returns {IslandServerHistoryRow | null}
+ */
+function endedCallRow(rows, entry) {
+  if (!rows) return null;
+  /** @type {IslandServerHistoryRow | null} */
+  let newest = null;
+  let newestStarted = -Infinity;
+  for (const row of rows) {
+    if (row.destination_number !== entry.target) continue;
+    const started = Date.parse(String(row.start || "").replace(" ", "T"));
+    if (!(started >= entry.dialedAt - HISTORY_DIAL_SLACK_MS)) continue;
+    if (started > newestStarted) {
+      newest = row;
+      newestStarted = started;
+    }
+  }
+  return newest;
+}
+
+// writeReasonLine rebuilds the reason line: the sentence as its text,
+// the raw verdict as its one child — the first write and the upgrade.
+/** @param {HTMLElement} line @param {string} sentence @param {string} raw */
+function writeReasonLine(line, sentence, raw) {
+  line.replaceChildren();
+  line.textContent = sentence;
+  if (!raw) return;
+  const detail = document.createElement("span");
+  detail.className = "call-reason-raw hint";
+  detail.textContent = ` · ${raw}`;
+  line.append(detail);
+}
+
+// upgradeEndedReason is the ONE asynchronous upgrade of a failed call's
+// reason line: the switch's own record names what the wire verdict did not.
+/**
+ * @param {IslandCallEntry} entry
+ * @param {HTMLElement} line
+ * @returns {Promise<void>}
+ */
+async function upgradeEndedReason(entry, line) {
+  const dialAt = entry.dialedAt;
+  // settleEndedCall fires the history fetch without awaiting it, so the
+  // lookup repeats it once; it resolves to the rows, or null when unavailable.
+  const rows = await refreshServerHistory();
+  // The answer belongs to the dial it was asked for, and lands on the
+  // line captured for it: never on a later call's card.
+  if (entry.dialedAt !== dialAt) return;
+  const row = endedCallRow(rows, entry);
+  // A normal end (NORMAL_CLEARING) or no cause at all keeps the sentence
+  // that was written; anything else is the carrier's verdict.
+  const cause = row ? shownHangupCause(row) : "";
+  if (!cause) return;
+  entry.bridgeCause = cause;
+  writeReasonLine(
+    line,
+    t("callFailedBridgeCause")(cause, hangupCauseExplanation(cause)),
+    rawVerdict(entry),
+  );
 }
 
 // showEndedReason settles the ended card's words: the reason line and
@@ -570,18 +648,18 @@ export function showEndedReason(id, entry) {
     if (!stateEl || !stateEl.parentElement) return;
     const line = document.createElement("div");
     line.className = "call-reason-text";
-    line.textContent = outcome.reason;
     // The raw verdict follows the sentence as quiet plain text inside the
     // same line (the card's " · " separator); the sentence stays the first
     // thing read and the only thing announced.
-    const raw = rawVerdict(entry);
-    if (raw) {
-      const detail = document.createElement("span");
-      detail.className = "call-reason-raw hint";
-      detail.textContent = ` · ${raw}`;
-      line.append(detail);
-    }
+    writeReasonLine(line, outcome.reason, rawVerdict(entry));
     stateEl.parentElement.insertBefore(line, stateEl.nextSibling);
+    // A failed call's line is not final: the switch's own record may
+    // name the failure. The guard above makes it exactly one upgrade.
+    if (outcome.kind === "failed") {
+      upgradeEndedReason(entry, line).catch((err) =>
+        log(`bridge cause lookup failed: ${errorMessage(err)}`, "warn"),
+      );
+    }
   });
 }
 
