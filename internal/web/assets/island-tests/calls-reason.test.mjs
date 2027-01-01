@@ -585,3 +585,22 @@ test("a slow history answer for an earlier call lands on that call's card only",
     clearCredentials();
   }
 });
+
+test("an answer that no longer belongs to the entry's dial is dropped", async () => {
+  const gate = deferred();
+  const entry = await waitingCall();
+  await withHistory(
+    [cdrRow(entry, "CALL_REJECTED")],
+    async () => {
+      await settle(entry);
+      // The entry now describes another dial than the one the lookup was
+      // asked for: the answer belongs to no card.
+      entry.dialedAt += 60_000;
+      gate.open();
+      await flush();
+      assert.equal(entry.bridgeCause, undefined, "the stale answer names nothing");
+      assert.equal(reasonText(entry), "The call failed before it connected. Try again.");
+    },
+    gate,
+  );
+});
