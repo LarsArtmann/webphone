@@ -6,21 +6,21 @@
 
 ## a) Fully done
 
-| Work | Evidence |
-| --- | --- |
-| Reproduced the broken History and post-call save-on-exit paths. | Switched the test harness from document dispatch to `dispatchWindow`. Before the listener fix, History sent zero of one expected writes, and the post-call test saw only the prior write instead of both. |
-| Corrected the event subscription in both production paths. | `shell.js` and `island/app/postcall.js` now listen on `window`; the corresponding specs assert that the pending write uses `keepalive`. The daemon recorded the four changed files in `6f5aefd1`. |
-| Independently established where browsers deliver the event. | A real iframe navigation in headless Chromium reported `pending:window`; there was no notification from the document listener. This isolated probe tested browser semantics, not WebPhone persistence. |
-| Passed focused verification after the fix. | `node --test --test-force-exit internal/web/assets/island-tests/*.test.mjs`: 482 passed, zero failed. `nix develop -c tsc -p . --noEmit`: exit 0. Targeted Go note/API, served-page and asset tests: exit 0. JS formatting reported no changes; diff whitespace check passed. |
-| Recorded the user-visible fix and the test-harness lesson. | Changelog recorded in `7815e96b`; project guidance in snapshot HEAD `72d201bd`. `TestAgentsMdStaysReadable` passed after shortening the guidance. No manual commit or push was performed. |
+| Work                                                            | Evidence                                                                                                                                                                                                                                                                      |
+| --------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Reproduced the broken History and post-call save-on-exit paths. | Switched the test harness from document dispatch to `dispatchWindow`. Before the listener fix, History sent zero of one expected writes, and the post-call test saw only the prior write instead of both.                                                                     |
+| Corrected the event subscription in both production paths.      | `shell.js` and `island/app/postcall.js` now listen on `window`; the corresponding specs assert that the pending write uses `keepalive`. The daemon recorded the four changed files in `6f5aefd1`.                                                                             |
+| Independently established where browsers deliver the event.     | A real iframe navigation in headless Chromium reported `pending:window`; there was no notification from the document listener. This isolated probe tested browser semantics, not WebPhone persistence.                                                                        |
+| Passed focused verification after the fix.                      | `node --test --test-force-exit internal/web/assets/island-tests/*.test.mjs`: 482 passed, zero failed. `nix develop -c tsc -p . --noEmit`: exit 0. Targeted Go note/API, served-page and asset tests: exit 0. JS formatting reported no changes; diff whitespace check passed. |
+| Recorded the user-visible fix and the test-harness lesson.      | Changelog recorded in `7815e96b`; project guidance in snapshot HEAD `72d201bd`. `TestAgentsMdStaysReadable` passed after shortening the guidance. No manual commit or push was performed.                                                                                     |
 
 ## b) Partially done
 
-| Workstream | Proven | Gap and effort |
-| --- | --- | --- |
-| Browser verification | Chromium fires on `window`; Node specs exercise the application handlers. | The two proofs are separate. A real WebPhone browser journey that edits, navigates, then reads the saved note has not been run. **M** |
-| Rapid-exit reliability | An idle editor can initiate a keepalive PUT before debounce. | Both flush paths skip an in-flight save. I did not establish whether an edit newer than an in-flight PUT survives navigation; completion callbacks alone are not evidence of delivery after teardown. **M** to reproduce and characterize. |
-| Repository quality posture | Baseline BuildFlow returned exit 69 on four error-level findings: two docs-gates, one frame-gate, one go-structure-linter. | I did not capture the individual findings in durable evidence or compare a fresh post-fix run. History did not recover the current finding details. **S–M** to recapture and attribute; remediation effort unknown. |
+| Workstream                 | Proven                                                                                                                     | Gap and effort                                                                                                                                                                                                                             |
+| -------------------------- | -------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Browser verification       | Chromium fires on `window`; Node specs exercise the application handlers.                                                  | The two proofs are separate. A real WebPhone browser journey that edits, navigates, then reads the saved note has not been run. **M**                                                                                                      |
+| Rapid-exit reliability     | An idle editor can initiate a keepalive PUT before debounce.                                                               | Both flush paths skip an in-flight save. I did not establish whether an edit newer than an in-flight PUT survives navigation; completion callbacks alone are not evidence of delivery after teardown. **M** to reproduce and characterize. |
+| Repository quality posture | Baseline BuildFlow returned exit 69 on four error-level findings: two docs-gates, one frame-gate, one go-structure-linter. | I did not capture the individual findings in durable evidence or compare a fresh post-fix run. History did not recover the current finding details. **S–M** to recapture and attribute; remediation effort unknown.                        |
 
 ## c) Not started
 
@@ -48,18 +48,18 @@
 
 These are follow-up candidates, not assignments or an authorization to change scope. Do the first three before committing to a reliability redesign.
 
-| Rank | Action | Done when | Effort |
-| --- | --- | --- | --- |
-| 1 | Add a real History note exit journey to the existing browser harness. | Type a unique body, navigate before debounce using controlled timing, then read the exact body from the server. An old document listener makes the test fail. | M |
-| 2 | Cover the post-call editor in a real navigation journey. | Drive the existing call-card fixture path, edit the card, leave, and verify persisted text for the same call. | M |
-| 3 | Reproduce an exit while an older note write is in flight. | Hold the first PUT, type a newer body, navigate, and record which body the server eventually stores on each surface. | M |
-| 4 | Recapture the four baseline findings in a durable log. | Each has a rule, target, message, and verdict against a pinned revision; rerun the same gate on the exit fix before assigning blame. | S–M |
-| 5 | Verify tab navigation separately from page exit. | A real in-document tab swap does not discard a note pending debounce, or the test documents the exact failure. `pagehide` is not a substitute for this case. | M |
-| 6 | Check navigation with back/forward restoration. | Returning to the document does not leave a stale saved indicator or misreport an outstanding edit. | S–M |
-| 7 | Prove stale writes cannot win before changing the in-flight path. | With the deliberately delayed first write and newer input, the proposed behavior leaves the newest intended body persisted without uncontrolled retry. | M |
-| 8 | Test the chosen failure policy for abrupt exit. | The team can distinguish best-effort sending from recovery; status and UI do not imply durability the browser cannot provide. | M |
-| 9 | Reuse a behavioral contract across editors. | Tests pin draft coalescing, in-flight ordering, confirmation and failure on both surfaces without requiring a shared runtime module. | M |
-| 10 | Verify the shipped change once it is in authorized CI. | Record the actual CI workflow verdict on the exact revision containing the fix. Do not infer it from local tests or deploy anything as part of this report. | S |
+| Rank | Action                                                                | Done when                                                                                                                                                     | Effort |
+| ---- | --------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
+| 1    | Add a real History note exit journey to the existing browser harness. | Type a unique body, navigate before debounce using controlled timing, then read the exact body from the server. An old document listener makes the test fail. | M      |
+| 2    | Cover the post-call editor in a real navigation journey.              | Drive the existing call-card fixture path, edit the card, leave, and verify persisted text for the same call.                                                 | M      |
+| 3    | Reproduce an exit while an older note write is in flight.             | Hold the first PUT, type a newer body, navigate, and record which body the server eventually stores on each surface.                                          | M      |
+| 4    | Recapture the four baseline findings in a durable log.                | Each has a rule, target, message, and verdict against a pinned revision; rerun the same gate on the exit fix before assigning blame.                          | S–M    |
+| 5    | Verify tab navigation separately from page exit.                      | A real in-document tab swap does not discard a note pending debounce, or the test documents the exact failure. `pagehide` is not a substitute for this case.  | M      |
+| 6    | Check navigation with back/forward restoration.                       | Returning to the document does not leave a stale saved indicator or misreport an outstanding edit.                                                            | S–M    |
+| 7    | Prove stale writes cannot win before changing the in-flight path.     | With the deliberately delayed first write and newer input, the proposed behavior leaves the newest intended body persisted without uncontrolled retry.        | M      |
+| 8    | Test the chosen failure policy for abrupt exit.                       | The team can distinguish best-effort sending from recovery; status and UI do not imply durability the browser cannot provide.                                 | M      |
+| 9    | Reuse a behavioral contract across editors.                           | Tests pin draft coalescing, in-flight ordering, confirmation and failure on both surfaces without requiring a shared runtime module.                          | M      |
+| 10   | Verify the shipped change once it is in authorized CI.                | Record the actual CI workflow verdict on the exact revision containing the fix. Do not infer it from local tests or deploy anything as part of this report.   | S      |
 
 ## g) Owner decision
 
